@@ -306,11 +306,19 @@ Produce your localization diagnosis in the required JSON format.
                     if "Match Found:" in clean_a:
                         facts.append(clean_a)
 
+            # 4. Global Invocations for candidate methods mentioned in problem statement
+            for meth in methods_to_query:
+                cmd_inv = ["java", "-cp", full_cp, "org.sootup.analyzer.SootUpAnalyzer", target_dir, "find-invocations", "*", meth]
+                res_inv = subprocess.run(cmd_inv, capture_output=True, text=True, cwd=engine_dir, timeout=60)
+                clean_inv = "\n".join([line for line in res_inv.stdout.splitlines() if not line.startswith("SLF4J")]).strip()
+                if "Match Found:" in clean_inv and "No invocation sites" not in clean_inv:
+                    facts.append(clean_inv)
+
             # Limit total output lines to preserve low token overhead
             combined = "\n\n".join(facts)
             lines = combined.splitlines()
-            if len(lines) > 75:
-                combined = "\n".join(lines[:75])
+            if len(lines) > 130:
+                combined = "\n".join(lines[:130])
             return combined
         except Exception as e:
             return f"[Error extracting static facts via offline SootUp: {e}]"
@@ -318,8 +326,10 @@ Produce your localization diagnosis in the required JSON format.
     def _identify_target_elements(self, task: Task, repo_context: RepoContext) -> Tuple[List[str], List[str]]:
         """
         Identifies key class names and method names mentioned in task problem statement.
+        Prioritizes exact class mentions before fuzzy stem matches.
         """
-        candidates: Set[str] = set()
+        exact_candidates: Set[str] = set()
+        fuzzy_candidates: Set[str] = set()
         methods: Set[str] = set()
 
         if repo_context.repo_path and repo_context.repo_path.exists():
@@ -327,27 +337,28 @@ Produce your localization diagnosis in the required JSON format.
             text_words = set(re.findall(r"\b[A-Za-z0-9_$]{3,}\b", task.problem_statement))
             for word in text_words:
                 if word in prod_classes:
-                    candidates.add(prod_classes[word])
+                    exact_candidates.add(prod_classes[word])
 
             text_lower = task.problem_statement.lower()
             for stem, fqcn in prod_classes.items():
                 if len(stem) >= 4 and re.search(r"\b" + re.escape(stem.lower()) + r"(s)?\b", text_lower):
-                    candidates.add(fqcn)
+                    if fqcn not in exact_candidates:
+                        fuzzy_candidates.add(fqcn)
 
             # Domain-specific base abstractions when relevant keywords are present
             if "gson" in task.repo.lower():
                 if "type adapter" in text_lower or "typeadapter" in text_lower or "adapter" in text_lower:
-                    candidates.add("com.google.gson.TypeAdapter")
+                    fuzzy_candidates.add("com.google.gson.TypeAdapter")
                 if "reader" in text_lower:
-                    candidates.add("com.google.gson.stream.JsonReader")
+                    fuzzy_candidates.add("com.google.gson.stream.JsonReader")
                 if "writer" in text_lower:
-                    candidates.add("com.google.gson.stream.JsonWriter")
+                    fuzzy_candidates.add("com.google.gson.stream.JsonWriter")
                 if "builder" in text_lower:
-                    candidates.add("com.google.gson.GsonBuilder")
+                    fuzzy_candidates.add("com.google.gson.GsonBuilder")
                 if "primitive" in text_lower:
-                    candidates.add("com.google.gson.JsonPrimitive")
+                    fuzzy_candidates.add("com.google.gson.JsonPrimitive")
                 if "policy" in text_lower:
-                    candidates.add("com.google.gson.FieldNamingPolicy")
+                    fuzzy_candidates.add("com.google.gson.FieldNamingPolicy")
 
             # Extract method names
             m_patterns = [
@@ -375,9 +386,19 @@ Produce your localization diagnosis in the required JSON format.
             methods.add("write")
         if "equals" in text_ps:
             methods.add("equals")
+        if "overlaps" in text_ps:
+            methods.add("overlaps")
 
-        # Keep deterministic order and limit to top 3 classes and top 2 methods
-        return sorted(list(candidates))[:3], sorted(list(methods))[:2]
+        # Prioritize exact candidates first, then fuzzy candidates
+        ordered_candidates = sorted(list(exact_candidates)) + sorted(list(fuzzy_candidates))
+
+        # Prioritize defect action verbs for methods
+        defect_verbs = {"overlaps", "lookup", "condense", "hasnext", "skipvalue", "write", "equals"}
+        priority_methods = [m for m in methods if m.lower() in defect_verbs]
+        other_methods = [m for m in methods if m.lower() not in defect_verbs]
+        ordered_methods = priority_methods + sorted(other_methods)
+
+        return ordered_candidates[:3], ordered_methods[:3]
 
     @staticmethod
     def _map_production_classes(repo_path: Path) -> Dict[str, str]:
