@@ -238,9 +238,9 @@ public class SootUpMcpServer {
                     break;
                 }
                 case "sootup_find_invocations": {
-                    String targetClass = getArg(args, "target_class", "");
+                    String targetClass = getArg(args, "target_class", "*");
+                    if (targetClass.isEmpty()) targetClass = "*";
                     String targetMethod = getArg(args, "target_method", "");
-                    if (targetClass.isEmpty()) return makeToolError("target_class parameter is required");
                     if (targetMethod.isEmpty()) return makeToolError("target_method parameter is required");
                     String scopeClass = getArg(args, "scope_class", null);
                     outputText = analyzer.findInvocations(targetClass, targetMethod, scopeClass);

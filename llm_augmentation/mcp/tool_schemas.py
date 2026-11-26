@@ -68,17 +68,17 @@ SOOTUP_TOOLS = [
     },
     {
         "name": "sootup_find_invocations",
-        "description": "Scans Jimple method bodies for InvokableStmt to find caller sites of a specific method across classes without needing whole-program call-graph computation.",
+        "description": "Scans Jimple method bodies for InvokableStmt to find caller sites of a specific method across classes without needing whole-program call-graph computation. Can search for calls to application methods or library methods across the entire codebase.",
         "parameters": {
             "type": "object",
             "properties": {
                 "target_class": {
                     "type": "string",
-                    "description": "Declaring class of target method (e.g. 'org.apache.druid.java.util.common.JodaUtils')"
+                    "description": "Declaring class of target method (e.g. 'org.apache.druid.java.util.common.JodaUtils', 'Interval', or '*' / omit to search for calls to target_method across all classes)"
                 },
                 "target_method": {
                     "type": "string",
-                    "description": "Method name being called (e.g. 'condenseIntervals')"
+                    "description": "Method name being called (e.g. 'condenseIntervals', 'overlaps')"
                 },
                 "scope_class": {
                     "type": "string",
@@ -89,7 +89,7 @@ SOOTUP_TOOLS = [
                     "description": "Optional path to target/classes directory"
                 }
             },
-            "required": ["target_class", "target_method"]
+            "required": ["target_method"]
         }
     },
     {

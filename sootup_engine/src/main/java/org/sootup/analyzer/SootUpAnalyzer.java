@@ -404,6 +404,7 @@ public class SootUpAnalyzer {
 
         List<JavaSootClass> classesToScan = getClassesToScan(scopeClass);
         int matchCount = 0;
+        boolean anyClass = targetClass == null || targetClass.trim().isEmpty() || targetClass.equals("*");
 
         for (JavaSootClass sc : classesToScan) {
             for (SootMethod method : sc.getMethods()) {
@@ -423,9 +424,13 @@ public class SootUpAnalyzer {
                         MethodSignature sig = invokeExpr.getMethodSignature();
                         String fqName = sig.getDeclClassType().getFullyQualifiedName();
                         String simpleName = sig.getDeclClassType().getClassName();
-                        if ((fqName.equals(targetClass) || simpleName.equals(targetClass)) && sig.getName().equals(targetMethod)) {
+                        if ((anyClass || fqName.equals(targetClass) || simpleName.equals(targetClass)) && sig.getName().equals(targetMethod)) {
                             matchCount++;
                             appendMatch(sb, method, stmt, "Invokes: " + sig);
+                            if (matchCount >= 20) {
+                                sb.append("\n(Additional invocation matches truncated for conciseness)\n");
+                                return sb.toString();
+                            }
                         }
                     }
                 }
