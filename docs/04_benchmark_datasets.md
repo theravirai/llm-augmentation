@@ -32,9 +32,9 @@ llm-augmentation/
 │   ├── javaparser_tasks.json
 │   ├── rxjava_tasks.json
 │   └── precomputed_facts/               # Condition B AOT static bytecode facts cache
-│       ├── google__gson-2158.txt
-│       ├── google__gson-1014.txt
-│       └── google__gson-1093.txt
+│       ├── google__gson-*.txt           # Cached facts for all 9 google/gson tasks
+│       ├── apache__druid-*.txt          # Cached facts for all 5 apache/druid tasks
+│       └── archive_v1_stale/            # Archived legacy AOT extractions
 │
 └── workspace/                           # Dedicated target repository clones (.gitignore)
     ├── gson/
@@ -43,7 +43,9 @@ llm-augmentation/
     │   └── gson/target/classes/         # Compiled bytecode (.class files)
     ├── druid/
     │   ├── .git/
-    │   └── processing/target/classes/
+    │   ├── processing/target/classes/   # Multi-module compiled bytecode
+    │   ├── server/target/classes/
+    │   └── cloud/*/target/classes/
     └── lombok/
         ├── .git/
         └── target/classes/

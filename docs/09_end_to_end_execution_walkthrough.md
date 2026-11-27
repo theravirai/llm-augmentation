@@ -97,7 +97,7 @@ flowchart TD
 
     EvalStep --> ReportsGen["<b>5. Report Generation & Persistence</b><br><code>JsonLogger</code> writes <code>*_eval.json</code> & <code>*_trace.json</code><br><code>MarkdownReporter</code> writes <code>*_report.md</code>"]
 
-    ReportsGen --> ComparisonReport["<b>6. Final Comparison Matrix</b><br><code>MarkdownReporter.generate_comparison_table()</code><br>Saved to <code>results/comparisons/google__gson-2158/google__gson-2158_condition_comparison.md</code>"]
+    ReportsGen --> ComparisonReport["<b>6. Final Comparison Matrix</b><br><code>MarkdownReporter.generate_comparison_table()</code><br>Saved to <code>results/comparisons/google__gson/google__gson-2158/google__gson-2158_condition_comparison.md</code>"]
 
     ComparisonReport --> Done(["End of Execution"])
 ```
@@ -133,7 +133,7 @@ flowchart TD
      - `defaults.max_tool_iterations`: `30`
      - `paths.sootup_engine_dir`: `"sootup_engine"`
   3. If `args.model` was not provided on the CLI, `handle_compare` sets `model = config["defaults"]["model"]` (`"gpt-oss-120b"`).
-  4. Configures output directory: `results/comparisons/google__gson-2158/`.
+  4. Configures output directory using `repo_slug = task.repo.replace("/", "__")`: `results/comparisons/google__gson/google__gson-2158/`.
 * **Output:** Configuration dictionary `config` and resolved string `model="gpt-oss-120b"`.
 * **Next Component:** Step 3 (`task_loader.py`).
 
@@ -166,14 +166,13 @@ flowchart TD
   1. `find_repo_dir("google/gson")` searches `KNOWN_WORKSPACE_ROOTS` (e.g. `workspace/gson`) to locate the cloned target repository. If missing, it automatically clones `https://github.com/google/gson.git`.
   2. Executes `git checkout -f 796193d0326a2f44bc314bf24262732ea3e64014` inside the repository directory. This places the codebase into the exact state it had before the bug fix was committed.
   3. Verifies current Git commit using `git rev-parse HEAD` and extracts commit subject line using `git log -1 --pretty=%s`.
-  4. Scans for compiled bytecode directories (`find_target_classes()` searches for `target/classes` containing `.class` files).
-  5. If classes are not compiled or missing for any submodule, `prepare_repo_for_task()` triggers compilation:
-     - Runs `mvn generate-sources -DskipTests -q` (to create generated sources like `GsonBuildConfig.java`).
-     - Runs `mvn compile -DskipTests -q` or calls `fallback_compile()` via `javac`.
+  4. Scans for compiled bytecode directories (`find_target_classes()` searches for `**/target/classes` directories containing `.class` files).
+  5. Only if **no** compiled `target/classes` directories exist and `compile_if_needed=True`, `prepare_repo_for_task()` triggers Maven compilation (avoiding expensive rebuilds on precompiled multi-module workspaces like `apache/druid`):
+     - Runs `mvn compile -DskipTests -q` (and on failure runs `mvn generate-sources` followed by `fallback_compile()` via `javac`).
   6. Creates and returns a `RepoContext` containing:
      - `repo_path`: Path to `workspace/gson`
      - `base_commit`: `"796193d0326a2f44bc314bf24262732ea3e64014"`
-     - `target_classes_dirs`: `[Path("workspace/gson/gson/target/classes")]`
+     - `target_classes_dirs`: `[Path("workspace/gson/gson/target/classes")]` (or multiple module paths joined via comma in `target_classes_arg`)
      - `is_compilable`: `True`
 * **Output:** `RepoContext` object.
 * **Next Component:** Step 5 (Condition Loop in `cli.py`).
@@ -238,7 +237,7 @@ Both conditions rely on the compiled Java SootUp engine in `sootup_engine/`. Bef
 Condition B injects static facts directly into the prompt without any runtime MCP server. Here is how those facts are generated:
 
 #### Step 1: Cache Check (and `-r` / `--refresh-facts` Override)
-[`ConditionBAgent._extract_aot_static_facts()`](../llm_augmentation/agents/condition_b_agent.py#L201) checks if facts are already cached on disk:
+[`ConditionBAgent._extract_aot_static_facts()`](../llm_augmentation/agents/condition_b_agent.py#L209) checks if facts are already cached on disk:
 ```text
 datasets/precomputed_facts/google__gson-2158.txt
 ```
@@ -246,7 +245,7 @@ datasets/precomputed_facts/google__gson-2158.txt
 * **Force-Refresh Mode (`-r` / `--refresh-facts`):** If `--refresh-facts` is passed on the CLI (`cli compare -t <task> -r`), the cache check is bypassed. The agent extracts brand-new facts using the latest `SootUpAnalyzer` and overwrites the cached file on disk.
 
 #### Step 2: Standalone Java CLI Invocation (On Cache Miss or `--refresh-facts`)
-If the cached file does not exist (or if `--refresh-facts` was specified), [`ConditionBAgent._run_offline_sootup_extractor()`](../llm_augmentation/agents/condition_b_agent.py#L236) identifies target classes (e.g. `com.google.gson.TypeAdapter`, `com.google.gson.Gson$1`) from the problem statement and executes the standalone Java CLI:
+If the cached file does not exist (or if `--refresh-facts` was specified), [`ConditionBAgent._run_offline_sootup_extractor()`](../llm_augmentation/agents/condition_b_agent.py#L244) identifies target classes (prioritizing verbatim class mentions before fuzzy stems) and candidate action-verb methods (e.g. `overlaps`, `lookup`, `condense`, `write`), and executes up to four standalone Java CLI primitives:
 
 * **Command 1: Class Hierarchy Extraction**
   ```bash
@@ -314,8 +313,18 @@ If the cached file does not exist (or if `--refresh-facts` was specified), [`Con
     [Line 409] virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(value)
     ```
 
+* **Command 4: Global Wildcard Invocation Scanning (for cross-cutting methods)**
+  ```bash
+  java -cp "sootup_engine/target/classes:$(cat sootup_engine/classpath.txt)" \
+    org.sootup.analyzer.SootUpAnalyzer \
+    /Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/druid/processing/target/classes \
+    find-invocations "*" overlaps
+  ```
+  **What SootUp does:**
+  - Scans all application method bodies for call sites invoking `overlaps` across any declaring class (`*`), returning up to 20 matching caller sites with source line numbers.
+
 #### Step 3: Persistence and Prompt Injection
-The combined output is saved to `datasets/precomputed_facts/google__gson-2158.txt`. At runtime, `ConditionBAgent` injects this text under `### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):`.
+The combined output (capped at 130 lines to bound token overhead) is saved to `datasets/precomputed_facts/{task_id}.txt`. At runtime, `ConditionBAgent` injects this text under `### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):`.
 
 ---
 
@@ -435,13 +444,14 @@ python3 -m llm_augmentation.cli tools inspect-method \
      - Performs JSON-RPC handshake: sends `initialize` request with target directory; receives server capabilities; sends `notifications/initialized`.
   2. Constructs prompt combining source exploration tools with the 5 live SootUp static analysis tools:
      - `sootup_hierarchy`, `sootup_inspect_method`, `sootup_find_allocations`, `sootup_find_invocations`, `sootup_callgraph`.
-  3. Interactive ReAct loop begins:
+  3. Interactive ReAct loop begins (with two built-in guardrails):
      - **Turn 1–3:** Model searches for candidate code via `search_source_code` and finds `TypeAdapters.java`.
      - **Turn 4:** Model invokes `sootup_hierarchy` on `com.google.gson.TypeAdapter`.
      - Java `SootUpMcpServer` queries `SootUpAnalyzer`, discovering `Gson$1` and `Gson$2` declared in `com.google.gson.Gson`.
      - **Turn 5:** Model invokes `sootup_find_allocations` on `TypeAdapter` scoped to `Gson`, identifying factory lines 394 and 418.
      - **Turn 6:** Model invokes `sootup_inspect_method` on `Gson$1.write` to verify Jimple bytecode instructions.
      - **Turns 7–12:** Model uses `read_source_file` to inspect exact source lines in both `TypeAdapters.java` and `Gson.java`.
+     - **Protocol Guardrails ([`condition_c_agent.py`](../llm_augmentation/agents/condition_c_agent.py#L192-L228)):** If the model attempts to stop without calling any SootUp tool, it is redirected to invoke SootUp; if it initially returns a single-file diagnosis, a one-time **Cross-File Verification Step** prompts it to audit cross-cutting API call sites via `sootup_find_invocations`, helper/utility pipelines, and companion subclasses before finalizing.
   4. Model outputs final structured diagnosis localizing **both** files (`TypeAdapters.java` and `Gson.java`).
   5. Context manager exits: `McpClient.close()` closes `stdin`, cleanly terminating the Java subprocess.
 * **Output:** `LocalizationResult` for Condition C (26 tool calls: 15 source + 11 SootUp MCP, 272,043 tokens, 45.9s).
@@ -507,7 +517,7 @@ python3 -m llm_augmentation.cli tools inspect-method \
      - `google__gson-2158_cond_<X>_trace.json` (Turn-by-turn prompt, model outputs, tool calls, and outputs)
      - `google__gson-2158_cond_<X>_report.md` (Academic markdown task report)
   2. Assembles side-by-side comparison table via `generate_comparison_table(reports)`.
-  3. Writes combined table to `results/comparisons/google__gson-2158/google__gson-2158_condition_comparison.md`.
+  3. Writes combined table to `results/comparisons/google__gson/google__gson-2158/google__gson-2158_condition_comparison.md`.
   4. Prints formatted markdown comparison table to terminal `stdout`.
 * **Output:** All report files created on disk and printed to console. Execution terminates with exit code 0.
 
@@ -699,11 +709,12 @@ The human developer modified **two distinct production Java files** in commit `7
     `MetricsCalculator.compute()` compares both the full relative path and the file basename (`Path(p).name`). If the predicted file basename matches a ground-truth production Java file basename, it is counted as a match.
 
 15. **Where are the final reports stored?**  
-    Under `results/comparisons/<task_id>/`:
+    Under `results/comparisons/<repo_slug>/<task_id>/` (e.g. `results/comparisons/google__gson/google__gson-2158/`):
     - `<task_id>_cond_<A|B|C>_eval.json`: Machine-readable metrics.
     - `<task_id>_cond_<A|B|C>_trace.json`: Turn-by-turn trajectory traces.
     - `<task_id>_cond_<A|B|C>_report.md`: Individual condition markdown reports.
     - `<task_id>_condition_comparison.md`: Side-by-side comparative evaluation table.
+    - `<repo_prefix>_combined_condition_comparison.md` (in `results/comparisons/<repo_slug>/`, generated by `scripts/generate_combined_report.py`): Aggregated multi-task repository comparison matrix.
 
 16. **Does running `compare` modify the original benchmark dataset?**  
     No. The dataset JSON files in `datasets/` are treated as read-only. All outputs and artifacts are written exclusively to `results/`.

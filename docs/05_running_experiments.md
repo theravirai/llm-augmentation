@@ -46,8 +46,8 @@ Condition B precomputes static analysis summaries using SootUp ahead of time (AO
 
 ### Agent Implementation Details
 Defined in [`ConditionBAgent`](../llm_augmentation/agents/condition_b_agent.py):
-1. **Decoupled from MCP:** Checks for precomputed facts in `datasets/precomputed_facts/{task_id}.txt`.
-2. If not cached, invokes the standalone Java CLI (`org.sootup.analyzer.SootUpAnalyzer`) directly to extract class hierarchies and object allocations (zero MCP, zero JSON-RPC runtime dependency).
+1. **Decoupled from MCP:** Checks for precomputed facts in `datasets/precomputed_facts/{task_id}.txt` (unless `--refresh-facts` / `-r` is passed).
+2. If not cached (or refresh is forced), `_identify_target_elements` extracts candidate classes (prioritizing verbatim class mentions before fuzzy stems) and defect-related action verbs (`overlaps`, `lookup`, `condense`, etc.), then invokes the standalone Java CLI (`org.sootup.analyzer.SootUpAnalyzer`) directly across compiled bytecode directories (`target_classes_arg`) to extract class hierarchies, companion inner classes, allocations, Jimple method bodies, and global wildcard method invocations (`find-invocations * <method>`), capped at 130 lines with zero MCP/JSON-RPC runtime dependency.
 3. Injects facts into the initial prompt under `### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):`.
 4. Equips the model with source navigation tools (`read_source_file`, `search_source_code`) to verify exact line ranges.
 
@@ -66,12 +66,12 @@ Condition C equips the model with live SootUp static analysis tools exposed via 
 
 ### Agent Implementation Details
 Defined in [`ConditionCAgent`](../llm_augmentation/agents/condition_c_agent.py):
-1. Spawns `SootUpMcpServer` over `stdio` subprocess.
+1. Spawns `SootUpMcpServer` over `stdio` subprocess (accepting comma-separated multi-module `target/classes` paths).
 2. Exposes **two complementary tool suites**:
    - Repository Navigation Tools: `find_files`, `list_directory`, `search_source_code`, `read_source_file`.
-   - SootUp Bytecode Static Tools: `sootup_hierarchy`, `sootup_inspect_method`, `sootup_find_allocations`, `sootup_find_invocations`, `sootup_callgraph`.
-3. Loops up to `max_tool_iterations = 30`, recording tool latency, arguments, and responses.
-4. Captures the full turn trajectory into `*_trace.json`.
+   - SootUp Bytecode Static Tools: `sootup_hierarchy`, `sootup_inspect_method`, `sootup_find_allocations`, `sootup_find_invocations` (supports optional/wildcard `target_class`), `sootup_callgraph`.
+3. Enforces a multi-file investigation protocol: if the agent tries to conclude without calling any SootUp tool, it is prompted to verify with SootUp first; if it initially returns a single-file diagnosis, a one-time **Cross-File Verification Step** prompts it to audit cross-cutting API call sites via `sootup_find_invocations`, data/utility pipelines, and companion subclasses.
+4. Loops up to `max_tool_iterations = 30`, recording tool latency, arguments, and responses, and captures the full turn trajectory into `*_trace.json`.
 
 ### Execution Command
 ```bash
@@ -88,7 +88,7 @@ To run an apples-to-apples comparison of Conditions A, B, and C on a specific de
 python3 -m llm_augmentation.cli compare -t google__gson-2158
 ```
 
-This generates `results/comparisons/google__gson-2158/google__gson-2158_condition_comparison.md`:
+This generates `results/comparisons/google__gson/google__gson-2158/google__gson-2158_condition_comparison.md`:
 
 ```markdown
 # Three-Condition Comparative Evaluation: `google__gson-2158`
@@ -123,10 +123,20 @@ python3 -m llm_augmentation.cli benchmark \
 ```
 
 ### Execution Lifecycle per Task:
-1. **Compilation Check:** [`RepoManager`](../llm_augmentation/benchmark/repo_manager.py) verifies target bytecode exists or builds it (`mvn compile`).
+1. **Compilation Check:** [`RepoManager`](../llm_augmentation/benchmark/repo_manager.py) verifies compiled bytecode exists across modules (`target/classes`) and only triggers Maven compilation if no compiled classes are present.
 2. **Condition Agent Run:** Dispatches task to selected agent with timeout guarding.
 3. **Automated Evaluation:** [`Evaluator`](../llm_augmentation/evaluation/evaluator.py) compares output to developer Gold Patch.
 4. **Summary Aggregation:** Generates cumulative statistics (Mean Recall, Precision, Exact Match Rate, Method Hit Rate).
+
+### Full Three-Condition Sweep & Master Matrix Generation
+To run `cli compare` sequentially across all tasks for a repository and generate the repository's combined comparison matrix:
+```bash
+# Run Conditions A, B, and C across all tasks in a dataset and build combined report
+python3 scripts/run_all_comparisons.py --dataset datasets/druid_tasks.json
+
+# Or regenerate the combined matrix from completed per-task results
+python3 scripts/generate_combined_report.py --repo apache__druid
+```
 
 ---
 

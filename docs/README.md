@@ -42,17 +42,17 @@ The documentation is organized into nine specialized guides:
 
 | Feature Area | Status | Implementation Details |
 | :--- | :--- | :--- |
-| **Java SootUp Engine** | ✅ Implemented | 5 primitives in `SootUpAnalyzer.java`, fast application-class scanning, Java 17+ bytecode to Jimple IR. |
-| **MCP Server** | ✅ Implemented | JSON-RPC 2.0 stdio server in `SootUpMcpServer.java` with per-directory JavaView caching. |
+| **Java SootUp Engine** | ✅ Implemented | 5 primitives in `SootUpAnalyzer.java`, interface hierarchy resolution, wildcard invocation scanning, fast application-class scanning, Java 17+ bytecode to Jimple IR. |
+| **MCP Server** | ✅ Implemented | JSON-RPC 2.0 stdio server in `SootUpMcpServer.java` with per-directory JavaView caching and optional `target_class` wildcard defaulting. |
 | **MCP Client** | ✅ Implemented | Python subprocess manager in `llm_augmentation/mcp/client.py` using cached `classpath.txt`. |
 | **Repository Navigation Tools** | ✅ Implemented | `find_files`, `list_directory`, `search_source_code`, `read_source_file` for safe repository exploration across all conditions. |
-| **Benchmark Loader & Repo Manager** | ✅ Implemented | `TaskLoader` (43 tasks) + `RepoManager` with local `workspace/` auto-clone fallback and automated base commit checkout. |
-| **Ground-Truth Diff Parser** | ✅ Implemented | `PatchParser` parsing unified diffs to extract files, classes, methods, and line ranges. |
+| **Benchmark Loader & Repo Manager** | ✅ Implemented | `TaskLoader` (43 tasks) + `RepoManager` with multi-module `target/classes` discovery, local `workspace/` auto-clone fallback, and verified base commit checkout. |
+| **Ground-Truth Diff Parser** | ✅ Implemented | `PatchParser` parsing unified diffs to extract files, classes, methods, and line ranges (categorizing production Java files separately from tests and docs). |
 | **Condition A Agent** | ✅ Implemented | `ConditionAAgent` for source-only baseline evaluation with repository navigation tools. |
-| **Condition B Agent** | ✅ Implemented | `ConditionBAgent` with ahead-of-time (AOT) static fact injection into prompt (decoupled from MCP, zero runtime dependency). |
-| **Condition C Agent** | ✅ Implemented | `ConditionCAgent` autonomous ReAct loop calling live SootUp tools over MCP combined with source tools. |
+| **Condition B Agent** | ✅ Implemented | `ConditionBAgent` with ahead-of-time (AOT) static fact injection (hierarchy, allocations, method IR, global wildcard invocations) decoupled from MCP. |
+| **Condition C Agent** | ✅ Implemented | `ConditionCAgent` autonomous ReAct loop calling live SootUp MCP + source tools with single-file cross-file reflection checks. |
 | **LLM Gateway** | ✅ Implemented | `LLMGateway` supporting Uni Paderborn AI Gateway, OpenAI, Anthropic, or local endpoints with `.env` / `.env.example`. |
 | **Evaluation Suite** | ✅ Implemented | `Evaluator` and `MetricsCalculator` computing RQ1 (Recall, Precision, F1, Fault Window Localized) and RQ2 (Source vs MCP tool calls, latency, tokens). |
 | **Full Trace Logging** | ✅ Implemented | `JsonLogger` saving step-by-step turn trajectories (`*_trace.json`) and verified 40-character commit hashes. |
-| **CLI & Output Filing** | ✅ Implemented | `run`, `benchmark`, `compare`, and `tools` commands with standardized subdirectories in `results/`. |
-| **Batch Concurrency** | ⏳ Planned | Tasks currently execute sequentially in `benchmark` command (`--limit` supported; multi-threading planned). |
+| **CLI, Scripts & Output Filing** | ✅ Implemented | `run`, `benchmark`, `compare`, and `tools` CLI commands plus `scripts/run_all_comparisons.py` and `scripts/generate_combined_report.py`, writing repository-scoped comparison matrices (`google/gson` 9/9 and `apache/druid` 5/5 completed). |
+| **Batch Concurrency** | ⏳ Planned | Tasks currently execute sequentially in `benchmark` and `run_all_comparisons.py` (`--limit` supported; multi-threading planned). |
