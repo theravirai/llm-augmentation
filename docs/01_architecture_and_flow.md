@@ -96,8 +96,8 @@ graph TB
 ### 2.2 Experimental Condition Router
 The CLI routes execution to one of three experimental conditions defined by the thesis research design:
 1. **Condition A (`ConditionAAgent`):** Baseline source-only evaluation equipped with repository inspection tools (`find_files`, `list_directory`, `search_source_code`, `read_source_file`). Evaluates the model's exploratory reasoning when limited strictly to textual source representations without static analysis assistance.
-2. **Condition B (`ConditionBAgent`):** Passive static injection. Injects deterministic Ahead-of-Time (AOT) static analysis facts directly into the initial prompt context from `datasets/precomputed_facts/` (with standalone Java CLI fallback; completely decoupled from MCP). The model uses source navigation tools to verify exact line ranges, testing whether passive static injection suffers from **Confirmation Bias**.
-3. **Condition C (`ConditionCAgent`):** Active on-demand tool calling. Equips the autonomous LLM agent with both source navigation tools and live SootUp static analysis tools via the Model Context Protocol (MCP) in a dynamic ReAct loop.
+2. **Condition B (`ConditionBAgent`):** Passive static injection. Injects deterministic Ahead-of-Time (AOT) static analysis facts directly into the initial prompt context from `datasets/precomputed_facts/` (or extracts them via the standalone Java `SootUpAnalyzer` CLI for class hierarchies, allocations, Jimple method bodies, and global wildcard invocations `*`, completely decoupled from MCP). The model uses source navigation tools to verify exact line ranges, testing whether passive static injection suffers from **Confirmation Bias**.
+3. **Condition C (`ConditionCAgent`):** Active on-demand tool calling. Equips the autonomous LLM agent with both source navigation tools and live SootUp static analysis tools (supporting multi-module comma-separated `target/classes` paths, interface implementer resolution, and wildcard invocation scanning) via the Model Context Protocol (MCP) in a dynamic ReAct loop, reinforced by a single-file cross-file reflection check.
 
 ### 2.3 LLM Gateway & Provider Layer
 - **[`LLMGateway`](../llm_augmentation/agents/llm_gateway.py):** Connects to OpenAI-compatible endpoints, auto-detecting environment credentials for the **University of Paderborn AI Gateway** (`https://ai-gateway.uni-paderborn.de`), OpenAI, Anthropic, or local inference engines (vLLM / Ollama).
@@ -114,9 +114,10 @@ The CLI routes execution to one of three experimental conditions defined by the 
 - **[`McpClient`](../llm_augmentation/mcp/client.py):** Spawns the Java MCP server as a subprocess using cached dependency classpaths (`classpath.txt`), executing the `initialize` handshake and relaying tool calls.
 - **[`SootUpMcpServer`](../sootup_engine/src/main/java/org/sootup/analyzer/SootUpMcpServer.java):** Listens on standard input for JSON-RPC 2.0 messages, routes requests to `SootUpAnalyzer`, caches `JavaView` instances by target directory, and formats responses back to standard output.
 
-### 2.5 SootUp 3.x Static Analysis Engine
+### 2.6 SootUp 3.x Static Analysis Engine
 - **[`SootUpAnalyzer`](../sootup_engine/src/main/java/org/sootup/analyzer/SootUpAnalyzer.java):** Interacts directly with `sootup.core`, `sootup.java.bytecode`, and `sootup.callgraph`.
-- Translates `.class` files into Jimple 3-address statements with source line mapping.
+- Translates `.class` files across one or more compiled modules (`target_classes_arg`) into Jimple 3-address statements with source line mapping.
+- Resolves both class inheritance hierarchies and Java interface hierarchies (`subinterfacesOf`, `implementersOf`), collapses large anonymous inner class clusters, and supports wildcard (`*`) global method invocation scans.
 - Prunes bytecode searches to application classes (`isApplicationClass()`), avoiding whole-JDK traversal and achieving sub-second query latency.
 
 ---

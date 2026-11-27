@@ -130,21 +130,21 @@ Run the complete test suite using `pytest` to verify that repository tools, the 
 pytest
 ```
 
-The test runner will execute all 15 unit tests:
+The test runner will execute all 16 unit tests:
 ```text
 ============================= test session starts ==============================
 rootdir: /Volumes/BrainStorm/Github/Thesis/llm-augmentation
 configfile: pyproject.toml
 testpaths: tests
-collected 15 items
+collected 16 items
 
-tests/test_agents.py ...                                                 [ 20%]
-tests/test_benchmark_and_patch.py ....                                   [ 46%]
-tests/test_evaluation_engine.py .                                        [ 53%]
-tests/test_mcp.py .                                                      [ 60%]
+tests/test_agents.py ...                                                 [ 18%]
+tests/test_benchmark_and_patch.py .....                                  [ 50%]
+tests/test_evaluation_engine.py .                                        [ 56%]
+tests/test_mcp.py .                                                      [ 62%]
 tests/test_source_tools.py ......                                        [100%]
 
-============================= 15 passed in ~14s ==============================
+============================== 16 passed in ~8s ===============================
 ```
 
 ---
@@ -173,12 +173,16 @@ tests/test_source_tools.py ......                                        [100%]
 ### Issue 3: Java Target Project Fails Compilation
 - **Symptom:** `compilation_status: FAILED` in task report.
 - **Academic Specification:** Per thesis proposal defense methodology (Slide 31), if a benchmark project or commit cannot compile with `mvn compile`, the framework leaves it out, logs `is_compilable = False`, and reports it without interrupting batch execution.
-- **Resolution:** If manual compilation is needed:
+- **Resolution:** If manual or selective multi-module compilation is needed (e.g., to compile only relevant modules of a large repository such as `apache/druid` without rebuilding 70+ unrelated modules):
   ```bash
   cd <repo_path>
   git checkout -f <base_commit>
   mvn compile -DskipTests
+  # Or for targeted modules in multi-module repositories (e.g., apache/druid):
+  mvn test-compile -pl processing -DskipTests && mvn install -pl processing -DskipTests
+  mvn install -N -DskipTests && mvn compile -pl server -am -DskipTests
   ```
+  `RepoManager.prepare_repo_for_task` discovers existing `target/classes` directories across modules and skips full Maven rebuilds whenever compiled bytecode already exists.
 
 ### Issue 4: AI Gateway SSL / Authentication Errors
 - **Symptom:** HTTP 401 Unauthorized or HTTP 403 Forbidden when calling LLMs.

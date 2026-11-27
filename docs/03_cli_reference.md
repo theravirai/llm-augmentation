@@ -17,7 +17,7 @@ llm-aug <subcommand> [options]
 | :--- | :--- | :--- | :--- |
 | **`run`** | Executes fault localization on a single benchmark task under a specific condition. | `-c [A\|B\|C]`, `-t <task_id>` | Task Markdown report (`*_report.md`), JSON metrics (`*_eval.json`), and trajectory trace (`*_trace.json`). |
 | **`benchmark`** | Runs unattended batch evaluation across an entire dataset file. | `-d <dataset.json>`, `-c [A\|B\|C]` | Aggregated summary report (`*_summary.md`), batch JSON (`*_summary.json`), and per-task traces. |
-| **`compare`** | Executes Conditions A, B, and C sequentially on the same task. | `-t <task_id>` | Side-by-side comparative table (`*_condition_comparison.md`), individual condition reports, and traces. |
+| **`compare`** | Executes Conditions A, B, and C sequentially on the same task. | `-t <task_id>`, `--target-dir <dir>`, `-r` | Side-by-side comparative table (`results/comparisons/<repo_slug>/<task_id>/*_condition_comparison.md`), individual condition reports, and traces. |
 | **`tools`** | Directly executes SootUp static analysis primitives via MCP for debugging. | `<tool_name>`, `--target-dir <dir>` | Formatted Jimple IR / hierarchy facts printed to stdout. |
 
 ---
@@ -94,6 +94,7 @@ python3 -m llm_augmentation.cli benchmark -d <DATASET_FILE> -c <CONDITION> [opti
 | `--output-dir` | `-o` | Path | `results/benchmarks/<dataset>/cond_<C>` | Directory to store summary tables and task logs. |
 | `--timeout-per-task` | | Integer | `300` | Per-task execution budget in seconds. |
 | `--limit` | | Integer | `None` | Max number of tasks to execute (useful for dry runs). |
+| `--refresh-facts` | `-r` | Flag | `False` | Force re-extraction of precomputed static facts for Condition B (bypasses cache in `datasets/precomputed_facts/`). |
 
 > [!NOTE]
 > Tasks are executed sequentially per dataset run with automated repository checkout and timeout protection.
@@ -139,7 +140,8 @@ python3 -m llm_augmentation.cli compare -t <TASK_ID> [options]
 | :--- | :--- | :--- | :--- | :--- |
 | `--task` | `-t` | String | *Required* | SWE-Bench instance ID to compare. |
 | `--model` | `-m` | String | `gpt-oss-120b` | LLM model identifier. |
-| `--output-dir` | `-o` | Path | `results/comparisons/<task_id>` | Directory where comparison Markdown report, condition reports, and traces are saved. |
+| `--output-dir` | `-o` | Path | `results/comparisons/<repo_slug>/<task_id>` | Directory where comparison Markdown report, condition reports, and traces are saved. |
+| `--target-dir` | | Path | `None` | Optional explicit path to `target/classes` directory or comma-separated directories. Overrides auto-detection. |
 | `--refresh-facts` | `-r` | Flag | `False` | Force re-extraction of precomputed static facts for Condition B (bypasses cache in `datasets/precomputed_facts/`). |
 
 ### Concrete Examples
@@ -156,6 +158,10 @@ python3 -m llm_augmentation.cli compare -t google__gson-1014
 
 # Compare Conditions A, B, and C on Apache Druid #14136
 python3 -m llm_augmentation.cli compare -t apache__druid-14136
+
+# Compare overriding compiled bytecode target directories (comma-separated)
+python3 -m llm_augmentation.cli compare -t apache__druid-14136 \
+  --target-dir workspace/druid/processing/target/classes,workspace/druid/server/target/classes
 ```
 
 ---
@@ -196,12 +202,17 @@ python3 -m llm_augmentation.cli tools find-allocations \
 ```
 
 ### Primitive 4: `find-invocations`
-Scans Jimple bodies for `InvokableStmt` to trace callers:
+Scans Jimple bodies for `InvokableStmt` to trace callers (`--target-class` can be a FQCN, simple name, or omitted/`*` to search across all classes):
 ```bash
 python3 -m llm_augmentation.cli tools find-invocations \
   --target-class org.apache.druid.java.util.common.JodaUtils \
   --target-method condenseIntervals \
   --target-dir /Volumes/BrainStorm/Github/SootUp-Store/thesis-experiments/apache/druid/processing/target/classes
+
+# Wildcard global invocation search across all declaring classes
+python3 -m llm_augmentation.cli tools find-invocations \
+  --target-method overlaps \
+  --target-dir workspace/druid/processing/target/classes
 ```
 
 ### Primitive 5: `callgraph`
@@ -213,6 +224,30 @@ python3 -m llm_augmentation.cli tools callgraph \
   --entry-method getHierarchy \
   --return-type java.lang.String \
   --target-dir sootup_engine/target/classes
+```
+
+---
+
+## 6. Batch Scripts (`scripts/`)
+
+Two helper scripts automate 3-condition comparison sweeps and repository-level matrix aggregation:
+
+### `scripts/run_all_comparisons.py`
+Runs `cli compare` sequentially across every task in a dataset (or repo filter) and automatically regenerates the combined report upon completion:
+```bash
+# Run 3-condition comparison across all Apache Druid tasks
+python3 scripts/run_all_comparisons.py --dataset datasets/druid_tasks.json
+
+# Filter by repo name or cap task count for a quick run
+python3 scripts/run_all_comparisons.py --repo gson --limit 2
+```
+Options: `--dataset` (default `datasets/gson_tasks.json`), `--repo`, `--target-dir`, `--limit`.
+
+### `scripts/generate_combined_report.py`
+Aggregates all completed per-task evaluations under `results/comparisons/<repo_slug>/` into a single combined report `<repo_prefix>_combined_condition_comparison.md`:
+```bash
+python3 scripts/generate_combined_report.py --repo google__gson
+python3 scripts/generate_combined_report.py --repo apache__druid
 ```
 
 ---

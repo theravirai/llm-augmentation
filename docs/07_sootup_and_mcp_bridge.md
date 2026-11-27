@@ -18,9 +18,9 @@ State-of-the-art LLMs process source code as linear token sequences. This approa
 Implemented in [`SootUpAnalyzer.java`](../sootup_engine/src/main/java/org/sootup/analyzer/SootUpAnalyzer.java):
 
 ### Primitive 1: `sootup_hierarchy`
-* **Purpose:** Uncovers the inheritance tree and all registered implementations, including compiler-generated inner classes.
-* **Engine API:** `sootup.core.typehierarchy.ViewTypeHierarchy`
-* **Output:** Transitive superclasses, direct/indirect subclasses, and implemented interfaces.
+* **Purpose:** Uncovers inheritance trees for both classes and Java interfaces, including compiler-generated inner classes and all implementing classes across modules.
+* **Engine API:** `sootup.core.typehierarchy.ViewTypeHierarchy` (`isInterface`, `superClassesOf`, `subclassesOf`, `directlyExtendedInterfacesOf`, `subinterfacesOf`, `implementersOf`).
+* **Output:** For classes: superclasses, grouped subclasses (collapsing container groups with >5 anonymous inner classes and annotating factory allocation methods), and implemented interfaces. For interfaces: extended interfaces, subinterfaces, and grouped implementing classes.
 * **Example Output:**
   ```text
   === CLASS HIERARCHY FACT ===
@@ -29,11 +29,11 @@ Implemented in [`SootUpAnalyzer.java`](../sootup_engine/src/main/java/org/sootup
   Superclasses:
    - java.lang.Object
 
-  Subclasses:
-   - com.google.gson.Gson$1
-   - com.google.gson.Gson$2
-   - com.google.gson.internal.bind.TypeAdapters$1
-   - com.google.gson.internal.bind.TypeAdapters$2
+  Subclasses: (Found 45 subclasses across 12 declaring files/containers):
+
+   [Declared in file/class: com.google.gson.Gson] (2 subclasses):
+     - com.google.gson.Gson$1 (instantiated in method: doubleAdapter)
+     - com.google.gson.Gson$2 (instantiated in method: floatAdapter)
   ```
 
 ### Primitive 2: `sootup_inspect_method`
@@ -74,7 +74,7 @@ Implemented in [`SootUpAnalyzer.java`](../sootup_engine/src/main/java/org/sootup
   ```
 
 ### Primitive 4: `sootup_find_invocations`
-* **Purpose:** Finds all caller sites invoking a target method across modules without requiring whole-program call-graph computation.
+* **Purpose:** Finds all caller sites invoking a target method across modules without requiring whole-program call-graph computation. Supports both targeted class queries and global wildcard (`*` or omitted `target_class`) searches across all application and library calls (output capped at 20 matches for conciseness).
 * **Engine API:** Checks `stmt.isInvokableStmt()` and extracts `AbstractInvokeExpr.getMethodSignature()`.
 * **Example Output:**
   ```text
@@ -124,8 +124,8 @@ sequenceDiagram
     Server-->>Client: {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"=== CLASS HIERARCHY FACT ===\n..."}],"isError":false}}
 ```
 
-### 3.1 JavaView Caching Architecture
-Constructing a `JavaView` involves reading `.class` bytecode and building type hierarchies. To ensure sub-second query latency during multi-turn agent interactions:
+### 3.1 JavaView Caching & Multi-Module Support
+Constructing a `JavaView` involves reading `.class` bytecode and building type hierarchies. Both `SootUpAnalyzer` and `SootUpMcpServer` accept comma-separated `target_dir` paths to load multi-module codebases (such as `processing/target/classes,server/target/classes` in `apache/druid`) into a single unified view. To ensure sub-second query latency during multi-turn agent interactions:
 ```java
 private static final Map<String, SootUpAnalyzer> analyzerCache = new ConcurrentHashMap<>();
 ```
@@ -143,8 +143,8 @@ Registered in [`SOOTUP_TOOLS`](../llm_augmentation/mcp/tool_schemas.py):
 | `sootup_hierarchy` | `target_class` (str), `target_dir` (opt) | `target_class` required |
 | `sootup_inspect_method` | `target_class` (str), `target_method` (str), `target_dir` (opt) | `target_class`, `target_method` required |
 | `sootup_find_allocations`| `target_class` (str), `scope_class` (opt), `target_dir` (opt) | `target_class` required |
-| `sootup_find_invocations`| `target_class` (str), `target_method` (str), `scope_class` (opt) | `target_class`, `target_method` required |
-| `sootup_callgraph` | `algorithm` (cha\|rta\|spark), `entry_class`, `entry_method`, `return_type` | `algorithm`, `entry_class`, `entry_method`, `return_type` required |
+| `sootup_find_invocations`| `target_method` (str), `target_class` (opt, defaults to `"*"`), `scope_class` (opt), `target_dir` (opt) | `target_method` required (`target_class` optional) |
+| `sootup_callgraph` | `algorithm` (cha\|rta\|spark), `entry_class`, `entry_method`, `return_type`, `target_dir` (opt) | `algorithm`, `entry_class`, `entry_method`, `return_type` required |
 
 ---
 
