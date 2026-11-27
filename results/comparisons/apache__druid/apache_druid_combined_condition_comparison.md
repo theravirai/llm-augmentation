@@ -49,14 +49,14 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | Evaluation Dimension / Metric | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
 | :--- | :--- | :--- | :--- |
 | **Mean File Recall** | **66.7%** | **86.7%** | **86.7%** |
-| **Mean File Precision** | **80.0%** | **90.0%** | **80.0%** |
-| **Mean File F1-Score** | **70.0%** | **83.3%** | **81.3%** |
+| **Mean File Precision** | **80.0%** | **80.0%** | **90.0%** |
+| **Mean File F1-Score** | **70.0%** | **81.3%** | **83.3%** |
 | **Exact File Match Rate** | **60.0%** (3/5) | **80.0%** (4/5) | **80.0%** (4/5) |
 | **Method Hit Rate** | **40.0%** (2/5) | **40.0%** (2/5) | **20.0%** (1/5) |
 | **Fault Window Localized Rate (≤25 lines)** | **60.0%** (3/5) | **80.0%** (4/5) | **80.0%** (4/5) |
-| **Average Total Tokens / Task** | 113,381 tokens | 99,483 tokens | 237,794 tokens |
-| **Average Tool Calls / Task** | 10.8 (10.8 Source, 0.0 SootUp) | 9.8 (9.8 Source, 0.0 SootUp) | 18.4 (14.8 Source, 3.6 SootUp) |
-| **Average Execution Latency / Task** | 31.4s | 44.2s | 57.6s |
+| **Average Total Tokens / Task** | 109,598 tokens | 96,262 tokens | 275,929 tokens |
+| **Average Tool Calls / Task** | 10.4 (10.4 Source, 0.0 SootUp) | 9.4 (9.4 Source, 0.0 SootUp) | 19.8 (16.2 Source, 3.6 SootUp) |
+| **Average Execution Latency / Task** | 31.0s | 46.4s | 64.9s |
 
 ---
 
@@ -66,7 +66,7 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`apache__druid-13704`](#apachedruid13704) | `51dfde02` | [`51dfde02` ↗](https://github.com/apache/druid/commit/51dfde02840017092486fb75be2b16566aff6a19) | [#13704 ↗](https://github.com/apache/druid/issues/13704) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0.0 / 0.0 / 0.0 | 3 |
 | [`apache__druid-14092`](#apachedruid14092) | `4fffee17` | [`4fffee17` ↗](https://github.com/apache/druid/commit/4fffee17761286996a8c43154b72db4bcaafb16d) | [#14092 ↗](https://github.com/apache/druid/issues/14092) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0.0 / 0.0 / 17.0 | 4 |
-| [`apache__druid-14136`](#apachedruid14136) | `a7d41621` | [`a7d41621` ↗](https://github.com/apache/druid/commit/a7d4162195a630c380d75516c24229cc23e25271) | [#14136 ↗](https://github.com/apache/druid/issues/14136) | Multi-file (3) | 33% / 33% / 33% | ❌ / ❌ / ❌ | 12.0 / 12.0 / 12.0 | 3 |
+| [`apache__druid-14136`](#apachedruid14136) | `a7d41621` | [`a7d41621` ↗](https://github.com/apache/druid/commit/a7d4162195a630c380d75516c24229cc23e25271) | [#14136 ↗](https://github.com/apache/druid/issues/14136) | Multi-file (3) | 33% / 33% / 33% | ❌ / ❌ / ❌ | 12.0 / 43.0 / 29.0 | 3 |
 | [`apache__druid-15402`](#apachedruid15402) | `1df53d6e` | [`1df53d6e` ↗](https://github.com/apache/druid/commit/1df53d6eb30a019fff69a5ff7533ebbd998a438d) | [#15402 ↗](https://github.com/apache/druid/issues/15402) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0.0 / 0.0 / 0.0 | 5 |
 | [`apache__druid-16875`](#apachedruid16875) | `483a03f2` | [`483a03f2` ↗](https://github.com/apache/druid/commit/483a03f26c7221f10493d86715985a58e61af967) | [#16875 ↗](https://github.com/apache/druid/issues/16875) | Single-file (1) | 0% / 100% / 100% | ❌ / ✅ / ✅ | N/A / 0.0 / 0.0 | 3 |
 
@@ -117,14 +117,14 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | Dimension | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
 | :--- | :--- | :--- | :--- |
 | **File Recall** | 33% | 33% | 33% |
-| **File Precision** | 100% | 100% | 50% |
+| **File Precision** | 100% | 50% | 100% |
 | **Exact Match** | ❌ No | ❌ No | ❌ No |
 | **Method Hit** | ❌ No | ❌ No | ❌ No |
-| **Min Line Distance** | 12.0 lines | 12.0 lines | 12.0 lines |
+| **Min Line Distance** | 12.0 lines | 43.0 lines | 29.0 lines |
 | **Fault Window Localized (≤25 lines)** | ❌ No | ❌ No | ❌ No |
-| **Tool Calls Breakdown** | 8 (8 Source, 0 SootUp MCP) | 8 (8 Source, 0 SootUp MCP) | 12 (9 Source, 3 SootUp MCP) |
-| **Total Tokens** | 59817 | 69291 | 143012 |
-| **Latency** | 27.6s | 32.0s | 35.9s |
+| **Tool Calls Breakdown** | 6 (6 Source, 0 SootUp MCP) | 6 (6 Source, 0 SootUp MCP) | 19 (16 Source, 3 SootUp MCP) |
+| **Total Tokens** | 40901 | 53184 | 333687 |
+| **Latency** | 25.4s | 42.5s | 72.1s |
 
 ---
 

@@ -27,13 +27,13 @@
     "matched_methods": []
   },
   "rq2_cost": {
-    "tool_calls_count": 8,
-    "source_tool_calls": 8,
+    "tool_calls_count": 6,
+    "source_tool_calls": 6,
     "mcp_tool_calls": 0,
-    "prompt_tokens": 57877,
-    "completion_tokens": 1940,
-    "total_tokens": 59817,
-    "latency_seconds": 27.61,
+    "prompt_tokens": 39372,
+    "completion_tokens": 1529,
+    "total_tokens": 40901,
+    "latency_seconds": 25.38,
     "compilation_status": "OK"
   }
 }
