@@ -217,12 +217,12 @@ To localize the defect across the codebase, you MUST follow the Systematic Multi
                                 "role": "user",
                                 "content": (
                                     "CROSS-FILE VERIFICATION STEP: You have currently identified 1 file.\n"
-                                    "In Java repositories, defects frequently span multiple non-local files across inheritance trees, companion classes, factory methods, and interface implementers.\n"
-                                    "CRITICAL CHECK:\n"
-                                    "1. Did you verify whether companion subclasses, implementers, or factory methods in other files (such as companion classes declaring parallel subclasses, helper adapters, or related dispatch methods) also contain the same defect or require corresponding changes?\n"
-                                    "2. In sootup_hierarchy or source code, check ALL declaring files where companion subclasses, implementers, or factory methods are defined. If companion classes define methods with parallel or dependent faulty logic, you MUST include those files in localized_files.\n"
-                                    "3. If other files also contain affected methods or lines, inspect them and include all affected files in localized_files.\n"
-                                    "Please provide your updated diagnosis JSON including all affected files."
+                                    "In real-world Java projects, defects frequently span multiple non-local files across inheritance trees, companion classes, factory methods, or related utility/sanitization pipelines.\n"
+                                    "CRITICAL CHECKS:\n"
+                                    "1. CROSS-CUTTING API AUDIT: If the problem statement or bug mechanism mentions a specific problematic method or API quirk (e.g. methods like 'overlaps', interval calculations, or boundary checks behaving unexpectedly): use sootup_find_invocations (with target_method e.g. 'overlaps') to audit OTHER call sites across the codebase that may share or propagate this defect!\n"
+                                    "2. DATA PIPELINE & UTILITY AUDIT: Did you verify whether helper utility classes (e.g. in util packages like JodaUtils) or query specification classes (e.g. segment specs like MultipleIntervalSegmentSpec) that construct, sanitize, or condense intervals/inputs also need updates?\n"
+                                    "3. COMPANION SUBCLASSES & FACTORIES: Check whether companion subclasses, implementers, or factory methods in other files also define parallel faulty logic.\n"
+                                    "Please use the tools if needed to verify other files, then provide your updated diagnosis JSON including all affected files."
                                 )
                             })
                             continue
