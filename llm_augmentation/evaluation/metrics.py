@@ -38,6 +38,23 @@ class EvaluationReport:
     # Fault Window Localized (within 25 lines of true defect; replaces misleading 'patch_resolved')
     fault_window_localized: bool = False
 
+    # RQ1b: Downstream Patch Synthesis & SWE-bench Execution Verification (Optional)
+    repair_executed: bool = False
+    patch_generated: bool = False
+    patch_applied: bool = False
+    compile_checked: bool = False
+    compile_passed: bool = False
+    repair_attempts: int = 0
+    repair_tokens: int = 0
+    repair_latency_seconds: float = 0.0
+    swebench_evaluated: bool = False
+    f2p_passed: int = 0
+    f2p_total: int = 0
+    p2p_passed: int = 0
+    p2p_total: int = 0
+    swebench_resolved: bool = False
+    swebench_failure_reason: str = ""
+
     # RQ2: Efficiency & Cost Metrics
     tool_calls_count: int = 0
     source_tool_calls: int = 0
@@ -62,7 +79,7 @@ class EvaluationReport:
         return self.fault_window_localized
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        payload: Dict[str, Any] = {
             "task_id": self.task_id,
             "condition": self.condition,
             "model": self.model,
@@ -96,6 +113,25 @@ class EvaluationReport:
                 "compilation_status": self.compilation_status,
             }
         }
+        if self.repair_executed or self.swebench_evaluated:
+            payload["rq1b_repair"] = {
+                "repair_executed": self.repair_executed,
+                "patch_generated": self.patch_generated,
+                "patch_applied": self.patch_applied,
+                "compile_checked": self.compile_checked,
+                "compile_passed": self.compile_passed,
+                "repair_attempts": self.repair_attempts,
+                "repair_tokens": self.repair_tokens,
+                "repair_latency_seconds": round(self.repair_latency_seconds, 2),
+                "swebench_evaluated": self.swebench_evaluated,
+                "f2p_passed": self.f2p_passed,
+                "f2p_total": self.f2p_total,
+                "p2p_passed": self.p2p_passed,
+                "p2p_total": self.p2p_total,
+                "swebench_resolved": self.swebench_resolved,
+                "swebench_failure_reason": self.swebench_failure_reason,
+            }
+        return payload
 
 class MetricsCalculator:
     """
