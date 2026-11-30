@@ -77,6 +77,10 @@ class PatchParser:
     DIFF_FILE_RE = re.compile(r"^diff --git a/(.*?) b/(.*?)$")
     HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:\s*(.*))?$")
     METHOD_EXTRACT_RE = re.compile(r"(?:public|protected|private|static|\s)*[\w<>\[\],\s]+\s+(\w+)\s*\(")
+    JAVA_DECL_RE = re.compile(
+        r"^\s*(?:(?:public|protected|private|static|final|synchronized|abstract|default)\s+)+"
+        r"(?:[\w<>\[\],.?]+\s+)*(\w+)\s*\("
+    )
 
     @staticmethod
     def classify_file(path_str: str) -> str:
@@ -192,6 +196,35 @@ class PatchParser:
                 for l_num in touched_lines:
                     current_file.modified_lines.add(l_num)
 
+                # Inspect hunk body up to the first changed line for an enclosing method signature
+                # (handles cases where git @@ header points to the preceding method above an opening brace)
+                context_method: Optional[str] = None
+                if current_category == "production_java":
+                    j = i + 1
+                    while j < len(lines):
+                        hline = lines[j]
+                        if hline.startswith("diff --git ") or hline.startswith("@@ "):
+                            break
+                        if hline.startswith("+") or hline.startswith("-"):
+                            # Also check removed signature lines if header is replaced, then stop scanning context
+                            if hline.startswith("-"):
+                                candidate = cls._extract_declared_method(hline[1:])
+                                if candidate:
+                                    context_method = candidate
+                            break
+                        if hline.startswith(" "):
+                            candidate = cls._extract_declared_method(hline[1:])
+                            if candidate:
+                                context_method = candidate
+                        j += 1
+
+                    resolved_hint = context_method or method_hint
+                    if context_method and method_hint and context_method != method_hint:
+                        parsed.method_names.discard(method_hint)
+                    if resolved_hint:
+                        parsed.method_names.add(resolved_hint)
+                    method_hint = resolved_hint
+
                 hunk = DiffHunk(
                     old_start=old_start,
                     old_length=old_length,
@@ -239,5 +272,18 @@ class PatchParser:
             name = match.group(1)
             # Filter out non-methods like 'class', 'if', 'while'
             if name not in {"class", "interface", "enum", "if", "for", "while", "switch"}:
+                return name
+        return None
+
+    @classmethod
+    def _extract_declared_method(cls, source_line: str) -> Optional[str]:
+        """Extracts a Java method name from a declaration line inside diff hunk context."""
+        stripped = source_line.strip()
+        if not stripped or stripped.startswith("//") or stripped.startswith("*") or stripped.endswith(";"):
+            return None
+        match = cls.JAVA_DECL_RE.match(stripped)
+        if match:
+            name = match.group(1)
+            if name not in {"class", "interface", "enum", "if", "for", "while", "switch", "catch", "return", "new"}:
                 return name
         return None
