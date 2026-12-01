@@ -40,6 +40,7 @@ def generate_report(repo_slug: str = "google__gson"):
         for cond, ev in [("A", ev_A), ("B", ev_B), ("C", ev_C)]:
             rq1 = ev["rq1_accuracy"]
             rq2 = ev["rq2_cost"]
+            rq1b = ev.get("rq1b_repair", {})
             data[cond].append({
                 "recall": rq1["file_recall"],
                 "precision": rq1["file_precision"],
@@ -52,7 +53,9 @@ def generate_report(repo_slug: str = "google__gson"):
                 "total_calls": rq2["tool_calls_count"],
                 "src_calls": rq2["source_tool_calls"],
                 "soot_calls": rq2["mcp_tool_calls"],
-                "latency": rq2["latency_seconds"]
+                "latency": rq2["latency_seconds"],
+                "swebench_evaluated": rq1b.get("swebench_evaluated", False),
+                "swebench_resolved": rq1b.get("swebench_resolved", False),
             })
         
         commit_hash = ev_A["target_commit"]
@@ -158,6 +161,11 @@ def generate_report(repo_slug: str = "google__gson"):
     out.append(f"| **Fault Window Localized Rate (≤25 lines)** | **{sA['window_count']/N*100:.1f}%** ({sA['window_count']}/{N}) | **{sB['window_count']/N*100:.1f}%** ({sB['window_count']}/{N}) | **{sC['window_count']/N*100:.1f}%** ({sC['window_count']}/{N}) |")
     out.append(f"| **Average Total Tokens / Task** | {sA['avg_tokens']:,.0f} tokens | {sB['avg_tokens']:,.0f} tokens | {sC['avg_tokens']:,.0f} tokens |")
     out.append(f"| **Average Tool Calls / Task** | {sA['avg_calls']:.1f} ({sA['avg_src']:.1f} Source, {sA['avg_soot']:.1f} SootUp) | {sB['avg_calls']:.1f} ({sB['avg_src']:.1f} Source, {sB['avg_soot']:.1f} SootUp) | {sC['avg_calls']:.1f} ({sC['avg_src']:.1f} Source, {sC['avg_soot']:.1f} SootUp) |")
+    if any_rq1b := any(d.get("swebench_evaluated") for cond in ("A", "B", "C") for d in data[cond]):
+        resA = sum(1 for d in data["A"] if d.get("swebench_resolved"))
+        resB = sum(1 for d in data["B"] if d.get("swebench_resolved"))
+        resC = sum(1 for d in data["C"] if d.get("swebench_resolved"))
+        out.append(f"| **SWE-bench Resolved Rate (F2P + P2P)** | **{resA/N*100:.1f}%** ({resA}/{N}) | **{resB/N*100:.1f}%** ({resB}/{N}) | **{resC/N*100:.1f}%** ({resC}/{N}) |")
     out.append(f"| **Average Execution Latency / Task** | {sA['avg_latency']:.1f}s | {sB['avg_latency']:.1f}s | {sC['avg_latency']:.1f}s |\n")
     out.append("---\n")
 

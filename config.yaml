@@ -26,3 +26,11 @@ sootup:
   java_home: null  # Auto-detected if null
   jvm_memory: "-Xmx4g"
   default_callgraph_algorithm: "cha"  # cha, rta, or spark
+
+swebench:
+  python_bin: null  # Auto-detected or override via SWEBENCH_PYTHON env / --swebench-python
+  dataset_name: "SWE-bench/SWE-bench_Multilingual"
+  docker_platform: "linux/amd64"
+  max_workers: 1
+  timeout: 900
+  max_compile_retries: 2

@@ -61,6 +61,24 @@ class MarkdownReporter:
         md.append(f"| Execution Latency | {report.latency_seconds:.2f}s |")
         md.append("")
 
+        if report.repair_executed or report.swebench_evaluated:
+            md.append("## RQ1b: Downstream Patch Synthesis & SWE-bench Verification")
+            md.append("| Metric | Value |")
+            md.append("| :--- | :--- |")
+            md.append(f"| Patch Generated | {'✅ Yes' if report.patch_generated else '❌ No'} ({report.repair_attempts} attempt(s)) |")
+            if report.compile_checked:
+                md.append(f"| Container Compile / Style Check | {'✅ Passed' if report.compile_passed else '❌ Failed'} |")
+            if report.swebench_evaluated:
+                md.append(f"| Patch Applied cleanly | {'✅ Yes' if report.patch_applied else '❌ No'} |")
+                md.append(f"| FAIL_TO_PASS | {report.f2p_passed}/{report.f2p_total} |")
+                md.append(f"| PASS_TO_PASS | {report.p2p_passed}/{report.p2p_total} |")
+                md.append(f"| SWE-bench Resolved | {'✅ Yes' if report.swebench_resolved else '❌ No'} |")
+                if report.swebench_failure_reason:
+                    md.append(f"| Resolution Notes | {report.swebench_failure_reason} |")
+            md.append(f"| Repair Tokens | {report.repair_tokens} |")
+            md.append(f"| Repair Latency | {report.repair_latency_seconds:.2f}s |")
+            md.append("")
+
         if traces:
             md.append("## Step-by-Step Tool Execution Trace")
             md.append("| Step | Tool Type | Tool Name | Arguments | Output Preview |")
@@ -185,5 +203,23 @@ class MarkdownReporter:
         md.append(f"| **Tool Calls Breakdown** | {tool_calls_fmt(rA)} | {tool_calls_fmt(rB)} | {tool_calls_fmt(rC)} |")
         md.append(f"| **Total Tokens** | {val(rA, 'total_tokens')} | {val(rB, 'total_tokens')} | {val(rC, 'total_tokens')} |")
         md.append(f"| **Latency** | {val(rA, 'latency_seconds', lambda x: f'{x:.1f}s')} | {val(rB, 'latency_seconds', lambda x: f'{x:.1f}s')} | {val(rC, 'latency_seconds', lambda x: f'{x:.1f}s')} |")
+
+        any_repair = any(r and (r.repair_executed or r.swebench_evaluated) for r in (rA, rB, rC))
+        if any_repair:
+            def f2p_fmt(r):
+                if not r or not r.swebench_evaluated:
+                    return "N/A"
+                return f"{r.f2p_passed}/{r.f2p_total}"
+
+            def p2p_fmt(r):
+                if not r or not r.swebench_evaluated:
+                    return "N/A"
+                return f"{r.p2p_passed}/{r.p2p_total}"
+
+            md.append(f"| **Patch Generated** | {val(rA, 'patch_generated', lambda x: '✅ Yes' if x else '❌ No')} | {val(rB, 'patch_generated', lambda x: '✅ Yes' if x else '❌ No')} | {val(rC, 'patch_generated', lambda x: '✅ Yes' if x else '❌ No')} |")
+            md.append(f"| **Container Compile Pass** | {val(rA, 'compile_passed', lambda x: '✅ Yes' if x else '❌ No')} | {val(rB, 'compile_passed', lambda x: '✅ Yes' if x else '❌ No')} | {val(rC, 'compile_passed', lambda x: '✅ Yes' if x else '❌ No')} |")
+            md.append(f"| **FAIL_TO_PASS** | {f2p_fmt(rA)} | {f2p_fmt(rB)} | {f2p_fmt(rC)} |")
+            md.append(f"| **PASS_TO_PASS** | {p2p_fmt(rA)} | {p2p_fmt(rB)} | {p2p_fmt(rC)} |")
+            md.append(f"| **SWE-bench Resolved** | {val(rA, 'swebench_resolved', lambda x: '✅ Yes' if x else '❌ No')} | {val(rB, 'swebench_resolved', lambda x: '✅ Yes' if x else '❌ No')} | {val(rC, 'swebench_resolved', lambda x: '✅ Yes' if x else '❌ No')} |")
 
         return "\n".join(md)

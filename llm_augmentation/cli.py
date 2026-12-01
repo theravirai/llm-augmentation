@@ -17,7 +17,32 @@ from llm_augmentation.agents import (
 )
 from llm_augmentation.evaluation.evaluator import Evaluator
 from llm_augmentation.evaluation.metrics import EvaluationReport
+from llm_augmentation.evaluation.swebench_runner import SweBenchRunner
+from llm_augmentation.repair import PatchSynthesizer
 from llm_augmentation.reporting import JsonLogger, MarkdownReporter
+
+def _add_repair_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--with-repair",
+        action="store_true",
+        help="Synthesize candidate bug-fix patches strictly scoped to Stage-1 localized files and export SWE-bench .jsonl"
+    )
+    parser.add_argument(
+        "--compile-retries",
+        type=int,
+        default=None,
+        help="Max container compile/checkstyle retries during Stage-2 patch synthesis (defaults to config swebench.max_compile_retries)"
+    )
+    parser.add_argument(
+        "--swebench-eval",
+        action="store_true",
+        help="Run official SWE-bench Docker F2P/P2P harness evaluation on synthesized patches (implies --with-repair)"
+    )
+    parser.add_argument(
+        "--swebench-python",
+        default=None,
+        help="Optional path to Python interpreter with swebench installed"
+    )
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -64,6 +89,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Force re-extraction of precomputed static facts for Condition B (bypasses cache in datasets/precomputed_facts/)"
     )
+    _add_repair_args(run_parser)
 
     # Subcommand: benchmark
     bench_parser = subparsers.add_parser("benchmark", help="Run automated benchmark batch without human intervention")
@@ -133,6 +159,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Force re-extraction of precomputed static facts for Condition B (bypasses cache in datasets/precomputed_facts/)"
     )
+    _add_repair_args(comp_parser)
 
     # Subcommand: tools (Direct MCP tool execution utility)
     tool_parser = subparsers.add_parser("tools", help="Directly query SootUp MCP static analysis tools")
@@ -173,6 +200,104 @@ def get_agent(condition: str, model: str, config: Dict, refresh_facts: bool = Fa
     else:
         raise ValueError(f"Unknown condition: {condition}")
 
+def _attach_repair_and_swebench(
+    report: EvaluationReport,
+    res,
+    task,
+    repo_context: RepoContext,
+    args,
+    config: Dict,
+    model: str,
+    output_dir: Path,
+) -> Optional[Dict]:
+    """
+    Executes optional Stage-2 patch synthesis and Stage-3 SWE-bench Docker F2P/P2P verification.
+    Mutates `report` with RQ1b metrics and returns optional trace payload dictionary.
+    """
+    do_swebench = getattr(args, "swebench_eval", False)
+    do_repair = getattr(args, "with_repair", False) or do_swebench
+    if not do_repair:
+        return None
+
+    sb_cfg = config.get("swebench", {})
+    sb_python = getattr(args, "swebench_python", None) or sb_cfg.get("python_bin")
+    dataset_name = sb_cfg.get("dataset_name", "SWE-bench/SWE-bench_Multilingual")
+    docker_platform = sb_cfg.get("docker_platform", "linux/amd64")
+    compile_retries = (
+        args.compile_retries
+        if getattr(args, "compile_retries", None) is not None
+        else sb_cfg.get("max_compile_retries", 2)
+    )
+
+    print(f"  -> [Stage 2] Synthesizing scoped patch for {task.instance_id} Condition {report.condition} (compile_retries={compile_retries})...", flush=True)
+    synthesizer = PatchSynthesizer(
+        model=model,
+        gateway=LLMGateway(default_model=model),
+        max_compile_retries=compile_retries,
+        swebench_python=sb_python,
+        dataset_name=dataset_name,
+        docker_platform=docker_platform,
+    )
+    synth_res = synthesizer.synthesize(task, repo_context, res)
+
+    report.repair_executed = True
+    report.patch_generated = bool(synth_res.model_patch.strip())
+    report.compile_checked = synth_res.compile_checked
+    report.compile_passed = synth_res.compile_passed
+    report.repair_attempts = synth_res.repair_attempts
+    report.repair_tokens = synth_res.token_usage.get("total_tokens", 0)
+    report.repair_latency_seconds = synth_res.latency_seconds
+
+    patch_file = output_dir / f"{task.instance_id}_cond_{report.condition}_patch.diff"
+    patch_file.write_text(synth_res.model_patch, encoding="utf-8")
+
+    model_label = f"{model}-cond-{report.condition}"
+    pred_file = output_dir / f"{task.instance_id}_cond_{report.condition}_pred.jsonl"
+    SweBenchRunner.export_predictions(
+        [{
+            "instance_id": task.instance_id,
+            "model_name_or_path": model_label,
+            "model_patch": synth_res.model_patch,
+        }],
+        pred_file,
+    )
+
+    payload: Dict = {"patch_synthesis": synth_res.to_dict()}
+
+    if do_swebench:
+        print(f"  -> [Stage 3] Running SWE-bench Docker evaluation for Condition {report.condition}...", flush=True)
+        sb_work_dir = Path("scratch/swebench_runs")
+        run_id = f"{task.instance_id}_cond_{report.condition}_{int(time.time())}"
+        sb_res = SweBenchRunner.run_evaluation(
+            instance_id=task.instance_id,
+            model_patch=synth_res.model_patch,
+            model_name_or_path=model_label,
+            work_dir=sb_work_dir,
+            run_id=run_id,
+            dataset_name=dataset_name,
+            swebench_python=sb_python,
+            docker_platform=docker_platform,
+            timeout=sb_cfg.get("timeout", 900),
+            max_workers=sb_cfg.get("max_workers", 1),
+        )
+        report.swebench_evaluated = True
+        report.patch_applied = sb_res.patch_applied
+        report.f2p_passed = sb_res.f2p_passed
+        report.f2p_total = sb_res.f2p_total
+        report.p2p_passed = sb_res.p2p_passed
+        report.p2p_total = sb_res.p2p_total
+        report.swebench_resolved = sb_res.resolved
+        report.swebench_failure_reason = sb_res.failure_reason
+        payload["swebench_evaluation"] = sb_res.to_dict()
+        print(
+            f"     -> Resolved: {'YES' if sb_res.resolved else 'NO'} "
+            f"(F2P {sb_res.f2p_passed}/{sb_res.f2p_total}, P2P {sb_res.p2p_passed}/{sb_res.p2p_total})",
+            flush=True,
+        )
+
+    return payload
+
+
 def handle_run(args, config):
     condition = args.condition.upper()
     model = args.model or config["defaults"]["model"]
@@ -200,6 +325,7 @@ def handle_run(args, config):
 
     # Evaluate against developer Gold Patch
     report = Evaluator.evaluate_task(res, task, repo_context)
+    repair_payload = _attach_repair_and_swebench(report, res, task, repo_context, args, config, model, output_dir)
 
     # Save reports and full step-by-step trace
     md_report = MarkdownReporter.generate_task_report(report, traces=res.tool_calls_trace, raw_output=res.raw_output)
@@ -210,7 +336,7 @@ def handle_run(args, config):
     with open(md_file, "w", encoding="utf-8") as f:
         f.write(md_report)
     JsonLogger.save_task_report(report, json_file)
-    JsonLogger.save_task_trace({
+    trace_dict = {
         "task_id": task.instance_id,
         "condition": condition,
         "model": model,
@@ -221,7 +347,10 @@ def handle_run(args, config):
         "tool_calls_trace": res.tool_calls_trace,
         "raw_output": res.raw_output,
         "evaluation": report.to_dict()
-    }, trace_file)
+    }
+    if repair_payload:
+        trace_dict.update(repair_payload)
+    JsonLogger.save_task_trace(trace_dict, trace_file)
 
     if res.raw_output:
         print(f"\n--- [Model Diagnosis Output] ---\n{res.raw_output.strip()}\n--------------------------------\n")
@@ -310,11 +439,12 @@ def handle_compare(args, config):
         agent = get_agent(cond, model, config, refresh_facts=refresh)
         res = agent.run(task, repo_context)
         rep = Evaluator.evaluate_task(res, task, repo_context)
+        repair_payload = _attach_repair_and_swebench(rep, res, task, repo_context, args, config, model, output_dir)
         reports[cond] = rep
 
         # Save eval metrics, detailed trajectory trace, and markdown report
         JsonLogger.save_task_report(rep, output_dir / f"{task.instance_id}_cond_{cond}_eval.json")
-        JsonLogger.save_task_trace({
+        trace_dict = {
             "task_id": task.instance_id,
             "condition": cond,
             "model": model,
@@ -325,7 +455,10 @@ def handle_compare(args, config):
             "tool_calls_trace": res.tool_calls_trace,
             "raw_output": res.raw_output,
             "evaluation": rep.to_dict()
-        }, output_dir / f"{task.instance_id}_cond_{cond}_trace.json")
+        }
+        if repair_payload:
+            trace_dict.update(repair_payload)
+        JsonLogger.save_task_trace(trace_dict, output_dir / f"{task.instance_id}_cond_{cond}_trace.json")
 
         md_task_rep = MarkdownReporter.generate_task_report(rep, traces=res.tool_calls_trace, raw_output=res.raw_output)
         with open(output_dir / f"{task.instance_id}_cond_{cond}_report.md", "w", encoding="utf-8") as f:

@@ -31,6 +31,21 @@ def main():
         default=None,
         help="Optional limit on number of tasks to evaluate"
     )
+    parser.add_argument(
+        "--with-repair",
+        action="store_true",
+        help="Forward --with-repair to cli compare"
+    )
+    parser.add_argument(
+        "--swebench-eval",
+        action="store_true",
+        help="Forward --swebench-eval to cli compare"
+    )
+    parser.add_argument(
+        "--swebench-python",
+        default=None,
+        help="Optional path to Python interpreter with swebench installed"
+    )
     args = parser.parse_args()
 
     loader = TaskLoader()
@@ -66,6 +81,12 @@ def main():
         cmd = [sys.executable, "-m", "llm_augmentation.cli", "compare", "-t", task.instance_id]
         if args.target_dir:
             cmd.extend(["--target-dir", args.target_dir])
+        if args.with_repair:
+            cmd.append("--with-repair")
+        if args.swebench_eval:
+            cmd.append("--swebench-eval")
+        if args.swebench_python:
+            cmd.extend(["--swebench-python", args.swebench_python])
 
         res = subprocess.run(cmd)
         if res.returncode != 0:
