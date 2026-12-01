@@ -1,0 +1,484 @@
+import json
+import re
+import subprocess
+import tempfile
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from llm_augmentation.agents.base_agent import LocalizationResult
+from llm_augmentation.agents.llm_gateway import LLMGateway
+from llm_augmentation.benchmark.repo_manager import RepoContext
+from llm_augmentation.benchmark.task import Task
+from llm_augmentation.evaluation.swebench_runner import SweBenchRunner
+
+
+@dataclass
+class PatchSynthesisResult:
+    """Outcome of Stage-2 scoped patch generation and optional container compile verification."""
+
+    task_id: str
+    condition: str
+    model: str
+    model_patch: str = ""
+    edited_files: List[str] = field(default_factory=list)
+    compile_checked: bool = False
+    compile_passed: bool = False
+    repair_attempts: int = 1
+    token_usage: Dict[str, int] = field(default_factory=lambda: {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+    })
+    latency_seconds: float = 0.0
+    warnings: List[str] = field(default_factory=list)
+    compile_error: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "task_id": self.task_id,
+            "condition": self.condition,
+            "model": self.model,
+            "patch_size_bytes": len(self.model_patch),
+            "edited_files": self.edited_files,
+            "compile_checked": self.compile_checked,
+            "compile_passed": self.compile_passed,
+            "repair_attempts": self.repair_attempts,
+            "token_usage": self.token_usage,
+            "latency_seconds": round(self.latency_seconds, 2),
+            "warnings": self.warnings,
+            "compile_error": self.compile_error,
+        }
+
+
+class PatchSynthesizer:
+    """
+    Stage-2 patch generator strictly scoped to the files localized by a condition in Stage 1.
+    Supports optional bounded container compile/checkstyle verification without accessing test_patch.
+    """
+
+    SYSTEM_PROMPT = (
+        "You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.\n"
+        "You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.\n"
+        "Use exact APIs, types, imports, and code style/formatting conventions already used in the repository.\n"
+        "In each `search` field, copy existing lines VERBATIM with exact whitespace and indentation "
+        "(do NOT include `// --- Lines ... ---` headers).\n"
+        "Return STRICT JSON in this exact format:\n"
+        "```json\n"
+        "{\n"
+        "  \"edits\": [\n"
+        "    {\n"
+        "      \"file\": \"exact/relative/path.java\",\n"
+        "      \"search\": \"exact verbatim existing code snippet from the file\",\n"
+        "      \"replace\": \"exact replacement code snippet\"\n"
+        "    }\n"
+        "  ]\n"
+        "}\n"
+        "```"
+    )
+
+    def __init__(
+        self,
+        model: str = "gpt-oss-120b",
+        gateway: Optional[LLMGateway] = None,
+        max_compile_retries: int = 0,
+        swebench_python: Optional[str] = None,
+        dataset_name: str = "SWE-bench/SWE-bench_Multilingual",
+        docker_platform: str = "linux/amd64",
+    ):
+        self.model = model
+        self.gateway = gateway or LLMGateway(default_model=model)
+        self.max_compile_retries = max(0, max_compile_retries)
+        self.swebench_python = swebench_python
+        self.dataset_name = dataset_name
+        self.docker_platform = docker_platform
+
+    def synthesize(
+        self,
+        task: Task,
+        repo_context: RepoContext,
+        loc_result: LocalizationResult,
+    ) -> PatchSynthesisResult:
+        """
+        Generates a unified git diff strictly scoped to `loc_result.predicted_files`.
+        Optionally verifies compilation/checkstyle inside the task's SWE-bench Docker container.
+        """
+        t0 = time.time()
+        total_tokens = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+        warnings: List[str] = []
+
+        orig_contents = self._load_localized_sources(
+            repo_context.repo_path, task.base_commit, loc_result.predicted_files
+        )
+        if not orig_contents:
+            return PatchSynthesisResult(
+                task_id=task.instance_id,
+                condition=loc_result.condition,
+                model=self.model,
+                latency_seconds=time.time() - t0,
+                warnings=["No readable localized_files resolved from base_commit"],
+            )
+
+        code_sections = []
+        for rel, content in orig_contents.items():
+            focus = self._lookup_focus_lines(loc_result.predicted_lines, rel)
+            snippet = self._read_raw_window(content, focus, pad=110)
+            code_sections.append(f"### File: `{rel}` (localized lines: {focus or 'full top window'})\n```java\n{snippet}\n```")
+
+        user_prompt = (
+            f"### Target Repository: {task.repo}\n"
+            f"### Issue Description:\n{task.problem_statement}\n\n"
+            f"### Stage-1 Fault Localization (Condition {loc_result.condition}):\n"
+            f"- Localized files: {list(orig_contents.keys())}\n"
+            f"- Localized methods: {loc_result.predicted_methods}\n"
+            f"- Diagnosis summary: {loc_result.root_cause_explanation}\n\n"
+            f"### Source Code (strictly scoped to localized files):\n"
+            + "\n\n".join(code_sections)
+            + "\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug."
+        )
+
+        messages: List[Dict[str, str]] = [
+            {"role": "system", "content": self.SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt},
+        ]
+
+        container_name: Optional[str] = None
+        compile_checked = False
+        compile_passed = False
+        last_compile_err = ""
+        current_patch = ""
+        edited_paths: List[str] = []
+        attempts = 0
+
+        try:
+            max_attempts = 1 + self.max_compile_retries
+            for attempt in range(1, max_attempts + 1):
+                attempts = attempt
+                resp = self.gateway.chat_completion(messages=messages, model=self.model)
+                for k, v in resp.usage.items():
+                    total_tokens[k] = total_tokens.get(k, 0) + v
+
+                assistant_text = resp.content or ""
+                messages.append({"role": "assistant", "content": assistant_text})
+
+                try:
+                    edits = self.extract_edits_json(assistant_text)
+                except Exception as e:
+                    err_msg = f"Invalid JSON edits response: {e}"
+                    warnings.append(err_msg)
+                    if attempt < max_attempts:
+                        messages.append({
+                            "role": "user",
+                            "content": f"{err_msg}. Return ONLY valid JSON with an `edits` list.",
+                        })
+                        continue
+                    break
+
+                edited_map, edit_warnings = self.apply_search_replace_edits(orig_contents, edits)
+                warnings.extend(edit_warnings)
+
+                if not edited_map:
+                    if attempt < max_attempts:
+                        messages.append({
+                            "role": "user",
+                            "content": (
+                                "None of your `search` blocks matched verbatim. "
+                                "Copy `search` lines verbatim from the provided source blocks and return updated JSON."
+                            ),
+                        })
+                        continue
+                    break
+
+                current_patch = self.build_git_diff(repo_context.repo_path, task.base_commit, edited_map)
+                edited_paths = sorted(edited_map.keys())
+
+                # No container check requested
+                if self.max_compile_retries <= 0:
+                    break
+
+                # Lazy start container only when compile verification is enabled
+                if container_name is None:
+                    py_bin = SweBenchRunner.resolve_swebench_python(self.swebench_python)
+                    if not py_bin:
+                        warnings.append("Skipping container compile check: swebench Python environment not found")
+                        break
+                    image_name = SweBenchRunner.resolve_docker_image_name(task.instance_id, self.dataset_name, py_bin)
+                    ok_img, msg_img = SweBenchRunner.ensure_docker_image(image_name, self.docker_platform)
+                    if not ok_img:
+                        warnings.append(f"Skipping container compile check: {msg_img}")
+                        break
+                    container_name = self._start_compile_container(
+                        image_name, task.instance_id, loc_result.condition
+                    )
+                    if not container_name:
+                        warnings.append("Failed to start compile verification container")
+                        break
+
+                compile_checked = True
+                ok_build, build_err = self._run_container_compile_check(
+                    container_name, task.base_commit, current_patch, edited_paths
+                )
+                if ok_build:
+                    compile_passed = True
+                    last_compile_err = ""
+                    break
+
+                last_compile_err = build_err
+                if attempt < max_attempts:
+                    messages.append({
+                        "role": "user",
+                        "content": (
+                            "Your patch failed repository compilation / Checkstyle verification inside the target build environment.\n"
+                            "Build error output:\n```text\n"
+                            f"{build_err}\n"
+                            "```\n"
+                            "Fix all compiler, API, and Checkstyle issues while editing ONLY the localized files, "
+                            "and return a complete updated JSON `edits` list against the original unpatched file contents."
+                        ),
+                    })
+        finally:
+            if container_name:
+                subprocess.run(["docker", "rm", "-f", container_name], capture_output=True)
+
+        return PatchSynthesisResult(
+            task_id=task.instance_id,
+            condition=loc_result.condition,
+            model=self.model,
+            model_patch=current_patch,
+            edited_files=edited_paths,
+            compile_checked=compile_checked,
+            compile_passed=compile_passed,
+            repair_attempts=attempts,
+            token_usage=total_tokens,
+            latency_seconds=time.time() - t0,
+            warnings=warnings,
+            compile_error=last_compile_err,
+        )
+
+    @staticmethod
+    def _load_localized_sources(repo_path: Path, base_commit: str, predicted_files: List[str]) -> Dict[str, str]:
+        sources: Dict[str, str] = {}
+        seen = set()
+        for raw_rel in predicted_files:
+            rel = raw_rel.strip().lstrip("./")
+            if not rel or rel in seen:
+                continue
+            seen.add(rel)
+            try:
+                content = subprocess.check_output(
+                    ["git", "show", f"{base_commit}:{rel}"],
+                    cwd=repo_path,
+                    text=True,
+                    stderr=subprocess.DEVNULL,
+                )
+                sources[rel] = content
+            except Exception:
+                # Try resolving by basename if LLM omitted module prefix
+                matches = list(repo_path.glob(f"**/{Path(rel).name}"))
+                if len(matches) == 1:
+                    rel_resolved = str(matches[0].relative_to(repo_path))
+                    try:
+                        content = subprocess.check_output(
+                            ["git", "show", f"{base_commit}:{rel_resolved}"],
+                            cwd=repo_path,
+                            text=True,
+                            stderr=subprocess.DEVNULL,
+                        )
+                        sources[rel_resolved] = content
+                    except Exception:
+                        pass
+        return sources
+
+    @staticmethod
+    def _lookup_focus_lines(predicted_lines: Dict[str, List[int]], rel_path: str) -> List[int]:
+        if rel_path in predicted_lines:
+            return predicted_lines[rel_path]
+        base = Path(rel_path).name
+        for k, v in predicted_lines.items():
+            if Path(k).name == base:
+                return v
+        return []
+
+    @staticmethod
+    def _read_raw_window(content: str, focus_lines: List[int], pad: int = 110) -> str:
+        lines = content.splitlines()
+        if not focus_lines:
+            end = min(len(lines), 450)
+            return f"// --- Lines 1-{end} ---\n" + "\n".join(lines[:end])
+
+        intervals = [(1, min(len(lines), 45))]
+        for ln in sorted(set(focus_lines)):
+            intervals.append((max(1, ln - pad), min(len(lines), ln + pad)))
+        intervals.sort()
+        merged: List[Tuple[int, int]] = []
+        for s, e in intervals:
+            if merged and s <= merged[-1][1] + 10:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], e))
+            else:
+                merged.append((s, e))
+        return "\n\n".join(
+            f"// --- Lines {s}-{e} ---\n" + "\n".join(lines[s - 1 : e])
+            for s, e in merged
+        )
+
+    @staticmethod
+    def extract_edits_json(text: str) -> List[Dict[str, str]]:
+        blocks = re.findall(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.DOTALL)
+        candidates = list(reversed(blocks)) if blocks else [text[text.find("{") : text.rfind("}") + 1]]
+        for cand in candidates:
+            for attempt in (cand, re.sub(r",\s*([}\]])", r"\1", cand)):
+                try:
+                    parsed = json.loads(attempt)
+                    if isinstance(parsed.get("edits"), list):
+                        return parsed["edits"]
+                except Exception:
+                    pass
+        raise ValueError("No valid JSON `edits` list found in synthesis output")
+
+    @classmethod
+    def apply_search_replace_edits(
+        cls,
+        orig_contents: Dict[str, str],
+        edits: List[Dict[str, str]],
+    ) -> Tuple[Dict[str, str], List[str]]:
+        """Applies exact or indentation-normalized search/replace edits to file copies."""
+        edited: Dict[str, str] = {}
+        warnings: List[str] = []
+
+        for ed in edits:
+            rel = str(ed.get("file", "")).strip().lstrip("./")
+            if rel not in orig_contents:
+                # Attempt basename resolution strictly within already-localized orig_contents
+                base_matches = [k for k in orig_contents if Path(k).name == Path(rel).name]
+                if len(base_matches) == 1:
+                    rel = base_matches[0]
+                else:
+                    warnings.append(f"Skipped edit targeting non-localized file: {rel}")
+                    continue
+
+            cur = edited.get(rel, orig_contents[rel])
+            search = ed.get("search", "")
+            replace = ed.get("replace", "")
+            if not search:
+                continue
+
+            if search in cur:
+                edited[rel] = cur.replace(search, replace, 1)
+                continue
+
+            # Whitespace-stripped line-sequence fallback for minor indentation drift
+            matched = cls._replace_stripped_lines(cur, search, replace)
+            if matched is not None:
+                edited[rel] = matched
+            else:
+                warnings.append(f"Search block not matched in {rel}")
+
+        return edited, warnings
+
+    @staticmethod
+    def _replace_stripped_lines(content: str, search: str, replace: str) -> Optional[str]:
+        c_lines = content.splitlines(keepends=True)
+        s_lines = [ln.strip() for ln in search.splitlines()]
+        if not s_lines or all(ln == "" for ln in s_lines):
+            return None
+
+        n = len(s_lines)
+        for idx in range(len(c_lines) - n + 1):
+            window = [c_lines[idx + k].strip() for k in range(n)]
+            if window == s_lines:
+                # Re-indent replacement lines minimally using matched first line indent if replace looks unindented
+                before = "".join(c_lines[:idx])
+                after = "".join(c_lines[idx + n :])
+                rep_block = replace if replace.endswith("\n") or not after else replace + "\n"
+                return before + rep_block + after
+        return None
+
+    @staticmethod
+    def build_git_diff(repo_path: Path, base_commit: str, edited_files: Dict[str, str]) -> str:
+        """Builds a clean unified diff against exact base_commit blobs without mutating workspace."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+            for rel_path in edited_files:
+                orig = subprocess.check_output(["git", "show", f"{base_commit}:{rel_path}"], cwd=repo_path)
+                dst = tmp_path / rel_path
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.write_bytes(orig)
+            subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+            subprocess.run(
+                ["git", "-c", "user.name=tmp", "-c", "user.email=tmp@example.com", "commit", "-q", "-m", "base"],
+                cwd=tmp_path,
+                check=True,
+            )
+            for rel_path, new_content in edited_files.items():
+                (tmp_path / rel_path).write_text(new_content, encoding="utf-8")
+            return subprocess.check_output(["git", "diff"], cwd=tmp_path, text=True)
+
+    def _start_compile_container(self, image_name: str, instance_id: str, condition: str) -> Optional[str]:
+        cname = f"llm_aug.compile.{instance_id.lower()}.{condition.lower()}.{int(time.time())}"
+        res = subprocess.run(
+            ["docker", "run", "-d", "--name", cname, image_name, "tail", "-f", "/dev/null"],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        return cname if res.returncode == 0 else None
+
+    @staticmethod
+    def _run_container_compile_check(
+        container_name: str,
+        base_commit: str,
+        model_patch: str,
+        edited_paths: List[str],
+    ) -> Tuple[bool, str]:
+        """Applies candidate patch in container /testbed and executes build-system compile/checkstyle only."""
+        # Infer candidate top-level directories; bash verifies <dir>/pom.xml exists before passing -pl
+        cand_dirs = sorted({p.split("/")[0] for p in edited_paths if "/" in p})
+        cand_dirs_str = " ".join(cand_dirs)
+
+        with tempfile.NamedTemporaryFile("w", suffix=".patch", delete=False, encoding="utf-8") as pf:
+            pf.write(model_patch)
+            patch_tmp = Path(pf.name)
+
+        try:
+            subprocess.run(["docker", "cp", str(patch_tmp), f"{container_name}:/tmp/candidate.patch"], check=True)
+        finally:
+            patch_tmp.unlink(missing_ok=True)
+
+        compile_script = (
+            "set -e\n"
+            "cd /testbed\n"
+            f"git checkout -f {base_commit} >/dev/null 2>&1\n"
+            "git clean -fd >/dev/null 2>&1 || true\n"
+            "git apply --verbose /tmp/candidate.patch\n"
+            "MODULES=\"\"\n"
+            f"for d in {cand_dirs_str}; do\n"
+            "  if [ -f \"$d/pom.xml\" ]; then\n"
+            "    MODULES=\"${MODULES:+$MODULES,}$d\"\n"
+            "  fi\n"
+            "done\n"
+            "PL_FLAG=\"${MODULES:+-pl $MODULES}\"\n"
+            "if command -v mvnd >/dev/null 2>&1; then\n"
+            "  mvnd test-compile -B -T 1C $PL_FLAG\n"
+            "elif [ -f pom.xml ]; then\n"
+            "  mvn test-compile -B $PL_FLAG\n"
+            "elif [ -f gradlew ]; then\n"
+            "  ./gradlew testClasses --no-daemon\n"
+            "else\n"
+            "  echo 'No supported build tool detected'; exit 0\n"
+            "fi\n"
+        )
+        res = subprocess.run(
+            ["docker", "exec", container_name, "bash", "-lc", compile_script],
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+        if res.returncode == 0:
+            return True, ""
+
+        combined = (res.stdout + "\n" + res.stderr).splitlines()
+        error_lines = [ln for ln in combined if "[ERROR]" in ln or "error:" in ln.lower() or "FAILED" in ln]
+        tail = error_lines[-40:] if error_lines else combined[-40:]
+        return False, "\n".join(tail)
