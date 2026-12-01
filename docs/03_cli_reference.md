@@ -143,6 +143,10 @@ python3 -m llm_augmentation.cli compare -t <TASK_ID> [options]
 | `--output-dir` | `-o` | Path | `results/comparisons/<repo_slug>/<task_id>` | Directory where comparison Markdown report, condition reports, and traces are saved. |
 | `--target-dir` | | Path | `None` | Optional explicit path to `target/classes` directory or comma-separated directories. Overrides auto-detection. |
 | `--refresh-facts` | `-r` | Flag | `False` | Force re-extraction of precomputed static facts for Condition B (bypasses cache in `datasets/precomputed_facts/`). |
+| `--with-repair` | | Flag | `False` | Synthesize candidate bug-fix patches scoped to Stage-1 localized files and export SWE-bench `.jsonl`. |
+| `--compile-retries` | | Integer | `2` (from config) | Max container compile/Checkstyle feedback retries during Stage-2 patch synthesis. |
+| `--swebench-eval` | | Flag | `False` | Run official SWE-bench Docker F2P/P2P harness on synthesized patches (implies `--with-repair`). |
+| `--swebench-python` | | Path | `None` | Optional path to Python interpreter with `swebench` installed. |
 
 ### Concrete Examples
 
@@ -162,6 +166,9 @@ python3 -m llm_augmentation.cli compare -t apache__druid-14136
 # Compare overriding compiled bytecode target directories (comma-separated)
 python3 -m llm_augmentation.cli compare -t apache__druid-14136 \
   --target-dir workspace/druid/processing/target/classes,workspace/druid/server/target/classes
+
+# Compare with Stage-2 scoped patch synthesis + container compile check + Stage-3 SWE-bench F2P/P2P verification
+python3 -m llm_augmentation.cli compare -t google__gson-2158 --with-repair --compile-retries 2 --swebench-eval
 ```
 
 ---

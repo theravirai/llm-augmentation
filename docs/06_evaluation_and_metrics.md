@@ -56,11 +56,17 @@ $$D_{\text{min}} = \min_{p \in L_{\text{pred}}, g \in L_{\text{gold}}} |p - g|$$
 
 ### 3.7 Fault Window Localized (≤25 lines) Metric
 > [!IMPORTANT]
-> The framework evaluates **Fault Localization (FL)**, not Automated Program Repair (APR) or code patching. No code modifications or test-suite verifications are performed.
+> Core RQ1a evaluates **Fault Localization (FL)** without modifying code. When opt-in Stage-2/Stage-3 verification (`--with-repair` / `--swebench-eval`) is enabled, **RQ1b** additionally measures end-to-end execution resolution (`FAIL_TO_PASS` + `PASS_TO_PASS`) inside official SWE-bench Docker containers.
 
 To evaluate whether the localization precision is narrow enough to enable downstream human or automated repair, the metric evaluates whether all faulty files are identified and the candidate defect window is within 25 lines of the developer's gold diff:
 $$\text{Fault Window Localized} = \text{Exact File Match} \land (\text{Method Hit} \lor \text{Exact Line Hit} \lor D_{\text{min}} \le 25)$$
 *(In legacy tables or prior schemas, this was previously referred to as `patch_resolved` heuristic).*
+
+### 3.8 RQ1b: Optional Downstream Patch Synthesis & SWE-bench Resolution
+When executed with `--with-repair` / `--swebench-eval`:
+1. **Patch Synthesis (`PatchSynthesizer`):** Synthesizes edits strictly scoped to Stage-1 `localized_files` (with optional bounded container compile/Checkstyle checks, zero visibility into `test_patch`).
+2. **`FAIL_TO_PASS` & `PASS_TO_PASS` (`SweBenchRunner`):** Runs `swebench.harness.run_evaluation` inside the task's containerized historical build environment.
+3. **`swebench_resolved`:** `True` iff the patch applies cleanly and 100% of `FAIL_TO_PASS` and `PASS_TO_PASS` unit tests pass.
 
 ---
 

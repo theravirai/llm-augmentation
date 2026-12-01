@@ -23,7 +23,9 @@ results/
 │           ├── <task_id>_cond_B_trace.json
 │           ├── <task_id>_cond_C_report.md
 │           ├── <task_id>_cond_C_eval.json
-│           └── <task_id>_cond_C_trace.json
+│           ├── <task_id>_cond_C_trace.json
+│           ├── <task_id>_cond_<X>_patch.diff      # Synthesized patch (when --with-repair is used)
+│           └── <task_id>_cond_<X>_pred.jsonl      # SWE-bench prediction (when --with-repair is used)
 │
 ├── single_runs/
 │   └── cond_<condition>/
