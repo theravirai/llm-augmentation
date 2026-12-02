@@ -25,42 +25,63 @@
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 17 (16 Source, 1 SootUp MCP) |
-| Prompt Tokens | 192647 |
-| Completion Tokens | 4326 |
-| Total Tokens | 196973 |
-| Execution Latency | 80.97s |
+| Tool Calls Count | 26 (23 Source, 3 SootUp MCP) |
+| Prompt Tokens | 316213 |
+| Completion Tokens | 4451 |
+| Total Tokens | 320664 |
+| Execution Latency | 139.42s |
+
+## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
+| Metric | Value |
+| :--- | :--- |
+| Patch Generated | ✅ Yes (1 attempt(s)) |
+| Container Compile / Style Check | ✅ Passed |
+| Patch Applied cleanly | ✅ Yes |
+| FAIL_TO_PASS | 6/6 |
+| PASS_TO_PASS | 4/4 |
+| SWE-bench Resolved | ✅ Yes |
+| Repair Tokens | 8944 |
+| Repair Latency | 72.45s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Source Tool | `search_source_code` | `{"query": "class TypeAdapters", "file_pattern": "*TypeAdapters*.java", "max_r...` |  |
+| 1 | Source Tool | `search_source_code` | `{"query": "class TypeAdapters", "file_pattern": "*.java", "max_results": 20}` |  |
 | 2 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
 | 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
-| 4 | Source Tool | `search_source_code` | `{"query": "public static final TypeAdapter<Number> SHORT", "file_pattern": "*...` |  |
+| 4 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
 | 5 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
 | 6 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
-| 7 | Source Tool | `search_source_code` | `{"query": "public static final TypeAdapter<Number> LONG", "file_pattern": "*T...` |  |
+| 7 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
 | 8 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
-| 9 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
-| 10 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
-| 11 | Source Tool | `search_source_code` | `{"query": "new TypeAdapter<Number>", "file_pattern": "*.java", "max_results":...` |  |
-| 12 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 3...` |  |
-| 13 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 4...` |  |
-| 14 | SootUp MCP | `sootup_hierarchy` | `{"target_class": "com.google.gson.TypeAdapter", "target_dir": "/Volumes/Brain...` |  |
-| 15 | Source Tool | `search_source_code` | `{"query": "out.value(value);", "file_pattern": "gson/src/main/java/com/google...` |  |
-| 16 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 3...` |  |
-| 17 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 4...` |  |
+| 9 | SootUp MCP | `sootup_hierarchy` | `{"target_class": "com.google.gson.TypeAdapter", "target_dir": "/Volumes/Brain...` |  |
+| 10 | SootUp MCP | `sootup_hierarchy` | `{"target_class": "com.google.gson.TypeAdapter", "target_dir": "/Volumes/Brain...` |  |
+| 11 | Source Tool | `list_directory` | `{"path": "gson/metrics/target/classes", "max_depth": 2}` |  |
+| 12 | SootUp MCP | `sootup_hierarchy` | `{"target_class": "com.google.gson.TypeAdapter", "target_dir": "/Volumes/Brain...` |  |
+| 13 | Source Tool | `list_directory` | `{"path": "/Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/wo...` |  |
+| 14 | Source Tool | `list_directory` | `{"path": "/Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/wo...` |  |
+| 15 | Source Tool | `list_directory` | `{"path": "/Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/wo...` |  |
+| 16 | Source Tool | `search_source_code` | `{"query": "TypeAdapter.class", "file_pattern": "*.class", "max_results": 20}` |  |
+| 17 | Source Tool | `search_source_code` | `{"query": "out.value(value)", "file_pattern": "*.java", "max_results": 50}` |  |
+| 18 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/NumberTypeAda...` |  |
+| 19 | Source Tool | `search_source_code` | `{"query": "new TypeAdapter<Number>", "file_pattern": "*.java", "max_results":...` |  |
+| 20 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 3...` |  |
+| 21 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 4...` |  |
+| 22 | Source Tool | `search_source_code` | `{"query": "intAdapter", "file_pattern": "*.java", "max_results": 20}` |  |
+| 23 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 3...` |  |
+| 24 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 4...` |  |
+| 25 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 4...` |  |
+| 26 | Source Tool | `search_source_code` | `{"query": "byte.class", "file_pattern": "*.java", "max_results": 20}` |  |
 
 ## LLM Model Final Diagnosis
 ```json
-Now longAdapter custom policy write lines 458-464 already seen. Include those lines.
+Thus only these two files.
 
-Thus add Gson.java to localized_files, and methods: Gson$1.write (doubleAdapter), Gson$2.write (floatAdapter), Gson$3.write (longAdapter custom). Need line numbers: doubleAdapter write lines 402-410, floatAdapter write lines 426-434, longAdapter custom write lines 458-464.
+Now produce final JSON with both files and methods.
 
-Now update JSON.
+Methods list: include write methods in TypeAdapters (six) and in Gson (doubleAdapter, floatAdapter, longAdapter). Provide fully qualified method signatures: For anonymous inner classes, we can denote as Gson$1? Actually doubleAdapter returns anonymous class inside Gson. The class name may be Gson$1, but not needed. We'll list as "com.google.gson.Gson.doubleAdapter.write(...)" etc.
 
-
+Thus final answer.
 {
   "localized_files": [
     "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
@@ -71,65 +92,32 @@ Now update JSON.
     "com.google.gson.Gson"
   ],
   "localized_methods": [
-    "com.google.gson.internal.bind.TypeAdapters$1.write(com.google.gson.stream.JsonWriter,java.lang.Number)",
-    "com.google.gson.internal.bind.TypeAdapters$2.write(com.google.gson.stream.JsonWriter,java.lang.Number)",
-    "com.google.gson.internal.bind.TypeAdapters$3.write(com.google.gson.stream.JsonWriter,java.lang.Number)",
-    "com.google.gson.internal.bind.TypeAdapters$4.write(com.google.gson.stream.JsonWriter,java.lang.Number)",
-    "com.google.gson.internal.bind TypeAdapters$5.write(com.google.gson.stream.JsonWriter,java.lang.Number)",
-    "com.google.gson.internal.bind.TypeAdapters$6.write(com.google.gson.stream.JsonWriter,java.lang.Number)",
-    "com.google.gson.Gson$1.write(com.google.gson.stream.JsonWriter,java.lang.Number)",
-    "com.google.gson.Gson$2.write(com.google.gson.stream.JsonWriter,java.lang.Number)",
-    "com.google.gson.Gson$3.write(com.google.gson.stream.JsonWriter,java.lang.Number)"
+    "com.google.gson.internal.bind.TypeAdapters$1.write(JsonWriter, Number)",   // BYTE adapter
+    "com.google.gson.internal.bind.TypeAdapters$2.write(JsonWriter, Number)",   // SHORT adapter
+    "com.google.gson.internal.bind TypeAdapters$3.write(JsonWriter, Number)",   // INTEGER adapter
+    "com.google.gson.internal.bind TypeAdapters$4.write(JsonWriter, Number)",   // LONG adapter
+    "com.google.gson.internal.bind TypeAdapters$5.write(JsonWriter, Number)",   // FLOAT adapter
+    "com.google.gson.internal.bind TypeAdapters$6.write(JsonWriter, Number)",   // DOUBLE adapter
+    "com.google.gson.Gson.doubleAdapter.write(JsonWriter, Number)",
+    "com.google.gson.Gson.floatAdapter.write(JsonWriter, Number)",
+    "com.google.gson.Gson.longAdapter.write(JsonWriter, Number)"
   ],
   "localized_lines": {
     "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java": [
-      196,
-      197,
-      198,
-      225,
-      226,
-      227,
-      247,
-      248,
-      249,
-      324,
-      325,
-      326,
-      341,
-      342,
-      355,
-      356,
-      357
+      196, 197, 198,
+      225, 226, 227,
+      246, 247, 248,
+      324, 325, 326,
+      340, 341, 342,
+      354, 355, 356
     ],
     "gson/src/main/java/com/google/gson/Gson.java": [
-      402,
-      403,
-      404,
-      405,
-      406,
-      407,
-      408,
-      409,
-      410,
-      426,
-      427,
-      428,
-      429,
-      430,
-      431,
-      432,
-      433,
-      434,
-      458,
-      459,
-      460,
-      461,
-      462,
-      463,
-      464
+      402, 403, 404, 405, 406, 407, 408, 409, 410,
+      426, 427, 428, 429, 430, 431, 432, 433, 434,
+      458, 459, 460, 461, 462, 463, 464
     ]
   },
-  "root_cause_explanation": "The built‑in primitive type adapters (byte, short, int, long, float, double) are implemented as anonymous `TypeAdapter<Number>` subclasses inside `TypeAdapters.java`. Their `write(JsonWriter, Number)` methods simply call `out.value(value)`, which writes the Number's string representation without converting it to the target primitive type. The same pattern also appears in `Gson.java` where the non‑special‑floating‑point adapters for double, float, and the custom long adapter are created as anonymous `TypeAdapter<Number>` subclasses that also delegate to `out.value(value)` (or `out.value(value.toString())`) without conversion. Consequently, when `Gson.toJson(Object, Type)` is invoked with a primitive type (e.g., `byte.class`) or when these adapters are used, the output may contain a value that does not match the declared type (e.g., `1.5` for a byte). The defect spans both `TypeAdapters.java` and the anonymous adapter factories in `Gson.java`; each `write` method must perform the appropriate primitive conversion (e.g., `out.value(value.byteValue())`, `out.value(value.shortValue())`, etc.) or validate the range before writing."
+  "root_cause_explanation": "All built‑in primitive type adapters (byte, short, int, long, float, double) are implemented as anonymous subclasses of `TypeAdapter` that write their values by calling `JsonWriter.value(Number)` (or `value(value.toString())`). This method writes the raw `Number` representation without performing any narrowing/widening conversion or range checking. Consequently, when a non‑matching numeric type (e.g., a Double) is supplied to `Gson.toJson(Object, Type)` with a primitive target type, the adapter emits the original value (e.g., `1.5`) instead of converting it to the requested primitive or throwing an error. The same flawed pattern also appears in the primitive adapters created inside `Gson` (doubleAdapter, floatAdapter, longAdapter). The defect is therefore localized to the `write` implementations in `TypeAdapters.java` and the corresponding anonymous adapters in `Gson.java`."
 }
 ```
 
@@ -189,7 +177,7 @@ Systematic Multi-File Investigation Protocol:
 ```text
 ### Target Repository: google/gson
 ### Base Commit: 796193d0326a2f44bc314bf24262732ea3e64014
-### Compiled Bytecode Directory: /Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/workspace/gson/metrics/target/classes,/Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/workspace/gson/gson/target/classes,/Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/workspace/gson/proto/target/classes,/Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/workspace/gson/codegen/target/classes,/Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/workspace/gson/extras/target/classes
+### Compiled Bytecode Directory: /Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/workspace/gson/metrics/target/classes,/Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/workspace/gson/proto/target/classes,/Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/workspace/gson/codegen/target/classes,/Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/workspace/gson/extras/target/classes
 
 ### Problem Statement:
 Primitive type adapters don't perform numeric conversion during serialization

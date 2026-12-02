@@ -11,7 +11,7 @@
     "file_precision": 1.0,
     "file_f1": 1.0,
     "exact_file_match": true,
-    "method_hit": false,
+    "method_hit": true,
     "min_line_distance": 0.0,
     "exact_line_hit": true,
     "fault_window_localized": true,
@@ -22,16 +22,42 @@
     ],
     "missed_files": [],
     "spurious_files": [],
-    "matched_methods": []
+    "matched_methods": [
+      "write",
+      "write",
+      "write",
+      "write",
+      "write",
+      "write",
+      "doubleAdapter",
+      "floatAdapter"
+    ]
   },
   "rq2_cost": {
-    "tool_calls_count": 26,
-    "source_tool_calls": 26,
+    "tool_calls_count": 13,
+    "source_tool_calls": 13,
     "mcp_tool_calls": 0,
-    "prompt_tokens": 362222,
-    "completion_tokens": 3858,
-    "total_tokens": 366080,
-    "latency_seconds": 71.97,
+    "prompt_tokens": 115979,
+    "completion_tokens": 2758,
+    "total_tokens": 118737,
+    "latency_seconds": 57.65,
     "compilation_status": "OK"
+  },
+  "rq1b_repair": {
+    "repair_executed": true,
+    "patch_generated": true,
+    "patch_applied": true,
+    "compile_checked": true,
+    "compile_passed": true,
+    "repair_attempts": 1,
+    "repair_tokens": 8628,
+    "repair_latency_seconds": 65.94,
+    "swebench_evaluated": true,
+    "f2p_passed": 6,
+    "f2p_total": 6,
+    "p2p_passed": 4,
+    "p2p_total": 4,
+    "swebench_resolved": true,
+    "swebench_failure_reason": ""
   }
 }

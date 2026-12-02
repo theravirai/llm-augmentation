@@ -7,9 +7,14 @@
 | **File Recall** | 50% | 100% | 100% |
 | **File Precision** | 100% | 100% | 100% |
 | **Exact Match** | ❌ No | ✅ Yes | ✅ Yes |
-| **Method Hit** | ❌ No | ❌ No | ❌ No |
-| **Min Line Distance** | N/A | 0.0 lines | 0.0 lines |
+| **Method Hit** | ✅ Yes | ✅ Yes | ❌ No |
+| **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **Fault Window Localized (≤25 lines)** | ❌ No | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 6 (6 Source, 0 SootUp MCP) | 26 (26 Source, 0 SootUp MCP) | 17 (16 Source, 1 SootUp MCP) |
-| **Total Tokens** | 20568 | 366080 | 196973 |
-| **Latency** | 19.7s | 72.0s | 81.0s |
+| **Tool Calls Breakdown** | 5 (5 Source, 0 SootUp MCP) | 13 (13 Source, 0 SootUp MCP) | 26 (23 Source, 3 SootUp MCP) |
+| **Total Tokens** | 16511 | 118737 | 320664 |
+| **Latency** | 13.2s | 57.6s | 139.4s |
+| **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **FAIL_TO_PASS** | 4/6 | 6/6 | 6/6 |
+| **PASS_TO_PASS** | 0/4 | 4/4 | 4/4 |
+| **SWE-bench Resolved** | ❌ No | ✅ Yes | ✅ Yes |

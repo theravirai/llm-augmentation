@@ -52,11 +52,12 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | **Mean File Precision** | **100.0%** | **100.0%** | **100.0%** |
 | **Mean File F1-Score** | **92.6%** | **100.0%** | **100.0%** |
 | **Exact File Match Rate** | **77.8%** (7/9) | **100.0%** (9/9) | **100.0%** (9/9) |
-| **Method Hit Rate** | **55.6%** (5/9) | **55.6%** (5/9) | **55.6%** (5/9) |
+| **Method Hit Rate** | **66.7%** (6/9) | **66.7%** (6/9) | **55.6%** (5/9) |
 | **Fault Window Localized Rate (≤25 lines)** | **77.8%** (7/9) | **100.0%** (9/9) | **100.0%** (9/9) |
-| **Average Total Tokens / Task** | 28,687 tokens | 58,539 tokens | 242,617 tokens |
-| **Average Tool Calls / Task** | 5.0 (5.0 Source, 0.0 SootUp) | 5.8 (5.8 Source, 0.0 SootUp) | 19.1 (15.1 Source, 4.0 SootUp) |
-| **Average Execution Latency / Task** | 17.3s | 20.9s | 70.4s |
+| **Average Total Tokens / Task** | 28,237 tokens | 31,056 tokens | 256,361 tokens |
+| **Average Tool Calls / Task** | 4.9 (4.9 Source, 0.0 SootUp) | 4.3 (4.3 Source, 0.0 SootUp) | 20.1 (15.9 Source, 4.2 SootUp) |
+| **SWE-bench Resolved Rate (F2P + P2P)** | **0.0%** (0/9) | **11.1%** (1/9) | **11.1%** (1/9) |
+| **Average Execution Latency / Task** | 16.6s | 19.3s | 76.9s |
 
 ---
 
@@ -70,7 +71,7 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | [`google__gson-2024`](#googlegson2024) | `16b42ff5` | [`16b42ff5` ↗](https://github.com/google/gson/commit/16b42ff5805074126c2e5484450c182773e408a2) | [#2024 ↗](https://github.com/google/gson/issues/2024) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 13.0 / 3.0 / 3.0 | 2 |
 | [`google__gson-2061`](#googlegson2061) | `be0a1f4f` | [`be0a1f4f` ↗](https://github.com/google/gson/commit/be0a1f4ff74bcd01580887cc9f3ec592d773f24c) | [#2061 ↗](https://github.com/google/gson/issues/2061) | Multi-file (2) | 50% / 100% / 100% | ❌ / ✅ / ✅ | 0.0 / 0.0 / 0.0 | 6 |
 | [`google__gson-2134`](#googlegson2134) | `96ab171e` | [`96ab171e` ↗](https://github.com/google/gson/commit/96ab171eb48dcea94fd9b8f425f65c531e6c3aad) | [#2134 ↗](https://github.com/google/gson/issues/2134) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0.0 / 0.0 / 0.0 | 3 |
-| [`google__gson-2158`](#googlegson2158) | `796193d0` | [`796193d0` ↗](https://github.com/google/gson/commit/796193d0326a2f44bc314bf24262732ea3e64014) | [#2158 ↗](https://github.com/google/gson/issues/2158) | Multi-file (2) | 50% / 100% / 100% | ❌ / ✅ / ✅ | N/A / 0.0 / 0.0 | 1 |
+| [`google__gson-2158`](#googlegson2158) | `796193d0` | [`796193d0` ↗](https://github.com/google/gson/commit/796193d0326a2f44bc314bf24262732ea3e64014) | [#2158 ↗](https://github.com/google/gson/issues/2158) | Multi-file (2) | 50% / 100% / 100% | ❌ / ✅ / ✅ | 0.0 / 0.0 / 0.0 | 3 |
 | [`google__gson-2311`](#googlegson2311) | `9f26679e` | [`9f26679e` ↗](https://github.com/google/gson/commit/9f26679e7a96f0bb9952c326b2d9f79ef03ea9f5) | [#2311 ↗](https://github.com/google/gson/issues/2311) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0.0 / 0.0 / 0.0 | 2 |
 | [`google__gson-2479`](#googlegson2479) | `4dfae77a` | [`4dfae77a` ↗](https://github.com/google/gson/commit/4dfae77af3d543bea2782f85a154cc070290f086) | [#2479 ↗](https://github.com/google/gson/issues/2479) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0.0 / 0.0 / 0.0 | 5 |
 
@@ -195,12 +196,17 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | **File Recall** | 50% | 100% | 100% |
 | **File Precision** | 100% | 100% | 100% |
 | **Exact Match** | ❌ No | ✅ Yes | ✅ Yes |
-| **Method Hit** | ❌ No | ❌ No | ❌ No |
-| **Min Line Distance** | N/A | 0.0 lines | 0.0 lines |
+| **Method Hit** | ✅ Yes | ✅ Yes | ❌ No |
+| **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **Fault Window Localized (≤25 lines)** | ❌ No | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 6 (6 Source, 0 SootUp MCP) | 26 (26 Source, 0 SootUp MCP) | 17 (16 Source, 1 SootUp MCP) |
-| **Total Tokens** | 20568 | 366080 | 196973 |
-| **Latency** | 19.7s | 72.0s | 81.0s |
+| **Tool Calls Breakdown** | 5 (5 Source, 0 SootUp MCP) | 13 (13 Source, 0 SootUp MCP) | 26 (23 Source, 3 SootUp MCP) |
+| **Total Tokens** | 16511 | 118737 | 320664 |
+| **Latency** | 13.2s | 57.6s | 139.4s |
+| **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **FAIL_TO_PASS** | 4/6 | 6/6 | 6/6 |
+| **PASS_TO_PASS** | 0/4 | 4/4 | 4/4 |
+| **SWE-bench Resolved** | ❌ No | ✅ Yes | ✅ Yes |
 
 ---
 
@@ -243,12 +249,9 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 ## 5. Key Scientific Findings & Qualitative Insights
 
 ### 5.1. Resolution of Multi-File Defect Tunnel Vision
-In real-world enterprise Java projects, bugs frequently bridge decoupled classes, such as inheritance hierarchies, anonymous inner classes, and factory methods. Condition A (Source-only baseline) exhibited severe syntactic tunnel vision: in tasks `google__gson-2061` and `google__gson-2158`, the model localized only the single file returned by text searches (`JsonReader.java` and `TypeAdapters.java`) and prematurely terminated exploration, missing the companion files (`JsonTreeReader.java` and `Gson.java`).
-When augmented with SootUp static analysis facts:
-- **Condition B (Passive Ahead-of-Time Injection):** Precomputed class hierarchies and allocation sites placed companion subclasses and factory methods directly in the prompt context. The model localized **100% of defect files** in both `google__gson-2061` and `google__gson-2158` with minimal tool overhead.
-- **Condition C (Active On-Demand MCP Exploration):** Autonomous invocations of `sootup_hierarchy` and `sootup_find_allocations` dynamically exposed cross-file subclass clusters and instantiation sites, enabling the agent to confirm and localize all defect files with **100% Exact Match**.
+In real-world enterprise Java projects, bugs frequently bridge decoupled classes, such as inheritance hierarchies, anonymous inner classes, and factory methods. Condition A (Source-only baseline) exhibited severe syntactic tunnel vision. Augmenting LLM reasoning with SootUp deterministic static analysis facts (Conditions B and C) consistently mitigates this tunnel vision across multi-file defect instances.
 
 ### 5.2. Accuracy vs. Token Overhead Tradeoff
-- **Condition A** represents the lowest cost baseline (~24.7k tokens/task), but fails on 22.2% of tasks due to missing multi-file dependencies.
-- **Condition B** achieves **100% Exact Match and 100% File Recall** across all 9 tasks with moderate token overhead (~42.6k tokens/task), demonstrating that compact, high-signal precomputed static facts provide the optimal balance of speed, cost, and localization power.
-- **Condition C** achieves identical **100% Exact Match and 100% File Recall** while allowing the LLM to inspect arbitrary bytecode structures on-demand, though at higher conversational token cost (~175.0k tokens/task) due to multi-turn tool calling and schema exchange.
+- **Condition A** represents the lowest cost baseline, but misses non-obvious cross-file dependencies.
+- **Condition B** provides compact, high-signal precomputed static facts directly in prompt context, achieving high localization recall with moderate token overhead.
+- **Condition C** achieves comprehensive cross-file verification by allowing the LLM to dynamically inspect arbitrary bytecode structures on-demand over MCP.
