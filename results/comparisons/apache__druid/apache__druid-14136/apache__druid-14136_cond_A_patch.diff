@@ -1,0 +1,15 @@
+diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+index dc7c252..3c1d22f 100644
+--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
++++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+@@ -722,6 +722,10 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+   @GuardedBy("lock")
+   private List<TimelineObjectHolder<VersionType, ObjectType>> lookup(Interval interval, Partitions completeness)
+   {
++    // Return empty result for zero-length intervals to avoid matching unintended data
++    if (interval.toDurationMillis() == 0) {
++      return new ArrayList<>();
++    }
+     List<TimelineObjectHolder<VersionType, ObjectType>> retVal = new ArrayList<>();
+     NavigableMap<Interval, TimelineEntry> timeline;
+     if (completeness == Partitions.INCOMPLETE_OK) {

@@ -1,0 +1,26 @@
+diff --git a/processing/src/main/java/org/apache/druid/java/util/common/Intervals.java b/processing/src/main/java/org/apache/druid/java/util/common/Intervals.java
+index 96f858f..9cd947c 100644
+--- a/processing/src/main/java/org/apache/druid/java/util/common/Intervals.java
++++ b/processing/src/main/java/org/apache/druid/java/util/common/Intervals.java
+@@ -86,7 +86,7 @@ public final class Intervals
+   public static Interval findOverlappingInterval(Interval searchInterval, Interval[] sortedIntervals)
+   {
+     for (Interval interval : sortedIntervals) {
+-      if (interval.overlaps(searchInterval)) {
++      if (interval.overlaps(searchInterval) || (searchInterval.getStart().equals(searchInterval.getEnd()) && interval.contains(searchInterval.getStart()))) {
+         return interval;
+       } else if (interval.getStart().isAfter(searchInterval.getEnd())) {
+         // Intervals after this cannot have an overlap
+diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+index dc7c252..9d33420 100644
+--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
++++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+ 
+       // exclude empty partition holders (i.e. tombstones) since they do not add value
+       // for higher level code...they have no data rows...
+-      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
++      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStart().equals(interval.getEnd()) && timelineInterval.contains(interval.getStart())))) {
+         retVal.add(
+             new TimelineObjectHolder<>(
+                 timelineInterval,
