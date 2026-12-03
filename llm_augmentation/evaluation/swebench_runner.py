@@ -113,11 +113,56 @@ class SweBenchRunner:
         lines = [ln.strip() for ln in res.stdout.splitlines() if ln.strip()]
         return lines[-1]
 
+    @classmethod
+    def resolve_task_image(
+        cls,
+        instance_id: str,
+        task_image: Optional[str] = None,
+        dataset_name: str = "SWE-bench/SWE-bench_Multilingual",
+        swebench_python: Optional[str] = None,
+    ) -> str:
+        """Uses task.image directly when present; falls back to swebench image resolution."""
+        if task_image and task_image.strip():
+            return task_image.strip()
+        py_bin = cls.resolve_swebench_python(swebench_python)
+        if not py_bin:
+            raise RuntimeError(
+                "Task image not specified and swebench Python environment not found "
+                "(install swebench or configure swebench.python_bin)"
+            )
+        return cls.resolve_docker_image_name(instance_id, dataset_name, py_bin)
+
     @staticmethod
-    def ensure_docker_image(image_name: str, docker_platform: str = "linux/amd64") -> Tuple[bool, str]:
+    def start_container(
+        image_name: str,
+        container_name: str,
+        docker_platform: str = "linux/amd64",
+        mounts: Optional[List[Tuple[Path, str, str]]] = None,
+        timeout: int = 120,
+    ) -> Tuple[bool, str]:
+        """Starts a detached container with optional bind mounts `(host_path, container_path, mode)`."""
+        cmd = ["docker", "run", "-d"]
+        if platform.machine().lower() in {"arm64", "aarch64"} or docker_platform:
+            cmd.extend(["--platform", docker_platform])
+        for host_path, container_path, mode in mounts or []:
+            cmd.extend(["-v", f"{Path(host_path).resolve()}:{container_path}:{mode}"])
+        cmd.extend(["--name", container_name, image_name, "tail", "-f", "/dev/null"])
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        if res.returncode != 0:
+            return False, (res.stderr or res.stdout).strip()
+        return True, container_name
+
+    @staticmethod
+    def stop_container(container_name: Optional[str]) -> None:
+        """Force-removes a running or stopped container if named."""
+        if container_name:
+            subprocess.run(["docker", "rm", "-f", container_name], capture_output=True)
+
+    @staticmethod
+    def ensure_docker_image(image_name: str, docker_platform: Optional[str] = "linux/amd64") -> Tuple[bool, str]:
         """
         Ensures the target Docker image exists locally.
-        On ARM64 hosts, pulls explicitly with --platform linux/amd64 to avoid manifest 404 errors.
+        On ARM64 hosts, pulls explicitly with --platform linux/amd64 when docker_platform is set.
         """
         inspect = subprocess.run(
             ["docker", "image", "inspect", image_name],
@@ -128,7 +173,7 @@ class SweBenchRunner:
             return True, f"Cached locally: {image_name}"
 
         cmd = ["docker", "pull"]
-        if platform.machine().lower() in {"arm64", "aarch64"} or docker_platform:
+        if docker_platform:
             cmd.extend(["--platform", docker_platform])
         cmd.append(image_name)
 

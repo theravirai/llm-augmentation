@@ -19,6 +19,8 @@ def load_config(config_path: Path | str = DEFAULT_CONFIG_PATH) -> Dict[str, Any]
                 "sootup_engine_dir": "sootup_engine",
                 "datasets_dir": "datasets",
                 "results_dir": "results",
+                "task_cache_dir": "workspace/task_cache",
+                "runtime_cache_dir": "workspace/runtime_cache",
             }
         }
     with open(path, "r", encoding="utf-8") as f:

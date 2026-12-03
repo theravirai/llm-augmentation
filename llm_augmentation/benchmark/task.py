@@ -17,6 +17,8 @@ class Task:
     version: Optional[str] = None
     fail_to_pass: List[str] = field(default_factory=list)
     pass_to_pass: List[str] = field(default_factory=list)
+    image: Optional[str] = None
+    eval_script: Optional[str] = None
     raw_data: Dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -38,5 +40,7 @@ class Task:
             version=data.get("version"),
             fail_to_pass=data.get("FAIL_TO_PASS", []),
             pass_to_pass=data.get("PASS_TO_PASS", []),
+            image=data.get("image"),
+            eval_script=data.get("eval_script"),
             raw_data=data
         )
