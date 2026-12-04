@@ -1,0 +1,57 @@
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.TypeAdapter
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Key polymorphic subclasses across declaring files):
+ [Declared in file/class: com.google.gson.Gson]:
+   - com.google.gson.Gson$1 (instantiated in method: doubleAdapter)
+   - com.google.gson.Gson$2 (instantiated in method: floatAdapter)
+ [Declared in file/class: com.google.gson.internal.bind.TypeAdapters]:
+   - com.google.gson.internal.bind.TypeAdapters$BYTE
+   - com.google.gson.internal.bind.TypeAdapters$SHORT
+   - com.google.gson.internal.bind.TypeAdapters$INTEGER
+   - com.google.gson.internal.bind.TypeAdapters$LONG
+   - com.google.gson.internal.bind.TypeAdapters$FLOAT
+   - com.google.gson.internal.bind.TypeAdapters$DOUBLE
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.Gson$1
+
+Match Found:
+ - Allocates: com.google.gson.Gson$1
+ - Enclosing Method: <com.google.gson.Gson: com.google.gson.TypeAdapter doubleAdapter(boolean)>
+ - Source Line: 396
+ - Jimple Stmt: $stack2 = new com.google.gson.Gson$1
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.Gson$2
+
+Match Found:
+ - Allocates: com.google.gson.Gson$2
+ - Enclosing Method: <com.google.gson.Gson: com.google.gson.TypeAdapter floatAdapter(boolean)>
+ - Source Line: 420
+ - Jimple Stmt: $stack2 = new com.google.gson.Gson$2
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.google.gson.Gson$1: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
+Declaring Class: com.google.gson.Gson$1
+Source File: /Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/workspace/gson/gson/target/classes/com/google/gson/Gson$1.class
+
+Jimple Body:
+[Line 403] this := @this: com.google.gson.Gson$1
+[Line 407] l3 = virtualinvoke l2.<java.lang.Number: double doubleValue()>()
+[Line 409] virtualinvoke l1.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(l2)
+[Line 410] return
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.google.gson.internal.bind.TypeAdapters: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
+Declaring Class: com.google.gson.internal.bind.TypeAdapters
+Source File: /Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/workspace/gson/gson/target/classes/com/google/gson/internal/bind/TypeAdapters.class
+
+Jimple Body:
+[Line 341] this := @this: com.google.gson.internal.bind.TypeAdapters
+[Line 341] virtualinvoke l1.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(l2)
+[Line 342] return
