@@ -199,11 +199,16 @@ class PatchSynthesizer:
 
                 # Lazy start container only when compile verification is enabled
                 if container_name is None:
-                    py_bin = SweBenchRunner.resolve_swebench_python(self.swebench_python)
-                    if not py_bin:
-                        warnings.append("Skipping container compile check: swebench Python environment not found")
+                    try:
+                        image_name = SweBenchRunner.resolve_task_image(
+                            task.instance_id,
+                            task_image=task.image,
+                            dataset_name=self.dataset_name,
+                            swebench_python=self.swebench_python,
+                        )
+                    except Exception as e:
+                        warnings.append(f"Skipping container compile check: {e}")
                         break
-                    image_name = SweBenchRunner.resolve_docker_image_name(task.instance_id, self.dataset_name, py_bin)
                     ok_img, msg_img = SweBenchRunner.ensure_docker_image(image_name, self.docker_platform)
                     if not ok_img:
                         warnings.append(f"Skipping container compile check: {msg_img}")
@@ -238,8 +243,7 @@ class PatchSynthesizer:
                         ),
                     })
         finally:
-            if container_name:
-                subprocess.run(["docker", "rm", "-f", container_name], capture_output=True)
+            SweBenchRunner.stop_container(container_name)
 
         return PatchSynthesisResult(
             task_id=task.instance_id,
@@ -257,7 +261,26 @@ class PatchSynthesizer:
         )
 
     @staticmethod
-    def _load_localized_sources(repo_path: Path, base_commit: str, predicted_files: List[str]) -> Dict[str, str]:
+    def _read_base_file_bytes(repo_path: Path, base_commit: str, rel_path: str) -> bytes:
+        """
+        Reads exact base_commit file bytes either via `git show` (for git clones) or directly
+        from an immutable `src/` cache directory exported from `base_commit`.
+        """
+        if (repo_path / ".git").exists():
+            return subprocess.check_output(
+                ["git", "show", f"{base_commit}:{rel_path}"],
+                cwd=repo_path,
+                stderr=subprocess.DEVNULL,
+            )
+        resolved_root = repo_path.resolve()
+        candidate = (resolved_root / rel_path).resolve()
+        candidate.relative_to(resolved_root)
+        if not candidate.is_file():
+            raise FileNotFoundError(f"{rel_path} not found in {repo_path}")
+        return candidate.read_bytes()
+
+    @classmethod
+    def _load_localized_sources(cls, repo_path: Path, base_commit: str, predicted_files: List[str]) -> Dict[str, str]:
         sources: Dict[str, str] = {}
         seen = set()
         for raw_rel in predicted_files:
@@ -266,24 +289,19 @@ class PatchSynthesizer:
                 continue
             seen.add(rel)
             try:
-                content = subprocess.check_output(
-                    ["git", "show", f"{base_commit}:{rel}"],
-                    cwd=repo_path,
-                    text=True,
-                    stderr=subprocess.DEVNULL,
-                )
+                content = cls._read_base_file_bytes(repo_path, base_commit, rel).decode("utf-8", errors="replace")
                 sources[rel] = content
             except Exception:
                 # Try resolving by basename if LLM omitted module prefix
-                matches = list(repo_path.glob(f"**/{Path(rel).name}"))
+                matches = [
+                    m for m in repo_path.glob(f"**/{Path(rel).name}")
+                    if m.is_file() and ".git" not in m.parts
+                ]
                 if len(matches) == 1:
                     rel_resolved = str(matches[0].relative_to(repo_path))
                     try:
-                        content = subprocess.check_output(
-                            ["git", "show", f"{base_commit}:{rel_resolved}"],
-                            cwd=repo_path,
-                            text=True,
-                            stderr=subprocess.DEVNULL,
+                        content = cls._read_base_file_bytes(repo_path, base_commit, rel_resolved).decode(
+                            "utf-8", errors="replace"
                         )
                         sources[rel_resolved] = content
                     except Exception:
@@ -394,14 +412,14 @@ class PatchSynthesizer:
                 return before + rep_block + after
         return None
 
-    @staticmethod
-    def build_git_diff(repo_path: Path, base_commit: str, edited_files: Dict[str, str]) -> str:
+    @classmethod
+    def build_git_diff(cls, repo_path: Path, base_commit: str, edited_files: Dict[str, str]) -> str:
         """Builds a clean unified diff against exact base_commit blobs without mutating workspace."""
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
             for rel_path in edited_files:
-                orig = subprocess.check_output(["git", "show", f"{base_commit}:{rel_path}"], cwd=repo_path)
+                orig = cls._read_base_file_bytes(repo_path, base_commit, rel_path)
                 dst = tmp_path / rel_path
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 dst.write_bytes(orig)
@@ -417,13 +435,12 @@ class PatchSynthesizer:
 
     def _start_compile_container(self, image_name: str, instance_id: str, condition: str) -> Optional[str]:
         cname = f"llm_aug.compile.{instance_id.lower()}.{condition.lower()}.{int(time.time())}"
-        res = subprocess.run(
-            ["docker", "run", "-d", "--name", cname, image_name, "tail", "-f", "/dev/null"],
-            capture_output=True,
-            text=True,
-            timeout=120,
+        ok, _ = SweBenchRunner.start_container(
+            image_name=image_name,
+            container_name=cname,
+            docker_platform=self.docker_platform,
         )
-        return cname if res.returncode == 0 else None
+        return cname if ok else None
 
     @staticmethod
     def _run_container_compile_check(
@@ -459,12 +476,16 @@ class PatchSynthesizer:
             "  fi\n"
             "done\n"
             "PL_FLAG=\"${MODULES:+-pl $MODULES}\"\n"
-            "if command -v mvnd >/dev/null 2>&1; then\n"
+            "if [ -f mvnw ]; then\n"
+            "  chmod +x mvnw && ./mvnw test-compile -B $PL_FLAG\n"
+            "elif command -v mvnd >/dev/null 2>&1 && [ -f pom.xml ]; then\n"
             "  mvnd test-compile -B -T 1C $PL_FLAG\n"
             "elif [ -f pom.xml ]; then\n"
             "  mvn test-compile -B $PL_FLAG\n"
             "elif [ -f gradlew ]; then\n"
-            "  ./gradlew testClasses --no-daemon\n"
+            "  chmod +x gradlew && ./gradlew testClasses --no-daemon\n"
+            "elif [ -f build.xml ]; then\n"
+            "  ant compile\n"
             "else\n"
             "  echo 'No supported build tool detected'; exit 0\n"
             "fi\n"

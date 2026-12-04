@@ -1,44 +1,61 @@
 import json
-import os
 import subprocess
-import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterable, List, Optional
+
+from .sootup_runner import SootUpContainerRunner
+
 
 class McpClient:
     """
-    Subprocess client for SootUpMcpServer implementing JSON-RPC 2.0 over standard I/O.
+    Subprocess client for SootUpMcpServer implementing JSON-RPC 2.0 over standard I/O
+    inside a Java 17 Docker container.
     """
 
-    def __init__(self, sootup_engine_dir: str | Path, default_target_dir: str | Path | None = None):
+    def __init__(
+        self,
+        sootup_engine_dir: str | Path,
+        default_target_dir: str | Path | Iterable[str | Path] | None = None,
+        library_paths: str | Path | Iterable[str | Path] | None = None,
+        runtime_paths: str | Path | Iterable[str | Path] | None = None,
+        cache_dir: Optional[Path] = None,
+        runtime_dir: Optional[Path] = None,
+        repo_context: Optional[Any] = None,
+    ):
         self.engine_dir = Path(sootup_engine_dir).resolve()
-        self.default_target_dir = str(Path(default_target_dir).resolve()) if default_target_dir else ""
+        if repo_context is not None:
+            default_target_dir = default_target_dir or repo_context.target_classes_dirs
+            library_paths = library_paths or repo_context.dependency_jars
+            runtime_paths = runtime_paths or repo_context.runtime_artifacts
+            cache_dir = cache_dir or repo_context.cache_dir
+            runtime_dir = runtime_dir or repo_context.runtime_dir
+
+        self.runner = SootUpContainerRunner(self.engine_dir)
+        (
+            self._mounts,
+            self.mapped_target_dir,
+            self.mapped_library_paths,
+            self.mapped_runtime_paths,
+        ) = self.runner.prepare_mounts_and_paths(
+            target_dirs=default_target_dir,
+            library_paths=library_paths,
+            runtime_paths=runtime_paths,
+            cache_dir=cache_dir,
+            runtime_dir=runtime_dir,
+        )
+        self.default_target_dir = self.mapped_target_dir
         self.process: Optional[subprocess.Popen] = None
         self._request_id = 0
         self._start_server()
 
     def _start_server(self):
-        classpath_file = self.engine_dir / "classpath.txt"
-        classes_dir = self.engine_dir / "target" / "classes"
-
-        if not classes_dir.exists():
-            # Build engine if not built yet
-            subprocess.run(["mvn", "clean", "compile", "-q"], cwd=self.engine_dir, check=True)
-
-        if not classpath_file.exists():
-            subprocess.run(
-                ["mvn", "dependency:build-classpath", f"-Dmdep.outputFile={classpath_file}", "-q"],
-                cwd=self.engine_dir,
-                check=True
-            )
-
-        with open(classpath_file, "r", encoding="utf-8") as f:
-            deps_cp = f.read().strip()
-
-        full_cp = f"{classes_dir}:{deps_cp}"
-        cmd = ["java", "-cp", full_cp, "org.sootup.analyzer.SootUpMcpServer"]
-        if self.default_target_dir:
-            cmd.append(self.default_target_dir)
+        self.runner.ensure_ready()
+        cmd = self.runner.build_stdio_mcp_command(
+            mounts=self._mounts,
+            mapped_target_dir=self.mapped_target_dir,
+            mapped_library_paths=self.mapped_library_paths,
+            mapped_runtime_paths=self.mapped_runtime_paths,
+        )
 
         self.process = subprocess.Popen(
             cmd,
@@ -47,10 +64,9 @@ class McpClient:
             stderr=subprocess.PIPE,
             text=True,
             bufsize=1,
-            cwd=self.engine_dir
+            cwd=self.engine_dir,
         )
 
-        # Handshake initialize
         self._initialize()
 
     def _next_id(self) -> int:
@@ -62,10 +78,10 @@ class McpClient:
             raise RuntimeError("SootUp MCP Server process is not running.")
 
         req_id = self._next_id()
-        payload = {
+        payload: Dict[str, Any] = {
             "jsonrpc": "2.0",
             "id": req_id,
-            "method": method
+            "method": method,
         }
         if params is not None:
             payload["params"] = params
@@ -74,7 +90,6 @@ class McpClient:
         self.process.stdin.write(line)
         self.process.stdin.flush()
 
-        # Read response line
         resp_line = self.process.stdout.readline()
         if not resp_line:
             stderr_out = self.process.stderr.read()
@@ -87,24 +102,29 @@ class McpClient:
         return resp.get("result", {})
 
     def _initialize(self):
-        init_params = {
+        init_options: Dict[str, str] = {}
+        if self.mapped_target_dir:
+            init_options["target_dir"] = self.mapped_target_dir
+        if self.mapped_library_paths:
+            init_options["library_paths"] = self.mapped_library_paths
+        if self.mapped_runtime_paths:
+            init_options["runtime_paths"] = self.mapped_runtime_paths
+
+        init_params: Dict[str, Any] = {
             "protocolVersion": "2024-11-05",
             "clientInfo": {
                 "name": "llm-augmentation-client",
-                "version": "1.0.0"
-            }
+                "version": "1.0.0",
+            },
         }
-        if self.default_target_dir:
-            init_params["initializationOptions"] = {
-                "target_dir": self.default_target_dir
-            }
+        if init_options:
+            init_params["initializationOptions"] = init_options
 
-        res = self._send_request("initialize", init_params)
+        self._send_request("initialize", init_params)
 
-        # Send notifications/initialized (one-way notification)
         notif = {
             "jsonrpc": "2.0",
-            "method": "notifications/initialized"
+            "method": "notifications/initialized",
         }
         self.process.stdin.write(json.dumps(notif) + "\n")
         self.process.stdin.flush()
@@ -115,12 +135,12 @@ class McpClient:
 
     def call_tool(self, tool_name: str, arguments: Dict[str, Any]) -> str:
         """
-        Calls a SootUp static analysis tool.
+        Calls a SootUp static analysis tool inside the Java 17 container.
         Returns the formatted string response from the static analyzer.
         """
         params = {
             "name": tool_name,
-            "arguments": arguments
+            "arguments": arguments,
         }
         res = self._send_request("tools/call", params)
         content = res.get("content", [])
@@ -132,11 +152,15 @@ class McpClient:
     def close(self):
         if self.process:
             try:
-                self.process.stdin.close()
-                self.process.terminate()
-                self.process.wait(timeout=3)
+                if self.process.stdin and not self.process.stdin.closed:
+                    self.process.stdin.close()
+                self.process.wait(timeout=2)
             except Exception:
-                self.process.kill()
+                try:
+                    self.process.terminate()
+                    self.process.wait(timeout=3)
+                except Exception:
+                    self.process.kill()
             finally:
                 self.process = None
 
