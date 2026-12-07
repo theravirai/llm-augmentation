@@ -2,6 +2,7 @@ import argparse
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 def generate_report(repo_slug: str = "google__gson"):
@@ -56,6 +57,10 @@ def generate_report(repo_slug: str = "google__gson"):
                 "latency": rq2["latency_seconds"],
                 "swebench_evaluated": rq1b.get("swebench_evaluated", False),
                 "swebench_resolved": rq1b.get("swebench_resolved", False),
+                "f2p_passed": rq1b.get("f2p_passed", 0),
+                "f2p_total": rq1b.get("f2p_total", 0),
+                "p2p_passed": rq1b.get("p2p_passed", 0),
+                "p2p_total": rq1b.get("p2p_total", 0),
             })
         
         commit_hash = ev_A["target_commit"]
@@ -85,6 +90,9 @@ def generate_report(repo_slug: str = "google__gson"):
             "dist_B": ev_B["rq1_accuracy"]["min_line_distance"],
             "dist_C": ev_C["rq1_accuracy"]["min_line_distance"],
             "soot_C": ev_C["rq2_cost"]["mcp_tool_calls"],
+            "rq1b_A": ev_A.get("rq1b_repair", {}),
+            "rq1b_B": ev_B.get("rq1b_repair", {}),
+            "rq1b_C": ev_C.get("rq1b_repair", {}),
             "clean_table": clean_table
         })
 
@@ -112,7 +120,7 @@ def generate_report(repo_slug: str = "google__gson"):
     out.append("- **Subject Model:** `gpt-oss-120b` (Hosted on University of Paderborn AI Gateway)")
     out.append(f"- **Target Repository:** [`{repo_name}`](https://github.com/{repo_name})")
     out.append(f"- **Benchmark Suite:** SWE-Bench Java (`{repo_name}`) — {N} Defect Tasks")
-    out.append("- **Evaluation Date:** November 2026")
+    out.append(f"- **Evaluation Date:** {datetime.now().strftime('%B %Y')}")
     out.append("- **Core Objective:** Investigate whether augmenting LLM reasoning with deterministic whole-program static analysis facts (extracted via **SootUp 3.x** and the **Model Context Protocol**) overcomes syntactic search-space tunnel vision and improves multi-file fault localization over source-code-only baselines.\n")
     out.append("---\n")
 
@@ -165,21 +173,43 @@ def generate_report(repo_slug: str = "google__gson"):
         resA = sum(1 for d in data["A"] if d.get("swebench_resolved"))
         resB = sum(1 for d in data["B"] if d.get("swebench_resolved"))
         resC = sum(1 for d in data["C"] if d.get("swebench_resolved"))
+        f2p_str = lambda c: f"{sum(d['f2p_passed'] for d in data[c])}/{sum(d['f2p_total'] for d in data[c])}"
+        p2p_str = lambda c: f"{sum(d['p2p_passed'] for d in data[c])}/{sum(d['p2p_total'] for d in data[c])}"
         out.append(f"| **SWE-bench Resolved Rate (F2P + P2P)** | **{resA/N*100:.1f}%** ({resA}/{N}) | **{resB/N*100:.1f}%** ({resB}/{N}) | **{resC/N*100:.1f}%** ({resC}/{N}) |")
+        out.append(f"| **Total FAIL_TO_PASS Passed** | {f2p_str('A')} | {f2p_str('B')} | {f2p_str('C')} |")
+        out.append(f"| **Total PASS_TO_PASS Passed** | {p2p_str('A')} | {p2p_str('B')} | {p2p_str('C')} |")
     out.append(f"| **Average Execution Latency / Task** | {sA['avg_latency']:.1f}s | {sB['avg_latency']:.1f}s | {sC['avg_latency']:.1f}s |\n")
     out.append("---\n")
 
     # Section 3: Multi-Task Comparative Matrix
     out.append("## 3. Multi-Task Comparative Matrix\n")
-    out.append("| Task ID | Verified Base Commit | GitHub Commit | GitHub Issue | Scope | Recall (A / B / C) | Exact Match | Min Line Proximity (A / B / C) | SootUp Calls (C) |")
-    out.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
+    if any_rq1b:
+        out.append("| Task ID | Verified Base Commit | GitHub Commit | GitHub Issue | Scope | Recall (A / B / C) | Exact Match | F2P (A / B / C) | P2P (A / B / C) | Resolved (A / B / C) | SootUp Calls (C) |")
+        out.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
+    else:
+        out.append("| Task ID | Verified Base Commit | GitHub Commit | GitHub Issue | Scope | Recall (A / B / C) | Exact Match | Min Line Proximity (A / B / C) | SootUp Calls (C) |")
+        out.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
     for e in task_entries:
         rec_str = f"{e['rec_A']*100:.0f}% / {e['rec_B']*100:.0f}% / {e['rec_C']*100:.0f}%"
         match_str = f"{'✅' if e['exact_A'] else '❌'} / {'✅' if e['exact_B'] else '❌'} / {'✅' if e['exact_C'] else '❌'}"
         fmt_d = lambda d: f"{d:.1f}" if d is not None else "N/A"
         dist_str = f"{fmt_d(e['dist_A'])} / {fmt_d(e['dist_B'])} / {fmt_d(e['dist_C'])}"
         anchor = e['task'].replace('__', '').replace('-', '')
-        out.append(f"| [`{e['task']}`](#{anchor}) | `{e['commit_short']}` | [`{e['commit_short']}` ↗](https://github.com/{repo_name}/commit/{e['commit_hash']}) | [#{e['id_num']} ↗](https://github.com/{repo_name}/issues/{e['id_num']}) | {e['scope']} | {rec_str} | {match_str} | {dist_str} | {e['soot_C']} |")
+        if any_rq1b:
+            def _f2p(r):
+                return f"{r.get('f2p_passed', 0)}/{r.get('f2p_total', 0)}" if r.get("swebench_evaluated") else "N/A"
+            def _p2p(r):
+                if not r.get("swebench_evaluated"):
+                    return "N/A"
+                return f"{r.get('p2p_passed', 0)}/{r.get('p2p_total', 0)}"
+            def _res(r):
+                return "✅" if r.get("swebench_resolved") else ("❌" if r.get("swebench_evaluated") else "—")
+            f2p_col = f"{_f2p(e['rq1b_A'])} / {_f2p(e['rq1b_B'])} / {_f2p(e['rq1b_C'])}"
+            p2p_col = f"{_p2p(e['rq1b_A'])} / {_p2p(e['rq1b_B'])} / {_p2p(e['rq1b_C'])}"
+            res_col = f"{_res(e['rq1b_A'])} / {_res(e['rq1b_B'])} / {_res(e['rq1b_C'])}"
+            out.append(f"| [`{e['task']}`](#{anchor}) | `{e['commit_short']}` | [`{e['commit_short']}` ↗](https://github.com/{repo_name}/commit/{e['commit_hash']}) | [#{e['id_num']} ↗](https://github.com/{repo_name}/issues/{e['id_num']}) | {e['scope']} | {rec_str} | {match_str} | {f2p_col} | {p2p_col} | {res_col} | {e['soot_C']} |")
+        else:
+            out.append(f"| [`{e['task']}`](#{anchor}) | `{e['commit_short']}` | [`{e['commit_short']}` ↗](https://github.com/{repo_name}/commit/{e['commit_hash']}) | [#{e['id_num']} ↗](https://github.com/{repo_name}/issues/{e['id_num']}) | {e['scope']} | {rec_str} | {match_str} | {dist_str} | {e['soot_C']} |")
     out.append("\n---\n")
 
     # Section 4: Individual Task Benchmark Reports

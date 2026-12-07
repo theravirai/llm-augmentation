@@ -69,9 +69,10 @@ class MarkdownReporter:
             if report.compile_checked:
                 md.append(f"| Container Compile / Style Check | {'✅ Passed' if report.compile_passed else '❌ Failed'} |")
             if report.swebench_evaluated:
+                p2p_str = f"{report.p2p_passed}/{report.p2p_total}" if report.p2p_total > 0 else "0/0 (none in task)"
                 md.append(f"| Patch Applied cleanly | {'✅ Yes' if report.patch_applied else '❌ No'} |")
                 md.append(f"| FAIL_TO_PASS | {report.f2p_passed}/{report.f2p_total} |")
-                md.append(f"| PASS_TO_PASS | {report.p2p_passed}/{report.p2p_total} |")
+                md.append(f"| PASS_TO_PASS | {p2p_str} |")
                 md.append(f"| SWE-bench Resolved | {'✅ Yes' if report.swebench_resolved else '❌ No'} |")
                 if report.swebench_failure_reason:
                     md.append(f"| Resolution Notes | {report.swebench_failure_reason} |")
@@ -214,6 +215,8 @@ class MarkdownReporter:
             def p2p_fmt(r):
                 if not r or not r.swebench_evaluated:
                     return "N/A"
+                if r.p2p_total == 0:
+                    return "0/0 (none in task)"
                 return f"{r.p2p_passed}/{r.p2p_total}"
 
             md.append(f"| **Patch Generated** | {val(rA, 'patch_generated', lambda x: '✅ Yes' if x else '❌ No')} | {val(rB, 'patch_generated', lambda x: '✅ Yes' if x else '❌ No')} | {val(rC, 'patch_generated', lambda x: '✅ Yes' if x else '❌ No')} |")
