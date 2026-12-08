@@ -17,6 +17,8 @@ public class SootUpMcpServer {
     private static final Gson gson = new Gson();
     private static final Map<String, SootUpAnalyzer> analyzerCache = new ConcurrentHashMap<>();
     private static String defaultTargetDir = "";
+    private static String defaultLibraryPaths = Optional.ofNullable(System.getenv("SOOTUP_LIBRARY_PATHS")).orElse("");
+    private static String defaultRuntimePaths = Optional.ofNullable(System.getenv("SOOTUP_RUNTIME_PATHS")).orElse("");
 
     public static void main(String[] args) {
         if (args.length > 0) {
@@ -107,6 +109,14 @@ public class SootUpMcpServer {
                 defaultTargetDir = initOptions.get("target_dir").getAsString();
                 System.err.println("[SootUp-MCP] Target directory set via init: " + defaultTargetDir);
             }
+            if (initOptions.has("library_paths")) {
+                defaultLibraryPaths = initOptions.get("library_paths").getAsString();
+                System.err.println("[SootUp-MCP] Library paths set via init.");
+            }
+            if (initOptions.has("runtime_paths")) {
+                defaultRuntimePaths = initOptions.get("runtime_paths").getAsString();
+                System.err.println("[SootUp-MCP] Runtime paths set via init.");
+            }
         }
 
         JsonObject result = new JsonObject();
@@ -131,9 +141,10 @@ public class SootUpMcpServer {
         // 1. sootup_hierarchy
         tools.add(createTool(
                 "sootup_hierarchy",
-                "Retrieves transitive superclasses, direct/indirect subclasses (including anonymous inner classes), and implemented interfaces for a target Java class.",
+                "Retrieves transitive superclasses, direct/indirect subclasses (including anonymous inner classes grouped by declaring file), and implemented interfaces for a target Java class. Optionally highlights which subclasses declare/override target_method.",
                 new String[]{"target_class"},
-                new ParamDef("target_class", "string", "Fully-qualified class name (e.g. com.google.gson.TypeAdapter)"),
+                new ParamDef("target_class", "string", "Fully-qualified class name (e.g. com.example.BaseHandler)"),
+                new ParamDef("target_method", "string", "Optional method name to highlight which subclasses declare or override it (e.g. process)"),
                 new ParamDef("target_dir", "string", "Path to compiled bytecode target/classes (defaults to workspace classes)")
         ));
 
@@ -142,29 +153,30 @@ public class SootUpMcpServer {
                 "sootup_inspect_method",
                 "Disassembles a Java method into Jimple 3-address IR with source line numbers, declaring class, and outer enclosing class.",
                 new String[]{"target_class", "target_method"},
-                new ParamDef("target_class", "string", "Fully-qualified class name (e.g. com.google.gson.Gson$1)"),
-                new ParamDef("target_method", "string", "Method name to disassemble (e.g. write)"),
+                new ParamDef("target_class", "string", "Fully-qualified class name (e.g. com.example.Outer$1)"),
+                new ParamDef("target_method", "string", "Method name to disassemble (e.g. execute)"),
                 new ParamDef("target_dir", "string", "Path to compiled bytecode directory")
         ));
 
         // 3. sootup_find_allocations
         tools.add(createTool(
                 "sootup_find_allocations",
-                "Scans Jimple method bodies for JNewExpr to locate instantiation sites of a target class. Pinpoints factory instantiation sites.",
+                "Scans Jimple method bodies for JNewExpr to locate instantiation sites of a target class and its subtypes, grouped by declaring container. Pinpoints factory instantiation sites.",
                 new String[]{"target_class"},
-                new ParamDef("target_class", "string", "Fully-qualified class name being instantiated (e.g. com.google.gson.Gson$1)"),
-                new ParamDef("scope_class", "string", "Optional scope class to restrict scan (e.g. com.google.gson.Gson)"),
+                new ParamDef("target_class", "string", "Fully-qualified class name or base type being instantiated (e.g. com.example.BaseHandler)"),
+                new ParamDef("scope_class", "string", "Optional outer class to restrict scan (includes inner classes)"),
                 new ParamDef("target_dir", "string", "Path to compiled bytecode directory")
         ));
 
         // 4. sootup_find_invocations
         tools.add(createTool(
                 "sootup_find_invocations",
-                "Scans Jimple method bodies for InvokableStmt to find all caller locations for a specific method across classes.",
+                "Scans Jimple method bodies for InvokableStmt to find caller sites for a target method (including subtype receivers) grouped by outer container across files.",
                 new String[]{"target_class", "target_method"},
-                new ParamDef("target_class", "string", "Declaring class of invoked method (e.g. org.apache.druid.java.util.common.JodaUtils)"),
-                new ParamDef("target_method", "string", "Method name invoked (e.g. condenseIntervals)"),
-                new ParamDef("scope_class", "string", "Optional class to restrict search"),
+                new ParamDef("target_class", "string", "Declaring class/interface of invoked method (or '*' for any class)"),
+                new ParamDef("target_method", "string", "Method name invoked"),
+                new ParamDef("scope_class", "string", "Optional outer class to restrict search (includes inner classes)"),
+                new ParamDef("signature_filter", "string", "Optional substring filter on invoked method signature/parameter types (e.g. 'java.lang.Number' or 'int')"),
                 new ParamDef("target_dir", "string", "Path to compiled bytecode directory")
         ));
 
@@ -207,11 +219,26 @@ public class SootUpMcpServer {
             targetDir = getArg(args, "target_dir", "");
         }
 
+        String libraryPaths = defaultLibraryPaths;
+        if (libraryPaths.isEmpty() || libraryPaths.isBlank()) {
+            libraryPaths = getArg(args, "library_paths", "");
+        }
+        String runtimePaths = defaultRuntimePaths;
+        if (runtimePaths.isEmpty() || runtimePaths.isBlank()) {
+            runtimePaths = getArg(args, "runtime_paths", "");
+        }
+
         if (targetDir.isEmpty()) {
             return makeToolError("No target directory specified. Set target_dir in tool arguments or initialization options.");
         }
 
-        SootUpAnalyzer analyzer = analyzerCache.computeIfAbsent(targetDir, SootUpAnalyzer::new);
+        String cacheKey = targetDir + "|" + libraryPaths + "|" + runtimePaths;
+        final String fTargetDir = targetDir;
+        final String fLibraryPaths = libraryPaths;
+        final String fRuntimePaths = runtimePaths;
+        SootUpAnalyzer analyzer = analyzerCache.computeIfAbsent(
+                cacheKey, k -> new SootUpAnalyzer(fTargetDir, fLibraryPaths, fRuntimePaths)
+        );
 
         try {
             String outputText;
@@ -219,7 +246,8 @@ public class SootUpMcpServer {
                 case "sootup_hierarchy": {
                     String targetClass = getArg(args, "target_class", "");
                     if (targetClass.isEmpty()) return makeToolError("target_class parameter is required");
-                    outputText = analyzer.getHierarchy(targetClass);
+                    String targetMethod = getArg(args, "target_method", null);
+                    outputText = analyzer.getHierarchy(targetClass, targetMethod);
                     break;
                 }
                 case "sootup_inspect_method": {
@@ -243,7 +271,8 @@ public class SootUpMcpServer {
                     String targetMethod = getArg(args, "target_method", "");
                     if (targetMethod.isEmpty()) return makeToolError("target_method parameter is required");
                     String scopeClass = getArg(args, "scope_class", null);
-                    outputText = analyzer.findInvocations(targetClass, targetMethod, scopeClass);
+                    String signatureFilter = getArg(args, "signature_filter", null);
+                    outputText = analyzer.findInvocations(targetClass, targetMethod, scopeClass, signatureFilter);
                     break;
                 }
                 case "sootup_callgraph": {

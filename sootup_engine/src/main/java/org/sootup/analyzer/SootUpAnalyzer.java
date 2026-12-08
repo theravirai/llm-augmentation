@@ -24,8 +24,14 @@ import sootup.java.core.JavaSootClass;
 import sootup.core.model.SootMethod;
 import sootup.core.frontend.SootClassSource;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.stream.Stream;
 
 /**
  * Core static analysis fact extractor built on SootUp 3.x.
@@ -37,14 +43,71 @@ public class SootUpAnalyzer {
     private final JavaIdentifierFactory factory;
 
     public SootUpAnalyzer(String targetDir) {
+        this(targetDir, System.getenv("SOOTUP_LIBRARY_PATHS"), System.getenv("SOOTUP_RUNTIME_PATHS"));
+    }
+
+    public SootUpAnalyzer(String targetDir, String libraryPaths, String runtimePaths) {
         List<AnalysisInputLocation> inputLocations = new ArrayList<>();
-        inputLocations.add(new DefaultRuntimeAnalysisInputLocation());
-        for (String path : targetDir.split(",")) {
-            String trimmed = path.trim();
-            if (!trimmed.isEmpty()) {
-                inputLocations.add(PathBasedAnalysisInputLocation.create(Paths.get(trimmed), SourceType.Application));
+
+        // 1. Application class directories first so project classes always take precedence
+        if (targetDir != null && !targetDir.trim().isEmpty()) {
+            for (String rawPath : targetDir.split(",")) {
+                String trimmed = rawPath.trim();
+                if (!trimmed.isEmpty()) {
+                    Path p = Paths.get(trimmed);
+                    if (Files.exists(p)) {
+                        inputLocations.add(PathBasedAnalysisInputLocation.create(p, SourceType.Application));
+                    }
+                }
             }
         }
+
+        // 2. Project dependency JARs (SourceType.Library)
+        if (libraryPaths != null && !libraryPaths.trim().isEmpty()) {
+            for (String rawPath : libraryPaths.split(",")) {
+                String trimmed = rawPath.trim();
+                if (trimmed.isEmpty()) continue;
+                Path p = Paths.get(trimmed);
+                if (!Files.exists(p)) continue;
+                if (Files.isDirectory(p)) {
+                    try (Stream<Path> s = Files.list(p)) {
+                        s.filter(f -> Files.isRegularFile(f) && f.toString().endsWith(".jar"))
+                         .sorted()
+                         .forEach(jar -> inputLocations.add(PathBasedAnalysisInputLocation.create(jar, SourceType.Library)));
+                    } catch (Exception ignored) {
+                    }
+                } else if (Files.isRegularFile(p)) {
+                    inputLocations.add(PathBasedAnalysisInputLocation.create(p, SourceType.Library));
+                }
+            }
+        }
+
+        // 3. Target container JDK runtime (rt.jar or extracted jimage modules), else fallback to JVM runtime
+        boolean addedTargetRuntime = false;
+        if (runtimePaths != null && !runtimePaths.trim().isEmpty()) {
+            for (String rawPath : runtimePaths.split(",")) {
+                String trimmed = rawPath.trim();
+                if (trimmed.isEmpty()) continue;
+                Path p = Paths.get(trimmed);
+                if (!Files.exists(p)) continue;
+                if (Files.isDirectory(p) && Files.isDirectory(p.resolve("modules"))) {
+                    try (Stream<Path> s = Files.list(p.resolve("modules"))) {
+                        s.filter(Files::isDirectory)
+                         .sorted()
+                         .forEach(modDir -> inputLocations.add(PathBasedAnalysisInputLocation.create(modDir, SourceType.Library)));
+                        addedTargetRuntime = true;
+                    } catch (Exception ignored) {
+                    }
+                } else {
+                    inputLocations.add(PathBasedAnalysisInputLocation.create(p, SourceType.Library));
+                    addedTargetRuntime = true;
+                }
+            }
+        }
+        if (!addedTargetRuntime) {
+            inputLocations.add(new DefaultRuntimeAnalysisInputLocation());
+        }
+
         this.view = new JavaView(inputLocations);
         this.factory = view.getIdentifierFactory();
     }
@@ -105,33 +168,90 @@ public class SootUpAnalyzer {
         return null;
     }
 
-    private void appendGroupedSubclasses(StringBuilder sb, Collection<ClassType> subclasses) {
+    private static String outerClassName(String fqn) {
+        if (fqn == null) return "";
+        int idx = fqn.indexOf('$');
+        return idx >= 0 ? fqn.substring(0, idx) : fqn;
+    }
+
+    private boolean classDeclaresMethod(String classFqn, String targetMethod) {
+        if (targetMethod == null || targetMethod.trim().isEmpty()) {
+            return false;
+        }
+        String wanted = targetMethod.trim();
+        Optional<JavaSootClass> scOpt = view.getClass(factory.getClassType(classFqn));
+        if (!scOpt.isPresent()) {
+            return false;
+        }
+        for (SootMethod m : scOpt.get().getMethods()) {
+            if (m.getName().equals(wanted)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void appendGroupedSubclasses(StringBuilder sb, Collection<ClassType> subclasses, String targetMethod) {
         Map<String, List<String>> byOuter = new TreeMap<>();
         for (ClassType sc : subclasses) {
             String name = sc.getFullyQualifiedName();
-            String outer = name.contains("$") ? name.substring(0, name.indexOf('$')) : name;
+            if (!isProductionClass(name)) continue;
+            String outer = outerClassName(name);
             byOuter.computeIfAbsent(outer, k -> new ArrayList<>()).add(name);
         }
         sb.append(" (Found ").append(subclasses.size()).append(" subclasses across ").append(byOuter.size()).append(" declaring files/containers):\n");
+        if (!byOuter.isEmpty()) {
+            sb.append(" Declaring outer files/classes: ").append(String.join(", ", byOuter.keySet())).append("\n");
+        }
+        boolean hasMethodFilter = targetMethod != null && !targetMethod.trim().isEmpty();
+
         byOuter.forEach((outer, list) -> {
-            sb.append("\n [Declared in file/class: ").append(outer).append("] (").append(list.size()).append(" subclasses):\n");
-            List<String> withMethods = new ArrayList<>();
+            Collections.sort(list);
+            int methodMatchCount = 0;
+            List<String> highlighted = new ArrayList<>();
             List<String> anonymous = new ArrayList<>();
+
             for (String sub : list) {
+                boolean declaresMethod = hasMethodFilter && classDeclaresMethod(sub, targetMethod);
+                if (declaresMethod) {
+                    methodMatchCount++;
+                }
                 if (sub.contains("$")) {
                     String allocMethod = findAllocatingMethod(sub, outer);
+                    StringBuilder entry = new StringBuilder("   - ").append(sub);
+                    boolean isNotable = declaresMethod || (allocMethod != null && !allocMethod.equals("<init>") && !allocMethod.equals("<clinit>"));
+                    if (declaresMethod) {
+                        entry.append(" [declares ").append(targetMethod.trim()).append("]");
+                    }
                     if (allocMethod != null && !allocMethod.equals("<init>") && !allocMethod.equals("<clinit>")) {
-                        withMethods.add("   - " + sub + " (instantiated in method: " + allocMethod + ")");
+                        entry.append(" (instantiated in method: ").append(allocMethod).append(")");
+                    }
+                    if (isNotable) {
+                        highlighted.add(entry.toString());
                     } else {
                         anonymous.add(sub);
                     }
                 } else {
-                    withMethods.add("   - " + sub);
+                    String suffix = declaresMethod ? " [declares " + targetMethod.trim() + "]" : "";
+                    highlighted.add("   - " + sub + suffix);
                 }
             }
 
-            for (String s : withMethods) {
+            sb.append("\n [Declared in file/class: ").append(outer).append("] (").append(list.size()).append(" subclasses");
+            if (hasMethodFilter) {
+                sb.append(", ").append(methodMatchCount).append(" declaring ").append(targetMethod.trim());
+            }
+            sb.append("):\n");
+
+            int printed = 0;
+            for (String s : highlighted) {
+                if (hasMethodFilter && printed >= 12 && list.size() > 15) {
+                    sb.append("   - [").append(highlighted.size() - printed).append(" additional matching inner classes omitted in ")
+                      .append(outer).append(": ").append(list.get(printed)).append(" .. ").append(list.get(list.size() - 1)).append("]\n");
+                    break;
+                }
                 sb.append(s).append("\n");
+                printed++;
             }
 
             if (anonymous.size() > 5) {
@@ -150,11 +270,18 @@ public class SootUpAnalyzer {
      * Finds superclasses, direct/indirect subclasses, and implemented interfaces.
      */
     public String getHierarchy(String targetClassName) {
+        return getHierarchy(targetClassName, null);
+    }
+
+    public String getHierarchy(String targetClassName, String targetMethod) {
         StringBuilder sb = new StringBuilder();
         JavaClassType classType = resolveClassType(targetClassName);
         String targetName = classType.getFullyQualifiedName();
         sb.append("=== CLASS HIERARCHY FACT ===\n");
         sb.append("Target: ").append(targetName).append("\n");
+        if (targetMethod != null && !targetMethod.trim().isEmpty()) {
+            sb.append("Method Override Filter: ").append(targetMethod.trim()).append("\n");
+        }
 
         if (!view.getClass(classType).isPresent()) {
             sb.append("Status: Class not found in view.\n");
@@ -190,7 +317,7 @@ public class SootUpAnalyzer {
             if (implementers.isEmpty()) {
                 sb.append(" (None)\n");
             } else {
-                appendGroupedSubclasses(sb, implementers);
+                appendGroupedSubclasses(sb, implementers, targetMethod);
             }
             return sb.toString();
         }
@@ -204,7 +331,7 @@ public class SootUpAnalyzer {
         sb.append("\nSubclasses:\n");
         if (subclasses.isEmpty()) {
             sb.append(" (None)\n");
-            // If class name ends with 's', e.g. TypeAdapters, auto-resolve to matching base class TypeAdapter
+            // If class name ends with 's' (plural container), check matching singular base class in same/all packages
             if (targetClassName.endsWith("s")) {
                 String simpleName = targetClassName.substring(targetClassName.lastIndexOf('.') + 1);
                 String nonPluralSimple = simpleName.substring(0, simpleName.length() - 1);
@@ -215,16 +342,16 @@ public class SootUpAnalyzer {
                     .findFirst();
                 if (appClassOpt.isPresent()) {
                     JavaSootClass appClass = appClassOpt.get();
-                    sb.append("\nNOTE: '").append(targetClassName).append("' is a utility container with no direct subclasses.")
+                    sb.append("\nNOTE: '").append(targetClassName).append("' is a container class with no direct subclasses.")
                       .append("\nSubclasses of base class '").append(appClass.getName()).append("':\n");
                     JavaClassType baseType = factory.getClassType(appClass.getName());
                     List<ClassType> baseSubclasses = new ArrayList<>();
                     th.subclassesOf(baseType).forEach(baseSubclasses::add);
-                    appendGroupedSubclasses(sb, baseSubclasses);
+                    appendGroupedSubclasses(sb, baseSubclasses, targetMethod);
                 }
             }
         } else {
-            appendGroupedSubclasses(sb, subclasses);
+            appendGroupedSubclasses(sb, subclasses, targetMethod);
         }
 
         sb.append("\nImplemented Interfaces:\n");
@@ -350,9 +477,11 @@ public class SootUpAnalyzer {
         }
 
         List<JavaSootClass> classesToScan = getClassesToScan(scopeClass);
-        int matchCount = 0;
+        Map<String, List<String>> matchesByOuter = new TreeMap<>();
+        int totalMatches = 0;
 
         for (JavaSootClass sc : classesToScan) {
+            String outer = outerClassName(sc.getName());
             for (SootMethod method : sc.getMethods()) {
                 if (!method.hasBody()) continue;
                 for (Stmt stmt : method.getBody().getStmts()) {
@@ -372,41 +501,75 @@ public class SootUpAnalyzer {
                                          || matchTypes.contains(fqName)
                                          || matchTypes.contains(simpleName);
                             if (match) {
-                                matchCount++;
-                                appendMatch(sb, method, stmt, "Allocates: " + typeStr);
-                                if (matchCount >= 8) {
-                                    sb.append("\n(Additional allocation matches truncated for conciseness)\n");
-                                    return sb.toString();
-                                }
+                                totalMatches++;
+                                matchesByOuter
+                                    .computeIfAbsent(outer, k -> new ArrayList<>())
+                                    .add(formatMatch(method, stmt, "Allocates: " + typeStr));
                             }
                         }
                     }
                 }
             }
         }
-        if (matchCount == 0) {
+        if (totalMatches == 0) {
             sb.append("No allocation sites found for ").append(targetClass).append("\n");
+        } else {
+            appendGroupedMatches(sb, matchesByOuter, totalMatches, 3, 24);
         }
         return sb.toString();
     }
 
     /**
      * Primitive 4: Find Invocations
-     * Traces caller sites for a target method across classes.
+     * Traces caller sites for a target method across classes, including subtypes of targetClass
+     * and optional signature/parameter substring filtering, grouped across outer declaring containers.
      */
     public String findInvocations(String targetClass, String targetMethod, String scopeClass) {
+        return findInvocations(targetClass, targetMethod, scopeClass, null);
+    }
+
+    public String findInvocations(String targetClass, String targetMethod, String scopeClass, String signatureFilter) {
         StringBuilder sb = new StringBuilder();
         sb.append("=== INVOCATION SITE FACT ===\n");
         sb.append("Target Method: ").append(targetClass).append(".").append(targetMethod).append("\n");
         if (scopeClass != null && !scopeClass.isEmpty()) {
             sb.append("Scope Class: ").append(scopeClass).append("\n");
         }
+        String normFilter = (signatureFilter != null && !signatureFilter.trim().isEmpty())
+                ? signatureFilter.trim().toLowerCase()
+                : null;
+        if (normFilter != null) {
+            sb.append("Signature Filter: ").append(signatureFilter.trim()).append("\n");
+        }
+
+        boolean anyClass = targetClass == null || targetClass.trim().isEmpty() || targetClass.equals("*");
+        Set<String> targetTypeNames = new HashSet<>();
+        if (!anyClass) {
+            String trimmedTarget = targetClass.trim();
+            targetTypeNames.add(trimmedTarget);
+            JavaClassType resolvedTarget = resolveClassType(trimmedTarget);
+            targetTypeNames.add(resolvedTarget.getFullyQualifiedName());
+            targetTypeNames.add(resolvedTarget.getClassName());
+            if (trimmedTarget.contains(".")) {
+                targetTypeNames.add(trimmedTarget.substring(trimmedTarget.lastIndexOf('.') + 1));
+            }
+            if (view.getClass(resolvedTarget).isPresent()) {
+                TypeHierarchy th = new ViewTypeHierarchy(view);
+                if (th.isInterface(resolvedTarget)) {
+                    th.implementersOf(resolvedTarget).forEach(c -> targetTypeNames.add(c.getFullyQualifiedName()));
+                    th.subinterfacesOf(resolvedTarget).forEach(c -> targetTypeNames.add(c.getFullyQualifiedName()));
+                } else {
+                    th.subclassesOf(resolvedTarget).forEach(c -> targetTypeNames.add(c.getFullyQualifiedName()));
+                }
+            }
+        }
 
         List<JavaSootClass> classesToScan = getClassesToScan(scopeClass);
-        int matchCount = 0;
-        boolean anyClass = targetClass == null || targetClass.trim().isEmpty() || targetClass.equals("*");
+        Map<String, List<String>> matchesByOuter = new TreeMap<>();
+        int totalMatches = 0;
 
         for (JavaSootClass sc : classesToScan) {
+            String outer = outerClassName(sc.getName());
             for (SootMethod method : sc.getMethods()) {
                 if (!method.hasBody()) continue;
                 for (Stmt stmt : method.getBody().getStmts()) {
@@ -424,20 +587,33 @@ public class SootUpAnalyzer {
                         MethodSignature sig = invokeExpr.getMethodSignature();
                         String fqName = sig.getDeclClassType().getFullyQualifiedName();
                         String simpleName = sig.getDeclClassType().getClassName();
-                        if ((anyClass || fqName.equals(targetClass) || simpleName.equals(targetClass)) && sig.getName().equals(targetMethod)) {
-                            matchCount++;
-                            appendMatch(sb, method, stmt, "Invokes: " + sig);
-                            if (matchCount >= 20) {
-                                sb.append("\n(Additional invocation matches truncated for conciseness)\n");
-                                return sb.toString();
+                        boolean classMatch = anyClass
+                                || targetTypeNames.contains(fqName)
+                                || targetTypeNames.contains(simpleName);
+                        if (classMatch && sig.getName().equals(targetMethod)) {
+                            if (normFilter != null) {
+                                String sigLower = sig.toString().toLowerCase();
+                                if (!sigLower.contains(normFilter)) {
+                                    continue;
+                                }
                             }
+                            totalMatches++;
+                            matchesByOuter
+                                .computeIfAbsent(outer, k -> new ArrayList<>())
+                                .add(formatMatch(method, stmt, "Invokes: " + sig));
                         }
                     }
                 }
             }
         }
-        if (matchCount == 0) {
-            sb.append("No invocation sites found for ").append(targetClass).append(".").append(targetMethod).append("\n");
+        if (totalMatches == 0) {
+            sb.append("No invocation sites found for ").append(targetClass).append(".").append(targetMethod);
+            if (normFilter != null) {
+                sb.append(" matching '").append(signatureFilter.trim()).append("'");
+            }
+            sb.append("\n");
+        } else {
+            appendGroupedMatches(sb, matchesByOuter, totalMatches, 3, 36);
         }
         return sb.toString();
     }
@@ -493,7 +669,14 @@ public class SootUpAnalyzer {
     private List<JavaSootClass> getClassesToScan(String scopeClass) {
         List<JavaSootClass> classes = new ArrayList<>();
         if (scopeClass != null && !scopeClass.trim().isEmpty()) {
-            view.getClass(factory.getClassType(scopeClass.trim())).ifPresent(classes::add);
+            JavaClassType resolved = resolveClassType(scopeClass.trim());
+            String fq = resolved.getFullyQualifiedName();
+            String innerPrefix = fq + "$";
+            view.getClasses()
+                .filter(c -> c.isApplicationClass() && c instanceof JavaSootClass)
+                .map(c -> (JavaSootClass) c)
+                .filter(c -> c.getName().equals(fq) || c.getName().startsWith(innerPrefix))
+                .forEach(classes::add);
         } else {
             // Only scan production application classes, skipping benchmarks, examples, and tests
             view.getClasses()
@@ -502,10 +685,12 @@ public class SootUpAnalyzer {
                 .filter(c -> isProductionClass(c.getName()))
                 .forEach(classes::add);
         }
+        classes.sort(Comparator.comparing(JavaSootClass::getName));
         return classes;
     }
 
-    private void appendMatch(StringBuilder sb, SootMethod enclosingMethod, Stmt stmt, String detail) {
+    private String formatMatch(SootMethod enclosingMethod, Stmt stmt, String detail) {
+        StringBuilder sb = new StringBuilder();
         sb.append("\nMatch Found:\n");
         sb.append(" - ").append(detail).append("\n");
         sb.append(" - Enclosing Method: ").append(enclosingMethod.getSignature()).append("\n");
@@ -515,58 +700,140 @@ public class SootUpAnalyzer {
             sb.append(" - Source Line: ").append(line).append("\n");
         }
         sb.append(" - Jimple Stmt: ").append(stmt.toString()).append("\n");
+        return sb.toString();
     }
 
-    public static void main(String[] args) {
-        if (args.length < 2) {
-            System.err.println("Usage: java org.sootup.analyzer.SootUpAnalyzer <target-dir> <mode> [args...]");
+    private void appendGroupedMatches(
+            StringBuilder sb,
+            Map<String, List<String>> matchesByOuter,
+            int totalMatches,
+            int maxPerContainer,
+            int maxDetailedTotal) {
+        sb.append("Total Matches: ").append(totalMatches)
+          .append(" across ").append(matchesByOuter.size()).append(" declaring files/containers\n");
+        sb.append("Containers summary:");
+        int summaryCount = 0;
+        for (Map.Entry<String, List<String>> entry : matchesByOuter.entrySet()) {
+            if (summaryCount > 0) sb.append(",");
+            sb.append(" ").append(entry.getKey()).append(" (").append(entry.getValue().size()).append(")");
+            summaryCount++;
+            if (summaryCount >= 40) {
+                sb.append(", ... (+").append(matchesByOuter.size() - summaryCount).append(" more containers)");
+                break;
+            }
+        }
+        sb.append("\n");
+
+        int emittedTotal = 0;
+        int containersShown = 0;
+        for (Map.Entry<String, List<String>> entry : matchesByOuter.entrySet()) {
+            if (emittedTotal >= maxDetailedTotal) {
+                sb.append("\n(").append(matchesByOuter.size() - containersShown)
+                  .append(" additional containers omitted from detailed output; refine with scope_class or signature_filter)\n");
+                break;
+            }
+            containersShown++;
+            String outer = entry.getKey();
+            List<String> containerMatches = entry.getValue();
+            sb.append("\n--- Container: ").append(outer)
+              .append(" (").append(containerMatches.size()).append(" matches) ---");
+            int limit = Math.min(containerMatches.size(), maxPerContainer);
+            for (int i = 0; i < limit && emittedTotal < maxDetailedTotal; i++) {
+                sb.append(containerMatches.get(i));
+                emittedTotal++;
+            }
+            if (containerMatches.size() > limit) {
+                sb.append("  (").append(containerMatches.size() - limit)
+                  .append(" additional matches in ").append(outer).append(" omitted)\n");
+            }
+        }
+    }
+
+    private String emptyToNull(String val) {
+        return (val == null || val.trim().isEmpty()) ? null : val.trim();
+    }
+
+    private String executeCommand(String mode, List<String> cmdArgs) {
+        switch (mode.toLowerCase()) {
+            case "hierarchy":
+                if (cmdArgs.isEmpty()) throw new IllegalArgumentException("Usage: hierarchy <class-name> [target-method]");
+                return getHierarchy(cmdArgs.get(0), cmdArgs.size() > 1 ? emptyToNull(cmdArgs.get(1)) : null);
+            case "inspect-method":
+                if (cmdArgs.size() < 2) throw new IllegalArgumentException("Usage: inspect-method <class-name> <method-name>");
+                return inspectMethod(cmdArgs.get(0), cmdArgs.get(1));
+            case "find-allocations":
+                if (cmdArgs.isEmpty()) throw new IllegalArgumentException("Usage: find-allocations <class-name> [scope-class]");
+                return findAllocations(cmdArgs.get(0), cmdArgs.size() > 1 ? emptyToNull(cmdArgs.get(1)) : null);
+            case "find-invocations":
+                if (cmdArgs.size() < 2) throw new IllegalArgumentException("Usage: find-invocations <class-name> <method-name> [scope-class] [signature-filter]");
+                return findInvocations(
+                        cmdArgs.get(0),
+                        cmdArgs.get(1),
+                        cmdArgs.size() > 2 ? emptyToNull(cmdArgs.get(2)) : null,
+                        cmdArgs.size() > 3 ? emptyToNull(cmdArgs.get(3)) : null
+                );
+            case "callgraph":
+                if (cmdArgs.size() < 4) {
+                    throw new IllegalArgumentException("Usage: callgraph <cha|rta|spark> <entry-class> <entry-method> <return-type> [param-types...]");
+                }
+                List<String> params = cmdArgs.size() > 4 ? cmdArgs.subList(4, cmdArgs.size()) : Collections.emptyList();
+                return getCallGraph(cmdArgs.get(0), cmdArgs.get(1), cmdArgs.get(2), cmdArgs.get(3), params);
+            default:
+                throw new IllegalArgumentException("Unknown mode '" + mode + "'");
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        List<String> pos = new ArrayList<>();
+        String libs = System.getenv("SOOTUP_LIBRARY_PATHS");
+        String runtime = System.getenv("SOOTUP_RUNTIME_PATHS");
+        for (int i = 0; i < args.length; i++) {
+            if ("--libs".equals(args[i]) && i + 1 < args.length) {
+                libs = args[++i];
+            } else if ("--runtime".equals(args[i]) && i + 1 < args.length) {
+                runtime = args[++i];
+            } else {
+                pos.add(args[i]);
+            }
+        }
+
+        if (pos.size() < 2) {
+            System.err.println("Usage: java org.sootup.analyzer.SootUpAnalyzer [--libs <jars>] [--runtime <paths>] <target-dir> <mode|--batch> [args...]");
             System.exit(1);
         }
-        String targetDir = args[0];
-        String mode = args[1].toLowerCase();
-        SootUpAnalyzer analyzer = new SootUpAnalyzer(targetDir);
+        String targetDir = pos.get(0);
+        String mode = pos.get(1).toLowerCase();
+        SootUpAnalyzer analyzer = new SootUpAnalyzer(targetDir, libs, runtime);
 
-        switch (mode) {
-            case "hierarchy":
-                if (args.length < 3) {
-                    System.err.println("Usage: hierarchy <class-name>");
-                    System.exit(1);
+        if ("--batch".equals(mode)) {
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    if (line.trim().isEmpty()) continue;
+                    String[] parts = line.split("\t", -1);
+                    String cmdMode = parts[0].trim();
+                    List<String> cmdArgs = new ArrayList<>();
+                    for (int i = 1; i < parts.length; i++) {
+                        cmdArgs.add(parts[i]);
+                    }
+                    try {
+                        System.out.println(analyzer.executeCommand(cmdMode, cmdArgs));
+                    } catch (Exception e) {
+                        System.out.println("Error: " + e.getMessage());
+                    }
+                    System.out.println("__SOOTUP_END__");
+                    System.out.flush();
                 }
-                System.out.println(analyzer.getHierarchy(args[2]));
-                break;
-            case "inspect-method":
-                if (args.length < 4) {
-                    System.err.println("Usage: inspect-method <class-name> <method-name>");
-                    System.exit(1);
-                }
-                System.out.println(analyzer.inspectMethod(args[2], args[3]));
-                break;
-            case "find-allocations":
-                if (args.length < 3) {
-                    System.err.println("Usage: find-allocations <class-name> [scope-class]");
-                    System.exit(1);
-                }
-                System.out.println(analyzer.findAllocations(args[2], args.length > 3 ? args[3] : null));
-                break;
-            case "find-invocations":
-                if (args.length < 4) {
-                    System.err.println("Usage: find-invocations <class-name> <method-name> [scope-class]");
-                    System.exit(1);
-                }
-                System.out.println(analyzer.findInvocations(args[2], args[3], args.length > 4 ? args[4] : null));
-                break;
-            case "callgraph":
-                if (args.length < 6) {
-                    System.err.println("Usage: callgraph <cha|rta|spark> <entry-class> <entry-method> <return-type> [param-types...]");
-                    System.exit(1);
-                }
-                List<String> params = new ArrayList<>();
-                for (int i = 6; i < args.length; i++) params.add(args[i]);
-                System.out.println(analyzer.getCallGraph(args[2], args[3], args[4], args[5], params));
-                break;
-            default:
-                System.err.println("Error: Unknown mode '" + mode + "'");
-                System.exit(1);
+            }
+            return;
+        }
+
+        try {
+            List<String> cmdArgs = pos.size() > 2 ? pos.subList(2, pos.size()) : Collections.emptyList();
+            System.out.println(analyzer.executeCommand(mode, cmdArgs));
+        } catch (IllegalArgumentException e) {
+            System.err.println("Error: " + e.getMessage());
+            System.exit(1);
         }
     }
 }

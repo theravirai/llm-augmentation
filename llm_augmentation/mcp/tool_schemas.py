@@ -6,13 +6,17 @@ Formatted for function calling in LLMs (OpenAI / Anthropic / Gemini / MCP format
 SOOTUP_TOOLS = [
     {
         "name": "sootup_hierarchy",
-        "description": "Retrieves superclasses, subclasses (including compiler-generated anonymous inner classes like Gson$1), and implemented interfaces for a given Java class.",
+        "description": "Retrieves superclasses, subclasses (including compiler-generated anonymous inner classes grouped by declaring file), and implemented interfaces for a given Java class. Optionally highlights subclasses that declare or override target_method.",
         "parameters": {
             "type": "object",
             "properties": {
                 "target_class": {
                     "type": "string",
-                    "description": "Fully-qualified Java class name (e.g. 'com.google.gson.TypeAdapter')"
+                    "description": "Fully-qualified Java class or interface name (e.g. 'com.example.BaseService')"
+                },
+                "target_method": {
+                    "type": "string",
+                    "description": "Optional method name to flag subclasses across declaring files that override or declare it"
                 },
                 "target_dir": {
                     "type": "string",
@@ -30,11 +34,11 @@ SOOTUP_TOOLS = [
             "properties": {
                 "target_class": {
                     "type": "string",
-                    "description": "Fully-qualified class name containing the method (e.g. 'com.google.gson.Gson$1')"
+                    "description": "Fully-qualified class name containing the method (e.g. 'com.example.Outer$1')"
                 },
                 "target_method": {
                     "type": "string",
-                    "description": "Method name to disassemble (e.g. 'write')"
+                    "description": "Method name to disassemble"
                 },
                 "target_dir": {
                     "type": "string",
@@ -46,17 +50,17 @@ SOOTUP_TOOLS = [
     },
     {
         "name": "sootup_find_allocations",
-        "description": "Scans Jimple method bodies for JNewExpr to locate object instantiation sites (new TargetClass()). Essential for uncovering factory registration of anonymous inner classes.",
+        "description": "Scans Jimple method bodies for JNewExpr to locate object instantiation sites of a class and its subtypes, grouped by outer declaring container. Essential for finding factory instantiation sites across files.",
         "parameters": {
             "type": "object",
             "properties": {
                 "target_class": {
                     "type": "string",
-                    "description": "Fully-qualified class name being instantiated (e.g. 'com.google.gson.Gson$1')"
+                    "description": "Fully-qualified class name or base type being instantiated"
                 },
                 "scope_class": {
                     "type": "string",
-                    "description": "Optional enclosing class to restrict the bytecode search (e.g. 'com.google.gson.Gson')"
+                    "description": "Optional enclosing outer class to restrict search (includes inner classes)"
                 },
                 "target_dir": {
                     "type": "string",
@@ -68,21 +72,25 @@ SOOTUP_TOOLS = [
     },
     {
         "name": "sootup_find_invocations",
-        "description": "Scans Jimple method bodies for InvokableStmt to find caller sites of a specific method across classes without needing whole-program call-graph computation. Can search for calls to application methods or library methods across the entire codebase.",
+        "description": "Scans Jimple method bodies for InvokableStmt to find caller sites of a target method (including subtype receivers) grouped by outer container across all production files.",
         "parameters": {
             "type": "object",
             "properties": {
                 "target_class": {
                     "type": "string",
-                    "description": "Declaring class of target method (e.g. 'org.apache.druid.java.util.common.JodaUtils', 'Interval', or '*' / omit to search for calls to target_method across all classes)"
+                    "description": "Declaring class/interface of target method (or '*' / omit to match any declaring class)"
                 },
                 "target_method": {
                     "type": "string",
-                    "description": "Method name being called (e.g. 'condenseIntervals', 'overlaps')"
+                    "description": "Method name being called"
                 },
                 "scope_class": {
                     "type": "string",
-                    "description": "Optional class to restrict search"
+                    "description": "Optional outer class to restrict search (includes inner classes)"
+                },
+                "signature_filter": {
+                    "type": "string",
+                    "description": "Optional substring filter on method signature/parameter types to isolate specific overloads (e.g. 'java.lang.Number' or 'java.lang.String')"
                 },
                 "target_dir": {
                     "type": "string",
