@@ -12,8 +12,8 @@
     "file_f1": 0.6667,
     "exact_file_match": false,
     "method_hit": true,
-    "min_line_distance": 0.0,
-    "exact_line_hit": true,
+    "min_line_distance": null,
+    "exact_line_hit": false,
     "fault_window_localized": false,
     "patch_resolved": false,
     "matched_files": [
@@ -33,13 +33,13 @@
     ]
   },
   "rq2_cost": {
-    "tool_calls_count": 5,
-    "source_tool_calls": 5,
+    "tool_calls_count": 14,
+    "source_tool_calls": 14,
     "mcp_tool_calls": 0,
-    "prompt_tokens": 15425,
-    "completion_tokens": 1086,
-    "total_tokens": 16511,
-    "latency_seconds": 13.21,
+    "prompt_tokens": 64582,
+    "completion_tokens": 2415,
+    "total_tokens": 66997,
+    "latency_seconds": 52.81,
     "compilation_status": "OK"
   },
   "rq1b_repair": {
@@ -49,8 +49,8 @@
     "compile_checked": true,
     "compile_passed": true,
     "repair_attempts": 1,
-    "repair_tokens": 5823,
-    "repair_latency_seconds": 50.17,
+    "repair_tokens": 5451,
+    "repair_latency_seconds": 39.01,
     "swebench_evaluated": true,
     "f2p_passed": 4,
     "f2p_total": 6,

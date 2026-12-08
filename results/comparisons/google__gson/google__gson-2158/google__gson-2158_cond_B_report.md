@@ -4,32 +4,33 @@
 **Model:** gpt-oss-120b  
 **Target Commit:** `796193d0326a2f44bc314bf24262732ea3e64014` (Improve versioning support documentation and validate version (#2214)) [Verified Faulty Base Commit]  
 **Compilation Status:** OK  
-**Exact File Match:** ✅ Yes  
-**Fault Window Localized (≤25 lines):** ✅ Yes  
+**Exact File Match:** ❌ No  
+**Fault Window Localized (≤25 lines):** ❌ No  
 
 ## RQ1: Localization Accuracy
 | Metric | Value |
 | :--- | :--- |
-| File Recall | 100.0% |
+| File Recall | 50.0% |
 | File Precision | 100.0% |
-| File F1-Score | 100.0% |
-| Method Hit | ✅ Yes (write, write, write, write, write, write, doubleAdapter, floatAdapter) |
+| File F1-Score | 66.7% |
+| Method Hit | ✅ Yes (write, write, write, write, write, write) |
 | Min Line Proximity | 0.0 lines |
-| Fault Window Localized | ✅ Yes |
+| Fault Window Localized | ❌ No |
 
 ### File Identification Details
-- **Gold Files (2):** `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java, gson/src/main/java/com/google/gson/Gson.java`
-- **Predicted Files (2):** `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java, gson/src/main/java/com/google/gson/Gson.java`
-- **Matched Files (2):** `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java, gson/src/main/java/com/google/gson/Gson.java`
+- **Gold Files (2):** `gson/src/main/java/com/google/gson/Gson.java, gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java`
+- **Predicted Files (1):** `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java`
+- **Matched Files (1):** `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java`
+- **Missed Files (1):** `gson/src/main/java/com/google/gson/Gson.java`
 
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 13 (13 Source, 0 SootUp MCP) |
-| Prompt Tokens | 115979 |
-| Completion Tokens | 2758 |
-| Total Tokens | 118737 |
-| Execution Latency | 57.65s |
+| Tool Calls Count | 9 (9 Source, 0 SootUp MCP) |
+| Prompt Tokens | 94605 |
+| Completion Tokens | 1978 |
+| Total Tokens | 96583 |
+| Execution Latency | 26.65s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
@@ -37,70 +38,47 @@
 | Patch Generated | ✅ Yes (1 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
 | Patch Applied cleanly | ✅ Yes |
-| FAIL_TO_PASS | 6/6 |
-| PASS_TO_PASS | 4/4 |
-| SWE-bench Resolved | ✅ Yes |
-| Repair Tokens | 8628 |
-| Repair Latency | 65.94s |
+| FAIL_TO_PASS | 0/6 |
+| PASS_TO_PASS | 0/4 |
+| SWE-bench Resolved | ❌ No |
+| Resolution Notes | Failed 6/6 FAIL_TO_PASS test(s) |
+| Repair Tokens | 7738 |
+| Repair Latency | 64.93s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Source Tool | `search_source_code` | `{"query": "class TypeAdapters", "file_pattern": "*TypeAdapters*.java", "max_r...` |  |
+| 1 | Source Tool | `search_source_code` | `{"query": "class TypeAdapters", "file_pattern": "*.java", "max_results": 20}` |  |
 | 2 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
-| 3 | Source Tool | `search_source_code` | `{"query": "class Gson", "file_pattern": "*Gson.java", "max_results": 20}` |  |
+| 3 | Source Tool | `search_source_code` | `{"query": "doubleAdapter", "file_pattern": "*.java", "max_results": 20}` |  |
 | 4 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 3...` |  |
-| 5 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 4...` |  |
+| 5 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
 | 6 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
 | 7 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
 | 8 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
 | 9 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
-| 10 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
-| 11 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` |  |
-| 12 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 3...` |  |
-| 13 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 4...` |  |
 
 ## LLM Model Final Diagnosis
 ```json
-Thus bug locations: TypeAdapters.java write methods for BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE; and Gson.java anonymous inner classes doubleAdapter/write and floatAdapter/write.
-
-But the issue described is about primitive adapters not performing numeric conversion. The doubleAdapter/write also doesn't convert but it's already double. However they also call out.value(value) after checking valid floating point; they could call out.value(doubleValue) but not needed. So maybe not bug.
-
-Nevertheless, we will include both sets.
-
-Now produce JSON with localized files: "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java" and "gson/src/main/java/com/google/gson/Gson.java". Classes: "com.google.gson.internal.bind.TypeAdapters" and "com.google.gson.Gson". Methods: for each write method: TypeAdapters.BYTE.write, TypeAdapters.SHORT.write, TypeAdapters.INTEGER.write, TypeAdapters.LONG.write, TypeAdapters.FLOAT.write, TypeAdapters.DOUBLE.write, Gson.doubleAdapter.write (anonymous inner class method) maybe name as "com.google.gson.Gson.doubleAdapter". But method signature is private TypeAdapter<Number> doubleAdapter(boolean). The write method is inside anonymous class; we can reference as "com.google.gson.Gson.doubleAdapter". Similarly for floatAdapter.
-
-Lines: For TypeAdapters: BYTE write lines 196-198, SHORT 225-227, INTEGER 247-248, LONG 325-327, FLOAT 340-342, DOUBLE 354-356. Provide arrays.
-
-For Gson: doubleAdapter write lines 402-410, floatAdapter write lines 426-434.
-
-Now craft explanation.
-
-
 {
   "localized_files": [
-    "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-    "gson/src/main/java/com/google/gson/Gson.java"
+    "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java"
   ],
   "localized_classes": [
-    "com.google.gson.internal.bind.TypeAdapters",
-    "com.google.gson.Gson"
+    "com.google.gson.internal.bind.TypeAdapters"
   ],
   "localized_methods": [
-    "com.google.gson.internal.bind.TypeAdapters.BYTE.write",
-    "com.google.gson.internal.bind.TypeAdapters.SHORT.write",
-    "com.google.gson.internal.bind.TypeAdapters.INTEGER.write",
-    "com.google.gson.internal.bind.TypeAdapters.LONG.write",
-    "com.google.gson.internal.bind.TypeAdapters.FLOAT.write",
-    "com.google.gson.internal.bind.TypeAdapters.DOUBLE.write",
-    "com.google.gson.Gson.doubleAdapter",
-    "com.google.gson.Gson.floatAdapter"
+    "com.google.gson.internal.bind.TypeAdapters$1.write",
+    "com.google.gson.internal.bind.TypeAdapters$2.write",
+    "com.google.gson.internal.bind.TypeAdapters$3.write",
+    "com.google.gson.internal.bind.TypeAdapters$4.write",
+    "com.google.gson.internal.bind.TypeAdapters$5.write",
+    "com.google.gson.internal.bind.TypeAdapters$6.write"
   ],
   "localized_lines": {
-    "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java": [196, 197, 198, 225, 226, 227, 247, 248, 325, 326, 327, 340, 341, 342, 354, 355, 356],
-    "gson/src/main/java/com/google/gson/Gson.java": [402, 403, 404, 405, 406, 407, 408, 409, 410, 426, 427, 428, 429, 430, 431, 432, 433, 434]
+    "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java": [196, 197, 198, 225, 226, 227, 247, 248, 249, 325, 326, 327, 340, 341, 342, 354, 355, 356]
   },
-  "root_cause_explanation": "All built‑in primitive type adapters (byte, short, int, long, float, double) implement their `write(JsonWriter, Number)` method by delegating directly to `JsonWriter.value(Number)`. This overload writes the `Number` using its `toString()` representation without performing any narrowing or widening conversion. Consequently, when a value of a different numeric type (e.g., a `Double` passed to the `byte` adapter via `Gson.toJson(Object, Type)`) is serialized, the adapter emits the original value (`1.5`) instead of converting it to the target primitive type or rejecting it. The same pattern appears in the anonymous `TypeAdapter` implementations returned by `Gson.doubleAdapter` and `Gson.floatAdapter`, which also call `out.value(value)` after a validity check. The lack of explicit conversion is the root cause of the observed bug where primitive adapters do not enforce numeric conversion during serialization."
+  "root_cause_explanation": "All primitive number type adapters (byte, short, int, long, float, double) are implemented as anonymous TypeAdapter subclasses in `TypeAdapters.java`. Their `write(JsonWriter out, Number value)` methods delegate to `JsonWriter.value(Number)`, which writes the raw Number's string representation without performing any narrowing or widening conversion. When Gson's non‑typesafe `toJson(Object, Type)` is used with a primitive type (e.g., `byte.class`) but the supplied value is a different numeric type (e.g., a Double), the selected primitive adapter still writes the original Number via `value(Number)`, resulting in incorrect JSON output such as `1.5` for a byte adapter. The bug is the use of the generic `value(Number)` overload instead of the primitive‑specific overloads (`value(int)`, `value(long)`, etc.) or an explicit conversion/validation step."
 }
 ```
 
@@ -114,18 +92,18 @@ You are an expert Java program analysis and defect localization system.
 You are provided with a real-world bug description AND deterministic static analysis facts extracted from the compiled Java bytecode using the SootUp framework.
 
 You have access to repository source code inspection and navigation tools:
-- find_files: Finds files matching a glob pattern (e.g. '*TypeAdapter*.java', '*Gson*.java').
-- list_directory: Lists directory layout and packages (e.g. 'gson/src/main/java' or empty for repository root).
+- find_files: Finds files matching a glob pattern (e.g. '*Handler*.java', '*Adapter*.java').
+- list_directory: Lists directory layout and packages (e.g. 'src/main/java' or empty for repository root).
 - search_source_code: Searches the codebase for keywords, classes, method names, or regex patterns.
 - read_source_file: Reads line ranges from Java source files in the repository.
 
-Pay close attention to the bytecode static analysis facts (e.g., class hierarchies, anonymous inner classes, and allocation sites).
+Pay close attention to the bytecode static analysis facts (e.g., class hierarchies, overriding subclasses across outer files, invocation containers, and allocation sites).
 Do not ignore static evidence. Use the source code inspection tools to verify the exact faulty lines and methods.
 
 CRITICAL MULTI-FILE INSTRUCTION:
-Real-world Java defects frequently span multiple files (e.g. companion subclasses or factory methods in separate classes).
-When the static bytecode facts indicate subclasses (e.g., JsonTreeReader extending JsonReader) or factory methods/anonymous inner classes in companion files (e.g., Gson creating TypeAdapters like Gson$1, Gson$2), you MUST inspect ALL referenced companion files using read_source_file.
-Do not assume single-file defects when inheritance links or polymorphic relationships are present.
+Real-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, or factory methods instantiating inner/anonymous classes in separate outer classes).
+When the static bytecode facts indicate subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:` or `Containers summary:`), you MUST inspect ALL relevant companion files using read_source_file.
+Do not assume single-file defects when inheritance links, parallel implementations, or shared API callers exist in other files.
 
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
@@ -183,62 +161,250 @@ System.out.println(new Gson().toJson(1.5, byte.class));
 
 ### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):
 === CLASS HIERARCHY FACT ===
-Target: com.google.gson.TypeAdapter
+Target: com.google.gson.Gson
+Method Override Filter: toJson
 
 Superclasses:
  - java.lang.Object
 
 Subclasses:
- (Key polymorphic subclasses across declaring files):
- [Declared in file/class: com.google.gson.Gson]:
+ (None)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.stream.JsonWriter
+Method Override Filter: toJson
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 1 subclasses across 1 declaring files/containers):
+ Declaring outer files/classes: com.google.gson.internal.bind.JsonTreeWriter
+
+ [Declared in file/class: com.google.gson.internal.bind.JsonTreeWriter] (1 subclasses, 0 declaring toJson):
+   - com.google.gson.internal.bind.JsonTreeWriter
+
+Implemented Interfaces:
+ - java.io.Flushable
+ - java.io.Closeable
+ - java.lang.AutoCloseable
+
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.TypeAdapter
+Method Override Filter: toJson
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 56 subclasses across 22 declaring files/containers):
+ Declaring outer files/classes: com.google.gson.Gson, com.google.gson.TypeAdapter, com.google.gson.graph.GraphAdapterBuilder, com.google.gson.interceptors.InterceptorFactory, com.google.gson.internal.Excluder, com.google.gson.internal.bind.ArrayTypeAdapter, com.google.gson.internal.bind.CollectionTypeAdapterFactory, com.google.gson.internal.bind.DateTypeAdapter, com.google.gson.internal.bind.DefaultDateTypeAdapter, com.google.gson.internal.bind.MapTypeAdapterFactory, com.google.gson.internal.bind.NumberTypeAdapter, com.google.gson.internal.bind.ObjectTypeAdapter, com.google.gson.internal.bind.ReflectiveTypeAdapterFactory, com.google.gson.internal.bind.TreeTypeAdapter, com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper, com.google.gson.internal.bind.TypeAdapters, com.google.gson.internal.sql.SqlDateTypeAdapter, com.google.gson.internal.sql.SqlTimeTypeAdapter, com.google.gson.internal.sql.SqlTimestampTypeAdapter, com.google.gson.typeadapters.PostConstructAdapterFactory, com.google.gson.typeadapters.RuntimeTypeAdapterFactory, com.google.gson.typeadapters.UtcDateTypeAdapter
+
+ [Declared in file/class: com.google.gson.Gson] (6 subclasses, 0 declaring toJson):
    - com.google.gson.Gson$1 (instantiated in method: doubleAdapter)
    - com.google.gson.Gson$2 (instantiated in method: floatAdapter)
- [Declared in file/class: com.google.gson.internal.bind.TypeAdapters]:
-   - com.google.gson.internal.bind.TypeAdapters$BYTE
-   - com.google.gson.internal.bind.TypeAdapters$SHORT
-   - com.google.gson.internal.bind.TypeAdapters$INTEGER
-   - com.google.gson.internal.bind.TypeAdapters$LONG
-   - com.google.gson.internal.bind.TypeAdapters$FLOAT
-   - com.google.gson.internal.bind.TypeAdapters$DOUBLE
+   - com.google.gson.Gson$3 (instantiated in method: longAdapter)
+   - com.google.gson.Gson$4 (instantiated in method: atomicLongAdapter)
+   - com.google.gson.Gson$5 (instantiated in method: atomicLongArrayAdapter)
+   - com.google.gson.Gson$FutureTypeAdapter (instantiated in method: getAdapter)
 
-=== ALLOCATION SITE FACT ===
-Target Class: com.google.gson.Gson$1
+ [Declared in file/class: com.google.gson.TypeAdapter] (1 subclasses, 0 declaring toJson):
+   - com.google.gson.TypeAdapter$1 (instantiated in method: nullSafe)
+
+ [Declared in file/class: com.google.gson.graph.GraphAdapterBuilder] (1 subclasses, 0 declaring toJson):
+   - com.google.gson.graph.GraphAdapterBuilder$Factory$1
+
+ [Declared in file/class: com.google.gson.interceptors.InterceptorFactory] (1 subclasses, 0 declaring toJson):
+   - com.google.gson.interceptors.InterceptorFactory$InterceptorAdapter (instantiated in method: create)
+
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: com.google.gson.Gson.toJson
+Total Matches: 9 across 1 declaring files/containers
+Containers summary: com.google.gson.Gson (9)
+
+--- Container: com.google.gson.Gson (9 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.Gson: void toJson(com.google.gson.JsonElement,java.lang.Appendable)>
+ - Enclosing Method: <com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>
+ - Source Line: 844
+ - Jimple Stmt: virtualinvoke this.<com.google.gson.Gson: void toJson(com.google.gson.JsonElement,java.lang.Appendable)>(jsonElement, writer)
 
 Match Found:
- - Allocates: com.google.gson.Gson$1
- - Enclosing Method: <com.google.gson.Gson: com.google.gson.TypeAdapter doubleAdapter(boolean)>
- - Source Line: 396
- - Jimple Stmt: $stack2 = new com.google.gson.Gson$1
-
-=== ALLOCATION SITE FACT ===
-Target Class: com.google.gson.Gson$2
+ - Invokes: <com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>
+ - Enclosing Method: <com.google.gson.Gson: java.lang.String toJson(java.lang.Object)>
+ - Source Line: 713
+ - Jimple Stmt: $stack5 = virtualinvoke this.<com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>($stack4)
 
 Match Found:
- - Allocates: com.google.gson.Gson$2
- - Enclosing Method: <com.google.gson.Gson: com.google.gson.TypeAdapter floatAdapter(boolean)>
- - Source Line: 420
- - Jimple Stmt: $stack2 = new com.google.gson.Gson$2
+ - Invokes: <com.google.gson.Gson: java.lang.String toJson(java.lang.Object,java.lang.reflect.Type)>
+ - Enclosing Method: <com.google.gson.Gson: java.lang.String toJson(java.lang.Object)>
+ - Source Line: 715
+ - Jimple Stmt: $stack3 = virtualinvoke this.<com.google.gson.Gson: java.lang.String toJson(java.lang.Object,java.lang.reflect.Type)>(src, $stack2)
+  (6 additional matches in com.google.gson.Gson omitted)
+
+=== INVOCATION SITE FACT ===
+Target Method: com.google.gson.stream.JsonWriter.value
+Total Matches: 45 across 9 declaring files/containers
+Containers summary: com.google.gson.Gson (3), com.google.gson.graph.GraphAdapterBuilder (1), com.google.gson.internal.bind.DateTypeAdapter (1), com.google.gson.internal.bind.DefaultDateTypeAdapter (1), com.google.gson.internal.bind.NumberTypeAdapter (1), com.google.gson.internal.bind.TypeAdapters (35), com.google.gson.internal.sql.SqlDateTypeAdapter (1), com.google.gson.internal.sql.SqlTimeTypeAdapter (1), com.google.gson.typeadapters.UtcDateTypeAdapter (1)
+
+--- Container: com.google.gson.Gson (3 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>
+ - Enclosing Method: <com.google.gson.Gson$1: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
+ - Source Line: 409
+ - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(value)
+
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>
+ - Enclosing Method: <com.google.gson.Gson$2: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
+ - Source Line: 433
+ - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(value)
+
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.String)>
+ - Enclosing Method: <com.google.gson.Gson$3: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
+ - Source Line: 463
+ - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.String)>($stack3)
+
+--- Container: com.google.gson.graph.GraphAdapterBuilder (1 matches) ---
+Match Found:
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: com.google.gson.stream.JsonWriter.value
+Signature Filter: Number
+Total Matches: 13 across 3 declaring files/containers
+Containers summary: com.google.gson.Gson (2), com.google.gson.internal.bind.NumberTypeAdapter (1), com.google.gson.internal.bind.TypeAdapters (10)
+
+--- Container: com.google.gson.Gson (2 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>
+ - Enclosing Method: <com.google.gson.Gson$1: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
+ - Source Line: 409
+ - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(value)
+
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>
+ - Enclosing Method: <com.google.gson.Gson$2: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
+ - Source Line: 433
+ - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(value)
+
+--- Container: com.google.gson.internal.bind.NumberTypeAdapter (1 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>
+ - Enclosing Method: <com.google.gson.internal.bind.NumberTypeAdapter: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
+ - Source Line: 80
+ - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(value)
+
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.Gson
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: com.google.gson.GsonBuilder (1)
+
+--- Container: com.google.gson.GsonBuilder (1 matches) ---
+Match Found:
+ - Allocates: com.google.gson.Gson
+ - Enclosing Method: <com.google.gson.GsonBuilder: com.google.gson.Gson create()>
+ - Source Line: 746
+ - Jimple Stmt: $stack40 = new com.google.gson.Gson
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.stream.JsonWriter
+Total Matches: 5 across 3 declaring files/containers
+Containers summary: com.google.gson.Gson (2), com.google.gson.JsonElement (1), com.google.gson.TypeAdapter (2)
+
+--- Container: com.google.gson.Gson (2 matches) ---
+Match Found:
+ - Allocates: com.google.gson.internal.bind.JsonTreeWriter
+ - Enclosing Method: <com.google.gson.Gson: com.google.gson.JsonElement toJsonTree(java.lang.Object,java.lang.reflect.Type)>
+ - Source Line: 690
+ - Jimple Stmt: $stack4 = new com.google.gson.internal.bind.JsonTreeWriter
+
+Match Found:
+ - Allocates: com.google.gson.stream.JsonWriter
+ - Enclosing Method: <com.google.gson.Gson: com.google.gson.stream.JsonWriter newJsonWriter(java.io.Writer)>
+ - Source Line: 881
+ - Jimple Stmt: $stack4 = new com.google.gson.stream.JsonWriter
+
+  ... (truncated for conciseness)
 
 === METHOD INSPECTION FACT ===
-Signature: <com.google.gson.Gson$1: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
-Declaring Class: com.google.gson.Gson$1
-Source File: /Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/workspace/gson/gson/target/classes/com/google/gson/Gson$1.class
+Signature: <com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>
+Declaring Class: com.google.gson.Gson
+Source File: /task_cache/classes/gson/target/classes/com/google/gson/Gson.class
 
 Jimple Body:
-[Line 403] this := @this: com.google.gson.Gson$1
-[Line 407] l3 = virtualinvoke l2.<java.lang.Number: double doubleValue()>()
-[Line 409] virtualinvoke l1.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(l2)
-[Line 410] return
+[Line 843] this := @this: com.google.gson.Gson
+[Line 843] jsonElement := @parameter0: com.google.gson.JsonElement
+[Line 843] $stack3 = new java.io.StringWriter
+[Line 843] specialinvoke $stack3.<java.io.StringWriter: void <init>()>()
+[Line 843] writer = $stack3
+[Line 844] virtualinvoke this.<com.google.gson.Gson: void toJson(com.google.gson.JsonElement,java.lang.Appendable)>(jsonElement, writer)
+[Line 845] $stack4 = virtualinvoke writer.<java.io.StringWriter: java.lang.String toString()>()
+[Line 845] return $stack4
 
 === METHOD INSPECTION FACT ===
-Signature: <com.google.gson.internal.bind.TypeAdapters: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
-Declaring Class: com.google.gson.internal.bind.TypeAdapters
-Source File: /Volumes/BrainStorm/Github/SootUp-Store/swebench-java-evaluation/workspace/gson/gson/target/classes/com/google/gson/internal/bind/TypeAdapters.class
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.google.gson.Gson: java.lang.String toString()>
+Declaring Class: com.google.gson.Gson
+Source File: /task_cache/classes/gson/target/classes/com/google/gson/Gson.class
 
 Jimple Body:
-[Line 341] this := @this: com.google.gson.internal.bind.TypeAdapters
-[Line 341] virtualinvoke l1.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(l2)
-[Line 342] return
+[Line 1342] this := @this: com.google.gson.Gson
+[Line 1342] $stack1 = new java.lang.StringBuilder
+[Line 1342] specialinvoke $stack1.<java.lang.StringBuilder: void <init>(java.lang.String)>("{serializeNulls:")
+[Line 1342] $stack2 = this.<com.google.gson.Gson: boolean serializeNulls>
+[Line 1343] $stack3 = virtualinvoke $stack1.<java.lang.StringBuilder: java.lang.StringBuilder append(boolean)>($stack2)
+[Line 1344] $stack5 = virtualinvoke $stack3.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(",factories:")
+[Line 1344] $stack4 = this.<com.google.gson.Gson: java.util.List factories>
+[Line 1344] $stack6 = virtualinvoke $stack5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($stack4)
+[Line 1345] $stack8 = virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(",instanceCreators:")
+[Line 1345] $stack7 = this.<com.google.gson.Gson: com.google.gson.internal.ConstructorConstructor constructorConstructor>
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(float)>
+Declaring Class: com.google.gson.stream.JsonWriter
+Source File: /task_cache/classes/gson/target/classes/com/google/gson/stream/JsonWriter.class
+
+Jimple Body:
+[Line 503] this := @this: com.google.gson.stream.JsonWriter
+[Line 503] value := @parameter0: float
+[Line 503] specialinvoke this.<com.google.gson.stream.JsonWriter: void writeDeferredName()>()
+[Line 504] $stack2 = this.<com.google.gson.stream.JsonWriter: boolean lenient>
+[Line 504] if $stack2 != 0
+[Line 504] $stack5 = staticinvoke <java.lang.Float: boolean isNaN(float)>(value)
+[Line 504] if $stack5 != 0
+[Line 504] $stack11 = staticinvoke <java.lang.Float: boolean isInfinite(float)>(value)
+[Line 504] if $stack11 == 0
+[Line 505] $stack10 = new java.lang.IllegalArgumentException
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.google.gson.TypeAdapter: void toJson(java.io.Writer,java.lang.Object)>
+Declaring Class: com.google.gson.TypeAdapter
+Source File: /task_cache/classes/gson/target/classes/com/google/gson/TypeAdapter.class
+
+Jimple Body:
+[Line 143] this := @this: com.google.gson.TypeAdapter
+[Line 143] out := @parameter0: java.io.Writer
+[Line 143] value := @parameter1: java.lang.Object
+[Line 143] $stack4 = new com.google.gson.stream.JsonWriter
+[Line 143] specialinvoke $stack4.<com.google.gson.stream.JsonWriter: void <init>(java.io.Writer)>(out)
+[Line 143] writer = $stack4
+[Line 144] virtualinvoke this.<com.google.gson.TypeAdapter: void write(com.google.gson.stream.JsonWriter,java.lang.Object)>(writer, value)
+[Line 145] return
+
+=== METHOD INSPECTION FACT ===
+  ... (truncated for conciseness)
 
 ### Task Instructions:
 Analyze the Java source code and the deterministic SootUp static analysis facts above.

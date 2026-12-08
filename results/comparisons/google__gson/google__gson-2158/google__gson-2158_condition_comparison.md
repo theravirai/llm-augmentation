@@ -4,17 +4,17 @@
 
 | Dimension | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
 | :--- | :--- | :--- | :--- |
-| **File Recall** | 50% | 100% | 100% |
-| **File Precision** | 100% | 100% | 100% |
-| **Exact Match** | ❌ No | ✅ Yes | ✅ Yes |
-| **Method Hit** | ✅ Yes | ✅ Yes | ❌ No |
-| **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
-| **Fault Window Localized (≤25 lines)** | ❌ No | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 5 (5 Source, 0 SootUp MCP) | 13 (13 Source, 0 SootUp MCP) | 26 (23 Source, 3 SootUp MCP) |
-| **Total Tokens** | 16511 | 118737 | 320664 |
-| **Latency** | 13.2s | 57.6s | 139.4s |
+| **File Recall** | 50% | 50% | 100% |
+| **File Precision** | 100% | 100% | 67% |
+| **Exact Match** | ❌ No | ❌ No | ✅ Yes |
+| **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Min Line Distance** | N/A | 0.0 lines | 0.0 lines |
+| **Fault Window Localized (≤25 lines)** | ❌ No | ❌ No | ✅ Yes |
+| **Tool Calls Breakdown** | 14 (14 Source, 0 SootUp MCP) | 9 (9 Source, 0 SootUp MCP) | 20 (14 Source, 6 SootUp MCP) |
+| **Total Tokens** | 66997 | 96583 | 264568 |
+| **Latency** | 52.8s | 26.7s | 87.9s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **FAIL_TO_PASS** | 4/6 | 6/6 | 6/6 |
-| **PASS_TO_PASS** | 0/4 | 4/4 | 4/4 |
-| **SWE-bench Resolved** | ❌ No | ✅ Yes | ✅ Yes |
+| **FAIL_TO_PASS** | 4/6 | 0/6 | 4/6 |
+| **PASS_TO_PASS** | 0/4 | 0/4 | 0/4 |
+| **SWE-bench Resolved** | ❌ No | ❌ No | ❌ No |

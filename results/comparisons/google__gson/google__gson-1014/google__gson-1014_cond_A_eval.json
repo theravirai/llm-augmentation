@@ -27,10 +27,27 @@
     "tool_calls_count": 5,
     "source_tool_calls": 5,
     "mcp_tool_calls": 0,
-    "prompt_tokens": 25724,
-    "completion_tokens": 1129,
-    "total_tokens": 26853,
-    "latency_seconds": 18.91,
+    "prompt_tokens": 25672,
+    "completion_tokens": 1121,
+    "total_tokens": 26793,
+    "latency_seconds": 18.23,
     "compilation_status": "OK"
+  },
+  "rq1b_repair": {
+    "repair_executed": true,
+    "patch_generated": true,
+    "patch_applied": true,
+    "compile_checked": true,
+    "compile_passed": true,
+    "repair_attempts": 1,
+    "repair_tokens": 3575,
+    "repair_latency_seconds": 35.87,
+    "swebench_evaluated": true,
+    "f2p_passed": 2,
+    "f2p_total": 2,
+    "p2p_passed": 0,
+    "p2p_total": 0,
+    "swebench_resolved": true,
+    "swebench_failure_reason": ""
   }
 }
