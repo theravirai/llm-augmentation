@@ -61,6 +61,13 @@ class PatchSynthesizer:
     SYSTEM_PROMPT = (
         "You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.\n"
         "You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.\n"
+        "Review EVERY localized file, method, and line hint provided: if multiple localized files share "
+        "the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), "
+        "apply the fix consistently across ALL affected localized files rather than patching only one file.\n"
+        "Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a "
+        "null-safe callee), numeric/type precision, and existing exception contracts.\n"
+        "Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length "
+        "inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.\n"
         "Use exact APIs, types, imports, and code style/formatting conventions already used in the repository.\n"
         "In each `search` field, copy existing lines VERBATIM with exact whitespace and indentation "
         "(do NOT include `// --- Lines ... ---` headers).\n"
@@ -123,8 +130,14 @@ class PatchSynthesizer:
         code_sections = []
         for rel, content in orig_contents.items():
             focus = self._lookup_focus_lines(loc_result.predicted_lines, rel)
+            line_refs = self._format_line_references(content, focus)
             snippet = self._read_raw_window(content, focus, pad=110)
-            code_sections.append(f"### File: `{rel}` (localized lines: {focus or 'full top window'})\n```java\n{snippet}\n```")
+            ref_block = f"Localized line anchors:\n{line_refs}\n" if line_refs else ""
+            code_sections.append(
+                f"### File: `{rel}` (localized lines: {focus or 'full top window'})\n"
+                f"{ref_block}"
+                f"```java\n{snippet}\n```"
+            )
 
         user_prompt = (
             f"### Target Repository: {task.repo}\n"
@@ -135,7 +148,8 @@ class PatchSynthesizer:
             f"- Diagnosis summary: {loc_result.root_cause_explanation}\n\n"
             f"### Source Code (strictly scoped to localized files):\n"
             + "\n\n".join(code_sections)
-            + "\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug."
+            + "\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug across "
+              "ALL genuinely affected localized files and methods (preserving null handling and precision)."
         )
 
         messages: List[Dict[str, str]] = [
@@ -319,6 +333,31 @@ class PatchSynthesizer:
         return []
 
     @staticmethod
+    def _format_line_references(content: str, focus_lines: List[int]) -> str:
+        """Summarizes Stage-1 localized line numbers and their enclosing declaration/line text."""
+        if not focus_lines:
+            return ""
+        lines = content.splitlines()
+        refs: List[str] = []
+        for ln in sorted(set(focus_lines)):
+            if 1 <= ln <= len(lines):
+                text = lines[ln - 1].strip()
+                # Also look back briefly for nearest signature/field declaration to disambiguate anonymous classes
+                context_hint = ""
+                for back in range(ln - 2, max(-1, ln - 35), -1):
+                    cand = lines[back].strip()
+                    if (
+                        "public static final" in cand
+                        or "private " in cand
+                        or "protected " in cand
+                        or "public " in cand
+                    ) and ("class " in cand or "(" in cand or "=" in cand):
+                        context_hint = f" [in `{cand[:90]}`]"
+                        break
+                refs.append(f"- Line {ln}: `{text}`{context_hint}")
+        return "\n".join(refs[:25])
+
+    @staticmethod
     def _read_raw_window(content: str, focus_lines: List[int], pad: int = 110) -> str:
         lines = content.splitlines()
         if not focus_lines:
@@ -449,10 +488,12 @@ class PatchSynthesizer:
         model_patch: str,
         edited_paths: List[str],
     ) -> Tuple[bool, str]:
-        """Applies candidate patch in container /testbed and executes build-system compile/checkstyle only."""
+        """Applies candidate patch in container /testbed and executes build-system compile/existing baseline smoke tests."""
         # Infer candidate top-level directories; bash verifies <dir>/pom.xml exists before passing -pl
         cand_dirs = sorted({p.split("/")[0] for p in edited_paths if "/" in p})
         cand_dirs_str = " ".join(cand_dirs)
+        edited_stems = sorted({Path(p).stem for p in edited_paths if p.endswith(".java")})
+        stems_regex = "|".join(re.escape(s) for s in edited_stems) if edited_stems else ""
 
         with tempfile.NamedTemporaryFile("w", suffix=".patch", delete=False, encoding="utf-8") as pf:
             pf.write(model_patch)
@@ -466,8 +507,17 @@ class PatchSynthesizer:
         compile_script = (
             "set -e\n"
             "cd /testbed\n"
+            "if [ ! -f /tmp/_container_env_saved ]; then\n"
+            f"  if [ \"$(git rev-parse HEAD 2>/dev/null || true)\" = \"{base_commit}\" ]; then\n"
+            "    git diff > /tmp/_container_env.patch 2>/dev/null || rm -f /tmp/_container_env.patch\n"
+            "  fi\n"
+            "  touch /tmp/_container_env_saved\n"
+            "fi\n"
             f"git checkout -f {base_commit} >/dev/null 2>&1\n"
             "git clean -fd >/dev/null 2>&1 || true\n"
+            "if [ -s /tmp/_container_env.patch ]; then\n"
+            "  git apply /tmp/_container_env.patch >/dev/null 2>&1 || true\n"
+            "fi\n"
             "git apply --verbose /tmp/candidate.patch\n"
             "MODULES=\"\"\n"
             f"for d in {cand_dirs_str}; do\n"
@@ -476,12 +526,32 @@ class PatchSynthesizer:
             "  fi\n"
             "done\n"
             "PL_FLAG=\"${MODULES:+-pl $MODULES}\"\n"
+            "MVN_MODE=\"\"\n"
             "if [ -f mvnw ]; then\n"
-            "  chmod +x mvnw && ./mvnw test-compile -B $PL_FLAG\n"
+            "  chmod +x mvnw\n"
+            "  if ./mvnw test-compile -o -B $PL_FLAG; then\n"
+            "    MVN_MODE=\"-o\"\n"
+            "  elif ./mvnw test-compile -o -B $PL_FLAG -am; then\n"
+            "    MVN_MODE=\"-o\"\n"
+            "  else\n"
+            "    ./mvnw test-compile -B $PL_FLAG\n"
+            "  fi\n"
             "elif command -v mvnd >/dev/null 2>&1 && [ -f pom.xml ]; then\n"
-            "  mvnd test-compile -B -T 1C $PL_FLAG\n"
+            "  if mvnd test-compile -o -B -T 1C $PL_FLAG; then\n"
+            "    MVN_MODE=\"-o\"\n"
+            "  elif mvnd test-compile -o -B -T 1C $PL_FLAG -am; then\n"
+            "    MVN_MODE=\"-o\"\n"
+            "  else\n"
+            "    mvnd test-compile -B -T 1C $PL_FLAG\n"
+            "  fi\n"
             "elif [ -f pom.xml ]; then\n"
-            "  mvn test-compile -B $PL_FLAG\n"
+            "  if mvn test-compile -o -B $PL_FLAG; then\n"
+            "    MVN_MODE=\"-o\"\n"
+            "  elif mvn test-compile -o -B $PL_FLAG -am; then\n"
+            "    MVN_MODE=\"-o\"\n"
+            "  else\n"
+            "    mvn test-compile -B $PL_FLAG\n"
+            "  fi\n"
             "elif [ -f gradlew ]; then\n"
             "  chmod +x gradlew && ./gradlew testClasses --no-daemon\n"
             "elif [ -f build.xml ]; then\n"
@@ -489,12 +559,48 @@ class PatchSynthesizer:
             "else\n"
             "  echo 'No supported build tool detected'; exit 0\n"
             "fi\n"
+            "# Run targeted existing baseline tests (strictly from base_commit, never test_patch) when available\n"
+            f"STEMS_RE=\"{stems_regex}\"\n"
+            "if [ -n \"$STEMS_RE\" ] && { command -v mvnd >/dev/null 2>&1 || [ -f pom.xml ] || [ -f mvnw ]; }; then\n"
+            "  TEST_CLASSES=\"\"\n"
+            "  SEARCH_ROOTS=\"${MODULES//,/ }\"\n"
+            "  [ -z \"$SEARCH_ROOTS\" ] && SEARCH_ROOTS=\".\"\n"
+            "  for tf in $(find $SEARCH_ROOTS -path '*/test/*' -not -path '*/target/*' -type f \\( -name '*Test.java' -o -name 'Test*.java' \\) 2>/dev/null | grep -E \"($STEMS_RE).*Test|Test.*($STEMS_RE)\" | head -n 4); do\n"
+            "    cls=$(basename \"$tf\" .java)\n"
+            "    TEST_CLASSES=\"${TEST_CLASSES:+$TEST_CLASSES,}$cls\"\n"
+            "  done\n"
+            "  if [ -n \"$TEST_CLASSES\" ]; then\n"
+            "    run_baseline_test() {\n"
+            "      local mode_flag=\"$1\"\n"
+            "      if [ -f mvnw ]; then\n"
+            "        timeout 180 ./mvnw test $mode_flag -B $PL_FLAG -Dtest=\"$TEST_CLASSES\" -DfailIfNoTests=false\n"
+            "      elif command -v mvnd >/dev/null 2>&1; then\n"
+            "        timeout 180 mvnd test $mode_flag -B -T 1C $PL_FLAG -Dtest=\"$TEST_CLASSES\" -DfailIfNoTests=false\n"
+            "      else\n"
+            "        timeout 180 mvn test $mode_flag -B $PL_FLAG -Dtest=\"$TEST_CLASSES\" -DfailIfNoTests=false\n"
+            "      fi\n"
+            "    }\n"
+            "    set +e\n"
+            "    run_baseline_test \"$MVN_MODE\" > /tmp/_baseline_test.log 2>&1\n"
+            "    RC=$?\n"
+            "    cat /tmp/_baseline_test.log\n"
+            "    if [ $RC -ne 0 ] && [ \"$MVN_MODE\" = \"-o\" ] && grep -qE \"Missing:|offline|not been downloaded|Could not find artifact|Could not resolve\" /tmp/_baseline_test.log; then\n"
+            "      echo '[Info] Retrying baseline test online due to missing offline test-plugin artifact...'\n"
+            "      run_baseline_test \"\"\n"
+            "      RC=$?\n"
+            "    fi\n"
+            "    set -e\n"
+            "    if [ $RC -ne 0 ] && [ $RC -ne 124 ]; then\n"
+            "      exit $RC\n"
+            "    fi\n"
+            "  fi\n"
+            "fi\n"
         )
         res = subprocess.run(
             ["docker", "exec", container_name, "bash", "-lc", compile_script],
             capture_output=True,
             text=True,
-            timeout=300,
+            timeout=600,
         )
         if res.returncode == 0:
             return True, ""
