@@ -46,10 +46,13 @@ def test_old_precomputed_facts_archived():
     archive_dir = facts_dir / "archive_v2_pre_docker"
     assert archive_dir.is_dir()
     assert (archive_dir / "google__gson-2158.txt").is_file()
-    # Every active .txt in datasets/precomputed_facts/ must have a matching .meta.json
-    for txt_file in facts_dir.glob("*.txt"):
+    # Every active .txt in datasets/precomputed_facts/{repo_slug}/ must have a matching .meta.json
+    for txt_file in facts_dir.rglob("*.txt"):
+        if any(part.startswith("archive_") for part in txt_file.relative_to(facts_dir).parts):
+            continue
+        assert txt_file.parent != facts_dir, f"Expected repo subdirectory for {txt_file.name}"
         meta_file = txt_file.with_suffix(".meta.json")
-        assert meta_file.is_file(), f"Unvalidated legacy facts file left in active dir: {txt_file.name}"
+        assert meta_file.is_file(), f"Unvalidated legacy facts file left in active dir: {txt_file}"
 
 
 def test_condition_b_rejects_legacy_and_mismatched_cache(tmp_path):
@@ -57,14 +60,18 @@ def test_condition_b_rejects_legacy_and_mismatched_cache(tmp_path):
     facts_dir.mkdir()
     task, ctx = _make_task_and_ctx(tmp_path, commit="commit_111")
 
-    # 1. Legacy .txt without .meta.json must NOT be reused
-    (facts_dir / f"{task.instance_id}.txt").write_text("=== STALE FACTS ===", encoding="utf-8")
     agent = ConditionBAgent(precomputed_facts_dir=facts_dir)
+    txt_path, meta_path = agent.get_facts_paths(task)
+    assert txt_path == facts_dir / "google__gson" / f"{task.instance_id}.txt"
+
+    # 1. Legacy .txt without .meta.json must NOT be reused
+    txt_path.parent.mkdir(parents=True, exist_ok=True)
+    txt_path.write_text("=== STALE FACTS ===", encoding="utf-8")
     with patch.object(agent, "_run_offline_sootup_extractor", return_value="=== FRESH FACTS V1 ===") as mock_ext:
         out1 = agent._extract_aot_static_facts(task, ctx)
         assert out1 == "=== FRESH FACTS V1 ==="
         assert mock_ext.call_count == 1
-    assert (facts_dir / f"{task.instance_id}.meta.json").is_file()
+    assert meta_path.is_file()
 
     # 2. Matching commit + manifest -> cache hit (no extractor call)
     with patch.object(agent, "_run_offline_sootup_extractor", side_effect=AssertionError("Should hit cache")):
@@ -114,8 +121,10 @@ def test_live_condition_b_regeneration_and_reuse_on_gson_2158(tmp_path):
     )
     facts = agent._extract_aot_static_facts(task, ctx)
     assert "=== CLASS HIERARCHY FACT ===" in facts
-    assert (facts_dir / f"{task.instance_id}.txt").is_file()
-    meta = json.loads((facts_dir / f"{task.instance_id}.meta.json").read_text(encoding="utf-8"))
+    txt_path, meta_path = agent.get_facts_paths(task)
+    assert txt_path.is_file()
+    assert meta_path.parent.name == "google__gson"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
     assert meta["base_commit"] == task.base_commit
     assert meta["manifest_sha256"] is not None
 

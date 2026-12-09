@@ -110,9 +110,15 @@ allprojects {
             if default_root.exists() and default_root.resolve() not in self.workspace_roots:
                 self.workspace_roots.append(default_root.resolve())
 
+    @staticmethod
+    def repo_slug_for(repo_or_task: str | Task) -> str:
+        """Returns normalized repository folder slug (e.g. 'google/gson' -> 'google__gson')."""
+        repo = repo_or_task.repo if isinstance(repo_or_task, Task) else str(repo_or_task)
+        return repo.strip().replace("/", "__") or "unknown_repo"
+
     def get_task_cache_dir(self, task: Task) -> Path:
-        """Returns the immutable cache directory keyed by (instance_id, base_commit)."""
-        return self.task_cache_dir / task.instance_id / task.base_commit
+        """Returns the immutable cache directory keyed by (repo, instance_id, base_commit)."""
+        return self.task_cache_dir / self.repo_slug_for(task) / task.instance_id / task.base_commit
 
     def find_repo_dir(self, repo_name: str) -> Optional[Path]:
         """
@@ -516,8 +522,30 @@ allprojects {
         return f"""set -uo pipefail
 cd /testbed
 git config --global --add safe.directory /testbed
+
+# Discover any pre-compiled Maven modules BEFORE git clean (SWE-bench image hints for large multi-module repos)
+PREBUILT_MODULES=""
+for tc in $(find . -path '*/target/classes' -type d 2>/dev/null); do
+  mod="${{tc%/target/classes}}"
+  mod="${{mod#./}}"
+  if [ -n "$mod" ] && [ "$mod" != "." ] && [ -f "$mod/pom.xml" ]; then
+    PREBUILT_MODULES="${{PREBUILT_MODULES:+$PREBUILT_MODULES,}}$mod"
+  fi
+done
+PREBUILT_MODULES=$(printf '%s' "$PREBUILT_MODULES" | tr ',' '\\n' | sort -u | paste -sd, -)
+
+# Preserve any container-level build-system compatibility fix (e.g. pom.xml version pin) if already at target base_commit
+PRE_HEAD=$(git rev-parse HEAD 2>/dev/null || true)
+rm -f /tmp/_container_env.patch
+if [ "$PRE_HEAD" = {q_commit} ]; then
+  git diff > /tmp/_container_env.patch 2>/dev/null || rm -f /tmp/_container_env.patch
+fi
+
 git checkout -f {q_commit} >/dev/null 2>&1
 git clean -fdx >/dev/null 2>&1 || true
+if [ -s /tmp/_container_env.patch ]; then
+  git apply /tmp/_container_env.patch >/dev/null 2>&1 || true
+fi
 
 HEAD_COMMIT=$(git rev-parse HEAD)
 COMMIT_MSG=$(git log -1 --pretty=%s | tr '\\n' ' ')
@@ -626,6 +654,7 @@ else
   exit 1
 fi
 
+SCOPED_PL_FLAG=""
 set +e
 if [ "$BUILD_SYSTEM" = "gradle" ]; then
   ./gradlew compileJava --no-daemon > /export/_build.log 2>&1
@@ -636,8 +665,30 @@ if [ "$BUILD_SYSTEM" = "gradle" ]; then
     [ $BUILD_RC -eq 0 ] && COMPILE_CMD="./gradlew classes --no-daemon"
   fi
 else
-  $COMPILE_CMD > /export/_build.log 2>&1
-  BUILD_RC=$?
+  POM_COUNT=$(find . -maxdepth 3 -name 'pom.xml' 2>/dev/null | wc -l | tr -d ' ')
+  if [ -n "$PREBUILT_MODULES" ] && [ "$POM_COUNT" -gt 10 ]; then
+    # Large multi-module repo (e.g. Druid/Lucene): compile the pre-warmed module graph offline first
+    SCOPED_PL_FLAG="-pl $PREBUILT_MODULES -am"
+    COMPILE_CMD="$MVN_TOOL compile -o -DskipTests -B $SCOPED_PL_FLAG"
+    $COMPILE_CMD > /export/_build.log 2>&1
+    BUILD_RC=$?
+    if [ $BUILD_RC -ne 0 ]; then
+      COMPILE_CMD="$MVN_TOOL compile -DskipTests -B $SCOPED_PL_FLAG"
+      $COMPILE_CMD >> /export/_build.log 2>&1
+      BUILD_RC=$?
+    fi
+  else
+    $COMPILE_CMD > /export/_build.log 2>&1
+    BUILD_RC=$?
+    if [ $BUILD_RC -ne 0 ]; then
+      if [ -n "$PREBUILT_MODULES" ]; then
+        SCOPED_PL_FLAG="-pl $PREBUILT_MODULES -am"
+      fi
+      COMPILE_CMD="$MVN_TOOL compile -o -DskipTests -B $SCOPED_PL_FLAG"
+      $COMPILE_CMD >> /export/_build.log 2>&1
+      BUILD_RC=$?
+    fi
+  fi
 fi
 set -e
 
@@ -737,7 +788,8 @@ copy_dep_jar() {{
 
 if [ -n "$MVN_TOOL" ]; then
   rm -f /tmp/_deps_cp.txt
-  $MVN_TOOL dependency:build-classpath -Dmdep.outputFile=/tmp/_deps_cp.txt -Dmdep.appendOutput=true -Dmdep.includeScope=compile -q -B >/dev/null 2>&1 || true
+  $MVN_TOOL dependency:build-classpath -o $SCOPED_PL_FLAG -Dmdep.outputFile=/tmp/_deps_cp.txt -Dmdep.appendOutput=true -Dmdep.includeScope=compile -q -B >/dev/null 2>&1 || \
+  $MVN_TOOL dependency:build-classpath $SCOPED_PL_FLAG -Dmdep.outputFile=/tmp/_deps_cp.txt -Dmdep.appendOutput=true -Dmdep.includeScope=compile -q -B >/dev/null 2>&1 || true
   if [ -f /tmp/_deps_cp.txt ]; then
     while IFS= read -r jp; do
       copy_dep_jar "$jp" 0

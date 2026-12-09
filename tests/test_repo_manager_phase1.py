@@ -80,6 +80,7 @@ def test_manifest_validation_and_cache_reuse(tmp_path):
     rt_cache = tmp_path / "runtime_cache"
     mgr = RepoManager(task_cache_dir=task_cache, runtime_cache_dir=rt_cache)
     cdir = mgr.get_task_cache_dir(task)
+    assert cdir == task_cache / "google__gson" / task.instance_id / task.base_commit
 
     (cdir / "src" / "gson").mkdir(parents=True)
     (cdir / "classes" / "gson" / "target" / "classes" / "com").mkdir(parents=True)
