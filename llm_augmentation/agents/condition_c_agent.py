@@ -34,18 +34,19 @@ You have access to two complementary tool suites:
 - sootup_hierarchy: Discovers superclasses, subclasses, implementers, and anonymous inner classes grouped by declaring outer files. Pass optional target_method to flag which subclasses across which files declare or override that method.
 - sootup_inspect_method: Disassembles method bodies into Jimple IR with line numbers and outer enclosing class info.
 - sootup_find_allocations: Scans Jimple bodies for JNewExpr across all production files, grouped by outer container, to uncover factory instantiation sites of a class or its subtypes.
-- sootup_find_invocations: Traces caller sites across all production files, grouped by outer container (with a complete Containers summary header so no file hides another). Pass optional signature_filter (e.g. 'java.lang.Number' or a parameter type) to isolate calls matching an overloaded signature.
+- sootup_find_invocations: Traces caller sites across all production files, grouped by outer container (with `Containers summary` and `Container sites overview` showing each file's calling methods & lines). Pass optional signature_filter (e.g. 'java.lang.Number' or a parameter type) to isolate overloads, or target_class='*' to find callers of library/API methods across the whole project.
 - sootup_callgraph: Builds interprocedural call graphs using CHA, RTA, or SPARK.
 
 Systematic Multi-File Investigation Protocol:
 1. Initial Discovery: Use search_source_code or find_files to locate initial candidate classes or methods matching the failure symptoms.
-2. Cross-File Exploration via Static Analysis: Real-world Java bugs frequently span multiple non-local files across inheritance trees, factory-instantiated inner classes, or shared callee APIs. Whenever you identify a relevant abstraction, class, or method:
+2. Cross-File Exploration via Static Analysis: Real-world Java bugs frequently span multiple non-local files across inheritance trees, factory-instantiated inner classes, or shared callee/utility pipelines. Whenever you identify a relevant abstraction, class, or method:
    - Run sootup_hierarchy (with target_method when a specific method/behavior is involved) on the base class or interface to discover ALL declaring outer files that implement or override it.
-   - Run sootup_find_invocations (using signature_filter if overloaded) on any helper/writer/callee API involved in the bug to see the Containers summary of EVERY outer file invoking that API in a SINGLE query.
+   - Run sootup_find_invocations (using target_class='*' or the callee library/application class, plus signature_filter if overloaded) on any helper/writer/callee API involved in the bug to see `Container sites overview` across EVERY outer file in a SINGLE query.
+   - Follow 1-hop pipeline callers: when `Container sites overview` reveals a utility/helper method in another file calling the problematic API, run `sootup_find_invocations(helper_class, helper_method)` to discover upstream callers (e.g. spec/builder/config classes) whose inputs need filtering or normalization too.
    - Run sootup_find_allocations on the base type or factory-created subtype to locate all factory registration/instantiation sites across other files.
    - AVOID SEQUENTIAL INNER-CLASS LOOPS: Never loop sootup_inspect_method over numbered anonymous subclasses ($1, $2, $3, ...) one by one. Use sootup_find_invocations to scan all call sites across all inner classes and outer files at once, and only use sootup_inspect_method on 1-2 representative methods or suspicious targets in OTHER containers.
-   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Containers summary:`), or sootup_find_allocations reports companion outer files besides the first file you read, inspect those companion files using sootup_inspect_method or read_source_file. Do NOT stop after finding a defect in one file when other containers exhibit the same pattern.
-3. Source Inspection: Use read_source_file to confirm exact line numbers and faulty logic across every affected file.
+   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Container sites overview:`), or sootup_find_allocations reports companion outer files besides the first file you read, inspect those companion files using sootup_inspect_method or read_source_file. Do NOT stop after finding a defect in one file when other containers exhibit the same pattern.
+3. Verify Intended Semantics & Inspect Source: Use read_source_file to confirm exact line numbers across every affected file, and double-check whether the issue expects boundary/empty inputs to be excluded/rejected vs. included.
 4. Conclude with your structured diagnosis JSON block containing ALL localized files:
 
 ```json
@@ -78,6 +79,7 @@ Systematic Multi-File Investigation Protocol:
     def run(self, task: Task, repo_context: RepoContext) -> LocalizationResult:
         start_time = time.time()
         self._reflection_asked = False
+        self._broad_inv_nudge_asked = False
         target_dir = repo_context.target_classes_arg
         tool_traces: List[Dict[str, Any]] = []
         total_tokens = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
@@ -223,21 +225,60 @@ To localize the defect across the codebase, you MUST follow the Systematic Multi
                         continue
                     else:
                         parsed_diagnosis = self.extract_json_diagnosis(resp.content or "")
-                        single_file = len(parsed_diagnosis.get("localized_files", [])) <= 1
+                        localized_files = parsed_diagnosis.get("localized_files", [])
+                        single_file = len(localized_files) <= 1
+                        broad_inv_called = any(
+                            t["tool"] == "sootup_find_invocations"
+                            and (
+                                t.get("arguments", {}).get("target_class") == "*"
+                                or not any(
+                                    str(t.get("arguments", {}).get("target_class", "")).endswith(Path(lf).stem)
+                                    for lf in localized_files if lf
+                                )
+                            )
+                            for t in tool_traces
+                        )
                         if single_file and not self._reflection_asked and iteration < self.max_iterations:
                             self._reflection_asked = True
                             print(f"  -> [Condition C] Single-file diagnosis detected. Prompting cross-file verification...", flush=True)
+                            missing_broad_note = (
+                                "OBSERVATION FROM YOUR TOOL TRACE: You have NOT yet called `sootup_find_invocations` "
+                                "with `target_class='*'` or on any external library/helper class outside your single file.\n"
+                                if not broad_inv_called else ""
+                            )
                             messages.append({"role": "assistant", "content": resp.content or ""})
                             messages.append({
                                 "role": "user",
                                 "content": (
                                     "CROSS-FILE VERIFICATION STEP: You have currently identified at most 1 file.\n"
+                                    + missing_broad_note +
                                     "In real-world Java projects, defects frequently span multiple non-local files across inheritance trees, factory methods, or shared API callers.\n"
                                     "CRITICAL CHECKS USING SOOTUP:\n"
-                                    "1. SHARED API / OVERLOAD AUDIT: Identify the faulty method call or API used inside your localized file (e.g. a shared writer/parser/helper method). Call sootup_find_invocations (with signature_filter if there are multiple overloads) and inspect EVERY outer container listed in Containers summary.\n"
-                                    "2. INHERITANCE & FACTORY AUDIT: Call sootup_hierarchy (with target_method) on the abstract base class or interface of the component you edited, and inspect sibling subclasses or factory-instantiated anonymous inner classes in all OTHER declaring outer files.\n"
-                                    "3. COMPARE JIMPLE OR SOURCE: Verify with sootup_inspect_method and read_source_file whether any sibling file shares the exact same faulty pattern before concluding.\n"
-                                    "Use SootUp/source tools now to check any remaining outer containers, then provide your updated diagnosis JSON including all affected files."
+                                    "1. SHARED API / LIBRARY CALL AUDIT: Identify the faulty method call or library API used inside your localized file. Call sootup_find_invocations (with target_class='*' or the callee class, and signature_filter if overloaded) to check `Container sites overview` across ALL other production files.\n"
+                                    "2. UTILITY PIPELINE 1-HOP TRACE: If `Container sites overview` shows a utility/helper method (or `(via ...)` factory method) in another container calling that API, run sootup_find_invocations on that helper method AND any enclosing wrapper method in the same utility class to discover upstream spec/builder/caller classes that pass unfiltered inputs into it.\n"
+                                    "3. INHERITANCE & FACTORY AUDIT: Call sootup_hierarchy (with target_method) on the abstract base class or interface of the component you edited, and inspect sibling subclasses or factory-instantiated anonymous inner classes in all OTHER declaring outer files.\n"
+                                    "4. COMPARE JIMPLE OR SOURCE: Verify with sootup_inspect_method and read_source_file whether any sibling file shares the exact same faulty pattern before concluding.\n"
+                                    "Invoke SootUp tools now (especially `sootup_find_invocations` if not run repo-wide yet), then provide your updated diagnosis JSON including all affected files."
+                                )
+                            })
+                            continue
+                        if (
+                            single_file
+                            and self._reflection_asked
+                            and not self._broad_inv_nudge_asked
+                            and not broad_inv_called
+                            and iteration < self.max_iterations
+                        ):
+                            self._broad_inv_nudge_asked = True
+                            print(f"  -> [Condition C] Still single-file with zero repo-wide sootup_find_invocations. Enforcing 1 cross-file API check...", flush=True)
+                            messages.append({"role": "assistant", "content": resp.content or ""})
+                            messages.append({
+                                "role": "user",
+                                "content": (
+                                    "ACTION REQUIRED: You still have not executed `sootup_find_invocations` across the repository "
+                                    "(`target_class='*'` or external callee class). Execute `sootup_find_invocations` now on the "
+                                    "problematic method/API call inside your localized code, inspect any utility/helper containers and "
+                                    "their callers returned in `Container sites overview`, and then output your final JSON diagnosis."
                                 )
                             })
                             continue

@@ -33,9 +33,9 @@ Pay close attention to the bytecode static analysis facts (e.g., class hierarchi
 Do not ignore static evidence. Use the source code inspection tools to verify the exact faulty lines and methods.
 
 CRITICAL MULTI-FILE INSTRUCTION:
-Real-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, or factory methods instantiating inner/anonymous classes in separate outer classes).
-When the static bytecode facts indicate subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:` or `Containers summary:`), you MUST inspect ALL relevant companion files using read_source_file.
-Do not assume single-file defects when inheritance links, parallel implementations, or shared API callers exist in other files.
+Real-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).
+When the static bytecode facts indicate subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`), you MUST inspect ALL relevant companion files, helper/utility files, and upstream callers shown in those summaries using read_source_file.
+Pay special attention when the issue notes other places may share the same faulty API call (check all containers matching that callee in `Container sites overview:`—including anonymous/inner helpers annotated `(via ...)`—plus their callers). Do not assume single-file defects when inheritance links, parallel implementations, or utility/caller pipelines exist in other files.
 
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
@@ -52,7 +52,7 @@ Your final response MUST conclude with a JSON block in the following exact forma
 ```
 """
 
-    FACTS_CACHE_SCHEMA_VERSION = 2
+    FACTS_CACHE_SCHEMA_VERSION = 3
 
     def __init__(
         self,
@@ -265,18 +265,28 @@ Produce your localization diagnosis in the required JSON format.
 
         return content, "ok"
 
+    def get_facts_paths(self, task: Task) -> Tuple[Path, Path]:
+        """
+        Returns `(facts_txt_path, meta_json_path)` grouped inside `{precomputed_facts_dir}/{repo_slug}/`.
+        """
+        repo_slug = (task.repo or "").strip().replace("/", "__")
+        target_dir = (self.precomputed_facts_dir / repo_slug) if repo_slug else self.precomputed_facts_dir
+        return (
+            target_dir / f"{task.instance_id}.txt",
+            target_dir / f"{task.instance_id}.meta.json",
+        )
+
     def _extract_aot_static_facts(self, task: Task, repo_context: RepoContext) -> str:
         """
         Loads precomputed Ahead-of-Time (AOT) static analysis facts for Condition B.
-        Validates cached facts in datasets/precomputed_facts/{task_id}.txt + .meta.json
+        Validates cached facts in datasets/precomputed_facts/{repo_slug}/{task_id}.txt + .meta.json
         against `task.base_commit` and `repo_context.manifest_path`.
         Never reuses unvalidated or failed-build caches.
         """
         if not repo_context.is_compilable or not repo_context.target_classes_dirs:
             return "[No compiled bytecode target/classes available for static fact extraction.]"
 
-        precomputed_file = self.precomputed_facts_dir / f"{task.instance_id}.txt"
-        meta_file = self.precomputed_facts_dir / f"{task.instance_id}.meta.json"
+        precomputed_file, meta_file = self.get_facts_paths(task)
         manifest_sha256 = self._compute_manifest_sha256(repo_context)
 
         if not self.refresh_facts:
@@ -296,7 +306,7 @@ Produce your localization diagnosis in the required JSON format.
         facts = (self._run_offline_sootup_extractor(task, repo_context) or "").strip()
         if facts and not facts.startswith("["):
             try:
-                self.precomputed_facts_dir.mkdir(parents=True, exist_ok=True)
+                precomputed_file.parent.mkdir(parents=True, exist_ok=True)
                 runner = SootUpContainerRunner(self.sootup_engine_dir.resolve())
                 meta_payload = {
                     "schema_version": self.FACTS_CACHE_SCHEMA_VERSION,
@@ -420,7 +430,7 @@ Produce your localization diagnosis in the required JSON format.
                     seen_inv_queries.add(key)
                     clean_inv = session.query("find-invocations", call_cls, call_meth, "", sig_filter)
                     if "Match Found:" in clean_inv and "No invocation sites" not in clean_inv:
-                        invocation_facts.append(self._cap_block_lines(clean_inv, max_lines=26))
+                        invocation_facts.append(self._cap_block_lines(clean_inv, max_lines=36))
 
                 # Global invocations for candidate methods across the repository
                 for meth in methods_to_query:
@@ -430,7 +440,36 @@ Produce your localization diagnosis in the required JSON format.
                     seen_inv_queries.add(key)
                     clean_inv = session.query("find-invocations", "*", meth)
                     if "Match Found:" in clean_inv and "No invocation sites" not in clean_inv:
-                        invocation_facts.append(self._cap_block_lines(clean_inv, max_lines=24))
+                        invocation_facts.append(self._cap_block_lines(clean_inv, max_lines=36))
+
+                # 2b. 1-hop (+ intra-class wrapper) caller expansion on helper/utility classes discovered in Container sites overview
+                hop_targets = self._extract_followup_caller_targets(
+                    invocation_facts, classes_to_query=classes_to_query, max_targets=3
+                )
+                hop_blocks: List[str] = []
+                for hop_cls, hop_meth in hop_targets:
+                    key = (hop_cls, hop_meth, "")
+                    if key in seen_inv_queries:
+                        continue
+                    seen_inv_queries.add(key)
+                    clean_hop = session.query("find-invocations", hop_cls, hop_meth)
+                    if "Match Found:" in clean_hop and "No invocation sites" not in clean_hop:
+                        capped_hop = self._cap_block_lines(clean_hop, max_lines=30)
+                        invocation_facts.append(capped_hop)
+                        hop_blocks.append(capped_hop)
+
+                # If a helper's callers are purely internal wrapper methods in the same outer class
+                # (e.g. fooIterator called by foo), follow 1 intra-class step to surface external callers.
+                for hop_cls, hop_meth in hop_targets[:2]:
+                    wrapper_targets = self._extract_intraclass_wrappers(invocation_facts, hop_cls, hop_meth)
+                    for wrap_cls, wrap_meth in wrapper_targets[:2]:
+                        wkey = (wrap_cls, wrap_meth, "")
+                        if wkey in seen_inv_queries:
+                            continue
+                        seen_inv_queries.add(wkey)
+                        clean_wrap = session.query("find-invocations", wrap_cls, wrap_meth)
+                        if "Match Found:" in clean_wrap and "No invocation sites" not in clean_wrap:
+                            invocation_facts.append(self._cap_block_lines(clean_wrap, max_lines=30))
 
                 # 3. Allocations for top classes + discovered base abstractions
                 alloc_targets = list(dict.fromkeys(classes_to_query + extra_base_classes[:2]))
@@ -464,7 +503,7 @@ Produce your localization diagnosis in the required JSON format.
             sections: List[str] = []
             for block in hierarchy_facts[:3]:
                 sections.append(block)
-            for block in invocation_facts[:3]:
+            for block in invocation_facts[:6]:
                 sections.append(block)
             for block in allocation_facts[:2]:
                 sections.append(block)
@@ -473,11 +512,125 @@ Produce your localization diagnosis in the required JSON format.
 
             combined = "\n\n".join(sections)
             lines = combined.splitlines()
-            if len(lines) > 260:
-                combined = "\n".join(lines[:260])
+            if len(lines) > 340:
+                combined = "\n".join(lines[:340])
             return combined
         except Exception as e:
             return f"[Error extracting static facts via Dockerized SootUp: {e}]"
+
+    @staticmethod
+    def _extract_followup_caller_targets(
+        invocation_blocks: List[str],
+        classes_to_query: List[str],
+        max_targets: int = 2,
+    ) -> List[Tuple[str, str]]:
+        """
+        Extracts 1-hop helper/utility `(ContainerClass, enclosingMethod)` targets from
+        SootUp's `Container sites overview:` so callers of affected utility methods can
+        be discovered repository-agnostically. Handles both direct methods and inner
+        sites annotated `innerMethod (via outerFactoryMethod):line`.
+        """
+        primary_set = set(classes_to_query)
+        skip_methods = {
+            "<init>", "<clinit>", "toString", "equals", "hashCode",
+            "compareTo", "apply", "test", "run", "call", "accept", "get", "next", "hasNext",
+        }
+        utility_markers = ("util", "utils", "helper", "helpers", "support", "common")
+        prioritized: List[Tuple[int, str, str]] = []
+        seen: Set[Tuple[str, str]] = set()
+
+        for block in invocation_blocks:
+            in_overview = False
+            for line in block.splitlines():
+                if line.strip() == "Container sites overview:":
+                    in_overview = True
+                    continue
+                if in_overview:
+                    m = re.match(r"^\s*-\s+([A-Za-z0-9_$.]+):\s+([^[]+?)(?:\s*\[.*\])?\s*$", line)
+                    if not m:
+                        if line.strip() and not line.strip().startswith("-"):
+                            in_overview = False
+                        continue
+                    container_cls = m.group(1).strip()
+                    if container_cls in primary_set:
+                        continue
+                    simple_lower = container_cls.rsplit(".", 1)[-1].lower()
+                    is_util = any(marker in simple_lower for marker in utility_markers)
+                    sites_raw = m.group(2).split(",")
+                    for site in sites_raw:
+                        site_head = site.strip().rsplit(":", 1)[0].strip()
+                        via_match = re.search(r"\(via\s+([A-Za-z0-9_$]+)\)", site_head)
+                        candidate_meths = []
+                        if via_match:
+                            candidate_meths.append(via_match.group(1).strip())
+                        direct_meth = re.sub(r"\s*\(via\s+[^)]+\)", "", site_head).strip()
+                        if direct_meth:
+                            candidate_meths.append(direct_meth)
+
+                        for meth in candidate_meths:
+                            if (
+                                not meth
+                                or meth == "..."
+                                or meth in skip_methods
+                                or meth.startswith("lambda$")
+                                or "$" in meth
+                            ):
+                                continue
+                            pair = (container_cls, meth)
+                            if pair in seen:
+                                continue
+                            seen.add(pair)
+                            # Prioritize `(via outerFactory)` helper sites slightly ahead of plain utility methods
+                            via_bonus = 0 if via_match and meth == via_match.group(1).strip() else 1
+                            priority = (0 if is_util else 2) + via_bonus
+                            prioritized.append((priority, container_cls, meth))
+
+        prioritized.sort(key=lambda item: (item[0], item[1]))
+        return [(cls, meth) for _, cls, meth in prioritized[:max_targets]]
+
+    @staticmethod
+    def _extract_intraclass_wrappers(
+        invocation_blocks: List[str],
+        outer_cls: str,
+        helper_meth: str,
+    ) -> List[Tuple[str, str]]:
+        """
+        Detects when `outer_cls.helper_meth` is called by another non-skipped wrapper
+        method inside the same `outer_cls`, so callers of that wrapper across other files
+        can also be surfaced.
+        """
+        wrappers: List[Tuple[str, str]] = []
+        skip_methods = {"<init>", "<clinit>", "toString", "equals", "hashCode"}
+        target_header = f"Target Method: {outer_cls}.{helper_meth}"
+        for block in invocation_blocks:
+            if target_header not in block:
+                continue
+            in_overview = False
+            for line in block.splitlines():
+                if line.strip() == "Container sites overview:":
+                    in_overview = True
+                    continue
+                if in_overview:
+                    m = re.match(r"^\s*-\s+([A-Za-z0-9_$.]+):\s+([^[]+?)(?:\s*\[.*\])?\s*$", line)
+                    if not m:
+                        if line.strip() and not line.strip().startswith("-"):
+                            in_overview = False
+                        continue
+                    if m.group(1).strip() != outer_cls:
+                        continue
+                    for site in m.group(2).split(","):
+                        site_head = re.sub(r"\s*\(via\s+[^)]+\)", "", site.strip().rsplit(":", 1)[0]).strip()
+                        if (
+                            site_head
+                            and site_head != "..."
+                            and site_head != helper_meth
+                            and site_head not in skip_methods
+                            and not site_head.startswith("lambda$")
+                            and "$" not in site_head
+                            and (outer_cls, site_head) not in wrappers
+                        ):
+                            wrappers.append((outer_cls, site_head))
+        return wrappers
 
     @staticmethod
     def _cap_block_lines(text: str, max_lines: int) -> str:
@@ -584,10 +737,11 @@ Produce your localization diagnosis in the required JSON format.
                 key=lambda kv: (-kv[1], kv[0].count("."), len(kv[0]), kv[0]),
             )
         ]
+        trivial_accessors = re.compile(r"^(?:get|set|is|has)[A-Z]")
         ordered_methods = [
             m for m, _ in sorted(
                 method_scores.items(),
-                key=lambda kv: (-kv[1], kv[0]),
+                key=lambda kv: (1 if trivial_accessors.match(kv[0]) else 0, -kv[1], kv[0]),
             )
         ]
 

@@ -477,11 +477,17 @@ public class SootUpAnalyzer {
         }
 
         List<JavaSootClass> classesToScan = getClassesToScan(scopeClass);
-        Map<String, List<String>> matchesByOuter = new TreeMap<>();
+        Map<String, List<MatchRecord>> matchesByOuter = new TreeMap<>();
+        Map<String, String> allocCache = new HashMap<>();
         int totalMatches = 0;
 
         for (JavaSootClass sc : classesToScan) {
-            String outer = outerClassName(sc.getName());
+            String scName = sc.getName();
+            String outer = outerClassName(scName);
+            String allocMethod = null;
+            if (scName.contains("$")) {
+                allocMethod = allocCache.computeIfAbsent(scName, k -> findAllocatingMethod(k, outer));
+            }
             for (SootMethod method : sc.getMethods()) {
                 if (!method.hasBody()) continue;
                 for (Stmt stmt : method.getBody().getStmts()) {
@@ -502,9 +508,10 @@ public class SootUpAnalyzer {
                                          || matchTypes.contains(simpleName);
                             if (match) {
                                 totalMatches++;
+                                String targetLabel = !simpleName.isEmpty() ? simpleName : typeStr;
                                 matchesByOuter
                                     .computeIfAbsent(outer, k -> new ArrayList<>())
-                                    .add(formatMatch(method, stmt, "Allocates: " + typeStr));
+                                    .add(makeMatchRecord(method, stmt, "new " + targetLabel, "Allocates: " + typeStr));
                             }
                         }
                     }
@@ -565,11 +572,17 @@ public class SootUpAnalyzer {
         }
 
         List<JavaSootClass> classesToScan = getClassesToScan(scopeClass);
-        Map<String, List<String>> matchesByOuter = new TreeMap<>();
+        Map<String, List<MatchRecord>> matchesByOuter = new TreeMap<>();
+        Map<String, String> allocCache = new HashMap<>();
         int totalMatches = 0;
 
         for (JavaSootClass sc : classesToScan) {
-            String outer = outerClassName(sc.getName());
+            String scName = sc.getName();
+            String outer = outerClassName(scName);
+            String allocMethod = null;
+            if (scName.contains("$")) {
+                allocMethod = allocCache.computeIfAbsent(scName, k -> findAllocatingMethod(k, outer));
+            }
             for (SootMethod method : sc.getMethods()) {
                 if (!method.hasBody()) continue;
                 for (Stmt stmt : method.getBody().getStmts()) {
@@ -600,7 +613,7 @@ public class SootUpAnalyzer {
                             totalMatches++;
                             matchesByOuter
                                 .computeIfAbsent(outer, k -> new ArrayList<>())
-                                .add(formatMatch(method, stmt, "Invokes: " + sig));
+                                .add(makeMatchRecord(method, stmt, simpleName + "." + sig.getName(), "Invokes: " + sig, allocMethod));
                         }
                     }
                 }
@@ -689,6 +702,32 @@ public class SootUpAnalyzer {
         return classes;
     }
 
+    private static final class MatchRecord {
+        final String siteLabel;
+        final String targetLabel;
+        final String detailBlock;
+
+        MatchRecord(String siteLabel, String targetLabel, String detailBlock) {
+            this.siteLabel = siteLabel;
+            this.targetLabel = targetLabel;
+            this.detailBlock = detailBlock;
+        }
+    }
+
+    private MatchRecord makeMatchRecord(SootMethod enclosingMethod, Stmt stmt, String targetLabel, String detail) {
+        return makeMatchRecord(enclosingMethod, stmt, targetLabel, detail, null);
+    }
+
+    private MatchRecord makeMatchRecord(SootMethod enclosingMethod, Stmt stmt, String targetLabel, String detail, String allocMethod) {
+        int line = stmt.getPositionInfo().getStmtPosition().getFirstLine();
+        String baseLabel = enclosingMethod.getName();
+        if (allocMethod != null && !allocMethod.isEmpty() && !allocMethod.equals(baseLabel)) {
+            baseLabel = baseLabel + " (via " + allocMethod + ")";
+        }
+        String siteLabel = line > 0 ? baseLabel + ":" + line : baseLabel;
+        return new MatchRecord(siteLabel, targetLabel, formatMatch(enclosingMethod, stmt, detail));
+    }
+
     private String formatMatch(SootMethod enclosingMethod, Stmt stmt, String detail) {
         StringBuilder sb = new StringBuilder();
         sb.append("\nMatch Found:\n");
@@ -705,7 +744,7 @@ public class SootUpAnalyzer {
 
     private void appendGroupedMatches(
             StringBuilder sb,
-            Map<String, List<String>> matchesByOuter,
+            Map<String, List<MatchRecord>> matchesByOuter,
             int totalMatches,
             int maxPerContainer,
             int maxDetailedTotal) {
@@ -713,7 +752,7 @@ public class SootUpAnalyzer {
           .append(" across ").append(matchesByOuter.size()).append(" declaring files/containers\n");
         sb.append("Containers summary:");
         int summaryCount = 0;
-        for (Map.Entry<String, List<String>> entry : matchesByOuter.entrySet()) {
+        for (Map.Entry<String, List<MatchRecord>> entry : matchesByOuter.entrySet()) {
             if (summaryCount > 0) sb.append(",");
             sb.append(" ").append(entry.getKey()).append(" (").append(entry.getValue().size()).append(")");
             summaryCount++;
@@ -724,9 +763,31 @@ public class SootUpAnalyzer {
         }
         sb.append("\n");
 
+        sb.append("Container sites overview:\n");
+        int overviewCount = 0;
+        for (Map.Entry<String, List<MatchRecord>> entry : matchesByOuter.entrySet()) {
+            if (overviewCount >= 24) {
+                sb.append(" - ... (+").append(matchesByOuter.size() - overviewCount).append(" more containers)\n");
+                break;
+            }
+            overviewCount++;
+            LinkedHashSet<String> sites = new LinkedHashSet<>();
+            LinkedHashSet<String> targets = new LinkedHashSet<>();
+            for (MatchRecord rec : entry.getValue()) {
+                if (sites.size() < 6) sites.add(rec.siteLabel);
+                if (targets.size() < 2) targets.add(rec.targetLabel);
+            }
+            sb.append(" - ").append(entry.getKey())
+              .append(": ").append(String.join(", ", sites));
+            if (entry.getValue().size() > 6) {
+                sb.append(", ...");
+            }
+            sb.append(" [").append(String.join(", ", targets)).append("]\n");
+        }
+
         int emittedTotal = 0;
         int containersShown = 0;
-        for (Map.Entry<String, List<String>> entry : matchesByOuter.entrySet()) {
+        for (Map.Entry<String, List<MatchRecord>> entry : matchesByOuter.entrySet()) {
             if (emittedTotal >= maxDetailedTotal) {
                 sb.append("\n(").append(matchesByOuter.size() - containersShown)
                   .append(" additional containers omitted from detailed output; refine with scope_class or signature_filter)\n");
@@ -734,12 +795,12 @@ public class SootUpAnalyzer {
             }
             containersShown++;
             String outer = entry.getKey();
-            List<String> containerMatches = entry.getValue();
+            List<MatchRecord> containerMatches = entry.getValue();
             sb.append("\n--- Container: ").append(outer)
               .append(" (").append(containerMatches.size()).append(" matches) ---");
             int limit = Math.min(containerMatches.size(), maxPerContainer);
             for (int i = 0; i < limit && emittedTotal < maxDetailedTotal; i++) {
-                sb.append(containerMatches.get(i));
+                sb.append(containerMatches.get(i).detailBlock);
                 emittedTotal++;
             }
             if (containerMatches.size() > limit) {

@@ -110,10 +110,90 @@ def test_condition_b_cache_schema_v2_invalidates_v1(tmp_path: Path):
     repo_dir.mkdir()
     ctx = RepoContext(repo_path=repo_dir, task_id=task.instance_id, base_commit=task.base_commit)
     agent = ConditionBAgent(precomputed_facts_dir=facts_dir)
-    assert agent.FACTS_CACHE_SCHEMA_VERSION >= 2
+    assert agent.FACTS_CACHE_SCHEMA_VERSION >= 3
     content, reason = agent._validate_cached_facts(txt_file, meta_file, task, ctx, None)
     assert content is None
     assert "schema_version mismatch" in reason
+
+
+def test_condition_b_followup_caller_extraction_is_repo_agnostic():
+    sample_block = (
+        "=== INVOCATION SITE FACT ===\n"
+        "Target Method: *.clamp\n"
+        "Total Matches: 4 across 3 declaring files/containers\n"
+        "Containers summary: com.acme.CoreEngine (1), com.acme.MathUtils (2), com.acme.Worker (1)\n"
+        "Container sites overview:\n"
+        " - com.acme.CoreEngine: compute:40 [CoreEngine.clamp]\n"
+        " - com.acme.MathUtils: sanitizeRanges:88, mergeBounds:112 [CoreEngine.clamp]\n"
+        " - com.acme.Worker: <init>:20 [CoreEngine.clamp]\n"
+    )
+    hops = ConditionBAgent._extract_followup_caller_targets(
+        [sample_block],
+        classes_to_query=["com.acme.CoreEngine"],
+        max_targets=2,
+    )
+    assert hops[0] == ("com.acme.MathUtils", "sanitizeRanges")
+    assert ("com.acme.MathUtils", "mergeBounds") in hops
+    assert all(m != "<init>" for _, m in hops)
+
+
+def test_condition_b_followup_handles_via_factory_and_intraclass_wrappers():
+    overview_block = (
+        "=== INVOCATION SITE FACT ===\n"
+        "Target Method: *.overlaps\n"
+        "Total Matches: 3 across 2 declaring files/containers\n"
+        "Containers summary: com.acme.CoreEngine (1), com.acme.RangeUtils (2)\n"
+        "Container sites overview:\n"
+        " - com.acme.CoreEngine: lookup:40 [Interval.overlaps]\n"
+        " - com.acme.RangeUtils: checkOverlap:90, next (via condensedIterator):62 [Interval.overlaps]\n"
+    )
+    hops = ConditionBAgent._extract_followup_caller_targets(
+        [overview_block],
+        classes_to_query=["com.acme.CoreEngine"],
+        max_targets=4,
+    )
+    assert ("com.acme.RangeUtils", "condensedIterator") in hops
+    assert ("com.acme.RangeUtils", "checkOverlap") in hops
+    assert all(m != "next" for _, m in hops)
+
+    intraclass_block = (
+        "=== INVOCATION SITE FACT ===\n"
+        "Target Method: com.acme.RangeUtils.condensedIterator\n"
+        "Total Matches: 1 across 1 declaring files/containers\n"
+        "Containers summary: com.acme.RangeUtils (1)\n"
+        "Container sites overview:\n"
+        " - com.acme.RangeUtils: condenseAll:42 [RangeUtils.condensedIterator]\n"
+    )
+    wrappers = ConditionBAgent._extract_intraclass_wrappers(
+        [intraclass_block],
+        outer_cls="com.acme.RangeUtils",
+        helper_meth="condensedIterator",
+    )
+    assert wrappers == [("com.acme.RangeUtils", "condenseAll")]
+
+
+def test_condition_b_deprioritizes_trivial_accessors(tmp_path: Path):
+    repo_dir = tmp_path / "src_repo"
+    pkg_dir = repo_dir / "src" / "main" / "java" / "com" / "acme"
+    pkg_dir.mkdir(parents=True)
+    (pkg_dir / "TimelineEngine.java").write_text("package com.acme;\npublic class TimelineEngine {}\n")
+
+    task = Task(
+        instance_id="acme__widget-303",
+        repo="acme/widget",
+        base_commit="deadbeef",
+        problem_statement=(
+            "Bug in `TimelineEngine.lookup`: `x.getInterval()` paired with `getInterval()` calls, "
+            "and `a.overlaps(b)` is false; check other places using `overlaps`."
+        ),
+        patch="",
+        test_patch="",
+    )
+    repo_ctx = RepoContext(repo_path=repo_dir, task_id=task.instance_id, base_commit=task.base_commit)
+    agent = ConditionBAgent()
+    _, methods, _ = agent._identify_target_elements(task, repo_ctx)
+    assert "overlaps" in methods
+    assert "getInterval" not in methods[:methods.index("overlaps")]
 
 
 def test_sootup_multifile_grouping_and_filters_on_synthetic_java(tmp_path: Path):
@@ -204,6 +284,7 @@ def test_sootup_multifile_grouping_and_filters_on_synthetic_java(tmp_path: Path)
             {"target_class": "com.acme.DataSink", "target_method": "emit"},
         )
         assert "Containers summary:" in all_emit
+        assert "Container sites overview:" in all_emit
         assert "com.acme.AlphaRegistry" in all_emit
         assert "com.acme.BetaService" in all_emit
 
@@ -219,6 +300,8 @@ def test_sootup_multifile_grouping_and_filters_on_synthetic_java(tmp_path: Path)
         assert "Total Matches: 2 across 2 declaring files/containers" in num_emit
         assert "com.acme.AlphaRegistry$1" in num_emit
         assert "com.acme.BetaService$1" in num_emit
+        assert "process (via makeAlpha)" in num_emit
+        assert "process (via makeBeta)" in num_emit
 
         # 4. scope_class includes inner classes ($1) of BetaService
         scoped = client.call_tool(
