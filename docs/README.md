@@ -22,6 +22,7 @@ The documentation is organized into nine specialized guides:
 | [**07. SootUp Engine & MCP Bridge**](07_sootup_and_mcp_bridge.md) | Bytecode analysis internals and JSON-RPC protocol. | The 5 primitives (`hierarchy`, `inspect-method`, `find-allocations`, `find-invocations`, `callgraph`), MCP stdio protocol. |
 | [**08. Output Reports & Result Interpretation**](08_output_reports_and_interpretation.md) | Artifacts, schemas, and scientific evaluation reporting. | JSON trace schemas, Markdown report tables, batch aggregation, interpreting results for thesis defense. |
 | [**09. End-to-End Execution Walkthrough**](09_end_to_end_execution_walkthrough.md) | Exhaustive runtime trace of `cli compare -t google__gson-2158`. | Chronological function calls, parameter passing, subprocess/MCP lifecycles, and FAQ. |
+| [**10. Docker-Isolated E2E Working Guide**](10_docker_isolated_end_to_end_guide.md) | Complete end-to-end architecture & operational steps (Docker cache, Java 17 SootUp, Repair, SWE-bench). | `task_cache/{repo_slug}`, `precomputed_facts/{repo_slug}`, container env patches, Stage 1/2/3 workflow, commands. |
 
 ---
 
