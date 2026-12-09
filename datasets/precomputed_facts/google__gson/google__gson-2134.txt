@@ -1,0 +1,98 @@
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.internal.bind.util.ISO8601Utils
+Method Override Filter: parse
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.Gson
+Method Override Filter: parse
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== INVOCATION SITE FACT ===
+Target Method: com.google.gson.internal.bind.util.ISO8601Utils.parse
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: com.google.gson.internal.bind.DateTypeAdapter (1), com.google.gson.internal.bind.DefaultDateTypeAdapter (1)
+
+--- Container: com.google.gson.internal.bind.DateTypeAdapter (1 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.internal.bind.util.ISO8601Utils: java.util.Date parse(java.lang.String,java.text.ParsePosition)>
+ - Enclosing Method: <com.google.gson.internal.bind.DateTypeAdapter: java.util.Date deserializeToDate(com.google.gson.stream.JsonReader)>
+ - Source Line: 88
+ - Jimple Stmt: $stack11 = staticinvoke <com.google.gson.internal.bind.util.ISO8601Utils: java.util.Date parse(java.lang.String,java.text.ParsePosition)>(s, $stack10)
+
+--- Container: com.google.gson.internal.bind.DefaultDateTypeAdapter (1 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.internal.bind.util.ISO8601Utils: java.util.Date parse(java.lang.String,java.text.ParsePosition)>
+ - Enclosing Method: <com.google.gson.internal.bind.DefaultDateTypeAdapter: java.util.Date deserializeToDate(com.google.gson.stream.JsonReader)>
+ - Source Line: 163
+ - Jimple Stmt: $stack11 = staticinvoke <com.google.gson.internal.bind.util.ISO8601Utils: java.util.Date parse(java.lang.String,java.text.ParsePosition)>(s, $stack10)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.parse
+Total Matches: 10 across 8 declaring files/containers
+Containers summary: com.google.gson.JsonParser (1), com.google.gson.JsonStreamParser (1), com.google.gson.internal.bind.DateTypeAdapter (2), com.google.gson.internal.bind.DefaultDateTypeAdapter (2), com.google.gson.internal.bind.TreeTypeAdapter (1), com.google.gson.internal.sql.SqlDateTypeAdapter (1), com.google.gson.internal.sql.SqlTimeTypeAdapter (1), com.google.gson.typeadapters.UtcDateTypeAdapter (1)
+
+--- Container: com.google.gson.JsonParser (1 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.internal.Streams: com.google.gson.JsonElement parse(com.google.gson.stream.JsonReader)>
+ - Enclosing Method: <com.google.gson.JsonParser: com.google.gson.JsonElement parseReader(com.google.gson.stream.JsonReader)>
+ - Source Line: 85
+ - Jimple Stmt: e = staticinvoke <com.google.gson.internal.Streams: com.google.gson.JsonElement parse(com.google.gson.stream.JsonReader)>(reader)
+
+--- Container: com.google.gson.JsonStreamParser (1 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.internal.Streams: com.google.gson.JsonElement parse(com.google.gson.stream.JsonReader)>
+ - Enclosing Method: <com.google.gson.JsonStreamParser: com.google.gson.JsonElement next()>
+ - Source Line: 91
+ - Jimple Stmt: $stack4 = staticinvoke <com.google.gson.internal.Streams: com.google.gson.JsonElement parse(com.google.gson.stream.JsonReader)>($stack3)
+
+--- Container: com.google.gson.internal.bind.DateTypeAdapter (2 matches) ---
+Match Found:
+ - Invokes: <java.text.DateFormat: java.util.Date parse(java.lang.String)>
+ - Enclosing Method: <com.google.gson.internal.bind.DateTypeAdapter: java.util.Date deserializeToDate(com.google.gson.stream.JsonReader)>
+ - Source Line: 83
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.Gson
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: com.google.gson.GsonBuilder (1)
+
+--- Container: com.google.gson.GsonBuilder (1 matches) ---
+Match Found:
+ - Allocates: com.google.gson.Gson
+ - Enclosing Method: <com.google.gson.GsonBuilder: com.google.gson.Gson create()>
+ - Source Line: 676
+ - Jimple Stmt: $stack40 = new com.google.gson.Gson
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.google.gson.internal.bind.util.ISO8601Utils: java.util.Date parse(java.lang.String,java.text.ParsePosition)>
+Declaring Class: com.google.gson.internal.bind.util.ISO8601Utils
+Source File: /task_cache/classes/gson/target/classes/com/google/gson/internal/bind/util/ISO8601Utils.class
+
+Jimple Body:
+[Line 124] date := @parameter0: java.lang.String
+[Line 124] pos := @parameter1: java.text.ParsePosition
+[Line 124] fail = null
+[Line 126] offset = virtualinvoke pos.<java.text.ParsePosition: int getIndex()>()
+[Line 129] $stack18 = offset
+[Line 129] offset = offset + 4
+[Line 129] year = staticinvoke <com.google.gson.internal.bind.util.ISO8601Utils: int parseInt(java.lang.String,int,int)>(date, $stack18, offset)
+[Line 130] $stack19 = staticinvoke <com.google.gson.internal.bind.util.ISO8601Utils: boolean checkOffset(java.lang.String,int,char)>(date, offset, 45)
+[Line 130] if $stack19 == 0
+[Line 131] offset = offset + 1
+  ... (truncated for conciseness)

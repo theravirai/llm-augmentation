@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "task_id": "google__gson-1014",
+  "base_commit": "7719e73a108c450666613c279bedaed724cd9cc9",
+  "verified_head_commit": "7719e73a108c450666613c279bedaed724cd9cc9",
+  "manifest_sha256": "ea8ff2697f78f9d84a28c51204008518ebce98d0e8c3e9ac01b1aa490490fd9c",
+  "build_system": "mvnd",
+  "jdk_version": "openjdk version \"11.0.26\" 2025-01-21",
+  "sootup_docker_image": "eclipse-temurin:17-jdk",
+  "target_classes_arg": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/google__gson/google__gson-1014/7719e73a108c450666613c279bedaed724cd9cc9/classes/gson/target/classes",
+  "facts_sha256": "a937b7805624ee3f415aff35e0f55f72f954e84ec8fe7f1ed39ac19dd4c2eeca",
+  "created_at_utc": "2026-12-08T14:38:36.139927+00:00"
+}

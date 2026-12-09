@@ -17,8 +17,8 @@
     "fault_window_localized": true,
     "patch_resolved": true,
     "matched_files": [
-      "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "gson/src/main/java/com/google/gson/Gson.java"
+      "gson/src/main/java/com/google/gson/Gson.java",
+      "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java"
     ],
     "missed_files": [],
     "spurious_files": [
@@ -37,13 +37,13 @@
     ]
   },
   "rq2_cost": {
-    "tool_calls_count": 20,
-    "source_tool_calls": 14,
-    "mcp_tool_calls": 6,
-    "prompt_tokens": 260776,
-    "completion_tokens": 3792,
-    "total_tokens": 264568,
-    "latency_seconds": 87.91,
+    "tool_calls_count": 16,
+    "source_tool_calls": 11,
+    "mcp_tool_calls": 5,
+    "prompt_tokens": 184911,
+    "completion_tokens": 3735,
+    "total_tokens": 188646,
+    "latency_seconds": 74.19,
     "compilation_status": "OK"
   },
   "rq1b_repair": {
@@ -53,14 +53,14 @@
     "compile_checked": true,
     "compile_passed": true,
     "repair_attempts": 1,
-    "repair_tokens": 8273,
-    "repair_latency_seconds": 31.38,
+    "repair_tokens": 12239,
+    "repair_latency_seconds": 73.76,
     "swebench_evaluated": true,
-    "f2p_passed": 4,
+    "f2p_passed": 6,
     "f2p_total": 6,
-    "p2p_passed": 0,
+    "p2p_passed": 4,
     "p2p_total": 4,
-    "swebench_resolved": false,
-    "swebench_failure_reason": "Failed 2/6 FAIL_TO_PASS test(s)"
+    "swebench_resolved": true,
+    "swebench_failure_reason": ""
   }
 }

@@ -1,0 +1,66 @@
+diff --git a/extras/src/main/java/com/google/gson/typeadapters/UtcDateTypeAdapter.java b/extras/src/main/java/com/google/gson/typeadapters/UtcDateTypeAdapter.java
+index 1e889d3..e799284 100644
+--- a/extras/src/main/java/com/google/gson/typeadapters/UtcDateTypeAdapter.java
++++ b/extras/src/main/java/com/google/gson/typeadapters/UtcDateTypeAdapter.java
+@@ -155,7 +155,15 @@ public final class UtcDateTypeAdapter extends TypeAdapter<Date> {
+       }
+ 
+       // extract day
+-      int day = parseInt(date, offset, offset += 2);
++            int day = parseInt(date, offset, offset += 2);
++            // validate month and day ranges
++            if (month < 1 || month > 12) {
++                throw new IllegalArgumentException("Invalid month: " + month);
++            }
++            int maxDay = getDaysInMonth(year, month);
++            if (day < 1 || day > maxDay) {
++                throw new IllegalArgumentException("Invalid day: " + day);
++            }
+       // default time value
+       int hour = 0;
+       int minutes = 0;
+@@ -241,7 +249,12 @@ public final class UtcDateTypeAdapter extends TypeAdapter<Date> {
+    * @param expected the expected character
+    * @return true if the expected character exist at the given offset
+    */
+-  private static boolean checkOffset(String value, int offset, char expected) {
++    private static int getDaysInMonth(int year, int month) {
++        Calendar cal = new GregorianCalendar(year, month - 1, 1);
++        return cal.getActualMaximum(Calendar.DAY_OF_MONTH);
++    }
++
++    private static boolean checkOffset(String value, int offset, char expected) {
+     return (offset < value.length()) && (value.charAt(offset) == expected);
+   }
+ 
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
+index 99ec679..bd6139a 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
+@@ -139,6 +139,14 @@ public class ISO8601Utils
+ 
+             // extract day
+             int day = parseInt(date, offset, offset += 2);
++            // validate month and day ranges
++            if (month < 1 || month > 12) {
++                throw new IllegalArgumentException("Invalid month: " + month);
++            }
++            int maxDay = getDaysInMonth(year, month);
++            if (day < 1 || day > maxDay) {
++                throw new IllegalArgumentException("Invalid day: " + day);
++            }
+             // default time value
+             int hour = 0;
+             int minutes = 0;
+@@ -284,6 +292,11 @@ public class ISO8601Utils
+      * @param expected the expected character
+      * @return true if the expected character exist at the given offset
+      */
++    private static int getDaysInMonth(int year, int month) {
++        Calendar cal = new GregorianCalendar(year, month - 1, 1);
++        return cal.getActualMaximum(Calendar.DAY_OF_MONTH);
++    }
++
+     private static boolean checkOffset(String value, int offset, char expected) {
+         return (offset < value.length()) && (value.charAt(offset) == expected);
+     }

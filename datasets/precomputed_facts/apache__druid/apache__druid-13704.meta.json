@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "task_id": "apache__druid-13704",
+  "base_commit": "51dfde02840017092486fb75be2b16566aff6a19",
+  "verified_head_commit": "51dfde02840017092486fb75be2b16566aff6a19",
+  "manifest_sha256": "b9c86d7bd11feb692f282b81b59cc2fa5e00debc5f2bb441fc58094da6bb016b",
+  "build_system": "mvnd",
+  "jdk_version": "openjdk version \"11.0.30\" 2026-01-20",
+  "sootup_docker_image": "eclipse-temurin:17-jdk",
+  "target_classes_arg": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/apache__druid/apache__druid-13704/51dfde02840017092486fb75be2b16566aff6a19/classes/core/target/classes,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/apache__druid/apache__druid-13704/51dfde02840017092486fb75be2b16566aff6a19/classes/extendedset/target/classes,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/apache__druid/apache__druid-13704/51dfde02840017092486fb75be2b16566aff6a19/classes/hll/target/classes,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/apache__druid/apache__druid-13704/51dfde02840017092486fb75be2b16566aff6a19/classes/processing/target/classes",
+  "facts_sha256": "994292bb4f26d25858b3b993b66c3fe4480c4bf21f13c96dc3d558dc61a0f702",
+  "created_at_utc": "2026-12-08T21:21:00.967194+00:00"
+}

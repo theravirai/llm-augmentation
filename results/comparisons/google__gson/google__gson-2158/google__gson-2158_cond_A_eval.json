@@ -24,22 +24,17 @@
     ],
     "spurious_files": [],
     "matched_methods": [
-      "write",
-      "write",
-      "write",
-      "write",
-      "write",
       "write"
     ]
   },
   "rq2_cost": {
-    "tool_calls_count": 14,
-    "source_tool_calls": 14,
+    "tool_calls_count": 18,
+    "source_tool_calls": 18,
     "mcp_tool_calls": 0,
-    "prompt_tokens": 64582,
-    "completion_tokens": 2415,
-    "total_tokens": 66997,
-    "latency_seconds": 52.81,
+    "prompt_tokens": 103496,
+    "completion_tokens": 2478,
+    "total_tokens": 105974,
+    "latency_seconds": 40.52,
     "compilation_status": "OK"
   },
   "rq1b_repair": {
@@ -49,8 +44,8 @@
     "compile_checked": true,
     "compile_passed": true,
     "repair_attempts": 1,
-    "repair_tokens": 5451,
-    "repair_latency_seconds": 39.01,
+    "repair_tokens": 6129,
+    "repair_latency_seconds": 49.09,
     "swebench_evaluated": true,
     "f2p_passed": 4,
     "f2p_total": 6,

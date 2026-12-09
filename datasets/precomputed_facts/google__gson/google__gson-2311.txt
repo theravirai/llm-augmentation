@@ -1,0 +1,151 @@
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.JsonPrimitive
+Method Override Filter: equals
+
+Superclasses:
+ - com.google.gson.JsonElement
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.Gson
+Method Override Filter: equals
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.JsonElement
+Method Override Filter: equals
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 4 subclasses across 4 declaring files/containers):
+ Declaring outer files/classes: com.google.gson.JsonArray, com.google.gson.JsonNull, com.google.gson.JsonObject, com.google.gson.JsonPrimitive
+
+ [Declared in file/class: com.google.gson.JsonArray] (1 subclasses, 1 declaring equals):
+   - com.google.gson.JsonArray [declares equals]
+
+ [Declared in file/class: com.google.gson.JsonNull] (1 subclasses, 1 declaring equals):
+   - com.google.gson.JsonNull [declares equals]
+
+ [Declared in file/class: com.google.gson.JsonObject] (1 subclasses, 1 declaring equals):
+   - com.google.gson.JsonObject [declares equals]
+
+ [Declared in file/class: com.google.gson.JsonPrimitive] (1 subclasses, 1 declaring equals):
+   - com.google.gson.JsonPrimitive [declares equals]
+
+Implemented Interfaces:
+
+=== INVOCATION SITE FACT ===
+Target Method: *.equals
+Total Matches: 50 across 17 declaring files/containers
+Containers summary: com.google.gson.JsonArray (1), com.google.gson.JsonObject (1), com.google.gson.JsonPrimitive (1), com.google.gson.internal. (12), com.google.gson.internal.LazilyParsedNumber (1), com.google.gson.internal.LinkedTreeMap (3), com.google.gson.internal.NonNullElementWrapperList (1), com.google.gson.internal.bind.DateTypeAdapter (1), com.google.gson.internal.bind.DefaultDateTypeAdapter (3), com.google.gson.internal.bind.TreeTypeAdapter (1), com.google.gson.internal.bind.TypeAdapters (9), com.google.gson.internal.bind.util.ISO8601Utils (4), com.google.gson.protobuf.ProtoTypeAdapter (1), com.google.gson.reflect.TypeToken (6), com.google.gson.stream.JsonWriter (3), com.google.gson.typeadapters.RuntimeTypeAdapterFactory (1), com.google.gson.typeadapters.UtcDateTypeAdapter (1)
+
+--- Container: com.google.gson.JsonArray (1 matches) ---
+Match Found:
+ - Invokes: <java.util.ArrayList: boolean equals(java.lang.Object)>
+ - Enclosing Method: <com.google.gson.JsonArray: boolean equals(java.lang.Object)>
+ - Source Line: 422
+ - Jimple Stmt: $stack7 = virtualinvoke $stack6.<java.util.ArrayList: boolean equals(java.lang.Object)>($stack5)
+
+--- Container: com.google.gson.JsonObject (1 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.internal.LinkedTreeMap: boolean equals(java.lang.Object)>
+ - Enclosing Method: <com.google.gson.JsonObject: boolean equals(java.lang.Object)>
+ - Source Line: 248
+ - Jimple Stmt: $stack7 = virtualinvoke $stack6.<com.google.gson.internal.LinkedTreeMap: boolean equals(java.lang.Object)>($stack5)
+
+--- Container: com.google.gson.JsonPrimitive (1 matches) ---
+Match Found:
+ - Invokes: <java.lang.Object: boolean equals(java.lang.Object)>
+ - Enclosing Method: <com.google.gson.JsonPrimitive: boolean equals(java.lang.Object)>
+ - Source Line: 294
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.longValue
+Total Matches: 9 across 4 declaring files/containers
+Containers summary: com.google.gson.Gson (3), com.google.gson.JsonPrimitive (4), com.google.gson.internal.LazilyParsedNumber (1), com.google.gson.internal.bind.TypeAdapters (1)
+
+--- Container: com.google.gson.Gson (3 matches) ---
+Match Found:
+ - Invokes: <java.lang.Number: long longValue()>
+ - Enclosing Method: <com.google.gson.Gson$4: java.util.concurrent.atomic.AtomicLong read(com.google.gson.stream.JsonReader)>
+ - Source Line: 483
+ - Jimple Stmt: $stack5 = virtualinvoke value.<java.lang.Number: long longValue()>()
+
+Match Found:
+ - Invokes: <java.lang.Number: long longValue()>
+ - Enclosing Method: <com.google.gson.Gson$5: java.util.concurrent.atomic.AtomicLongArray read(com.google.gson.stream.JsonReader)>
+ - Source Line: 501
+ - Jimple Stmt: value = virtualinvoke $stack14.<java.lang.Number: long longValue()>()
+
+Match Found:
+ - Invokes: <java.lang.Long: long longValue()>
+ - Enclosing Method: <com.google.gson.Gson$5: java.util.concurrent.atomic.AtomicLongArray read(com.google.gson.stream.JsonReader)>
+ - Source Line: 508
+ - Jimple Stmt: $stack11 = virtualinvoke $stack10.<java.lang.Long: long longValue()>()
+
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.JsonPrimitive
+Total Matches: 23 across 7 declaring files/containers
+Containers summary: com.google.gson.JsonArray (4), com.google.gson.JsonObject (4), com.google.gson.LongSerializationPolicy (2), com.google.gson.internal.bind.JsonTreeReader (1), com.google.gson.internal.bind.JsonTreeWriter (8), com.google.gson.internal.bind.TypeAdapters (3), com.google.gson.typeadapters.RuntimeTypeAdapterFactory (1)
+
+--- Container: com.google.gson.JsonArray (4 matches) ---
+Match Found:
+ - Allocates: com.google.gson.JsonPrimitive
+ - Enclosing Method: <com.google.gson.JsonArray: void add(java.lang.Character)>
+ - Source Line: 96
+ - Jimple Stmt: $stack2 = new com.google.gson.JsonPrimitive
+
+Match Found:
+ - Allocates: com.google.gson.JsonPrimitive
+ - Enclosing Method: <com.google.gson.JsonArray: void add(java.lang.Number)>
+ - Source Line: 106
+ - Jimple Stmt: $stack2 = new com.google.gson.JsonPrimitive
+
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.Gson
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: com.google.gson.GsonBuilder (1)
+
+--- Container: com.google.gson.GsonBuilder (1 matches) ---
+Match Found:
+ - Allocates: com.google.gson.Gson
+ - Enclosing Method: <com.google.gson.GsonBuilder: com.google.gson.Gson create()>
+ - Source Line: 762
+ - Jimple Stmt: $stack40 = new com.google.gson.Gson
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.google.gson.JsonPrimitive: boolean equals(java.lang.Object)>
+Declaring Class: com.google.gson.JsonPrimitive
+Source File: /task_cache/classes/gson/target/classes/com/google/gson/JsonPrimitive.class
+
+Jimple Body:
+[Line 274] this := @this: com.google.gson.JsonPrimitive
+[Line 274] obj := @parameter0: java.lang.Object
+[Line 274] if this != obj
+[Line 275] return 1
+[Line 277] if obj == null
+[Line 277] $stack8 = virtualinvoke this.<java.lang.Object: java.lang.Class getClass()>()
+[Line 277] $stack7 = virtualinvoke obj.<java.lang.Object: java.lang.Class getClass()>()
+[Line 277] if $stack8 == $stack7
+[Line 278] return 0
+[Line 280] other = (com.google.gson.JsonPrimitive) obj
+  ... (truncated for conciseness)

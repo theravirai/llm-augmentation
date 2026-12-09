@@ -1,0 +1,37 @@
+diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
+index 68eb7d7..ba1e8da 100644
+--- a/gson/src/main/java/com/google/gson/GsonBuilder.java
++++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
+@@ -43,6 +43,7 @@ import com.google.gson.stream.JsonReader;
+ import com.google.gson.stream.JsonWriter;
+ import java.lang.reflect.Type;
+ import java.text.DateFormat;
++import com.google.gson.JsonElement;
+ import java.util.ArrayDeque;
+ import java.util.ArrayList;
+ import java.util.Collections;
+@@ -668,6 +669,13 @@ public final class GsonBuilder {
+   @CanIgnoreReturnValue
+   public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {
+     Objects.requireNonNull(type);
++    // Disallow registering adapters for Object or JsonElement hierarchy
++    if (type == Object.class) {
++      throw new IllegalArgumentException("Cannot register a type adapter for java.lang.Object");
++    }
++    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>) type)) {
++      throw new IllegalArgumentException("Cannot register a type adapter for JsonElement or its subtypes");
++    }
+     $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
+         || typeAdapter instanceof JsonDeserializer<?>
+         || typeAdapter instanceof InstanceCreator<?>
+@@ -723,6 +731,10 @@ public final class GsonBuilder {
+   @CanIgnoreReturnValue
+   public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {
+     Objects.requireNonNull(baseType);
++    // Disallow registering hierarchy adapters for JsonElement hierarchy
++    if (JsonElement.class.isAssignableFrom(baseType)) {
++      throw new IllegalArgumentException("Cannot register a type hierarchy adapter for JsonElement or its subtypes");
++    }
+     $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
+         || typeAdapter instanceof JsonDeserializer<?>
+         || typeAdapter instanceof TypeAdapter<?>);

@@ -1,0 +1,27 @@
+diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
+index 68eb7d7..311bfa4 100644
+--- a/gson/src/main/java/com/google/gson/GsonBuilder.java
++++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
+@@ -668,6 +668,12 @@ public final class GsonBuilder {
+   @CanIgnoreReturnValue
+   public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {
+     Objects.requireNonNull(type);
++    if (type == Object.class) {
++      throw new IllegalArgumentException("Cannot register type adapter for java.lang.Object");
++    }
++    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>) type)) {
++      throw new IllegalArgumentException("Cannot register type adapter for JsonElement or its subtypes");
++    }
+     $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
+         || typeAdapter instanceof JsonDeserializer<?>
+         || typeAdapter instanceof InstanceCreator<?>
+@@ -723,6 +729,9 @@ public final class GsonBuilder {
+   @CanIgnoreReturnValue
+   public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {
+     Objects.requireNonNull(baseType);
++    if (JsonElement.class.isAssignableFrom(baseType)) {
++      throw new IllegalArgumentException("Cannot register type hierarchy adapter for JsonElement or its subtypes");
++    }
+     $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
+         || typeAdapter instanceof JsonDeserializer<?>
+         || typeAdapter instanceof TypeAdapter<?>);

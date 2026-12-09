@@ -1,11 +1,11 @@
 # Three-Condition Comparative Benchmark Evaluation: `apache/druid`
 
-> **Thesis Research Report:** Quantitative comparative evaluation of Fault Localization (FL) performance across all 5 SWE-Bench Java benchmark instances for `apache/druid` using the `gpt-oss-120b` large language model.
+> **Thesis Research Report:** Quantitative comparative evaluation of Fault Localization (FL) performance across all 2 SWE-Bench Java benchmark instances for `apache/druid` using the `gpt-oss-120b` large language model.
 
 - **Subject Model:** `gpt-oss-120b` (Hosted on University of Paderborn AI Gateway)
 - **Target Repository:** [`apache/druid`](https://github.com/apache/druid)
-- **Benchmark Suite:** SWE-Bench Java (`apache/druid`) — 5 Defect Tasks
-- **Evaluation Date:** November 2026
+- **Benchmark Suite:** SWE-Bench Java (`apache/druid`) — 2 Defect Tasks
+- **Evaluation Date:** December 2026
 - **Core Objective:** Investigate whether augmenting LLM reasoning with deterministic whole-program static analysis facts (extracted via **SootUp 3.x** and the **Model Context Protocol**) overcomes syntactic search-space tunnel vision and improves multi-file fault localization over source-code-only baselines.
 
 ---
@@ -44,32 +44,31 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 
 ---
 
-## 2. Overall Aggregated Benchmark Summary (N = 5 Tasks)
+## 2. Overall Aggregated Benchmark Summary (N = 2 Tasks)
 
 | Evaluation Dimension / Metric | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
 | :--- | :--- | :--- | :--- |
-| **Mean File Recall** | **66.7%** | **86.7%** | **86.7%** |
-| **Mean File Precision** | **80.0%** | **90.0%** | **80.0%** |
-| **Mean File F1-Score** | **70.0%** | **83.3%** | **81.3%** |
-| **Exact File Match Rate** | **60.0%** (3/5) | **80.0%** (4/5) | **80.0%** (4/5) |
-| **Method Hit Rate** | **60.0%** (3/5) | **60.0%** (3/5) | **20.0%** (1/5) |
-| **Fault Window Localized Rate (≤25 lines)** | **60.0%** (3/5) | **80.0%** (4/5) | **80.0%** (4/5) |
-| **Average Total Tokens / Task** | 109,756 tokens | 99,810 tokens | 244,212 tokens |
-| **Average Tool Calls / Task** | 10.4 (10.4 Source, 0.0 SootUp) | 9.6 (9.6 Source, 0.0 SootUp) | 19.0 (15.0 Source, 4.0 SootUp) |
-| **SWE-bench Resolved Rate (F2P + P2P)** | **20.0%** (1/5) | **0.0%** (0/5) | **0.0%** (0/5) |
-| **Average Execution Latency / Task** | 34.1s | 52.9s | 65.0s |
+| **Mean File Recall** | **66.7%** | **66.7%** | **66.7%** |
+| **Mean File Precision** | **100.0%** | **100.0%** | **100.0%** |
+| **Mean File F1-Score** | **75.0%** | **75.0%** | **75.0%** |
+| **Exact File Match Rate** | **50.0%** (1/2) | **50.0%** (1/2) | **50.0%** (1/2) |
+| **Method Hit Rate** | **100.0%** (2/2) | **50.0%** (1/2) | **100.0%** (2/2) |
+| **Fault Window Localized Rate (≤25 lines)** | **50.0%** (1/2) | **50.0%** (1/2) | **50.0%** (1/2) |
+| **Average Total Tokens / Task** | 36,514 tokens | 55,703 tokens | 151,088 tokens |
+| **Average Tool Calls / Task** | 5.0 (5.0 Source, 0.0 SootUp) | 8.5 (8.5 Source, 0.0 SootUp) | 12.0 (10.5 Source, 1.5 SootUp) |
+| **SWE-bench Resolved Rate (F2P + P2P)** | **100.0%** (2/2) | **50.0%** (1/2) | **50.0%** (1/2) |
+| **Total FAIL_TO_PASS Passed** | 4/4 | 1/4 | 1/4 |
+| **Total PASS_TO_PASS Passed** | 4/4 | 2/4 | 2/4 |
+| **Average Execution Latency / Task** | 27.3s | 43.3s | 87.2s |
 
 ---
 
 ## 3. Multi-Task Comparative Matrix
 
-| Task ID | Verified Base Commit | GitHub Commit | GitHub Issue | Scope | Recall (A / B / C) | Exact Match | Min Line Proximity (A / B / C) | SootUp Calls (C) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [`apache__druid-13704`](#apachedruid13704) | `51dfde02` | [`51dfde02` ↗](https://github.com/apache/druid/commit/51dfde02840017092486fb75be2b16566aff6a19) | [#13704 ↗](https://github.com/apache/druid/issues/13704) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0.0 / 0.0 / 0.0 | 3 |
-| [`apache__druid-14092`](#apachedruid14092) | `4fffee17` | [`4fffee17` ↗](https://github.com/apache/druid/commit/4fffee17761286996a8c43154b72db4bcaafb16d) | [#14092 ↗](https://github.com/apache/druid/issues/14092) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0.0 / 0.0 / 17.0 | 4 |
-| [`apache__druid-14136`](#apachedruid14136) | `a7d41621` | [`a7d41621` ↗](https://github.com/apache/druid/commit/a7d4162195a630c380d75516c24229cc23e25271) | [#14136 ↗](https://github.com/apache/druid/issues/14136) | Multi-file (3) | 33% / 33% / 33% | ❌ / ❌ / ❌ | 12.0 / 12.0 / 29.0 | 5 |
-| [`apache__druid-15402`](#apachedruid15402) | `1df53d6e` | [`1df53d6e` ↗](https://github.com/apache/druid/commit/1df53d6eb30a019fff69a5ff7533ebbd998a438d) | [#15402 ↗](https://github.com/apache/druid/issues/15402) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0.0 / 0.0 / 0.0 | 5 |
-| [`apache__druid-16875`](#apachedruid16875) | `483a03f2` | [`483a03f2` ↗](https://github.com/apache/druid/commit/483a03f26c7221f10493d86715985a58e61af967) | [#16875 ↗](https://github.com/apache/druid/issues/16875) | Single-file (1) | 0% / 100% / 100% | ❌ / ✅ / ✅ | N/A / 0.0 / 0.0 | 3 |
+| Task ID | Verified Base Commit | GitHub Commit | GitHub Issue | Scope | Recall (A / B / C) | Exact Match | F2P (A / B / C) | P2P (A / B / C) | Resolved (A / B / C) | SootUp Calls (C) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| [`apache__druid-13704`](#apachedruid13704) | `51dfde02` | [`51dfde02` ↗](https://github.com/apache/druid/commit/51dfde02840017092486fb75be2b16566aff6a19) | [#13704 ↗](https://github.com/apache/druid/issues/13704) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | ✅ / ✅ / ✅ | 1 |
+| [`apache__druid-14136`](#apachedruid14136) | `a7d41621` | [`a7d41621` ↗](https://github.com/apache/druid/commit/a7d4162195a630c380d75516c24229cc23e25271) | [#14136 ↗](https://github.com/apache/druid/issues/14136) | Multi-file (3) | 33% / 33% / 33% | ❌ / ❌ / ❌ | 3/3 / 0/3 / 0/3 | 2/2 / 0/2 / 0/2 | ✅ / ❌ / ❌ | 2 |
 
 ---
 
@@ -84,89 +83,40 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | **File Recall** | 100% | 100% | 100% |
 | **File Precision** | 100% | 100% | 100% |
 | **Exact Match** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Method Hit** | ✅ Yes | ❌ No | ✅ Yes |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **Fault Window Localized (≤25 lines)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 2 (2 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 15 (12 Source, 3 SootUp MCP) |
-| **Total Tokens** | 8749 | 9549 | 160481 |
-| **Latency** | 11.1s | 38.4s | 44.6s |
+| **Tool Calls Breakdown** | 2 (2 Source, 0 SootUp MCP) | 13 (13 Source, 0 SootUp MCP) | 11 (10 Source, 1 SootUp MCP) |
+| **Total Tokens** | 8602 | 76501 | 118914 |
+| **Latency** | 13.8s | 31.6s | 64.4s |
+| **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **FAIL_TO_PASS** | 1/1 | 1/1 | 1/1 |
+| **PASS_TO_PASS** | 2/2 | 2/2 | 2/2 |
+| **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ✅ Yes |
 
 ---
 
-### 4.2. Three-Condition Comparative Evaluation: `apache__druid-14092` <a id="apachedruid14092"></a>
-
-**Verified Target Commit:** [`4fffee17761286996a8c43154b72db4bcaafb16d` ↗](https://github.com/apache/druid/commit/4fffee17761286996a8c43154b72db4bcaafb16d) (Web console: better lookup 404 detection (#14108)) | **GitHub Issue:** [#14092 ↗](https://github.com/apache/druid/issues/14092)
-
-| Dimension | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
-| :--- | :--- | :--- | :--- |
-| **File Recall** | 100% | 100% | 100% |
-| **File Precision** | 100% | 100% | 100% |
-| **Exact Match** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Method Hit** | ✅ Yes | ✅ Yes | ❌ No |
-| **Min Line Distance** | 0.0 lines | 0.0 lines | 17.0 lines |
-| **Fault Window Localized (≤25 lines)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 2 (2 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 12 (8 Source, 4 SootUp MCP) |
-| **Total Tokens** | 7708 | 8561 | 127873 |
-| **Latency** | 7.9s | 27.8s | 67.2s |
-
----
-
-### 4.3. Three-Condition Comparative Evaluation: `apache__druid-14136` <a id="apachedruid14136"></a>
+### 4.2. Three-Condition Comparative Evaluation: `apache__druid-14136` <a id="apachedruid14136"></a>
 
 **Verified Target Commit:** [`a7d4162195a630c380d75516c24229cc23e25271` ↗](https://github.com/apache/druid/commit/a7d4162195a630c380d75516c24229cc23e25271) (Compaction: Block input specs not aligned with segmentGranularity. (#14127)) | **GitHub Issue:** [#14136 ↗](https://github.com/apache/druid/issues/14136)
 
 | Dimension | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
 | :--- | :--- | :--- | :--- |
 | **File Recall** | 33% | 33% | 33% |
-| **File Precision** | 100% | 100% | 50% |
+| **File Precision** | 100% | 100% | 100% |
 | **Exact Match** | ❌ No | ❌ No | ❌ No |
-| **Method Hit** | ✅ Yes | ✅ Yes | ❌ No |
-| **Min Line Distance** | 12.0 lines | 12.0 lines | 29.0 lines |
+| **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Min Line Distance** | 12.0 lines | 12.0 lines | 12.0 lines |
 | **Fault Window Localized (≤25 lines)** | ❌ No | ❌ No | ❌ No |
-| **Tool Calls Breakdown** | 6 (6 Source, 0 SootUp MCP) | 7 (7 Source, 0 SootUp MCP) | 15 (10 Source, 5 SootUp MCP) |
-| **Total Tokens** | 41693 | 70923 | 175101 |
-| **Latency** | 40.8s | 75.3s | 72.7s |
+| **Tool Calls Breakdown** | 8 (8 Source, 0 SootUp MCP) | 4 (4 Source, 0 SootUp MCP) | 13 (11 Source, 2 SootUp MCP) |
+| **Total Tokens** | 64425 | 34905 | 183263 |
+| **Latency** | 40.9s | 55.0s | 110.0s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **FAIL_TO_PASS** | 3/3 | 1/3 | 0/3 |
+| **Container Compile Pass** | ❌ No | ❌ No | ❌ No |
+| **FAIL_TO_PASS** | 3/3 | 0/3 | 0/3 |
 | **PASS_TO_PASS** | 2/2 | 0/2 | 0/2 |
 | **SWE-bench Resolved** | ✅ Yes | ❌ No | ❌ No |
-
----
-
-### 4.4. Three-Condition Comparative Evaluation: `apache__druid-15402` <a id="apachedruid15402"></a>
-
-**Verified Target Commit:** [`1df53d6eb30a019fff69a5ff7533ebbd998a438d` ↗](https://github.com/apache/druid/commit/1df53d6eb30a019fff69a5ff7533ebbd998a438d) (fix physical memory detection on OSX (#15405)) | **GitHub Issue:** [#15402 ↗](https://github.com/apache/druid/issues/15402)
-
-| Dimension | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
-| :--- | :--- | :--- | :--- |
-| **File Recall** | 100% | 100% | 100% |
-| **File Precision** | 100% | 100% | 100% |
-| **Exact Match** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Method Hit** | ❌ No | ❌ No | ❌ No |
-| **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
-| **Fault Window Localized (≤25 lines)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 15 (15 Source, 0 SootUp MCP) | 11 (11 Source, 0 SootUp MCP) | 29 (24 Source, 5 SootUp MCP) |
-| **Total Tokens** | 135636 | 100073 | 419935 |
-| **Latency** | 31.0s | 35.8s | 80.8s |
-
----
-
-### 4.5. Three-Condition Comparative Evaluation: `apache__druid-16875` <a id="apachedruid16875"></a>
-
-**Verified Target Commit:** [`483a03f26c7221f10493d86715985a58e61af967` ↗](https://github.com/apache/druid/commit/483a03f26c7221f10493d86715985a58e61af967) (Web console: Server context defaults (#16868)) | **GitHub Issue:** [#16875 ↗](https://github.com/apache/druid/issues/16875)
-
-| Dimension | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
-| :--- | :--- | :--- | :--- |
-| **File Recall** | 0% | 100% | 100% |
-| **File Precision** | 0% | 50% | 50% |
-| **Exact Match** | ❌ No | ✅ Yes | ✅ Yes |
-| **Method Hit** | ❌ No | ❌ No | ❌ No |
-| **Min Line Distance** | N/A | 0.0 lines | 0.0 lines |
-| **Fault Window Localized (≤25 lines)** | ❌ No | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 27 (27 Source, 0 SootUp MCP) | 26 (26 Source, 0 SootUp MCP) | 24 (21 Source, 3 SootUp MCP) |
-| **Total Tokens** | 354995 | 309943 | 337669 |
-| **Latency** | 79.5s | 87.2s | 59.5s |
 
 ---
 

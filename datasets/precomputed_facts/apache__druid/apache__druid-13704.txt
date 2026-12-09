@@ -1,0 +1,63 @@
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.druid.math.expr.Function
+Method Override Filter: pow
+
+Type: Interface
+
+Extended Interfaces:
+ - org.apache.druid.math.expr.NamedFunction
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 109 subclasses across 1 declaring files/containers):
+ Declaring outer files/classes: org.apache.druid.math.expr.Function
+
+ [Declared in file/class: org.apache.druid.math.expr.Function] (108 subclasses, 0 declaring pow):
+   - [108 anonymous inner subclasses collapsed: org.apache.druid.math.expr.Function$Abs .. org.apache.druid.math.expr.Function$UpperFunc]
+
+=== INVOCATION SITE FACT ===
+Target Method: *.pow
+Total Matches: 20 across 7 declaring files/containers
+Containers summary: org.apache.druid.collections.spatial.search.RadiusBound (2), org.apache.druid.frame.channel.ReadableInputStreamFrameChannel (1), org.apache.druid.hll.HyperLogLogCollector (8), org.apache.druid.java.util.common.RetryUtils (1), org.apache.druid.math.expr.BinPowExpr (2), org.apache.druid.math.expr.Function (1), org.apache.druid.math.expr.vector.VectorMathProcessors (5)
+
+--- Container: org.apache.druid.collections.spatial.search.RadiusBound (2 matches) ---
+Match Found:
+ - Invokes: <java.lang.Math: double pow(double,double)>
+ - Enclosing Method: <org.apache.druid.collections.spatial.search.RadiusBound: boolean contains(float[])>
+ - Source Line: 94
+ - Jimple Stmt: $stack17 = staticinvoke <java.lang.Math: double pow(double,double)>($stack16, 2.0)
+
+Match Found:
+ - Invokes: <java.lang.Math: double pow(double,double)>
+ - Enclosing Method: <org.apache.druid.collections.spatial.search.RadiusBound: boolean contains(float[])>
+ - Source Line: 97
+ - Jimple Stmt: $stack9 = staticinvoke <java.lang.Math: double pow(double,double)>($stack8, 2.0)
+
+--- Container: org.apache.druid.frame.channel.ReadableInputStreamFrameChannel (1 matches) ---
+Match Found:
+ - Invokes: <java.lang.Math: double pow(double,double)>
+ - Enclosing Method: <org.apache.druid.frame.channel.ReadableInputStreamFrameChannel: long nextRetrySleepMillis(int)>
+ - Source Line: 236
+ - Jimple Stmt: $stack12 = staticinvoke <java.lang.Math: double pow(double,double)>(2.0, $stack11)
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.power
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: org.apache.druid.math.expr.BinPowExpr (1), org.apache.druid.math.expr.vector.VectorMathProcessors (1)
+
+--- Container: org.apache.druid.math.expr.BinPowExpr (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.druid.math.expr.vector.VectorMathProcessors: org.apache.druid.math.expr.vector.ExprVectorProcessor power(org.apache.druid.math.expr.Expr$VectorInputBindingInspector,org.apache.druid.math.expr.Expr,org.apache.druid.math.expr.Expr)>
+ - Enclosing Method: <org.apache.druid.math.expr.BinPowExpr: org.apache.druid.math.expr.vector.ExprVectorProcessor buildVectorized(org.apache.druid.math.expr.Expr$VectorInputBindingInspector)>
+ - Source Line: 238
+ - Jimple Stmt: $stack4 = staticinvoke <org.apache.druid.math.expr.vector.VectorMathProcessors: org.apache.druid.math.expr.vector.ExprVectorProcessor power(org.apache.druid.math.expr.Expr$VectorInputBindingInspector,org.apache.druid.math.expr.Expr,org.apache.druid.math.expr.Expr)>(inspector, $stack3, $stack2)
+
+--- Container: org.apache.druid.math.expr.vector.VectorMathProcessors (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.druid.math.expr.vector.VectorMathProcessors: org.apache.druid.math.expr.vector.ExprVectorProcessor power(org.apache.druid.math.expr.Expr$VectorInputBindingInspector,org.apache.druid.math.expr.Expr,org.apache.druid.math.expr.Expr)>
+ - Enclosing Method: <org.apache.druid.math.expr.vector.VectorMathProcessors: org.apache.druid.math.expr.vector.ExprVectorProcessor doublePower(org.apache.druid.math.expr.Expr$VectorInputBindingInspector,org.apache.druid.math.expr.Expr,org.apache.druid.math.expr.Expr)>
+ - Source Line: 719
+ - Jimple Stmt: $stack8 = staticinvoke <org.apache.druid.math.expr.vector.VectorMathProcessors: org.apache.druid.math.expr.vector.ExprVectorProcessor power(org.apache.druid.math.expr.Expr$VectorInputBindingInspector,org.apache.druid.math.expr.Expr,org.apache.druid.math.expr.Expr)>(inspector, left, right)

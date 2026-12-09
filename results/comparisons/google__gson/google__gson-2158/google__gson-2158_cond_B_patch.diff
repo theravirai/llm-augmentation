@@ -1,5 +1,27 @@
+diff --git a/gson/src/main/java/com/google/gson/Gson.java b/gson/src/main/java/com/google/gson/Gson.java
+index afdfc31..3968a2c 100644
+--- a/gson/src/main/java/com/google/gson/Gson.java
++++ b/gson/src/main/java/com/google/gson/Gson.java
+@@ -406,7 +406,7 @@ public final class Gson {
+         }
+         double doubleValue = value.doubleValue();
+         checkValidFloatingPoint(doubleValue);
+-        out.value(value);
++        out.value(doubleValue);
+       }
+     };
+   }
+@@ -430,7 +430,7 @@ public final class Gson {
+         }
+         float floatValue = value.floatValue();
+         checkValidFloatingPoint(floatValue);
+-        out.value(value);
++        out.value(floatValue);
+       }
+     };
+   }
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-index 84723b1..6c133db 100644
+index 84723b1..34a0bc2 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 @@ -194,7 +194,7 @@ public final class TypeAdapters {
@@ -7,7 +29,7 @@ index 84723b1..6c133db 100644
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
-+      out.value(value.intValue());
++      out.value(value.byteValue());
      }
    };
  
@@ -16,7 +38,7 @@ index 84723b1..6c133db 100644
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
-+      out.value(value.intValue());
++      out.value(value.shortValue());
      }
    };
  

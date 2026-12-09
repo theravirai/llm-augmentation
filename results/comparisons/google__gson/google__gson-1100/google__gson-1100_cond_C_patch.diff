@@ -1,0 +1,34 @@
+diff --git a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
+index 95eb42b..35e34ed 100644
+--- a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
++++ b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
+@@ -85,7 +85,13 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
+   @Override
+   public void write(JsonWriter out, Date value) throws IOException {
+     synchronized (localFormat) {
++      if (value == null) {
++        out.nullValue();
++        return;
++      }
+       String dateFormatAsString = enUsFormat.format(value);
++      // Remove the comma that US DateFormat inserts between date and time
++      dateFormatAsString = dateFormatAsString.replace(", ", " ");
+       out.value(dateFormatAsString);
+     }
+   }
+@@ -113,9 +119,15 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
+       try {
+         return localFormat.parse(s);
+       } catch (ParseException ignored) {}
++      // Try parsing with the US format as‑is
+       try {
+         return enUsFormat.parse(s);
+       } catch (ParseException ignored) {}
++      // If the string lacks the comma between date and time, insert it and try again
++      try {
++        String withComma = s.replaceFirst("(\\d{4}) (\\d)", "$1, $2");
++        return enUsFormat.parse(withComma);
++      } catch (ParseException ignored) {}
+       try {
+         return ISO8601Utils.parse(s, new ParsePosition(0));
+       } catch (ParseException e) {

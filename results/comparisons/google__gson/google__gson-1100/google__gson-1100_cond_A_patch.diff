@@ -1,0 +1,40 @@
+diff --git a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
+index 95eb42b..9cb69d5 100644
+--- a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
++++ b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
+@@ -84,8 +84,14 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
+   // See issue 162
+   @Override
+   public void write(JsonWriter out, Date value) throws IOException {
++    if (value == null) {
++      out.nullValue();
++      return;
++    }
+     synchronized (localFormat) {
+       String dateFormatAsString = enUsFormat.format(value);
++      // Remove comma between date and time for consistency with expected format
++      dateFormatAsString = dateFormatAsString.replace(", ", " ");
+       out.value(dateFormatAsString);
+     }
+   }
+@@ -109,15 +115,17 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
+   }
+ 
+   private Date deserializeToDate(String s) {
++    // Normalize date string to be tolerant of commas between date and time
++    String normalized = s.replace(", ", " ");
+     synchronized (localFormat) {
+       try {
+-        return localFormat.parse(s);
++        return localFormat.parse(normalized);
+       } catch (ParseException ignored) {}
+       try {
+-        return enUsFormat.parse(s);
++        return enUsFormat.parse(normalized);
+       } catch (ParseException ignored) {}
+       try {
+-        return ISO8601Utils.parse(s, new ParsePosition(0));
++        return ISO8601Utils.parse(normalized, new ParsePosition(0));
+       } catch (ParseException e) {
+         throw new JsonSyntaxException(s, e);
+       }
