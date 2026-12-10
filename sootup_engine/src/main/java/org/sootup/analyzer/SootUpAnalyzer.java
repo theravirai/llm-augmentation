@@ -151,18 +151,22 @@ public class SootUpAnalyzer {
         Optional<JavaSootClass> outerOpt = view.getClass(outerType);
         if (!outerOpt.isPresent()) return null;
         for (SootMethod method : outerOpt.get().getMethods()) {
-            if (!method.hasBody()) continue;
-            for (Stmt stmt : method.getBody().getStmts()) {
-                if (stmt instanceof JAssignStmt) {
-                    JAssignStmt assign = (JAssignStmt) stmt;
-                    if (assign.getRightOp() instanceof JNewExpr) {
-                        JNewExpr newExpr = (JNewExpr) assign.getRightOp();
-                        String typeStr = newExpr.getType().toString();
-                        if (typeStr.equals(innerClassName) || typeStr.endsWith("." + innerClassName)) {
-                            return method.getName();
+            try {
+                if (!method.hasBody()) continue;
+                for (Stmt stmt : method.getBody().getStmts()) {
+                    if (stmt instanceof JAssignStmt) {
+                        JAssignStmt assign = (JAssignStmt) stmt;
+                        if (assign.getRightOp() instanceof JNewExpr) {
+                            JNewExpr newExpr = (JNewExpr) assign.getRightOp();
+                            String typeStr = newExpr.getType().toString();
+                            if (typeStr.equals(innerClassName) || typeStr.endsWith("." + innerClassName)) {
+                                return method.getName();
+                            }
                         }
                     }
                 }
+            } catch (Throwable ignored) {
+                // Skip malformed/unconvertible bytecode methods cleanly
             }
         }
         return null;
@@ -489,32 +493,36 @@ public class SootUpAnalyzer {
                 allocMethod = allocCache.computeIfAbsent(scName, k -> findAllocatingMethod(k, outer));
             }
             for (SootMethod method : sc.getMethods()) {
-                if (!method.hasBody()) continue;
-                for (Stmt stmt : method.getBody().getStmts()) {
-                    if (stmt instanceof JAssignStmt) {
-                        JAssignStmt assign = (JAssignStmt) stmt;
-                        if (assign.getRightOp() instanceof JNewExpr) {
-                            JNewExpr newExpr = (JNewExpr) assign.getRightOp();
-                            String typeStr = newExpr.getType().toString();
-                            String fqName = "";
-                            String simpleName = "";
-                            if (newExpr.getType() instanceof ClassType) {
-                                ClassType ct = (ClassType) newExpr.getType();
-                                fqName = ct.getFullyQualifiedName();
-                                simpleName = ct.getClassName();
-                            }
-                            boolean match = matchTypes.contains(typeStr)
-                                         || matchTypes.contains(fqName)
-                                         || matchTypes.contains(simpleName);
-                            if (match) {
-                                totalMatches++;
-                                String targetLabel = !simpleName.isEmpty() ? simpleName : typeStr;
-                                matchesByOuter
-                                    .computeIfAbsent(outer, k -> new ArrayList<>())
-                                    .add(makeMatchRecord(method, stmt, "new " + targetLabel, "Allocates: " + typeStr));
+                try {
+                    if (!method.hasBody()) continue;
+                    for (Stmt stmt : method.getBody().getStmts()) {
+                        if (stmt instanceof JAssignStmt) {
+                            JAssignStmt assign = (JAssignStmt) stmt;
+                            if (assign.getRightOp() instanceof JNewExpr) {
+                                JNewExpr newExpr = (JNewExpr) assign.getRightOp();
+                                String typeStr = newExpr.getType().toString();
+                                String fqName = "";
+                                String simpleName = "";
+                                if (newExpr.getType() instanceof ClassType) {
+                                    ClassType ct = (ClassType) newExpr.getType();
+                                    fqName = ct.getFullyQualifiedName();
+                                    simpleName = ct.getClassName();
+                                }
+                                boolean match = matchTypes.contains(typeStr)
+                                             || matchTypes.contains(fqName)
+                                             || matchTypes.contains(simpleName);
+                                if (match) {
+                                    totalMatches++;
+                                    String targetLabel = !simpleName.isEmpty() ? simpleName : typeStr;
+                                    matchesByOuter
+                                        .computeIfAbsent(outer, k -> new ArrayList<>())
+                                        .add(makeMatchRecord(method, stmt, "new " + targetLabel, "Allocates: " + typeStr));
+                                }
                             }
                         }
                     }
+                } catch (Throwable ignored) {
+                    // Skip malformed/unconvertible bytecode methods cleanly
                 }
             }
         }
@@ -560,14 +568,18 @@ public class SootUpAnalyzer {
             if (trimmedTarget.contains(".")) {
                 targetTypeNames.add(trimmedTarget.substring(trimmedTarget.lastIndexOf('.') + 1));
             }
-            if (view.getClass(resolvedTarget).isPresent()) {
-                TypeHierarchy th = new ViewTypeHierarchy(view);
-                if (th.isInterface(resolvedTarget)) {
-                    th.implementersOf(resolvedTarget).forEach(c -> targetTypeNames.add(c.getFullyQualifiedName()));
-                    th.subinterfacesOf(resolvedTarget).forEach(c -> targetTypeNames.add(c.getFullyQualifiedName()));
-                } else {
-                    th.subclassesOf(resolvedTarget).forEach(c -> targetTypeNames.add(c.getFullyQualifiedName()));
+            try {
+                if (view.getClass(resolvedTarget).isPresent()) {
+                    TypeHierarchy th = new ViewTypeHierarchy(view);
+                    if (th.isInterface(resolvedTarget)) {
+                        th.implementersOf(resolvedTarget).forEach(c -> targetTypeNames.add(c.getFullyQualifiedName()));
+                        th.subinterfacesOf(resolvedTarget).forEach(c -> targetTypeNames.add(c.getFullyQualifiedName()));
+                    } else {
+                        th.subclassesOf(resolvedTarget).forEach(c -> targetTypeNames.add(c.getFullyQualifiedName()));
+                    }
                 }
+            } catch (Throwable ignored) {
+                // Fall back to direct target class name matching if ViewTypeHierarchy hits malformed dependency bytecode
             }
         }
 
@@ -584,38 +596,42 @@ public class SootUpAnalyzer {
                 allocMethod = allocCache.computeIfAbsent(scName, k -> findAllocatingMethod(k, outer));
             }
             for (SootMethod method : sc.getMethods()) {
-                if (!method.hasBody()) continue;
-                for (Stmt stmt : method.getBody().getStmts()) {
-                    AbstractInvokeExpr invokeExpr = null;
-                    if (stmt.isInvokableStmt()) {
-                        Optional<AbstractInvokeExpr> opt = stmt.asInvokableStmt().getInvokeExpr();
-                        if (opt.isPresent()) invokeExpr = opt.get();
-                    } else if (stmt.isJAssignStmt()) {
-                        JAssignStmt assign = stmt.asJAssignStmt();
-                        if (assign.getRightOp() instanceof AbstractInvokeExpr) {
-                            invokeExpr = (AbstractInvokeExpr) assign.getRightOp();
-                        }
-                    }
-                    if (invokeExpr != null) {
-                        MethodSignature sig = invokeExpr.getMethodSignature();
-                        String fqName = sig.getDeclClassType().getFullyQualifiedName();
-                        String simpleName = sig.getDeclClassType().getClassName();
-                        boolean classMatch = anyClass
-                                || targetTypeNames.contains(fqName)
-                                || targetTypeNames.contains(simpleName);
-                        if (classMatch && sig.getName().equals(targetMethod)) {
-                            if (normFilter != null) {
-                                String sigLower = sig.toString().toLowerCase();
-                                if (!sigLower.contains(normFilter)) {
-                                    continue;
-                                }
+                try {
+                    if (!method.hasBody()) continue;
+                    for (Stmt stmt : method.getBody().getStmts()) {
+                        AbstractInvokeExpr invokeExpr = null;
+                        if (stmt.isInvokableStmt()) {
+                            Optional<AbstractInvokeExpr> opt = stmt.asInvokableStmt().getInvokeExpr();
+                            if (opt.isPresent()) invokeExpr = opt.get();
+                        } else if (stmt.isJAssignStmt()) {
+                            JAssignStmt assign = stmt.asJAssignStmt();
+                            if (assign.getRightOp() instanceof AbstractInvokeExpr) {
+                                invokeExpr = (AbstractInvokeExpr) assign.getRightOp();
                             }
-                            totalMatches++;
-                            matchesByOuter
-                                .computeIfAbsent(outer, k -> new ArrayList<>())
-                                .add(makeMatchRecord(method, stmt, simpleName + "." + sig.getName(), "Invokes: " + sig, allocMethod));
+                        }
+                        if (invokeExpr != null) {
+                            MethodSignature sig = invokeExpr.getMethodSignature();
+                            String fqName = sig.getDeclClassType().getFullyQualifiedName();
+                            String simpleName = sig.getDeclClassType().getClassName();
+                            boolean classMatch = anyClass
+                                    || targetTypeNames.contains(fqName)
+                                    || targetTypeNames.contains(simpleName);
+                            if (classMatch && sig.getName().equals(targetMethod)) {
+                                if (normFilter != null) {
+                                    String sigLower = sig.toString().toLowerCase();
+                                    if (!sigLower.contains(normFilter)) {
+                                        continue;
+                                    }
+                                }
+                                totalMatches++;
+                                matchesByOuter
+                                    .computeIfAbsent(outer, k -> new ArrayList<>())
+                                    .add(makeMatchRecord(method, stmt, simpleName + "." + sig.getName(), "Invokes: " + sig, allocMethod));
+                            }
                         }
                     }
+                } catch (Throwable ignored) {
+                    // Skip malformed/unconvertible bytecode methods cleanly
                 }
             }
         }

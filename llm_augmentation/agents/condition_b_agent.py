@@ -446,30 +446,26 @@ Produce your localization diagnosis in the required JSON format.
                 hop_targets = self._extract_followup_caller_targets(
                     invocation_facts, classes_to_query=classes_to_query, max_targets=3
                 )
-                hop_blocks: List[str] = []
-                for hop_cls, hop_meth in hop_targets:
+                for idx_hop, (hop_cls, hop_meth) in enumerate(hop_targets):
                     key = (hop_cls, hop_meth, "")
-                    if key in seen_inv_queries:
-                        continue
-                    seen_inv_queries.add(key)
-                    clean_hop = session.query("find-invocations", hop_cls, hop_meth)
-                    if "Match Found:" in clean_hop and "No invocation sites" not in clean_hop:
-                        capped_hop = self._cap_block_lines(clean_hop, max_lines=30)
-                        invocation_facts.append(capped_hop)
-                        hop_blocks.append(capped_hop)
+                    if key not in seen_inv_queries:
+                        seen_inv_queries.add(key)
+                        clean_hop = session.query("find-invocations", hop_cls, hop_meth)
+                        if "Match Found:" in clean_hop and "No invocation sites" not in clean_hop:
+                            invocation_facts.append(self._cap_block_lines(clean_hop, max_lines=30))
 
-                # If a helper's callers are purely internal wrapper methods in the same outer class
-                # (e.g. fooIterator called by foo), follow 1 intra-class step to surface external callers.
-                for hop_cls, hop_meth in hop_targets[:2]:
-                    wrapper_targets = self._extract_intraclass_wrappers(invocation_facts, hop_cls, hop_meth)
-                    for wrap_cls, wrap_meth in wrapper_targets[:2]:
-                        wkey = (wrap_cls, wrap_meth, "")
-                        if wkey in seen_inv_queries:
-                            continue
-                        seen_inv_queries.add(wkey)
-                        clean_wrap = session.query("find-invocations", wrap_cls, wrap_meth)
-                        if "Match Found:" in clean_wrap and "No invocation sites" not in clean_wrap:
-                            invocation_facts.append(self._cap_block_lines(clean_wrap, max_lines=30))
+                    # If a helper's callers are purely internal wrapper methods in the same outer class
+                    # (e.g. fooIterator called by foo), follow 1 intra-class step immediately to surface external callers.
+                    if idx_hop < 2:
+                        wrapper_targets = self._extract_intraclass_wrappers(invocation_facts, hop_cls, hop_meth)
+                        for wrap_cls, wrap_meth in wrapper_targets[:2]:
+                            wkey = (wrap_cls, wrap_meth, "")
+                            if wkey in seen_inv_queries:
+                                continue
+                            seen_inv_queries.add(wkey)
+                            clean_wrap = session.query("find-invocations", wrap_cls, wrap_meth)
+                            if "Match Found:" in clean_wrap and "No invocation sites" not in clean_wrap:
+                                invocation_facts.append(self._cap_block_lines(clean_wrap, max_lines=30))
 
                 # 3. Allocations for top classes + discovered base abstractions
                 alloc_targets = list(dict.fromkeys(classes_to_query + extra_base_classes[:2]))
@@ -503,7 +499,7 @@ Produce your localization diagnosis in the required JSON format.
             sections: List[str] = []
             for block in hierarchy_facts[:3]:
                 sections.append(block)
-            for block in invocation_facts[:6]:
+            for block in invocation_facts[:8]:
                 sections.append(block)
             for block in allocation_facts[:2]:
                 sections.append(block)
@@ -512,8 +508,8 @@ Produce your localization diagnosis in the required JSON format.
 
             combined = "\n\n".join(sections)
             lines = combined.splitlines()
-            if len(lines) > 340:
-                combined = "\n".join(lines[:340])
+            if len(lines) > 400:
+                combined = "\n".join(lines[:400])
             return combined
         except Exception as e:
             return f"[Error extracting static facts via Dockerized SootUp: {e}]"
