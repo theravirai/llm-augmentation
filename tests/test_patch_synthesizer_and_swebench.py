@@ -6,7 +6,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from llm_augmentation.agents.base_agent import LocalizationResult
+from llm_augmentation.agents.llm_gateway import LLMResponse
 from llm_augmentation.benchmark import TaskLoader
+from llm_augmentation.benchmark.repo_manager import RepoContext
+from llm_augmentation.benchmark.task import Task
 from llm_augmentation.evaluation.metrics import EvaluationReport
 from llm_augmentation.evaluation.patch_parser import PatchParser
 from llm_augmentation.evaluation.swebench_runner import SweBenchRunner
@@ -116,3 +119,110 @@ def test_rq1b_serialization_and_comparison_markdown():
     assert "**FAIL_TO_PASS**" in table
     assert "6/6" in table
     assert "**SWE-bench Resolved**" in table
+
+
+def test_patch_synthesizer_records_all_attempts_and_prompts(tmp_path, monkeypatch):
+    """Verifies all repair attempts (prompts, responses, diffs, errors) are recorded and rendered."""
+    src_file = tmp_path / "src/Foo.java"
+    src_file.parent.mkdir(parents=True)
+    src_file.write_text("public class Foo {\n    int f() { return 0; }\n}\n", encoding="utf-8")
+
+    task = Task(
+        instance_id="org__proj-1",
+        repo="org/proj",
+        base_commit="abc123",
+        problem_statement="f() should return 42",
+        patch="",
+        test_patch="",
+        image="dummy-image:latest",
+    )
+    repo_ctx = RepoContext(repo_path=tmp_path, task_id="org__proj-1", base_commit="abc123")
+    loc_res = LocalizationResult(
+        task_id="org__proj-1",
+        condition="A",
+        model="test-model",
+        predicted_files=["src/Foo.java"],
+        predicted_methods=["Foo.f"],
+        predicted_lines={"src/Foo.java": [2]},
+        root_cause_explanation="Returns 0 instead of 42",
+    )
+
+    llm_replies = [
+        '```json\n{"edits":[{"file":"src/Foo.java","search":"    int f() { return 0; }","replace":"    int f() { return 1; }"}]}\n```',
+        '```json\n{"edits":[{"file":"src/Foo.java","search":"    int f() { return 0; }","replace":"    int f() { return 2; }"}]}\n```',
+        '```json\n{"edits":[{"file":"src/Foo.java","search":"    int f() { return 0; }","replace":"    int f() { return 42; }"}]}\n```',
+    ]
+    call_idx = {"n": 0}
+
+    class FakeGateway:
+        def chat_completion(self, messages, model=None):
+            i = call_idx["n"]
+            call_idx["n"] += 1
+            return LLMResponse(
+                content=llm_replies[i],
+                usage={"prompt_tokens": 100 + i, "completion_tokens": 20 + i, "total_tokens": 120 + 2 * i},
+            )
+
+    monkeypatch.setattr(SweBenchRunner, "resolve_task_image", staticmethod(lambda *a, **kw: "dummy-image:latest"))
+    monkeypatch.setattr(SweBenchRunner, "ensure_docker_image", staticmethod(lambda *a, **kw: (True, "ok")))
+    monkeypatch.setattr(SweBenchRunner, "stop_container", staticmethod(lambda *a, **kw: None))
+    monkeypatch.setattr(PatchSynthesizer, "_start_compile_container", lambda *a, **kw: "fake-container")
+
+    compile_outcomes = [
+        (False, "ERROR attempt 1: expected 42 got 1"),
+        (False, "ERROR attempt 2: expected 42 got 2"),
+        (True, ""),
+    ]
+    comp_idx = {"n": 0}
+
+    def fake_compile_check(container_name, base_commit, model_patch, edited_paths):
+        i = comp_idx["n"]
+        comp_idx["n"] += 1
+        return compile_outcomes[i]
+
+    monkeypatch.setattr(PatchSynthesizer, "_run_container_compile_check", staticmethod(fake_compile_check))
+
+    synth = PatchSynthesizer(model="test-model", gateway=FakeGateway(), max_compile_retries=2)
+    result = synth.synthesize(task, repo_ctx, loc_res)
+
+    assert result.repair_attempts == 3
+    assert result.compile_passed is True
+    assert len(result.attempts_history) == 3
+
+    a1, a2, a3 = result.attempts_history
+    assert a1["attempt"] == 1 and a1["status"] == "compile_failed"
+    assert "f() should return 42" in a1["user_prompt"]
+    assert "return 1;" in a1["model_patch"]
+    assert a1["compile_error"] == "ERROR attempt 1: expected 42 got 1"
+
+    assert a2["attempt"] == 2 and a2["status"] == "compile_failed"
+    assert "ERROR attempt 1: expected 42 got 1" in a2["user_prompt"]
+    assert "return 2;" in a2["model_patch"]
+    assert a2["compile_error"] == "ERROR attempt 2: expected 42 got 2"
+
+    assert a3["attempt"] == 3 and a3["status"] == "compile_passed"
+    assert "ERROR attempt 2: expected 42 got 2" in a3["user_prompt"]
+    assert "return 42;" in a3["model_patch"]
+    assert a3["compile_error"] == ""
+
+    serialized = result.to_dict()
+    assert len(serialized["attempts"]) == 3
+    assert serialized["system_prompt"] == PatchSynthesizer.SYSTEM_PROMPT
+
+    rep = EvaluationReport(
+        task_id="org__proj-1",
+        condition="A",
+        model="test-model",
+        repair_executed=True,
+        patch_generated=True,
+        compile_checked=True,
+        compile_passed=True,
+        repair_attempts=3,
+    )
+    md = MarkdownReporter.generate_task_report(rep, repair_trace=serialized)
+    assert "## Stage-2 Repair Attempts" in md
+    assert "### Repair Attempt 1 (`compile_failed`)" in md
+    assert "### Repair Attempt 2 (`compile_failed`)" in md
+    assert "### Repair Attempt 3 (`compile_passed`)" in md
+    assert "ERROR attempt 1: expected 42 got 1" in md
+    assert "ERROR attempt 2: expected 42 got 2" in md

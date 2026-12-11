@@ -14,7 +14,8 @@ class MarkdownReporter:
         cls,
         report: EvaluationReport,
         traces: Optional[List[Dict[str, Any]]] = None,
-        raw_output: Optional[str] = None
+        raw_output: Optional[str] = None,
+        repair_trace: Optional[Dict[str, Any]] = None,
     ) -> str:
         md = []
         md.append(f"# Fault Localization Report: `{report.task_id}`\n")
@@ -104,6 +105,9 @@ class MarkdownReporter:
             md.append(raw_output.strip())
             md.append("```\n")
 
+        if repair_trace and repair_trace.get("attempts"):
+            md.extend(cls._format_repair_attempts_markdown(repair_trace))
+
         if report.system_prompt or report.initial_user_prompt:
             md.append("## Turn 1: Initial Prompts Given to Subject LLM\n")
             if report.system_prompt:
@@ -122,6 +126,71 @@ class MarkdownReporter:
                 md.append("</details>\n")
 
         return "\n".join(md)
+
+    @staticmethod
+    def _format_repair_attempts_markdown(repair_trace: Dict[str, Any]) -> List[str]:
+        """Formats per-attempt Stage-2 patch synthesis prompts, patches, and compile errors."""
+        md: List[str] = ["## Stage-2 Repair Attempts"]
+        md.append("| Attempt | Status | Compile Check | Tokens | Latency |")
+        md.append("| :--- | :--- | :--- | :--- | :--- |")
+        attempts = repair_trace.get("attempts", [])
+        for att in attempts:
+            num = att.get("attempt", "?")
+            status = att.get("status", "unknown")
+            if att.get("compile_checked"):
+                comp_str = "✅ Passed" if att.get("compile_passed") else "❌ Failed"
+            else:
+                comp_str = "Not run"
+            tok = att.get("token_usage", {}).get("total_tokens", 0)
+            lat = att.get("latency_seconds", 0.0)
+            md.append(f"| {num} | `{status}` | {comp_str} | {tok} | {lat:.2f}s |")
+        md.append("")
+
+        sys_prompt = repair_trace.get("system_prompt", "")
+        if sys_prompt:
+            md.append("<details>")
+            md.append("<summary><b>View Stage-2 System Prompt</b></summary>\n")
+            md.append("```text")
+            md.append(sys_prompt.strip())
+            md.append("```")
+            md.append("</details>\n")
+
+        for att in attempts:
+            num = att.get("attempt", "?")
+            status = att.get("status", "unknown")
+            md.append(f"### Repair Attempt {num} (`{status}`)")
+            if att.get("warnings"):
+                md.append(f"- **Warnings:** {', '.join(att['warnings'])}")
+            if att.get("user_prompt"):
+                md.append("<details>")
+                md.append(f"<summary><b>Attempt {num}: User Prompt</b></summary>\n")
+                md.append("```text")
+                md.append(att["user_prompt"].strip())
+                md.append("```")
+                md.append("</details>\n")
+            if att.get("raw_response"):
+                md.append("<details>")
+                md.append(f"<summary><b>Attempt {num}: Raw LLM Response</b></summary>\n")
+                md.append("```text")
+                md.append(att["raw_response"].strip())
+                md.append("```")
+                md.append("</details>\n")
+            if att.get("model_patch"):
+                md.append("<details>")
+                md.append(f"<summary><b>Attempt {num}: Generated Patch</b></summary>\n")
+                md.append("```diff")
+                md.append(att["model_patch"].strip())
+                md.append("```")
+                md.append("</details>\n")
+            if att.get("compile_error"):
+                md.append("<details>")
+                md.append(f"<summary><b>Attempt {num}: Compile / Test Error</b></summary>\n")
+                md.append("```text")
+                md.append(att["compile_error"].strip())
+                md.append("```")
+                md.append("</details>\n")
+
+        return md
 
     @classmethod
     def generate_batch_report(

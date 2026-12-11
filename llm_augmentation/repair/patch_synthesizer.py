@@ -34,6 +34,9 @@ class PatchSynthesisResult:
     latency_seconds: float = 0.0
     warnings: List[str] = field(default_factory=list)
     compile_error: str = ""
+    system_prompt: str = ""
+    initial_user_prompt: str = ""
+    attempts_history: List[Dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -49,6 +52,9 @@ class PatchSynthesisResult:
             "latency_seconds": round(self.latency_seconds, 2),
             "warnings": self.warnings,
             "compile_error": self.compile_error,
+            "system_prompt": self.system_prompt,
+            "initial_user_prompt": self.initial_user_prompt,
+            "attempts": self.attempts_history,
         }
 
 
@@ -164,98 +170,139 @@ class PatchSynthesizer:
         current_patch = ""
         edited_paths: List[str] = []
         attempts = 0
+        attempts_history: List[Dict[str, Any]] = []
+        pending_user_prompt = user_prompt
 
         try:
             max_attempts = 1 + self.max_compile_retries
             for attempt in range(1, max_attempts + 1):
                 attempts = attempt
-                resp = self.gateway.chat_completion(messages=messages, model=self.model)
-                for k, v in resp.usage.items():
-                    total_tokens[k] = total_tokens.get(k, 0) + v
-
-                assistant_text = resp.content or ""
-                messages.append({"role": "assistant", "content": assistant_text})
-
+                attempt_t0 = time.time()
+                attempt_warnings: List[str] = []
+                attempt_record: Dict[str, Any] = {
+                    "attempt": attempt,
+                    "user_prompt": pending_user_prompt,
+                    "raw_response": "",
+                    "parsed_edits": None,
+                    "edited_files": [],
+                    "model_patch": "",
+                    "compile_checked": False,
+                    "compile_passed": None,
+                    "compile_error": "",
+                    "warnings": attempt_warnings,
+                    "token_usage": {},
+                    "latency_seconds": 0.0,
+                    "status": "started",
+                }
                 try:
-                    edits = self.extract_edits_json(assistant_text)
-                except Exception as e:
-                    err_msg = f"Invalid JSON edits response: {e}"
-                    warnings.append(err_msg)
-                    if attempt < max_attempts:
-                        messages.append({
-                            "role": "user",
-                            "content": f"{err_msg}. Return ONLY valid JSON with an `edits` list.",
-                        })
-                        continue
-                    break
+                    resp = self.gateway.chat_completion(messages=messages, model=self.model)
+                    for k, v in resp.usage.items():
+                        total_tokens[k] = total_tokens.get(k, 0) + v
+                    attempt_record["token_usage"] = dict(resp.usage)
 
-                edited_map, edit_warnings = self.apply_search_replace_edits(orig_contents, edits)
-                warnings.extend(edit_warnings)
+                    assistant_text = resp.content or ""
+                    attempt_record["raw_response"] = assistant_text
+                    messages.append({"role": "assistant", "content": assistant_text})
 
-                if not edited_map:
-                    if attempt < max_attempts:
-                        messages.append({
-                            "role": "user",
-                            "content": (
+                    try:
+                        edits = self.extract_edits_json(assistant_text)
+                    except Exception as e:
+                        err_msg = f"Invalid JSON edits response: {e}"
+                        warnings.append(err_msg)
+                        attempt_warnings.append(err_msg)
+                        attempt_record["status"] = "invalid_json"
+                        if attempt < max_attempts:
+                            pending_user_prompt = f"{err_msg}. Return ONLY valid JSON with an `edits` list."
+                            messages.append({"role": "user", "content": pending_user_prompt})
+                            continue
+                        break
+
+                    attempt_record["parsed_edits"] = edits
+                    edited_map, edit_warnings = self.apply_search_replace_edits(orig_contents, edits)
+                    warnings.extend(edit_warnings)
+                    attempt_warnings.extend(edit_warnings)
+
+                    if not edited_map:
+                        attempt_record["status"] = "no_search_match"
+                        if attempt < max_attempts:
+                            pending_user_prompt = (
                                 "None of your `search` blocks matched verbatim. "
                                 "Copy `search` lines verbatim from the provided source blocks and return updated JSON."
-                            ),
-                        })
-                        continue
-                    break
+                            )
+                            messages.append({"role": "user", "content": pending_user_prompt})
+                            continue
+                        break
 
-                current_patch = self.build_git_diff(repo_context.repo_path, task.base_commit, edited_map)
-                edited_paths = sorted(edited_map.keys())
+                    current_patch = self.build_git_diff(repo_context.repo_path, task.base_commit, edited_map)
+                    edited_paths = sorted(edited_map.keys())
+                    attempt_record["model_patch"] = current_patch
+                    attempt_record["edited_files"] = list(edited_paths)
 
-                # No container check requested
-                if self.max_compile_retries <= 0:
-                    break
+                    # No container check requested
+                    if self.max_compile_retries <= 0:
+                        attempt_record["status"] = "generated_no_compile_check"
+                        break
 
-                # Lazy start container only when compile verification is enabled
-                if container_name is None:
-                    try:
-                        image_name = SweBenchRunner.resolve_task_image(
-                            task.instance_id,
-                            task_image=task.image,
-                            dataset_name=self.dataset_name,
-                            swebench_python=self.swebench_python,
+                    # Lazy start container only when compile verification is enabled
+                    if container_name is None:
+                        try:
+                            image_name = SweBenchRunner.resolve_task_image(
+                                task.instance_id,
+                                task_image=task.image,
+                                dataset_name=self.dataset_name,
+                                swebench_python=self.swebench_python,
+                            )
+                        except Exception as e:
+                            msg = f"Skipping container compile check: {e}"
+                            warnings.append(msg)
+                            attempt_warnings.append(msg)
+                            attempt_record["status"] = "compile_check_skipped"
+                            break
+                        ok_img, msg_img = SweBenchRunner.ensure_docker_image(image_name, self.docker_platform)
+                        if not ok_img:
+                            msg = f"Skipping container compile check: {msg_img}"
+                            warnings.append(msg)
+                            attempt_warnings.append(msg)
+                            attempt_record["status"] = "compile_check_skipped"
+                            break
+                        container_name = self._start_compile_container(
+                            image_name, task.instance_id, loc_result.condition
                         )
-                    except Exception as e:
-                        warnings.append(f"Skipping container compile check: {e}")
-                        break
-                    ok_img, msg_img = SweBenchRunner.ensure_docker_image(image_name, self.docker_platform)
-                    if not ok_img:
-                        warnings.append(f"Skipping container compile check: {msg_img}")
-                        break
-                    container_name = self._start_compile_container(
-                        image_name, task.instance_id, loc_result.condition
+                        if not container_name:
+                            msg = "Failed to start compile verification container"
+                            warnings.append(msg)
+                            attempt_warnings.append(msg)
+                            attempt_record["status"] = "compile_check_skipped"
+                            break
+
+                    compile_checked = True
+                    attempt_record["compile_checked"] = True
+                    ok_build, build_err = self._run_container_compile_check(
+                        container_name, task.base_commit, current_patch, edited_paths
                     )
-                    if not container_name:
-                        warnings.append("Failed to start compile verification container")
+                    attempt_record["compile_passed"] = ok_build
+                    attempt_record["compile_error"] = build_err
+                    if ok_build:
+                        compile_passed = True
+                        last_compile_err = ""
+                        attempt_record["status"] = "compile_passed"
                         break
 
-                compile_checked = True
-                ok_build, build_err = self._run_container_compile_check(
-                    container_name, task.base_commit, current_patch, edited_paths
-                )
-                if ok_build:
-                    compile_passed = True
-                    last_compile_err = ""
-                    break
-
-                last_compile_err = build_err
-                if attempt < max_attempts:
-                    messages.append({
-                        "role": "user",
-                        "content": (
+                    last_compile_err = build_err
+                    attempt_record["status"] = "compile_failed"
+                    if attempt < max_attempts:
+                        pending_user_prompt = (
                             "Your patch failed repository compilation / Checkstyle verification inside the target build environment.\n"
                             "Build error output:\n```text\n"
                             f"{build_err}\n"
                             "```\n"
                             "Fix all compiler, API, and Checkstyle issues while editing ONLY the localized files, "
                             "and return a complete updated JSON `edits` list against the original unpatched file contents."
-                        ),
-                    })
+                        )
+                        messages.append({"role": "user", "content": pending_user_prompt})
+                finally:
+                    attempt_record["latency_seconds"] = round(time.time() - attempt_t0, 2)
+                    attempts_history.append(attempt_record)
         finally:
             SweBenchRunner.stop_container(container_name)
 
@@ -272,6 +319,9 @@ class PatchSynthesizer:
             latency_seconds=time.time() - t0,
             warnings=warnings,
             compile_error=last_compile_err,
+            system_prompt=self.SYSTEM_PROMPT,
+            initial_user_prompt=user_prompt,
+            attempts_history=attempts_history,
         )
 
     @staticmethod

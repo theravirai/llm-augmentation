@@ -328,7 +328,13 @@ def handle_run(args, config):
     repair_payload = _attach_repair_and_swebench(report, res, task, repo_context, args, config, model, output_dir)
 
     # Save reports and full step-by-step trace
-    md_report = MarkdownReporter.generate_task_report(report, traces=res.tool_calls_trace, raw_output=res.raw_output)
+    repair_trace = repair_payload.get("patch_synthesis") if repair_payload else None
+    md_report = MarkdownReporter.generate_task_report(
+        report,
+        traces=res.tool_calls_trace,
+        raw_output=res.raw_output,
+        repair_trace=repair_trace,
+    )
     md_file = output_dir / f"{task.instance_id}_cond_{condition}_report.md"
     json_file = output_dir / f"{task.instance_id}_cond_{condition}_eval.json"
     trace_file = output_dir / f"{task.instance_id}_cond_{condition}_trace.json"
@@ -460,7 +466,13 @@ def handle_compare(args, config):
             trace_dict.update(repair_payload)
         JsonLogger.save_task_trace(trace_dict, output_dir / f"{task.instance_id}_cond_{cond}_trace.json")
 
-        md_task_rep = MarkdownReporter.generate_task_report(rep, traces=res.tool_calls_trace, raw_output=res.raw_output)
+        repair_trace = repair_payload.get("patch_synthesis") if repair_payload else None
+        md_task_rep = MarkdownReporter.generate_task_report(
+            rep,
+            traces=res.tool_calls_trace,
+            raw_output=res.raw_output,
+            repair_trace=repair_trace,
+        )
         with open(output_dir / f"{task.instance_id}_cond_{cond}_report.md", "w", encoding="utf-8") as f:
             f.write(md_task_rep)
         if res.raw_output:
