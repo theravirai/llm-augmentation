@@ -12,7 +12,7 @@
     "file_f1": 0.5,
     "exact_file_match": false,
     "method_hit": true,
-    "min_line_distance": 12.0,
+    "min_line_distance": 29.0,
     "exact_line_hit": false,
     "fault_window_localized": false,
     "patch_resolved": false,
@@ -20,8 +20,8 @@
       "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java"
     ],
     "missed_files": [
-      "processing/src/main/java/org/apache/druid/java/util/common/JodaUtils.java",
-      "processing/src/main/java/org/apache/druid/query/spec/MultipleIntervalSegmentSpec.java"
+      "processing/src/main/java/org/apache/druid/query/spec/MultipleIntervalSegmentSpec.java",
+      "processing/src/main/java/org/apache/druid/java/util/common/JodaUtils.java"
     ],
     "spurious_files": [],
     "matched_methods": [
@@ -29,13 +29,13 @@
     ]
   },
   "rq2_cost": {
-    "tool_calls_count": 8,
-    "source_tool_calls": 8,
+    "tool_calls_count": 6,
+    "source_tool_calls": 6,
     "mcp_tool_calls": 0,
-    "prompt_tokens": 62072,
-    "completion_tokens": 2353,
-    "total_tokens": 64425,
-    "latency_seconds": 40.86,
+    "prompt_tokens": 39331,
+    "completion_tokens": 3387,
+    "total_tokens": 42718,
+    "latency_seconds": 40.96,
     "compilation_status": "OK"
   },
   "rq1b_repair": {
@@ -43,16 +43,16 @@
     "patch_generated": true,
     "patch_applied": true,
     "compile_checked": true,
-    "compile_passed": false,
-    "repair_attempts": 3,
-    "repair_tokens": 17097,
-    "repair_latency_seconds": 277.07,
+    "compile_passed": true,
+    "repair_attempts": 1,
+    "repair_tokens": 7128,
+    "repair_latency_seconds": 324.96,
     "swebench_evaluated": true,
-    "f2p_passed": 3,
+    "f2p_passed": 1,
     "f2p_total": 3,
-    "p2p_passed": 2,
+    "p2p_passed": 0,
     "p2p_total": 2,
-    "swebench_resolved": true,
-    "swebench_failure_reason": ""
+    "swebench_resolved": false,
+    "swebench_failure_reason": "Failed 2/3 FAIL_TO_PASS test(s)"
   }
 }

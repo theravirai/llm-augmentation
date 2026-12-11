@@ -52,14 +52,14 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | **Mean File Precision** | **100.0%** | **100.0%** | **100.0%** |
 | **Mean File F1-Score** | **75.0%** | **75.0%** | **75.0%** |
 | **Exact File Match Rate** | **50.0%** (1/2) | **50.0%** (1/2) | **50.0%** (1/2) |
-| **Method Hit Rate** | **100.0%** (2/2) | **50.0%** (1/2) | **100.0%** (2/2) |
+| **Method Hit Rate** | **100.0%** (2/2) | **0.0%** (0/2) | **100.0%** (2/2) |
 | **Fault Window Localized Rate (≤25 lines)** | **50.0%** (1/2) | **50.0%** (1/2) | **50.0%** (1/2) |
-| **Average Total Tokens / Task** | 36,514 tokens | 55,703 tokens | 151,088 tokens |
-| **Average Tool Calls / Task** | 5.0 (5.0 Source, 0.0 SootUp) | 8.5 (8.5 Source, 0.0 SootUp) | 12.0 (10.5 Source, 1.5 SootUp) |
-| **SWE-bench Resolved Rate (F2P + P2P)** | **100.0%** (2/2) | **50.0%** (1/2) | **50.0%** (1/2) |
-| **Total FAIL_TO_PASS Passed** | 4/4 | 1/4 | 1/4 |
-| **Total PASS_TO_PASS Passed** | 4/4 | 2/4 | 2/4 |
-| **Average Execution Latency / Task** | 27.3s | 43.3s | 87.2s |
+| **Average Total Tokens / Task** | 25,660 tokens | 86,530 tokens | 151,088 tokens |
+| **Average Tool Calls / Task** | 4.0 (4.0 Source, 0.0 SootUp) | 10.5 (10.5 Source, 0.0 SootUp) | 12.0 (10.5 Source, 1.5 SootUp) |
+| **SWE-bench Resolved Rate (F2P + P2P)** | **50.0%** (1/2) | **50.0%** (1/2) | **50.0%** (1/2) |
+| **Total FAIL_TO_PASS Passed** | 2/4 | 1/4 | 1/4 |
+| **Total PASS_TO_PASS Passed** | 2/4 | 2/4 | 2/4 |
+| **Average Execution Latency / Task** | 27.4s | 57.0s | 87.2s |
 
 ---
 
@@ -68,7 +68,7 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | Task ID | Verified Base Commit | GitHub Commit | GitHub Issue | Scope | Recall (A / B / C) | Exact Match | F2P (A / B / C) | P2P (A / B / C) | Resolved (A / B / C) | SootUp Calls (C) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`apache__druid-13704`](#apachedruid13704) | `51dfde02` | [`51dfde02` ↗](https://github.com/apache/druid/commit/51dfde02840017092486fb75be2b16566aff6a19) | [#13704 ↗](https://github.com/apache/druid/issues/13704) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | ✅ / ✅ / ✅ | 1 |
-| [`apache__druid-14136`](#apachedruid14136) | `a7d41621` | [`a7d41621` ↗](https://github.com/apache/druid/commit/a7d4162195a630c380d75516c24229cc23e25271) | [#14136 ↗](https://github.com/apache/druid/issues/14136) | Multi-file (3) | 33% / 33% / 33% | ❌ / ❌ / ❌ | 3/3 / 0/3 / 0/3 | 2/2 / 0/2 / 0/2 | ✅ / ❌ / ❌ | 2 |
+| [`apache__druid-14136`](#apachedruid14136) | `a7d41621` | [`a7d41621` ↗](https://github.com/apache/druid/commit/a7d4162195a630c380d75516c24229cc23e25271) | [#14136 ↗](https://github.com/apache/druid/issues/14136) | Multi-file (3) | 33% / 33% / 33% | ❌ / ❌ / ❌ | 1/3 / 0/3 / 0/3 | 0/2 / 0/2 / 0/2 | ❌ / ❌ / ❌ | 2 |
 
 ---
 
@@ -106,17 +106,17 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | **File Recall** | 33% | 33% | 33% |
 | **File Precision** | 100% | 100% | 100% |
 | **Exact Match** | ❌ No | ❌ No | ❌ No |
-| **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Min Line Distance** | 12.0 lines | 12.0 lines | 12.0 lines |
+| **Method Hit** | ✅ Yes | ❌ No | ✅ Yes |
+| **Min Line Distance** | 29.0 lines | 12.0 lines | 12.0 lines |
 | **Fault Window Localized (≤25 lines)** | ❌ No | ❌ No | ❌ No |
-| **Tool Calls Breakdown** | 8 (8 Source, 0 SootUp MCP) | 4 (4 Source, 0 SootUp MCP) | 13 (11 Source, 2 SootUp MCP) |
-| **Total Tokens** | 64425 | 34905 | 183263 |
-| **Latency** | 40.9s | 55.0s | 110.0s |
+| **Tool Calls Breakdown** | 6 (6 Source, 0 SootUp MCP) | 8 (8 Source, 0 SootUp MCP) | 13 (11 Source, 2 SootUp MCP) |
+| **Total Tokens** | 42718 | 96559 | 183263 |
+| **Latency** | 41.0s | 82.3s | 110.0s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Container Compile Pass** | ❌ No | ❌ No | ❌ No |
-| **FAIL_TO_PASS** | 3/3 | 0/3 | 0/3 |
-| **PASS_TO_PASS** | 2/2 | 0/2 | 0/2 |
-| **SWE-bench Resolved** | ✅ Yes | ❌ No | ❌ No |
+| **Container Compile Pass** | ✅ Yes | ✅ Yes | ❌ No |
+| **FAIL_TO_PASS** | 1/3 | 0/3 | 0/3 |
+| **PASS_TO_PASS** | 0/2 | 0/2 | 0/2 |
+| **SWE-bench Resolved** | ❌ No | ❌ No | ❌ No |
 
 ---
 

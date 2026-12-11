@@ -1,22 +1,23 @@
 diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-index dc7c252..f52f73a 100644
+index dc7c252..9dafdaa 100644
 --- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 +++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-@@ -35,6 +35,7 @@ import org.joda.time.Interval;
- import javax.annotation.Nullable;
- import java.util.ArrayList;
- import java.util.Collection;
-+import java.util.Collections;
- import java.util.Comparator;
- import java.util.HashMap;
- import java.util.IdentityHashMap;
-@@ -729,6 +730,9 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     } else {
-       timeline = completePartitionsTimeline;
+@@ -753,8 +753,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
-+    if (interval.toDurationMillis() == 0) {
-+      return Collections.emptyList();
-+    }
  
-     for (Entry<Interval, TimelineEntry> entry : timeline.entrySet()) {
-       Interval timelineInterval = entry.getKey();
+     TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
+-    if (interval.overlaps(firstEntry.getInterval()) &&
+-        interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
++    if (interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
+       retVal.set(
+           0,
+           new TimelineObjectHolder<>(
+@@ -767,7 +766,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     }
+ 
+     TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
+-    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
++    if ((interval.overlaps(lastEntry.getInterval()) || interval.getStart().equals(lastEntry.getInterval().getStart())) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
+       retVal.set(
+           retVal.size() - 1,
+           new TimelineObjectHolder<>(
