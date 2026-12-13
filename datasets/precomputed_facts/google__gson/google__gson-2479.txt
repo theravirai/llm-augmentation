@@ -51,6 +51,8 @@ Implemented Interfaces:
 Target Method: com.google.gson.GsonBuilder.registerTypeAdapter
 Total Matches: 1 across 1 declaring files/containers
 Containers summary: com.google.gson.graph.GraphAdapterBuilder (1)
+Container sites overview:
+ - com.google.gson.graph.GraphAdapterBuilder: registerOn:76 [GsonBuilder.registerTypeAdapter]
 
 --- Container: com.google.gson.graph.GraphAdapterBuilder (1 matches) ---
 Match Found:
@@ -63,6 +65,8 @@ Match Found:
 Target Method: *.registerTypeAdapter
 Total Matches: 1 across 1 declaring files/containers
 Containers summary: com.google.gson.graph.GraphAdapterBuilder (1)
+Container sites overview:
+ - com.google.gson.graph.GraphAdapterBuilder: registerOn:76 [GsonBuilder.registerTypeAdapter]
 
 --- Container: com.google.gson.graph.GraphAdapterBuilder (1 matches) ---
 Match Found:
@@ -75,40 +79,40 @@ Match Found:
 Target Class: com.google.gson.GsonBuilder
 Total Matches: 15 across 3 declaring files/containers
 Containers summary: com.example.Main (13), com.example.NoSerializedNameMain (1), com.google.gson.Gson (1)
+Container sites overview:
+ - com.example.Main: testJsonAdapterAnnotation:191, testUnreferencedConstructorNoArgs:124, testUnreferencedConstructorHasArgs:141, testVersionAnnotations:186, testConstructorNoArgs:98, testSerializedName:89, ... [new GsonBuilder]
+ - com.example.NoSerializedNameMain: runTestNoJdkUnsafe:45 [new GsonBuilder]
+ - com.google.gson.Gson: newBuilder:369 [new GsonBuilder]
 
 --- Container: com.example.Main (13 matches) ---
 Match Found:
  - Allocates: com.google.gson.GsonBuilder
- - Enclosing Method: <com.example.Main: void testConstructorNoArgs(java.util.function.BiConsumer)>
- - Source Line: 98
- - Jimple Stmt: $stack2 = new com.google.gson.GsonBuilder
+ - Enclosing Method: <com.example.Main: void testJsonAdapterAnnotation(java.util.function.BiConsumer)>
+ - Source Line: 191
+ - Jimple Stmt: $stack3 = new com.google.gson.GsonBuilder
 
 Match Found:
  - Allocates: com.google.gson.GsonBuilder
- - Enclosing Method: <com.example.Main: void testConstructorHasArgs(java.util.function.BiConsumer)>
- - Source Line: 112
- - Jimple Stmt: $stack2 = new com.google.gson.GsonBuilder
-
   ... (truncated for conciseness)
 
 === ALLOCATION SITE FACT ===
 Target Class: com.google.gson.JsonElement
 Total Matches: 35 across 10 declaring files/containers
 Containers summary: com.example.ClassWithJsonAdapterAnnotation (1), com.google.gson.JsonArray (6), com.google.gson.JsonNull (1), com.google.gson.JsonObject (5), com.google.gson.LongSerializationPolicy (2), com.google.gson.internal.bind.JsonTreeReader (1), com.google.gson.internal.bind.JsonTreeWriter (10), com.google.gson.internal.bind.TypeAdapters (5), com.google.gson.protobuf.ProtoTypeAdapter (2), com.google.gson.typeadapters.RuntimeTypeAdapterFactory (2)
+Container sites overview:
+ - com.example.ClassWithJsonAdapterAnnotation: serialize:101 [new JsonPrimitive]
+ - com.google.gson.JsonArray: add:117, add:107, add:97, deepCopy:71, deepCopy:77, add:87 [new JsonPrimitive, new JsonArray]
+ - com.google.gson.JsonNull: <clinit>:32 [new JsonNull]
+ - com.google.gson.JsonObject: addProperty:94, addProperty:116, addProperty:105, deepCopy:54, addProperty:127 [new JsonPrimitive, new JsonObject]
+ - com.google.gson.LongSerializationPolicy: serialize:41, serialize:57 [new JsonPrimitive]
+ - com.google.gson.internal.bind.JsonTreeReader: promoteNameToValue:312 [new JsonPrimitive]
+ - com.google.gson.internal.bind.JsonTreeWriter: beginArray:98, value:182, value:223, value:200, value:206, <clinit>:48, ... [new JsonArray, new JsonPrimitive]
+ - com.google.gson.internal.bind.TypeAdapters: readTerminal:759, readTerminal:754, readTerminal:757, tryBeginNesting:744, tryBeginNesting:741 [new JsonPrimitive, new JsonObject]
+ - com.google.gson.protobuf.ProtoTypeAdapter: serialize:222, serialize:233 [new JsonObject, new JsonArray]
+ - com.google.gson.typeadapters.RuntimeTypeAdapterFactory: write:282, write:288 [new JsonObject, new JsonPrimitive]
 
 --- Container: com.example.ClassWithJsonAdapterAnnotation (1 matches) ---
 Match Found:
- - Allocates: com.google.gson.JsonPrimitive
- - Enclosing Method: <com.example.ClassWithJsonAdapterAnnotation$Serializer: com.google.gson.JsonElement serialize(com.example.ClassWithJsonAdapterAnnotation$DummyClass,java.lang.reflect.Type,com.google.gson.JsonSerializationContext)>
- - Source Line: 101
- - Jimple Stmt: $stack9 = new com.google.gson.JsonPrimitive
-
---- Container: com.google.gson.JsonArray (6 matches) ---
-Match Found:
- - Allocates: com.google.gson.JsonPrimitive
- - Enclosing Method: <com.google.gson.JsonArray: void add(java.lang.Character)>
- - Source Line: 97
- - Jimple Stmt: $stack2 = new com.google.gson.JsonPrimitive
   ... (truncated for conciseness)
 
 === METHOD INSPECTION FACT ===

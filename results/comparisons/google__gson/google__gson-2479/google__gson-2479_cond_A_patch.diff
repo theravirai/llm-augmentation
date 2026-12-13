@@ -1,26 +1,29 @@
 diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
-index 68eb7d7..311bfa4 100644
+index 68eb7d7..ae210e4 100644
 --- a/gson/src/main/java/com/google/gson/GsonBuilder.java
 +++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
-@@ -668,6 +668,12 @@ public final class GsonBuilder {
+@@ -668,6 +668,14 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {
      Objects.requireNonNull(type);
-+    if (type == Object.class) {
-+      throw new IllegalArgumentException("Cannot register type adapter for java.lang.Object");
++    // Disallow registering adapters for Object or JsonElement (or its subclasses)
++    Class<?> rawType = TypeToken.get(type).getRawType();
++    if (rawType == Object.class) {
++      throw new IllegalArgumentException("Cannot override built-in adapter for class " + Object.class.getName());
 +    }
-+    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>) type)) {
-+      throw new IllegalArgumentException("Cannot register type adapter for JsonElement or its subtypes");
++    if (JsonElement.class.isAssignableFrom(rawType)) {
++      throw new IllegalArgumentException("Cannot override built-in adapter for class " + rawType.getName());
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
          || typeAdapter instanceof InstanceCreator<?>
-@@ -723,6 +729,9 @@ public final class GsonBuilder {
+@@ -723,6 +731,10 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {
      Objects.requireNonNull(baseType);
++    // Disallow registering hierarchy adapters for JsonElement (or its subclasses)
 +    if (JsonElement.class.isAssignableFrom(baseType)) {
-+      throw new IllegalArgumentException("Cannot register type hierarchy adapter for JsonElement or its subtypes");
++      throw new IllegalArgumentException("Cannot override built-in adapter for class " + baseType.getName());
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
