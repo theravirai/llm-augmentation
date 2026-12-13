@@ -66,7 +66,9 @@ $$\text{Fault Window Localized} = \text{Exact File Match} \land (\text{Method Hi
 When executed with `--with-repair` / `--swebench-eval`:
 1. **Patch Synthesis (`PatchSynthesizer`):** Synthesizes edits strictly scoped to Stage-1 `localized_files` (with optional bounded container compile/Checkstyle checks, zero visibility into `test_patch`).
 2. **`FAIL_TO_PASS` & `PASS_TO_PASS` (`SweBenchRunner`):** Runs `swebench.harness.run_evaluation` inside the task's containerized historical build environment.
-3. **`swebench_resolved`:** `True` iff the patch applies cleanly and 100% of `FAIL_TO_PASS` and `PASS_TO_PASS` unit tests pass.
+3. **Dual-Metric Verification (`Pass@1` vs. `Verified@K`):**
+   - **`initial_swebench_resolved` (`Pass@1`):** Recorded on Verification Attempt 1 before any Stage-3 feedback (strict zero-oracle baseline).
+   - **`swebench_resolved` (`Verified@K`):** Final resolution after up to `--swebench-retries` (default `2`) Stage-3 feedback retries. Feedback is sliced strictly between `>>>>> Start Test Output` and `>>>>> End Test Output` so `test_patch` diffs never leak, and defaults to `--verification-feedback sanitized` (redacting `expected:`/`but was:` assertion literals).
 
 ---
 

@@ -41,6 +41,12 @@ python3 -m llm_augmentation.cli run -c <CONDITION> -t <TASK_ID> [options]
 | `--output-dir` | `-o` | Path | `results/single_runs/cond_<C>/<task_id>` | Directory where evaluation logs, reports, and traces are saved. |
 | `--target-dir` | | Path | `None` | Path to compiled bytecode (`target/classes`). Overrides auto-detection. |
 | `--refresh-facts` | `-r` | Flag | `False` | Force re-extraction of precomputed static facts for Condition B (bypasses cache in `datasets/precomputed_facts/`). |
+| `--with-repair` | | Flag | `False` | Synthesize candidate bug-fix patches scoped to Stage-1 localized files and export SWE-bench `.jsonl`. |
+| `--compile-retries` | | Integer | `2` (from config) | Max container compile/Checkstyle feedback retries during Stage-2 patch synthesis. |
+| `--swebench-eval` | | Flag | `False` | Run official SWE-bench Docker F2P/P2P harness on synthesized patches (implies `--with-repair`). |
+| `--swebench-python` | | Path | `None` | Optional path to Python interpreter with `swebench` installed. |
+| `--swebench-retries` | | Integer | `2` (from config) | Max Stage-3 SWE-bench verification retries using feedback (Attempt 1 stays zero-oracle; retries track dual metrics). |
+| `--verification-feedback` | | Choice (`sanitized`, `full`) | `sanitized` | Stage-3 failure feedback mode sent to LLM on verification retries (`sanitized` redacts assertion literals; neither exposes `test_patch`). |
 
 ### Concrete Examples
 
@@ -95,6 +101,12 @@ python3 -m llm_augmentation.cli benchmark -d <DATASET_FILE> -c <CONDITION> [opti
 | `--timeout-per-task` | | Integer | `300` | Per-task execution budget in seconds. |
 | `--limit` | | Integer | `None` | Max number of tasks to execute (useful for dry runs). |
 | `--refresh-facts` | `-r` | Flag | `False` | Force re-extraction of precomputed static facts for Condition B (bypasses cache in `datasets/precomputed_facts/`). |
+| `--with-repair` | | Flag | `False` | Synthesize candidate bug-fix patches scoped to Stage-1 localized files and export SWE-bench `.jsonl`. |
+| `--compile-retries` | | Integer | `2` (from config) | Max container compile/Checkstyle feedback retries during Stage-2 patch synthesis. |
+| `--swebench-eval` | | Flag | `False` | Run official SWE-bench Docker F2P/P2P harness on synthesized patches (implies `--with-repair`). |
+| `--swebench-python` | | Path | `None` | Optional path to Python interpreter with `swebench` installed. |
+| `--swebench-retries` | | Integer | `2` (from config) | Max Stage-3 SWE-bench verification retries using feedback (Attempt 1 stays zero-oracle; retries track dual metrics). |
+| `--verification-feedback` | | Choice (`sanitized`, `full`) | `sanitized` | Stage-3 failure feedback mode sent to LLM on verification retries (`sanitized` redacts assertion literals; neither exposes `test_patch`). |
 
 > [!NOTE]
 > Tasks are executed sequentially per dataset run with automated repository checkout and timeout protection.
@@ -147,6 +159,14 @@ python3 -m llm_augmentation.cli compare -t <TASK_ID> [options]
 | `--compile-retries` | | Integer | `2` (from config) | Max container compile/Checkstyle feedback retries during Stage-2 patch synthesis. |
 | `--swebench-eval` | | Flag | `False` | Run official SWE-bench Docker F2P/P2P harness on synthesized patches (implies `--with-repair`). |
 | `--swebench-python` | | Path | `None` | Optional path to Python interpreter with `swebench` installed. |
+| `--swebench-retries` | | Integer | `2` (from config) | Max Stage-3 SWE-bench verification retries using feedback (Attempt 1 stays zero-oracle; retries track dual metrics). |
+| `--verification-feedback` | | Choice (`sanitized`, `full`) | `sanitized` | Stage-3 failure feedback mode sent to LLM on verification retries (`sanitized` redacts assertion literals; neither exposes `test_patch`). |
+| `--with-repair` | | Flag | `False` | Synthesize candidate bug-fix patches scoped to Stage-1 localized files and export SWE-bench `.jsonl`. |
+| `--compile-retries` | | Integer | `2` (from config) | Max container compile/Checkstyle feedback retries during Stage-2 patch synthesis. |
+| `--swebench-eval` | | Flag | `False` | Run official SWE-bench Docker F2P/P2P harness on synthesized patches (implies `--with-repair`). |
+| `--swebench-python` | | Path | `None` | Optional path to Python interpreter with `swebench` installed. |
+| `--swebench-retries` | | Integer | `2` (from config) | Max Stage-3 SWE-bench verification retries using feedback (Attempt 1 stays zero-oracle; retries track dual metrics). |
+| `--verification-feedback` | | Choice (`sanitized`, `full`) | `sanitized` | Stage-3 failure feedback mode sent to LLM on verification retries (`sanitized` redacts assertion literals; neither exposes `test_patch`). |
 
 ### Concrete Examples
 
