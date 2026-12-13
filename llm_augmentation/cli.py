@@ -43,6 +43,18 @@ def _add_repair_args(parser: argparse.ArgumentParser) -> None:
         default=None,
         help="Optional path to Python interpreter with swebench installed"
     )
+    parser.add_argument(
+        "--swebench-retries",
+        type=int,
+        default=None,
+        help="Max Stage-3 SWE-bench verification retries using feedback (defaults to config swebench.max_verification_retries)"
+    )
+    parser.add_argument(
+        "--verification-feedback",
+        choices=["sanitized", "full"],
+        default=None,
+        help="Stage-3 failure feedback mode sent to LLM on verification retries (defaults to config swebench.verification_feedback_mode)"
+    )
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -228,8 +240,17 @@ def _attach_repair_and_swebench(
         if getattr(args, "compile_retries", None) is not None
         else sb_cfg.get("max_compile_retries", 2)
     )
+    verification_retries = (
+        args.swebench_retries
+        if getattr(args, "swebench_retries", None) is not None
+        else sb_cfg.get("max_verification_retries", 2)
+    )
+    feedback_mode = (
+        args.verification_feedback
+        if getattr(args, "verification_feedback", None) is not None
+        else sb_cfg.get("verification_feedback_mode", "sanitized")
+    )
 
-    print(f"  -> [Stage 2] Synthesizing scoped patch for {task.instance_id} Condition {report.condition} (compile_retries={compile_retries})...", flush=True)
     synthesizer = PatchSynthesizer(
         model=model,
         gateway=LLMGateway(default_model=model),
@@ -238,7 +259,48 @@ def _attach_repair_and_swebench(
         dataset_name=dataset_name,
         docker_platform=docker_platform,
     )
-    synth_res = synthesizer.synthesize(task, repo_context, res)
+    model_label = f"{model}-cond-{report.condition}"
+
+    if not do_swebench:
+        print(f"  -> [Stage 2] Synthesizing scoped patch for {task.instance_id} Condition {report.condition} (compile_retries={compile_retries})...", flush=True)
+        synth_res = synthesizer.synthesize(task, repo_context, res)
+        report.repair_executed = True
+        report.patch_generated = bool(synth_res.model_patch.strip())
+        report.compile_checked = synth_res.compile_checked
+        report.compile_passed = synth_res.compile_passed
+        report.repair_attempts = synth_res.repair_attempts
+        report.repair_tokens = synth_res.token_usage.get("total_tokens", 0)
+        report.repair_latency_seconds = synth_res.latency_seconds
+
+        patch_file = output_dir / f"{task.instance_id}_cond_{report.condition}_patch.diff"
+        patch_file.write_text(synth_res.model_patch, encoding="utf-8")
+
+        pred_file = output_dir / f"{task.instance_id}_cond_{report.condition}_pred.jsonl"
+        SweBenchRunner.export_predictions(
+            [{
+                "instance_id": task.instance_id,
+                "model_name_or_path": model_label,
+                "model_patch": synth_res.model_patch,
+            }],
+            pred_file,
+        )
+        return {"patch_synthesis": synth_res.to_dict()}
+
+    sb_work_dir = Path("scratch/swebench_runs")
+    outcome = synthesizer.synthesize_with_verification(
+        task=task,
+        repo_context=repo_context,
+        loc_result=res,
+        model_label=model_label,
+        work_dir=sb_work_dir,
+        max_verification_retries=verification_retries,
+        feedback_mode=feedback_mode,
+        timeout=sb_cfg.get("timeout", 900),
+        max_workers=sb_cfg.get("max_workers", 1),
+    )
+    synth_res = outcome.synth_result
+    init_sb = outcome.initial_swebench
+    sb_res = outcome.final_swebench
 
     report.repair_executed = True
     report.patch_generated = bool(synth_res.model_patch.strip())
@@ -251,7 +313,6 @@ def _attach_repair_and_swebench(
     patch_file = output_dir / f"{task.instance_id}_cond_{report.condition}_patch.diff"
     patch_file.write_text(synth_res.model_patch, encoding="utf-8")
 
-    model_label = f"{model}-cond-{report.condition}"
     pred_file = output_dir / f"{task.instance_id}_cond_{report.condition}_pred.jsonl"
     SweBenchRunner.export_predictions(
         [{
@@ -262,40 +323,35 @@ def _attach_repair_and_swebench(
         pred_file,
     )
 
-    payload: Dict = {"patch_synthesis": synth_res.to_dict()}
+    report.swebench_evaluated = True
+    report.patch_applied = sb_res.patch_applied
+    report.f2p_passed = sb_res.f2p_passed
+    report.f2p_total = sb_res.f2p_total
+    report.p2p_passed = sb_res.p2p_passed
+    report.p2p_total = sb_res.p2p_total
+    report.swebench_resolved = sb_res.resolved
+    report.swebench_failure_reason = sb_res.failure_reason
+    report.initial_swebench_resolved = init_sb.resolved
+    report.initial_f2p_passed = init_sb.f2p_passed
+    report.initial_f2p_total = init_sb.f2p_total
+    report.initial_p2p_passed = init_sb.p2p_passed
+    report.initial_p2p_total = init_sb.p2p_total
+    report.verification_attempts = len(outcome.verification_attempts)
+    report.verification_feedback_mode = outcome.feedback_mode
+    report.verification_latency_seconds = outcome.verification_latency_seconds
 
-    if do_swebench:
-        print(f"  -> [Stage 3] Running SWE-bench Docker evaluation for Condition {report.condition}...", flush=True)
-        sb_work_dir = Path("scratch/swebench_runs")
-        run_id = f"{task.instance_id}_cond_{report.condition}_{int(time.time())}"
-        sb_res = SweBenchRunner.run_evaluation(
-            instance_id=task.instance_id,
-            model_patch=synth_res.model_patch,
-            model_name_or_path=model_label,
-            work_dir=sb_work_dir,
-            run_id=run_id,
-            dataset_name=dataset_name,
-            swebench_python=sb_python,
-            docker_platform=docker_platform,
-            timeout=sb_cfg.get("timeout", 900),
-            max_workers=sb_cfg.get("max_workers", 1),
-        )
-        report.swebench_evaluated = True
-        report.patch_applied = sb_res.patch_applied
-        report.f2p_passed = sb_res.f2p_passed
-        report.f2p_total = sb_res.f2p_total
-        report.p2p_passed = sb_res.p2p_passed
-        report.p2p_total = sb_res.p2p_total
-        report.swebench_resolved = sb_res.resolved
-        report.swebench_failure_reason = sb_res.failure_reason
-        payload["swebench_evaluation"] = sb_res.to_dict()
-        print(
-            f"     -> Resolved: {'YES' if sb_res.resolved else 'NO'} "
-            f"(F2P {sb_res.f2p_passed}/{sb_res.f2p_total}, P2P {sb_res.p2p_passed}/{sb_res.p2p_total})",
-            flush=True,
-        )
+    print(
+        f"     -> Initial (Pass@1): {'YES' if init_sb.resolved else 'NO'} "
+        f"-> Final ({len(outcome.verification_attempts)} attempt(s)): {'YES' if sb_res.resolved else 'NO'} "
+        f"(F2P {sb_res.f2p_passed}/{sb_res.f2p_total}, P2P {sb_res.p2p_passed}/{sb_res.p2p_total})",
+        flush=True,
+    )
 
-    return payload
+    return {
+        "patch_synthesis": synth_res.to_dict(),
+        "swebench_evaluation": sb_res.to_dict(),
+        "verification_attempts": outcome.verification_attempts,
+    }
 
 
 def handle_run(args, config):
@@ -329,11 +385,13 @@ def handle_run(args, config):
 
     # Save reports and full step-by-step trace
     repair_trace = repair_payload.get("patch_synthesis") if repair_payload else None
+    verification_trace = repair_payload.get("verification_attempts") if repair_payload else None
     md_report = MarkdownReporter.generate_task_report(
         report,
         traces=res.tool_calls_trace,
         raw_output=res.raw_output,
         repair_trace=repair_trace,
+        verification_trace=verification_trace,
     )
     md_file = output_dir / f"{task.instance_id}_cond_{condition}_report.md"
     json_file = output_dir / f"{task.instance_id}_cond_{condition}_eval.json"
@@ -467,11 +525,13 @@ def handle_compare(args, config):
         JsonLogger.save_task_trace(trace_dict, output_dir / f"{task.instance_id}_cond_{cond}_trace.json")
 
         repair_trace = repair_payload.get("patch_synthesis") if repair_payload else None
+        verification_trace = repair_payload.get("verification_attempts") if repair_payload else None
         md_task_rep = MarkdownReporter.generate_task_report(
             rep,
             traces=res.tool_calls_trace,
             raw_output=res.raw_output,
             repair_trace=repair_trace,
+            verification_trace=verification_trace,
         )
         with open(output_dir / f"{task.instance_id}_cond_{cond}_report.md", "w", encoding="utf-8") as f:
             f.write(md_task_rep)

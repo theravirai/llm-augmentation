@@ -16,6 +16,7 @@ class MarkdownReporter:
         traces: Optional[List[Dict[str, Any]]] = None,
         raw_output: Optional[str] = None,
         repair_trace: Optional[Dict[str, Any]] = None,
+        verification_trace: Optional[List[Dict[str, Any]]] = None,
     ) -> str:
         md = []
         md.append(f"# Fault Localization Report: `{report.task_id}`\n")
@@ -71,6 +72,16 @@ class MarkdownReporter:
                 md.append(f"| Container Compile / Style Check | {'✅ Passed' if report.compile_passed else '❌ Failed'} |")
             if report.swebench_evaluated:
                 p2p_str = f"{report.p2p_passed}/{report.p2p_total}" if report.p2p_total > 0 else "0/0 (none in task)"
+                if report.verification_attempts > 0:
+                    md.append(
+                        f"| Verification Attempts | {report.verification_attempts} "
+                        f"(feedback: `{report.verification_feedback_mode}`) |"
+                    )
+                    md.append(
+                        f"| Initial SWE-bench Resolved (Pass@1) | "
+                        f"{'✅ Yes' if report.initial_swebench_resolved else '❌ No'} "
+                        f"({report.initial_f2p_passed}/{report.initial_f2p_total} F2P) |"
+                    )
                 md.append(f"| Patch Applied cleanly | {'✅ Yes' if report.patch_applied else '❌ No'} |")
                 md.append(f"| FAIL_TO_PASS | {report.f2p_passed}/{report.f2p_total} |")
                 md.append(f"| PASS_TO_PASS | {p2p_str} |")
@@ -79,6 +90,8 @@ class MarkdownReporter:
                     md.append(f"| Resolution Notes | {report.swebench_failure_reason} |")
             md.append(f"| Repair Tokens | {report.repair_tokens} |")
             md.append(f"| Repair Latency | {report.repair_latency_seconds:.2f}s |")
+            if report.verification_latency_seconds > 0:
+                md.append(f"| Verification Latency | {report.verification_latency_seconds:.2f}s |")
             md.append("")
 
         if traces:
@@ -108,6 +121,9 @@ class MarkdownReporter:
         if repair_trace and repair_trace.get("attempts"):
             md.extend(cls._format_repair_attempts_markdown(repair_trace))
 
+        if verification_trace:
+            md.extend(cls._format_verification_attempts_markdown(verification_trace))
+
         if report.system_prompt or report.initial_user_prompt:
             md.append("## Turn 1: Initial Prompts Given to Subject LLM\n")
             if report.system_prompt:
@@ -131,11 +147,12 @@ class MarkdownReporter:
     def _format_repair_attempts_markdown(repair_trace: Dict[str, Any]) -> List[str]:
         """Formats per-attempt Stage-2 patch synthesis prompts, patches, and compile errors."""
         md: List[str] = ["## Stage-2 Repair Attempts"]
-        md.append("| Attempt | Status | Compile Check | Tokens | Latency |")
-        md.append("| :--- | :--- | :--- | :--- | :--- |")
+        md.append("| Attempt | Verification Round | Status | Compile Check | Tokens | Latency |")
+        md.append("| :--- | :--- | :--- | :--- | :--- | :--- |")
         attempts = repair_trace.get("attempts", [])
         for att in attempts:
             num = att.get("attempt", "?")
+            v_round = att.get("verification_attempt", 1)
             status = att.get("status", "unknown")
             if att.get("compile_checked"):
                 comp_str = "✅ Passed" if att.get("compile_passed") else "❌ Failed"
@@ -143,7 +160,7 @@ class MarkdownReporter:
                 comp_str = "Not run"
             tok = att.get("token_usage", {}).get("total_tokens", 0)
             lat = att.get("latency_seconds", 0.0)
-            md.append(f"| {num} | `{status}` | {comp_str} | {tok} | {lat:.2f}s |")
+            md.append(f"| {num} | {v_round} | `{status}` | {comp_str} | {tok} | {lat:.2f}s |")
         md.append("")
 
         sys_prompt = repair_trace.get("system_prompt", "")
@@ -187,6 +204,46 @@ class MarkdownReporter:
                 md.append(f"<summary><b>Attempt {num}: Compile / Test Error</b></summary>\n")
                 md.append("```text")
                 md.append(att["compile_error"].strip())
+                md.append("```")
+                md.append("</details>\n")
+
+        return md
+
+    @staticmethod
+    def _format_verification_attempts_markdown(verification_trace: List[Dict[str, Any]]) -> List[str]:
+        """Formats per-attempt Stage-3 SWE-bench verification rounds and feedback."""
+        md: List[str] = ["## Stage-3 Verification Attempts"]
+        md.append("| Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |")
+        md.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
+        for vt in verification_trace:
+            v_num = vt.get("verification_attempt", "?")
+            mode = vt.get("feedback_mode", "none")
+            applied = "✅ Yes" if vt.get("patch_applied") else "❌ No"
+            f2p = f"{vt.get('f2p_passed', 0)}/{vt.get('f2p_total', 0)}"
+            p2p = f"{vt.get('p2p_passed', 0)}/{vt.get('p2p_total', 0)}"
+            resolved = "✅ Yes" if vt.get("resolved") else "❌ No"
+            lat = vt.get("eval_duration_seconds", 0.0)
+            md.append(f"| {v_num} | `{mode}` | {applied} | {f2p} | {p2p} | {resolved} | {lat:.2f}s |")
+        md.append("")
+
+        for vt in verification_trace:
+            v_num = vt.get("verification_attempt", "?")
+            status_lbl = "Resolved" if vt.get("resolved") else "Failed"
+            md.append(f"### Verification Attempt {v_num} ({status_lbl})")
+            if vt.get("failure_reason"):
+                md.append(f"- **Failure Reason:** {vt['failure_reason']}")
+            if vt.get("feedback_summary"):
+                md.append("<details>")
+                md.append(f"<summary><b>Verification Attempt {v_num}: Feedback Sent to LLM</b></summary>\n")
+                md.append("```text")
+                md.append(vt["feedback_summary"].strip())
+                md.append("```")
+                md.append("</details>\n")
+            if vt.get("model_patch"):
+                md.append("<details>")
+                md.append(f"<summary><b>Verification Attempt {v_num}: Evaluated Patch</b></summary>\n")
+                md.append("```diff")
+                md.append(vt["model_patch"].strip())
                 md.append("```")
                 md.append("</details>\n")
 
@@ -292,6 +349,17 @@ class MarkdownReporter:
             md.append(f"| **Container Compile Pass** | {val(rA, 'compile_passed', lambda x: '✅ Yes' if x else '❌ No')} | {val(rB, 'compile_passed', lambda x: '✅ Yes' if x else '❌ No')} | {val(rC, 'compile_passed', lambda x: '✅ Yes' if x else '❌ No')} |")
             md.append(f"| **FAIL_TO_PASS** | {f2p_fmt(rA)} | {f2p_fmt(rB)} | {f2p_fmt(rC)} |")
             md.append(f"| **PASS_TO_PASS** | {p2p_fmt(rA)} | {p2p_fmt(rB)} | {p2p_fmt(rC)} |")
+            any_multi_verify = any(r and r.verification_attempts > 1 for r in (rA, rB, rC))
+            if any_multi_verify:
+                md.append(
+                    f"| **Initial Resolved (Pass@1)** | {val(rA, 'initial_swebench_resolved', lambda x: '✅ Yes' if x else '❌ No')} | "
+                    f"{val(rB, 'initial_swebench_resolved', lambda x: '✅ Yes' if x else '❌ No')} | "
+                    f"{val(rC, 'initial_swebench_resolved', lambda x: '✅ Yes' if x else '❌ No')} |"
+                )
+                md.append(
+                    f"| **Verification Attempts** | {val(rA, 'verification_attempts')} | "
+                    f"{val(rB, 'verification_attempts')} | {val(rC, 'verification_attempts')} |"
+                )
             md.append(f"| **SWE-bench Resolved** | {val(rA, 'swebench_resolved', lambda x: '✅ Yes' if x else '❌ No')} | {val(rB, 'swebench_resolved', lambda x: '✅ Yes' if x else '❌ No')} | {val(rC, 'swebench_resolved', lambda x: '✅ Yes' if x else '❌ No')} |")
 
         return "\n".join(md)

@@ -57,6 +57,10 @@ def generate_report(repo_slug: str = "google__gson"):
                 "latency": rq2["latency_seconds"],
                 "swebench_evaluated": rq1b.get("swebench_evaluated", False),
                 "swebench_resolved": rq1b.get("swebench_resolved", False),
+                "initial_swebench_resolved": rq1b.get(
+                    "initial_swebench_resolved", rq1b.get("swebench_resolved", False)
+                ),
+                "verification_attempts": rq1b.get("verification_attempts", 0),
                 "f2p_passed": rq1b.get("f2p_passed", 0),
                 "f2p_total": rq1b.get("f2p_total", 0),
                 "p2p_passed": rq1b.get("p2p_passed", 0),
@@ -173,6 +177,12 @@ def generate_report(repo_slug: str = "google__gson"):
         resA = sum(1 for d in data["A"] if d.get("swebench_resolved"))
         resB = sum(1 for d in data["B"] if d.get("swebench_resolved"))
         resC = sum(1 for d in data["C"] if d.get("swebench_resolved"))
+        any_multi_v = any(d.get("verification_attempts", 0) > 1 for cond in ("A", "B", "C") for d in data[cond])
+        if any_multi_v:
+            initA = sum(1 for d in data["A"] if d.get("initial_swebench_resolved"))
+            initB = sum(1 for d in data["B"] if d.get("initial_swebench_resolved"))
+            initC = sum(1 for d in data["C"] if d.get("initial_swebench_resolved"))
+            out.append(f"| **Initial Resolved Rate (Pass@1)** | **{initA/N*100:.1f}%** ({initA}/{N}) | **{initB/N*100:.1f}%** ({initB}/{N}) | **{initC/N*100:.1f}%** ({initC}/{N}) |")
         f2p_str = lambda c: f"{sum(d['f2p_passed'] for d in data[c])}/{sum(d['f2p_total'] for d in data[c])}"
         p2p_str = lambda c: f"{sum(d['p2p_passed'] for d in data[c])}/{sum(d['p2p_total'] for d in data[c])}"
         out.append(f"| **SWE-bench Resolved Rate (F2P + P2P)** | **{resA/N*100:.1f}%** ({resA}/{N}) | **{resB/N*100:.1f}%** ({resB}/{N}) | **{resC/N*100:.1f}%** ({resC}/{N}) |")

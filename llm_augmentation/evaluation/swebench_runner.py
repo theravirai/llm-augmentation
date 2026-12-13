@@ -2,11 +2,12 @@ import importlib.util
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -27,6 +28,9 @@ class SweBenchResult:
     eval_duration_seconds: float = 0.0
     report_path: Optional[str] = None
     failure_reason: str = ""
+    test_output_path: Optional[str] = None
+    f2p_failed_tests: List[str] = field(default_factory=list)
+    p2p_failed_tests: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -42,6 +46,9 @@ class SweBenchResult:
             "eval_duration_seconds": round(self.eval_duration_seconds, 2),
             "report_path": self.report_path,
             "failure_reason": self.failure_reason,
+            "test_output_path": self.test_output_path,
+            "f2p_failed_tests": self.f2p_failed_tests,
+            "p2p_failed_tests": self.p2p_failed_tests,
         }
 
 
@@ -50,6 +57,8 @@ class SweBenchRunner:
     Executes F2P/P2P verification via the official SWE-bench Docker harness.
     Handles ARM64 macOS linux/amd64 pre-pulling and conservative worker limits.
     """
+
+    _image_name_cache: Dict[Tuple[str, str], str] = {}
 
     @staticmethod
     def resolve_swebench_python(configured_bin: Optional[str] = None) -> Optional[Path]:
@@ -91,13 +100,17 @@ class SweBenchRunner:
         output_jsonl.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
         return output_jsonl
 
-    @staticmethod
+    @classmethod
     def resolve_docker_image_name(
+        cls,
         instance_id: str,
         dataset_name: str,
         swebench_python: Path,
     ) -> str:
-        """Resolves the exact SWE-bench Docker Hub evaluation image tag via swebench."""
+        """Resolves the exact SWE-bench Docker Hub evaluation image tag via swebench (cached per process)."""
+        cache_key = (instance_id, dataset_name)
+        if cache_key in cls._image_name_cache:
+            return cls._image_name_cache[cache_key]
         script = (
             "from swebench.harness.utils import load_swebench_dataset, make_test_spec; "
             f"ds = load_swebench_dataset({dataset_name!r}, 'test', [{instance_id!r}]); "
@@ -111,6 +124,7 @@ class SweBenchRunner:
             timeout=120,
         )
         lines = [ln.strip() for ln in res.stdout.splitlines() if ln.strip()]
+        cls._image_name_cache[cache_key] = lines[-1]
         return lines[-1]
 
     @classmethod
@@ -216,9 +230,11 @@ class SweBenchRunner:
         f2p = tests.get("FAIL_TO_PASS", {})
         p2p = tests.get("PASS_TO_PASS", {})
         f2p_succ = len(f2p.get("success", []))
-        f2p_fail = len(f2p.get("failure", []))
+        f2p_fail_list = list(f2p.get("failure", []))
+        f2p_fail = len(f2p_fail_list)
         p2p_succ = len(p2p.get("success", []))
-        p2p_fail = len(p2p.get("failure", []))
+        p2p_fail_list = list(p2p.get("failure", []))
+        p2p_fail = len(p2p_fail_list)
 
         resolved = bool(entry.get("resolved", False))
         applied = bool(entry.get("patch_successfully_applied", False))
@@ -233,6 +249,7 @@ class SweBenchRunner:
             elif entry.get("infra_failure"):
                 reason = "SWE-bench container infrastructure failure"
 
+        test_out = report_file.parent / "test_output.txt"
         return SweBenchResult(
             instance_id=instance_id,
             model_name_or_path=model_name_or_path,
@@ -246,7 +263,145 @@ class SweBenchRunner:
             eval_duration_seconds=eval_duration_seconds,
             report_path=str(report_file),
             failure_reason=reason,
+            test_output_path=str(test_out) if test_out.exists() else None,
+            f2p_failed_tests=f2p_fail_list,
+            p2p_failed_tests=p2p_fail_list,
         )
+
+    @staticmethod
+    def extract_test_output_section(raw_test_output: str) -> str:
+        """
+        Slices strictly between `>>>>> Start Test Output` and `>>>>> End Test Output`
+        so echoed `git apply` `test_patch` diffs are never exposed to the LLM.
+        """
+        lines = raw_test_output.splitlines()
+        start_idx: Optional[int] = None
+        end_idx: Optional[int] = None
+        for idx, ln in enumerate(lines):
+            if ">>>>> Start Test Output" in ln:
+                start_idx = idx + 1
+            elif start_idx is not None and ">>>>> End Test Output" in ln:
+                end_idx = idx
+                break
+        if start_idx is None:
+            return ""
+        return "\n".join(lines[start_idx:end_idx])
+
+    @classmethod
+    def build_verification_feedback(
+        cls,
+        sb_res: SweBenchResult,
+        mode: str = "sanitized",
+        max_lines: int = 45,
+    ) -> str:
+        """
+        Formats Stage-3 verification feedback without leaking `test_patch` source diffs.
+        `sanitized` includes failing test names, exception classes, and non-assertion stack locations;
+        `full` includes filtered Surefire/Maven/Gradle failure lines strictly after `>>>>> Start Test Output`.
+        """
+        norm_mode = (mode or "sanitized").strip().lower()
+        if norm_mode not in {"sanitized", "full"}:
+            norm_mode = "sanitized"
+
+        parts: List[str] = ["Stage-3 SWE-bench Verification Failed:"]
+        parts.append(f"- Patch applied cleanly: {'Yes' if sb_res.patch_applied else 'No'}")
+        parts.append(f"- FAIL_TO_PASS: {sb_res.f2p_passed}/{sb_res.f2p_total} passed")
+        p2p_note = ""
+        if sb_res.f2p_passed < sb_res.f2p_total and sb_res.p2p_passed == 0 and sb_res.p2p_total > 0:
+            p2p_note = " (runner may abort remaining tests with `&&` after first failure)"
+        parts.append(f"- PASS_TO_PASS: {sb_res.p2p_passed}/{sb_res.p2p_total} passed{p2p_note}")
+        if sb_res.failure_reason:
+            parts.append(f"- Summary: {sb_res.failure_reason}")
+        if sb_res.f2p_failed_tests:
+            listed = ", ".join(sb_res.f2p_failed_tests[:10])
+            extra = f" (+{len(sb_res.f2p_failed_tests) - 10} more)" if len(sb_res.f2p_failed_tests) > 10 else ""
+            parts.append(f"- Failing FAIL_TO_PASS entries: {listed}{extra}")
+        if sb_res.p2p_failed_tests and (sb_res.f2p_passed == sb_res.f2p_total or sb_res.p2p_passed > 0):
+            listed = ", ".join(sb_res.p2p_failed_tests[:10])
+            extra = f" (+{len(sb_res.p2p_failed_tests) - 10} more)" if len(sb_res.p2p_failed_tests) > 10 else ""
+            parts.append(f"- Failing PASS_TO_PASS entries: {listed}{extra}")
+
+        if not sb_res.test_output_path:
+            return "\n".join(parts)
+
+        out_path = Path(sb_res.test_output_path)
+        if not out_path.is_file():
+            return "\n".join(parts)
+
+        test_section = cls.extract_test_output_section(out_path.read_text(encoding="utf-8", errors="replace"))
+        if not test_section.strip():
+            return "\n".join(parts)
+
+        details = cls._extract_failure_details(test_section, sanitized=(norm_mode == "sanitized"), max_lines=max_lines)
+        if details:
+            label = "Sanitized failure diagnostics" if norm_mode == "sanitized" else "Filtered test failure output"
+            parts.append(f"- {label}:")
+            parts.extend(f"  {ln}" for ln in details)
+        return "\n".join(parts)
+
+    @staticmethod
+    def _extract_failure_details(test_section: str, sanitized: bool, max_lines: int = 45) -> List[str]:
+        """Extracts concise failure lines and stack frames from post-Start Test Output logs."""
+        lines = test_section.splitlines()
+        out: List[str] = []
+        seen: set[str] = set()
+        exc_re = re.compile(r"^([a-zA-Z_$][\w.$]*(?:Error|Exception|Throwable))\s*:(.*)$")
+        assertion_expect_re = re.compile(
+            r"^\s*(expected\s*[:<]|but was\s*:|value of:|expected to be )",
+            re.IGNORECASE,
+        )
+        noise_frame_re = re.compile(
+            r"^\s*at\s+(?:org\.junit\.|junit\.|org\.apache\.maven\.surefire\.|java\.base/|jdk\.internal\.|sun\.reflect\.|\[\[Testing framework)"
+        )
+        interesting_start_re = re.compile(
+            r"(<<< FAILURE!|<<< ERROR!|^\[ERROR\]\s+(?:Failures:|Errors:)|^FAILURES!!!|^[a-zA-Z_$][\w.$]*(?:Error|Exception|Throwable)\b|^Caused by:)"
+        )
+
+        capture_window = 0
+        for raw_ln in lines:
+            ln = raw_ln.rstrip()
+            stripped = ln.strip()
+            if not stripped:
+                continue
+
+            if interesting_start_re.search(stripped):
+                capture_window = 12
+            elif capture_window <= 0:
+                continue
+            else:
+                capture_window -= 1
+
+            if noise_frame_re.match(ln):
+                continue
+
+            if sanitized:
+                if assertion_expect_re.match(stripped):
+                    continue
+                if "<<< FAILURE!" in stripped or "<<< ERROR!" in stripped:
+                    pass
+                else:
+                    m = exc_re.match(stripped)
+                    if m:
+                        exc_name = m.group(1)
+                        if "AssertionError" in exc_name or "ComparisonFailure" in exc_name or "AssertionFailed" in exc_name:
+                            ln = f"{exc_name} (assertion expectation details redacted in sanitized mode)"
+                    elif stripped.startswith("Caused by:"):
+                        cm = exc_re.match(stripped[len("Caused by:"):].strip())
+                        if cm and ("Assertion" in cm.group(1) or "Comparison" in cm.group(1)):
+                            ln = f"Caused by: {cm.group(1)} (assertion expectation details redacted in sanitized mode)"
+                    elif not stripped.startswith("at ") and not stripped.startswith("[ERROR]"):
+                        # Skip arbitrary literal stdout/assertion helper lines in sanitized mode
+                        continue
+                    elif stripped.startswith("[ERROR]   "):
+                        # In `[ERROR]   TestClass.method:line msg`, strip assertion message after `:line`
+                        ln = re.sub(r"(:[0-9]+)\s+.*$", r"\1", ln)
+
+            if ln not in seen:
+                seen.add(ln)
+                out.append(ln)
+                if len(out) >= max_lines:
+                    break
+        return out
 
     @classmethod
     def run_evaluation(
@@ -261,6 +416,7 @@ class SweBenchRunner:
         docker_platform: str = "linux/amd64",
         timeout: int = 900,
         max_workers: int = 1,
+        task_image: Optional[str] = None,
     ) -> SweBenchResult:
         """Runs official SWE-bench F2P/P2P Docker evaluation on a generated patch."""
         t0 = time.time()
@@ -295,7 +451,12 @@ class SweBenchRunner:
 
         # Ensure Docker daemon is running and pre-pull linux/amd64 image on ARM64
         try:
-            image_name = cls.resolve_docker_image_name(instance_id, dataset_name, py_bin)
+            image_name = cls.resolve_task_image(
+                instance_id,
+                task_image=task_image,
+                dataset_name=dataset_name,
+                swebench_python=str(py_bin),
+            )
             ok, msg = cls.ensure_docker_image(image_name, docker_platform=docker_platform)
             if not ok:
                 return SweBenchResult(

@@ -54,6 +54,14 @@ class EvaluationReport:
     p2p_total: int = 0
     swebench_resolved: bool = False
     swebench_failure_reason: str = ""
+    initial_swebench_resolved: bool = False
+    initial_f2p_passed: int = 0
+    initial_f2p_total: int = 0
+    initial_p2p_passed: int = 0
+    initial_p2p_total: int = 0
+    verification_attempts: int = 0
+    verification_feedback_mode: str = "sanitized"
+    verification_latency_seconds: float = 0.0
 
     # RQ2: Efficiency & Cost Metrics
     tool_calls_count: int = 0
@@ -130,6 +138,14 @@ class EvaluationReport:
                 "p2p_total": self.p2p_total,
                 "swebench_resolved": self.swebench_resolved,
                 "swebench_failure_reason": self.swebench_failure_reason,
+                "initial_swebench_resolved": self.initial_swebench_resolved,
+                "initial_f2p_passed": self.initial_f2p_passed,
+                "initial_f2p_total": self.initial_f2p_total,
+                "initial_p2p_passed": self.initial_p2p_passed,
+                "initial_p2p_total": self.initial_p2p_total,
+                "verification_attempts": self.verification_attempts,
+                "verification_feedback_mode": self.verification_feedback_mode,
+                "verification_latency_seconds": round(self.verification_latency_seconds, 2),
             }
         return payload
 

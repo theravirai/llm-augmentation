@@ -46,6 +46,18 @@ def main():
         default=None,
         help="Optional path to Python interpreter with swebench installed"
     )
+    parser.add_argument(
+        "--swebench-retries",
+        type=int,
+        default=None,
+        help="Forward --swebench-retries to cli compare"
+    )
+    parser.add_argument(
+        "--verification-feedback",
+        choices=["sanitized", "full"],
+        default=None,
+        help="Forward --verification-feedback to cli compare"
+    )
     args = parser.parse_args()
 
     loader = TaskLoader()
@@ -87,6 +99,10 @@ def main():
             cmd.append("--swebench-eval")
         if args.swebench_python:
             cmd.extend(["--swebench-python", args.swebench_python])
+        if args.swebench_retries is not None:
+            cmd.extend(["--swebench-retries", str(args.swebench_retries)])
+        if args.verification_feedback:
+            cmd.extend(["--verification-feedback", args.verification_feedback])
 
         res = subprocess.run(cmd)
         if res.returncode != 0:

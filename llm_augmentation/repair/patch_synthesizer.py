@@ -5,13 +5,13 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from llm_augmentation.agents.base_agent import LocalizationResult
 from llm_augmentation.agents.llm_gateway import LLMGateway
 from llm_augmentation.benchmark.repo_manager import RepoContext
 from llm_augmentation.benchmark.task import Task
-from llm_augmentation.evaluation.swebench_runner import SweBenchRunner
+from llm_augmentation.evaluation.swebench_runner import SweBenchResult, SweBenchRunner
 
 
 @dataclass
@@ -56,6 +56,39 @@ class PatchSynthesisResult:
             "initial_user_prompt": self.initial_user_prompt,
             "attempts": self.attempts_history,
         }
+
+
+@dataclass
+class RepairSession:
+    """Mutable conversation & cumulative metrics state shared across Stage-2 and Stage-3 retries."""
+
+    task: Task
+    repo_context: RepoContext
+    loc_result: LocalizationResult
+    orig_contents: Dict[str, str]
+    initial_user_prompt: str
+    messages: List[Dict[str, str]]
+    total_tokens: Dict[str, int] = field(default_factory=lambda: {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+    })
+    warnings: List[str] = field(default_factory=list)
+    attempts_history: List[Dict[str, Any]] = field(default_factory=list)
+    total_latency_seconds: float = 0.0
+    compile_container_name: Optional[str] = None
+
+
+@dataclass
+class VerifiedRepairOutcome:
+    """Consolidated outcome across Stage-2 repair synthesis and iterative Stage-3 SWE-bench verification."""
+
+    synth_result: PatchSynthesisResult
+    initial_swebench: SweBenchResult
+    final_swebench: SweBenchResult
+    verification_attempts: List[Dict[str, Any]] = field(default_factory=list)
+    feedback_mode: str = "sanitized"
+    verification_latency_seconds: float = 0.0
 
 
 class PatchSynthesizer:
@@ -107,31 +140,26 @@ class PatchSynthesizer:
         self.dataset_name = dataset_name
         self.docker_platform = docker_platform
 
-    def synthesize(
+    def create_session(
         self,
         task: Task,
         repo_context: RepoContext,
         loc_result: LocalizationResult,
-    ) -> PatchSynthesisResult:
-        """
-        Generates a unified git diff strictly scoped to `loc_result.predicted_files`.
-        Optionally verifies compilation/checkstyle inside the task's SWE-bench Docker container.
-        """
+    ) -> Tuple[Optional[RepairSession], Optional[PatchSynthesisResult]]:
+        """Initializes a Stage-2/3 repair conversation strictly scoped to `loc_result.predicted_files`."""
         t0 = time.time()
-        total_tokens = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
-        warnings: List[str] = []
-
         orig_contents = self._load_localized_sources(
             repo_context.repo_path, task.base_commit, loc_result.predicted_files
         )
         if not orig_contents:
-            return PatchSynthesisResult(
+            empty_res = PatchSynthesisResult(
                 task_id=task.instance_id,
                 condition=loc_result.condition,
                 model=self.model,
                 latency_seconds=time.time() - t0,
                 warnings=["No readable localized_files resolved from base_commit"],
             )
+            return None, empty_res
 
         code_sections = []
         for rel, content in orig_contents.items():
@@ -162,25 +190,58 @@ class PatchSynthesizer:
             {"role": "system", "content": self.SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
         ]
+        session = RepairSession(
+            task=task,
+            repo_context=repo_context,
+            loc_result=loc_result,
+            orig_contents=orig_contents,
+            initial_user_prompt=user_prompt,
+            messages=messages,
+        )
+        return session, None
 
-        container_name: Optional[str] = None
+    def run_round(
+        self,
+        session: RepairSession,
+        followup_user_prompt: Optional[str] = None,
+        verification_attempt: int = 1,
+        keep_container_open: bool = False,
+    ) -> PatchSynthesisResult:
+        """
+        Executes one bounded Stage-2 patch generation + compile/Checkstyle loop within `session`.
+        When `followup_user_prompt` is provided (Stage-3 feedback retry), appends it to the ongoing conversation.
+        """
+        t0 = time.time()
+        task = session.task
+        repo_context = session.repo_context
+        loc_result = session.loc_result
+
+        if followup_user_prompt is not None:
+            session.messages.append({"role": "user", "content": followup_user_prompt})
+            pending_user_prompt = followup_user_prompt
+        else:
+            pending_user_prompt = session.initial_user_prompt
+
         compile_checked = False
         compile_passed = False
         last_compile_err = ""
         current_patch = ""
         edited_paths: List[str] = []
-        attempts = 0
-        attempts_history: List[Dict[str, Any]] = []
-        pending_user_prompt = user_prompt
+        round_attempts = 0
+        round_warnings: List[str] = []
+        round_tokens = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
 
         try:
             max_attempts = 1 + self.max_compile_retries
-            for attempt in range(1, max_attempts + 1):
-                attempts = attempt
+            for round_idx in range(1, max_attempts + 1):
+                round_attempts = round_idx
+                global_attempt = len(session.attempts_history) + 1
                 attempt_t0 = time.time()
                 attempt_warnings: List[str] = []
                 attempt_record: Dict[str, Any] = {
-                    "attempt": attempt,
+                    "attempt": global_attempt,
+                    "round_attempt": round_idx,
+                    "verification_attempt": verification_attempt,
                     "user_prompt": pending_user_prompt,
                     "raw_response": "",
                     "parsed_edits": None,
@@ -195,41 +256,52 @@ class PatchSynthesizer:
                     "status": "started",
                 }
                 try:
-                    resp = self.gateway.chat_completion(messages=messages, model=self.model)
+                    resp = self.gateway.chat_completion(messages=session.messages, model=self.model)
                     for k, v in resp.usage.items():
-                        total_tokens[k] = total_tokens.get(k, 0) + v
+                        session.total_tokens[k] = session.total_tokens.get(k, 0) + v
+                        round_tokens[k] = round_tokens.get(k, 0) + v
                     attempt_record["token_usage"] = dict(resp.usage)
 
                     assistant_text = resp.content or ""
                     attempt_record["raw_response"] = assistant_text
-                    messages.append({"role": "assistant", "content": assistant_text})
+                    session.messages.append({"role": "assistant", "content": assistant_text})
 
                     try:
                         edits = self.extract_edits_json(assistant_text)
                     except Exception as e:
                         err_msg = f"Invalid JSON edits response: {e}"
-                        warnings.append(err_msg)
+                        session.warnings.append(err_msg)
+                        round_warnings.append(err_msg)
                         attempt_warnings.append(err_msg)
                         attempt_record["status"] = "invalid_json"
-                        if attempt < max_attempts:
+                        if round_idx < max_attempts:
                             pending_user_prompt = f"{err_msg}. Return ONLY valid JSON with an `edits` list."
-                            messages.append({"role": "user", "content": pending_user_prompt})
+                            session.messages.append({"role": "user", "content": pending_user_prompt})
                             continue
                         break
 
                     attempt_record["parsed_edits"] = edits
-                    edited_map, edit_warnings = self.apply_search_replace_edits(orig_contents, edits)
-                    warnings.extend(edit_warnings)
+                    edited_map, edit_warnings = self.apply_search_replace_edits(session.orig_contents, edits)
+                    session.warnings.extend(edit_warnings)
+                    round_warnings.extend(edit_warnings)
                     attempt_warnings.extend(edit_warnings)
 
-                    if not edited_map:
-                        attempt_record["status"] = "no_search_match"
-                        if attempt < max_attempts:
-                            pending_user_prompt = (
-                                "None of your `search` blocks matched verbatim. "
-                                "Copy `search` lines verbatim from the provided source blocks and return updated JSON."
+                    unmatched_warnings = [w for w in edit_warnings if "Search block not matched" in w]
+                    if not edited_map or (unmatched_warnings and round_idx < max_attempts):
+                        attempt_record["status"] = "no_search_match" if not edited_map else "partial_search_match"
+                        if round_idx < max_attempts:
+                            warn_detail = (
+                                f" Unmatched edit warnings: {'; '.join(unmatched_warnings)}."
+                                if unmatched_warnings
+                                else ""
                             )
-                            messages.append({"role": "user", "content": pending_user_prompt})
+                            pending_user_prompt = (
+                                f"One or more of your `search` blocks did not match verbatim.{warn_detail} "
+                                "Every `search` block MUST match verbatim against the ORIGINAL unpatched `base_commit` "
+                                "file contents provided above (NOT against your previous patches). "
+                                "Return a complete updated JSON `edits` list."
+                            )
+                            session.messages.append({"role": "user", "content": pending_user_prompt})
                             continue
                         break
 
@@ -243,8 +315,8 @@ class PatchSynthesizer:
                         attempt_record["status"] = "generated_no_compile_check"
                         break
 
-                    # Lazy start container only when compile verification is enabled
-                    if container_name is None:
+                    # Lazy start container (reused across Stage-3 verification rounds when keep_container_open=True)
+                    if session.compile_container_name is None:
                         try:
                             image_name = SweBenchRunner.resolve_task_image(
                                 task.instance_id,
@@ -254,23 +326,26 @@ class PatchSynthesizer:
                             )
                         except Exception as e:
                             msg = f"Skipping container compile check: {e}"
-                            warnings.append(msg)
+                            session.warnings.append(msg)
+                            round_warnings.append(msg)
                             attempt_warnings.append(msg)
                             attempt_record["status"] = "compile_check_skipped"
                             break
                         ok_img, msg_img = SweBenchRunner.ensure_docker_image(image_name, self.docker_platform)
                         if not ok_img:
                             msg = f"Skipping container compile check: {msg_img}"
-                            warnings.append(msg)
+                            session.warnings.append(msg)
+                            round_warnings.append(msg)
                             attempt_warnings.append(msg)
                             attempt_record["status"] = "compile_check_skipped"
                             break
-                        container_name = self._start_compile_container(
+                        session.compile_container_name = self._start_compile_container(
                             image_name, task.instance_id, loc_result.condition
                         )
-                        if not container_name:
+                        if not session.compile_container_name:
                             msg = "Failed to start compile verification container"
-                            warnings.append(msg)
+                            session.warnings.append(msg)
+                            round_warnings.append(msg)
                             attempt_warnings.append(msg)
                             attempt_record["status"] = "compile_check_skipped"
                             break
@@ -278,7 +353,7 @@ class PatchSynthesizer:
                     compile_checked = True
                     attempt_record["compile_checked"] = True
                     ok_build, build_err = self._run_container_compile_check(
-                        container_name, task.base_commit, current_patch, edited_paths
+                        session.compile_container_name, task.base_commit, current_patch, edited_paths
                     )
                     attempt_record["compile_passed"] = ok_build
                     attempt_record["compile_error"] = build_err
@@ -290,7 +365,7 @@ class PatchSynthesizer:
 
                     last_compile_err = build_err
                     attempt_record["status"] = "compile_failed"
-                    if attempt < max_attempts:
+                    if round_idx < max_attempts:
                         pending_user_prompt = (
                             "Your patch failed repository compilation / Checkstyle verification inside the target build environment.\n"
                             "Build error output:\n```text\n"
@@ -299,13 +374,17 @@ class PatchSynthesizer:
                             "Fix all compiler, API, and Checkstyle issues while editing ONLY the localized files, "
                             "and return a complete updated JSON `edits` list against the original unpatched file contents."
                         )
-                        messages.append({"role": "user", "content": pending_user_prompt})
+                        session.messages.append({"role": "user", "content": pending_user_prompt})
                 finally:
                     attempt_record["latency_seconds"] = round(time.time() - attempt_t0, 2)
-                    attempts_history.append(attempt_record)
+                    session.attempts_history.append(attempt_record)
         finally:
-            SweBenchRunner.stop_container(container_name)
+            if not keep_container_open:
+                SweBenchRunner.stop_container(session.compile_container_name)
+                session.compile_container_name = None
 
+        round_elapsed = time.time() - t0
+        session.total_latency_seconds += round_elapsed
         return PatchSynthesisResult(
             task_id=task.instance_id,
             condition=loc_result.condition,
@@ -314,14 +393,220 @@ class PatchSynthesizer:
             edited_files=edited_paths,
             compile_checked=compile_checked,
             compile_passed=compile_passed,
-            repair_attempts=attempts,
-            token_usage=total_tokens,
-            latency_seconds=time.time() - t0,
-            warnings=warnings,
+            repair_attempts=round_attempts,
+            token_usage=round_tokens,
+            latency_seconds=round_elapsed,
+            warnings=round_warnings,
             compile_error=last_compile_err,
             system_prompt=self.SYSTEM_PROMPT,
-            initial_user_prompt=user_prompt,
-            attempts_history=attempts_history,
+            initial_user_prompt=session.initial_user_prompt,
+            attempts_history=list(session.attempts_history),
+        )
+
+    def synthesize(
+        self,
+        task: Task,
+        repo_context: RepoContext,
+        loc_result: LocalizationResult,
+    ) -> PatchSynthesisResult:
+        """
+        Generates a unified git diff strictly scoped to `loc_result.predicted_files`.
+        Optionally verifies compilation/checkstyle inside the task's SWE-bench Docker container.
+        """
+        session, empty_res = self.create_session(task, repo_context, loc_result)
+        if session is None:
+            return empty_res
+        return self.run_round(session, verification_attempt=1)
+
+    def synthesize_with_verification(
+        self,
+        task: Task,
+        repo_context: RepoContext,
+        loc_result: LocalizationResult,
+        model_label: str,
+        work_dir: Path,
+        max_verification_retries: int = 2,
+        feedback_mode: str = "sanitized",
+        timeout: int = 900,
+        max_workers: int = 1,
+        eval_fn: Optional[Callable[[str, int], SweBenchResult]] = None,
+    ) -> VerifiedRepairOutcome:
+        """
+        Runs Stage-2 patch synthesis followed by bounded Stage-3 SWE-bench Docker verification retries.
+        Attempt 1 has zero visibility into `test_patch` (`initial_swebench` captures clean Pass@1).
+        Subsequent attempts (when `max_verification_retries > 0`) receive Stage-3 verification feedback
+        in `feedback_mode` (`sanitized` or `full`) while keeping edits strictly scoped to Stage-1 files.
+        """
+        norm_mode = (feedback_mode or "sanitized").strip().lower()
+        if norm_mode not in {"sanitized", "full"}:
+            norm_mode = "sanitized"
+        max_v_retries = max(0, max_verification_retries)
+
+        def _default_eval(patch_text: str, v_attempt: int) -> SweBenchResult:
+            suffix = "" if v_attempt == 1 else f"_v{v_attempt}"
+            run_id = f"{task.instance_id}_cond_{loc_result.condition}{suffix}_{int(time.time())}"
+            return SweBenchRunner.run_evaluation(
+                instance_id=task.instance_id,
+                model_patch=patch_text,
+                model_name_or_path=model_label,
+                work_dir=work_dir,
+                run_id=run_id,
+                dataset_name=self.dataset_name,
+                swebench_python=self.swebench_python,
+                docker_platform=self.docker_platform,
+                timeout=timeout,
+                max_workers=max_workers,
+                task_image=task.image,
+            )
+
+        run_eval = eval_fn or _default_eval
+
+        def _record_verification(
+            v_attempt: int,
+            round_res: PatchSynthesisResult,
+            sb_res: SweBenchResult,
+            feedback_prompt: str = "",
+            feedback_summary: str = "",
+        ) -> Dict[str, Any]:
+            return {
+                "verification_attempt": v_attempt,
+                "feedback_mode": norm_mode if v_attempt > 1 else "none (zero-oracle)",
+                "feedback_prompt": feedback_prompt,
+                "feedback_summary": feedback_summary,
+                "repair_attempts_in_round": round_res.repair_attempts,
+                "repair_tokens_in_round": dict(round_res.token_usage),
+                "repair_latency_seconds": round(round_res.latency_seconds, 2),
+                "compile_checked": round_res.compile_checked,
+                "compile_passed": round_res.compile_passed,
+                "compile_error": round_res.compile_error,
+                "model_patch": round_res.model_patch,
+                "edited_files": list(round_res.edited_files),
+                "patch_generated": sb_res.patch_generated,
+                "patch_applied": sb_res.patch_applied,
+                "f2p_passed": sb_res.f2p_passed,
+                "f2p_total": sb_res.f2p_total,
+                "p2p_passed": sb_res.p2p_passed,
+                "p2p_total": sb_res.p2p_total,
+                "resolved": sb_res.resolved,
+                "eval_duration_seconds": round(sb_res.eval_duration_seconds, 2),
+                "failure_reason": sb_res.failure_reason,
+                "report_path": sb_res.report_path,
+            }
+
+        session, empty_res = self.create_session(task, repo_context, loc_result)
+        if session is None:
+            assert empty_res is not None
+            sb_empty = run_eval("", 1)
+            v_rec = _record_verification(1, empty_res, sb_empty)
+            return VerifiedRepairOutcome(
+                synth_result=empty_res,
+                initial_swebench=sb_empty,
+                final_swebench=sb_empty,
+                verification_attempts=[v_rec],
+                feedback_mode=norm_mode,
+                verification_latency_seconds=sb_empty.eval_duration_seconds,
+            )
+
+        keep_open = max_v_retries > 0
+        try:
+            print(f"  -> [Stage 2] Synthesizing scoped patch for {task.instance_id} Condition {loc_result.condition} (compile_retries={self.max_compile_retries})...", flush=True)
+            round_res = self.run_round(session, verification_attempt=1, keep_container_open=keep_open)
+            print(f"  -> [Stage 3] Running SWE-bench Docker verification (Attempt 1/{1 + max_v_retries}) for Condition {loc_result.condition}...", flush=True)
+            sb_res = run_eval(round_res.model_patch, 1)
+
+            initial_sb = sb_res
+            latest_valid_round = round_res
+            latest_eval_sb = sb_res
+            total_eval_latency = sb_res.eval_duration_seconds
+            verification_history: List[Dict[str, Any]] = [
+                _record_verification(1, round_res, sb_res)
+            ]
+
+            infra_unrecoverable = (
+                sb_res.failure_reason.startswith("swebench Python environment not found")
+                or sb_res.failure_reason.startswith("Docker image pull failed")
+                or sb_res.failure_reason.startswith("Image preparation error")
+            )
+
+            if not sb_res.resolved and round_res.model_patch.strip() and not infra_unrecoverable:
+                for v_attempt in range(2, 1 + max_v_retries + 1):
+                    feedback = SweBenchRunner.build_verification_feedback(latest_eval_sb, mode=norm_mode)
+                    followup_prompt = (
+                        "Your previous patch failed Stage-3 SWE-bench verification tests.\n"
+                        f"Previous patch that was evaluated:\n```diff\n"
+                        f"{latest_valid_round.model_patch.strip()}\n"
+                        "```\n"
+                        f"Verification feedback ({norm_mode}):\n```text\n"
+                        f"{feedback}\n"
+                        "```\n"
+                        "Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.\n"
+                        "Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, "
+                        "and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the "
+                        "ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch)."
+                    )
+                    print(
+                        f"  -> [Stage 3 -> Retry {v_attempt}/{1 + max_v_retries}] Regenerating patch with {norm_mode} verification feedback...",
+                        flush=True,
+                    )
+                    next_round = self.run_round(
+                        session,
+                        followup_user_prompt=followup_prompt,
+                        verification_attempt=v_attempt,
+                        keep_container_open=keep_open and (v_attempt < 1 + max_v_retries),
+                    )
+                    if not next_round.model_patch.strip():
+                        failed_sb = SweBenchResult(
+                            instance_id=task.instance_id,
+                            model_name_or_path=model_label,
+                            patch_generated=False,
+                            failure_reason="No valid patch produced after verification feedback",
+                        )
+                        verification_history.append(
+                            _record_verification(v_attempt, next_round, failed_sb, followup_prompt, feedback)
+                        )
+                        break
+
+                    print(
+                        f"  -> [Stage 3] Running SWE-bench Docker verification (Attempt {v_attempt}/{1 + max_v_retries}) for Condition {loc_result.condition}...",
+                        flush=True,
+                    )
+                    next_sb = run_eval(next_round.model_patch, v_attempt)
+                    total_eval_latency += next_sb.eval_duration_seconds
+                    latest_valid_round = next_round
+                    latest_eval_sb = next_sb
+                    verification_history.append(
+                        _record_verification(v_attempt, next_round, next_sb, followup_prompt, feedback)
+                    )
+                    if next_sb.resolved:
+                        break
+        finally:
+            SweBenchRunner.stop_container(session.compile_container_name)
+            session.compile_container_name = None
+
+        consolidated = PatchSynthesisResult(
+            task_id=task.instance_id,
+            condition=loc_result.condition,
+            model=self.model,
+            model_patch=latest_valid_round.model_patch,
+            edited_files=latest_valid_round.edited_files,
+            compile_checked=latest_valid_round.compile_checked,
+            compile_passed=latest_valid_round.compile_passed,
+            repair_attempts=len(session.attempts_history),
+            token_usage=dict(session.total_tokens),
+            latency_seconds=session.total_latency_seconds,
+            warnings=list(session.warnings),
+            compile_error=latest_valid_round.compile_error,
+            system_prompt=self.SYSTEM_PROMPT,
+            initial_user_prompt=session.initial_user_prompt,
+            attempts_history=list(session.attempts_history),
+        )
+        return VerifiedRepairOutcome(
+            synth_result=consolidated,
+            initial_swebench=initial_sb,
+            final_swebench=latest_eval_sb,
+            verification_attempts=verification_history,
+            feedback_mode=norm_mode,
+            verification_latency_seconds=total_eval_latency,
         )
 
     @staticmethod
@@ -633,16 +918,39 @@ class PatchSynthesizer:
             "    set +e\n"
             "    run_baseline_test \"$MVN_MODE\" > /tmp/_baseline_test.log 2>&1\n"
             "    RC=$?\n"
-            "    cat /tmp/_baseline_test.log\n"
             "    if [ $RC -ne 0 ] && [ \"$MVN_MODE\" = \"-o\" ] && grep -qE \"Missing:|offline|not been downloaded|Could not find artifact|Could not resolve\" /tmp/_baseline_test.log; then\n"
             "      echo '[Info] Retrying baseline test online due to missing offline test-plugin artifact...'\n"
-            "      run_baseline_test \"\"\n"
+            "      run_baseline_test \"\" > /tmp/_baseline_test.log 2>&1\n"
             "      RC=$?\n"
             "    fi\n"
-            "    set -e\n"
+            "    cat /tmp/_baseline_test.log\n"
             "    if [ $RC -ne 0 ] && [ $RC -ne 124 ]; then\n"
-            "      exit $RC\n"
+            "      CACHE_KEY=\"${MODULES}|${TEST_CLASSES}\"\n"
+            "      if [ ! -f /tmp/_unpatched_key ] || [ \"$(cat /tmp/_unpatched_key 2>/dev/null || true)\" != \"$CACHE_KEY\" ]; then\n"
+            f"        git checkout -f {base_commit} >/dev/null 2>&1\n"
+            "        git clean -fd >/dev/null 2>&1 || true\n"
+            "        if [ -s /tmp/_container_env.patch ]; then\n"
+            "          git apply /tmp/_container_env.patch >/dev/null 2>&1 || true\n"
+            "        fi\n"
+            "        run_baseline_test \"$MVN_MODE\" > /tmp/_unpatched_baseline.log 2>&1\n"
+            "        UNPATCHED_RC=$?\n"
+            "        if [ $UNPATCHED_RC -ne 0 ] && [ \"$MVN_MODE\" = \"-o\" ] && grep -qE \"Missing:|offline|not been downloaded|Could not find artifact|Could not resolve\" /tmp/_unpatched_baseline.log; then\n"
+            "          run_baseline_test \"\" > /tmp/_unpatched_baseline.log 2>&1\n"
+            "          UNPATCHED_RC=$?\n"
+            "        fi\n"
+            "        printf '%s' \"$CACHE_KEY\" > /tmp/_unpatched_key\n"
+            "        printf '%s' \"$UNPATCHED_RC\" > /tmp/_unpatched_rc\n"
+            "      fi\n"
+            "      echo '=== PATCHED_BASELINE_START ==='\n"
+            "      cat /tmp/_baseline_test.log\n"
+            "      echo '=== PATCHED_BASELINE_END ==='\n"
+            "      echo \"=== UNPATCHED_BASELINE_RC=$(cat /tmp/_unpatched_rc 2>/dev/null || echo 1) ===\"\n"
+            "      echo '=== UNPATCHED_BASELINE_START ==='\n"
+            "      cat /tmp/_unpatched_baseline.log 2>/dev/null || true\n"
+            "      echo '=== UNPATCHED_BASELINE_END ==='\n"
+            "      exit 99\n"
             "    fi\n"
+            "    set -e\n"
             "  fi\n"
             "fi\n"
         )
@@ -655,7 +963,92 @@ class PatchSynthesizer:
         if res.returncode == 0:
             return True, ""
 
+        if res.returncode == 99:
+            patched_log = PatchSynthesizer._extract_marker_block(
+                res.stdout, "=== PATCHED_BASELINE_START ===", "=== PATCHED_BASELINE_END ==="
+            )
+            unpatched_log = PatchSynthesizer._extract_marker_block(
+                res.stdout, "=== UNPATCHED_BASELINE_START ===", "=== UNPATCHED_BASELINE_END ==="
+            )
+            rc_m = re.search(r"=== UNPATCHED_BASELINE_RC=(\d+) ===", res.stdout)
+            unpatched_rc = int(rc_m.group(1)) if rc_m else 1
+            has_new, new_failures = PatchSynthesizer._has_new_baseline_regressions(
+                patched_log, unpatched_log, unpatched_rc
+            )
+            if not has_new:
+                return True, ""
+            p_lines = patched_log.splitlines()
+            err_lines = [ln for ln in p_lines if "[ERROR]" in ln or "error:" in ln.lower() or "FAILED" in ln]
+            tail = err_lines[-40:] if err_lines else p_lines[-40:]
+            prefix = (
+                f"Newly introduced baseline test failure(s): {', '.join(new_failures)}\n"
+                if new_failures
+                else ""
+            )
+            return False, prefix + "\n".join(tail)
+
         combined = (res.stdout + "\n" + res.stderr).splitlines()
         error_lines = [ln for ln in combined if "[ERROR]" in ln or "error:" in ln.lower() or "FAILED" in ln]
         tail = error_lines[-40:] if error_lines else combined[-40:]
         return False, "\n".join(tail)
+
+    @staticmethod
+    def _extract_marker_block(text: str, start_marker: str, end_marker: str) -> str:
+        lines = text.splitlines()
+        start_idx: Optional[int] = None
+        for idx, ln in enumerate(lines):
+            if ln.strip() == start_marker:
+                start_idx = idx + 1
+            elif start_idx is not None and ln.strip() == end_marker:
+                return "\n".join(lines[start_idx:idx])
+        return ""
+
+    @staticmethod
+    def _extract_failing_test_ids(maven_log: str) -> Tuple[List[str], bool]:
+        """Extracts normalized `ClassName.methodName` failing test IDs and whether Surefire ran tests."""
+        tests_executed = "Tests run:" in maven_log
+        failures: set[str] = set()
+        summary_re = re.compile(
+            r"^\[ERROR\]\s+(?:Run\s+\d+:\s+)?(?:[a-z_][a-z0-9_]*\.)*([A-Z][A-Za-z0-9_$]*\.[A-Za-z0-9_$]+)(?:\[[^\]]+\])?(?::\d+)?(?:\s|->|$|»)"
+        )
+        detail_re = re.compile(
+            r"^\[ERROR\]\s+(?:[a-z_][a-z0-9_]*\.)*([A-Z][A-Za-z0-9_$]*\.[A-Za-z0-9_$]+)(?:\[[^\]]+\])?\s+Time elapsed:.*<<<\s*(?:FAILURE|ERROR)!"
+        )
+        for raw_ln in maven_log.splitlines():
+            ln = raw_ln.strip()
+            dm = detail_re.match(ln)
+            if dm:
+                failures.add(dm.group(1))
+                continue
+            sm = summary_re.match(ln)
+            if sm:
+                failures.add(sm.group(1))
+        return sorted(failures), tests_executed
+
+    @classmethod
+    def _has_new_baseline_regressions(
+        cls,
+        patched_log: str,
+        unpatched_log: str,
+        unpatched_rc: int,
+    ) -> Tuple[bool, List[str]]:
+        """
+        Compares patched vs unpatched `base_commit` baseline test output so pre-existing
+        environment/JDK test failures or missing test-runner plugins do not trigger false Stage-2 retries.
+        """
+        patched_failures, patched_ran = cls._extract_failing_test_ids(patched_log)
+        if unpatched_rc == 0:
+            return True, patched_failures
+
+        unpatched_failures, unpatched_ran = cls._extract_failing_test_ids(unpatched_log)
+        if not patched_ran and not unpatched_ran:
+            # Test runner itself (e.g. missing offline surefire plugin on base_commit) failed identically;
+            # `test-compile` + Checkstyle already passed above.
+            return False, []
+        if patched_ran and not unpatched_ran:
+            return True, patched_failures
+        if not patched_failures:
+            return True, []
+
+        new_failures = sorted(set(patched_failures) - set(unpatched_failures))
+        return bool(new_failures), new_failures
