@@ -54,12 +54,13 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | **Exact File Match Rate** | **77.8%** (7/9) | **100.0%** (9/9) | **100.0%** (9/9) |
 | **Method Hit Rate** | **66.7%** (6/9) | **55.6%** (5/9) | **55.6%** (5/9) |
 | **Fault Window Localized Rate (≤25 lines)** | **77.8%** (7/9) | **100.0%** (9/9) | **100.0%** (9/9) |
-| **Average Total Tokens / Task** | 29,989 tokens | 36,076 tokens | 135,872 tokens |
-| **Average Tool Calls / Task** | 5.3 (5.3 Source, 0.0 SootUp) | 4.3 (4.3 Source, 0.0 SootUp) | 12.6 (9.1 Source, 3.4 SootUp) |
-| **SWE-bench Resolved Rate (F2P + P2P)** | **44.4%** (4/9) | **77.8%** (7/9) | **66.7%** (6/9) |
-| **Total FAIL_TO_PASS Passed** | 13/20 | 17/20 | 16/20 |
-| **Total PASS_TO_PASS Passed** | 5/18 | 15/18 | 13/18 |
-| **Average Execution Latency / Task** | 16.9s | 29.3s | 58.5s |
+| **Average Total Tokens / Task** | 45,521 tokens | 34,575 tokens | 136,691 tokens |
+| **Average Tool Calls / Task** | 6.8 (6.8 Source, 0.0 SootUp) | 4.0 (4.0 Source, 0.0 SootUp) | 12.7 (8.8 Source, 3.9 SootUp) |
+| **Initial Resolved Rate (Pass@1)** | **55.6%** (5/9) | **66.7%** (6/9) | **66.7%** (6/9) |
+| **SWE-bench Resolved Rate (F2P + P2P)** | **77.8%** (7/9) | **100.0%** (9/9) | **100.0%** (9/9) |
+| **Total FAIL_TO_PASS Passed** | 17/20 | 20/20 | 20/20 |
+| **Total PASS_TO_PASS Passed** | 10/18 | 18/18 | 18/18 |
+| **Average Execution Latency / Task** | 17.1s | 26.7s | 53.0s |
 
 ---
 
@@ -69,13 +70,13 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`google__gson-1014`](#googlegson1014) | `7719e73a` | [`7719e73a` ↗](https://github.com/google/gson/commit/7719e73a108c450666613c279bedaed724cd9cc9) | [#1014 ↗](https://github.com/google/gson/issues/1014) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 2/2 / 2/2 / 2/2 | 0/0 / 0/0 / 0/0 | ✅ / ✅ / ✅ | 4 |
 | [`google__gson-1093`](#googlegson1093) | `0aaef0fd` | [`0aaef0fd` ↗](https://github.com/google/gson/commit/0aaef0fd1bb1b9729543dc40168adfb829eb75a4) | [#1093 ↗](https://github.com/google/gson/issues/1093) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 1/1 / 1/1 / 1/1 | 4/4 / 4/4 / 4/4 | ✅ / ✅ / ✅ | 4 |
-| [`google__gson-1100`](#googlegson1100) | `f0aa1118` | [`f0aa1118` ↗](https://github.com/google/gson/commit/f0aa1118e9ef66ed324f9a63cdfb551cb4e9eca5) | [#1100 ↗](https://github.com/google/gson/issues/1100) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0/1 / 0/1 / 0/1 | 0/2 / 0/2 / 0/2 | ❌ / ❌ / ❌ | 3 |
+| [`google__gson-1100`](#googlegson1100) | `f0aa1118` | [`f0aa1118` ↗](https://github.com/google/gson/commit/f0aa1118e9ef66ed324f9a63cdfb551cb4e9eca5) | [#1100 ↗](https://github.com/google/gson/issues/1100) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | ✅ / ✅ / ✅ | 4 |
 | [`google__gson-2024`](#googlegson2024) | `16b42ff5` | [`16b42ff5` ↗](https://github.com/google/gson/commit/16b42ff5805074126c2e5484450c182773e408a2) | [#2024 ↗](https://github.com/google/gson/issues/2024) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 3/3 / 3/3 / 3/3 | 0/0 / 0/0 / 0/0 | ✅ / ✅ / ✅ | 3 |
 | [`google__gson-2061`](#googlegson2061) | `be0a1f4f` | [`be0a1f4f` ↗](https://github.com/google/gson/commit/be0a1f4ff74bcd01580887cc9f3ec592d773f24c) | [#2061 ↗](https://github.com/google/gson/issues/2061) | Multi-file (2) | 50% / 100% / 100% | ❌ / ✅ / ✅ | 1/2 / 2/2 / 2/2 | 0/4 / 4/4 / 4/4 | ❌ / ✅ / ✅ | 2 |
 | [`google__gson-2134`](#googlegson2134) | `96ab171e` | [`96ab171e` ↗](https://github.com/google/gson/commit/96ab171eb48dcea94fd9b8f425f65c531e6c3aad) | [#2134 ↗](https://github.com/google/gson/issues/2134) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 2/2 / 2/2 / 2/2 | 1/1 / 1/1 / 1/1 | ✅ / ✅ / ✅ | 4 |
 | [`google__gson-2158`](#googlegson2158) | `796193d0` | [`796193d0` ↗](https://github.com/google/gson/commit/796193d0326a2f44bc314bf24262732ea3e64014) | [#2158 ↗](https://github.com/google/gson/issues/2158) | Multi-file (2) | 50% / 100% / 100% | ❌ / ✅ / ✅ | 4/6 / 6/6 / 6/6 | 0/4 / 4/4 / 4/4 | ❌ / ✅ / ✅ | 5 |
-| [`google__gson-2311`](#googlegson2311) | `9f26679e` | [`9f26679e` ↗](https://github.com/google/gson/commit/9f26679e7a96f0bb9952c326b2d9f79ef03ea9f5) | [#2311 ↗](https://github.com/google/gson/issues/2311) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0/1 / 1/1 / 0/1 | 0/2 / 2/2 / 0/2 | ❌ / ✅ / ❌ | 3 |
-| [`google__gson-2479`](#googlegson2479) | `4dfae77a` | [`4dfae77a` ↗](https://github.com/google/gson/commit/4dfae77af3d543bea2782f85a154cc070290f086) | [#2479 ↗](https://github.com/google/gson/issues/2479) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0/2 / 0/2 / 0/2 | 0/1 / 0/1 / 0/1 | ❌ / ❌ / ❌ | 3 |
+| [`google__gson-2311`](#googlegson2311) | `9f26679e` | [`9f26679e` ↗](https://github.com/google/gson/commit/9f26679e7a96f0bb9952c326b2d9f79ef03ea9f5) | [#2311 ↗](https://github.com/google/gson/issues/2311) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | ✅ / ✅ / ✅ | 4 |
+| [`google__gson-2479`](#googlegson2479) | `4dfae77a` | [`4dfae77a` ↗](https://github.com/google/gson/commit/4dfae77af3d543bea2782f85a154cc070290f086) | [#2479 ↗](https://github.com/google/gson/issues/2479) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 2/2 / 2/2 / 2/2 | 1/1 / 1/1 / 1/1 | ✅ / ✅ / ✅ | 5 |
 
 ---
 
@@ -139,14 +140,16 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | **Method Hit** | ❌ No | ❌ No | ❌ No |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **Fault Window Localized (≤25 lines)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 2 (2 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 12 (9 Source, 3 SootUp MCP) |
-| **Total Tokens** | 6078 | 15672 | 123386 |
-| **Latency** | 8.9s | 35.8s | 62.9s |
+| **Tool Calls Breakdown** | 7 (7 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 13 (9 Source, 4 SootUp MCP) |
+| **Total Tokens** | 30468 | 23869 | 130174 |
+| **Latency** | 14.4s | 23.1s | 38.0s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Container Compile Pass** | ❌ No | ❌ No | ❌ No |
-| **FAIL_TO_PASS** | 0/1 | 0/1 | 0/1 |
-| **PASS_TO_PASS** | 0/2 | 0/2 | 0/2 |
-| **SWE-bench Resolved** | ❌ No | ❌ No | ❌ No |
+| **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **FAIL_TO_PASS** | 1/1 | 1/1 | 1/1 |
+| **PASS_TO_PASS** | 2/2 | 2/2 | 2/2 |
+| **Initial Resolved (Pass@1)** | ❌ No | ❌ No | ❌ No |
+| **Verification Attempts** | 3 | 2 | 2 |
+| **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ✅ Yes |
 
 ---
 
@@ -254,14 +257,16 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **Fault Window Localized (≤25 lines)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 2 (2 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 8 (5 Source, 3 SootUp MCP) |
-| **Total Tokens** | 7859 | 13460 | 81991 |
-| **Latency** | 5.4s | 22.2s | 44.0s |
+| **Tool Calls Breakdown** | 2 (2 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 7 (3 Source, 4 SootUp MCP) |
+| **Total Tokens** | 7907 | 20503 | 69865 |
+| **Latency** | 6.1s | 27.3s | 35.8s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Container Compile Pass** | ✅ Yes | ❌ No | ✅ Yes |
-| **FAIL_TO_PASS** | 0/1 | 1/1 | 0/1 |
-| **PASS_TO_PASS** | 0/2 | 2/2 | 0/2 |
-| **SWE-bench Resolved** | ❌ No | ✅ Yes | ❌ No |
+| **Container Compile Pass** | ❌ No | ❌ No | ❌ No |
+| **FAIL_TO_PASS** | 1/1 | 1/1 | 1/1 |
+| **PASS_TO_PASS** | 2/2 | 2/2 | 2/2 |
+| **Initial Resolved (Pass@1)** | ✅ Yes | ❌ No | ❌ No |
+| **Verification Attempts** | 1 | 2 | 3 |
+| **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ✅ Yes |
 
 ---
 
@@ -277,14 +282,16 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **Fault Window Localized (≤25 lines)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 6 (6 Source, 0 SootUp MCP) | 6 (6 Source, 0 SootUp MCP) | 16 (13 Source, 3 SootUp MCP) |
-| **Total Tokens** | 43932 | 51998 | 161724 |
-| **Latency** | 30.1s | 26.6s | 73.9s |
+| **Tool Calls Breakdown** | 14 (14 Source, 0 SootUp MCP) | 3 (3 Source, 0 SootUp MCP) | 17 (12 Source, 5 SootUp MCP) |
+| **Total Tokens** | 159287 | 23247 | 174429 |
+| **Latency** | 25.5s | 11.3s | 57.4s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **FAIL_TO_PASS** | 0/2 | 0/2 | 0/2 |
-| **PASS_TO_PASS** | 0/1 | 0/1 | 0/1 |
-| **SWE-bench Resolved** | ❌ No | ❌ No | ❌ No |
+| **FAIL_TO_PASS** | 2/2 | 2/2 | 2/2 |
+| **PASS_TO_PASS** | 1/1 | 1/1 | 1/1 |
+| **Initial Resolved (Pass@1)** | ❌ No | ❌ No | ❌ No |
+| **Verification Attempts** | 2 | 2 | 2 |
+| **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ✅ Yes |
 
 ---
 
