@@ -10,11 +10,13 @@
 | **Method Hit** | ❌ No | ❌ No | ❌ No |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **Fault Window Localized (≤25 lines)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 2 (2 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 12 (9 Source, 3 SootUp MCP) |
-| **Total Tokens** | 6078 | 15672 | 123386 |
-| **Latency** | 8.9s | 35.8s | 62.9s |
+| **Tool Calls Breakdown** | 7 (7 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 13 (9 Source, 4 SootUp MCP) |
+| **Total Tokens** | 30468 | 23869 | 130174 |
+| **Latency** | 14.4s | 23.1s | 38.0s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Container Compile Pass** | ❌ No | ❌ No | ❌ No |
-| **FAIL_TO_PASS** | 0/1 | 0/1 | 0/1 |
-| **PASS_TO_PASS** | 0/2 | 0/2 | 0/2 |
-| **SWE-bench Resolved** | ❌ No | ❌ No | ❌ No |
+| **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **FAIL_TO_PASS** | 1/1 | 1/1 | 1/1 |
+| **PASS_TO_PASS** | 2/2 | 2/2 | 2/2 |
+| **Initial Resolved (Pass@1)** | ❌ No | ❌ No | ❌ No |
+| **Verification Attempts** | 3 | 2 | 2 |
+| **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ✅ Yes |

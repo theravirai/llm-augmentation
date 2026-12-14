@@ -1,5 +1,5 @@
 diff --git a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
-index 95eb42b..1ab606c 100644
+index 95eb42b..ce2333f 100644
 --- a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
 +++ b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
 @@ -84,6 +84,10 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
@@ -13,3 +13,23 @@ index 95eb42b..1ab606c 100644
      synchronized (localFormat) {
        String dateFormatAsString = enUsFormat.format(value);
        out.value(dateFormatAsString);
+@@ -92,10 +96,18 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
+ 
+   @Override
+   public Date read(JsonReader in) throws IOException {
+-    if (in.peek() != JsonToken.STRING) {
++    JsonToken token = in.peek();
++    if (token == JsonToken.NULL) {
++      in.nextNull();
++      return null;
++    }
++    if (token != JsonToken.STRING) {
+       throw new JsonParseException("The date should be a string value");
+     }
+     Date date = deserializeToDate(in.nextString());
++    if (date == null) {
++      return null;
++    }
+     if (dateType == Date.class) {
+       return date;
+     } else if (dateType == Timestamp.class) {
