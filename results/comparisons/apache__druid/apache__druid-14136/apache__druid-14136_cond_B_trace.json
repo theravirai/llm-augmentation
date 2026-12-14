@@ -11,92 +11,81 @@
       "iteration": 1,
       "tool": "search_source_code",
       "arguments": {
-        "query": "class VersionedIntervalTimeline",
-        "file_pattern": "*.java",
+        "query": "VersionedIntervalTimeline",
+        "file_pattern": "*VersionedIntervalTimeline*.java",
         "max_results": 20
       },
-      "result_snippet": "=== Search Results for 'class VersionedIntervalTimeline' (5 matches) ===\nbenchmarks/src/test/java/org/apache/druid/timeline/VersionedIntervalTimelineBenchmark.java:60: public class VersionedIntervalTimelineBenchmark\nprocessing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:73: public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshadowable<ObjectType>>\nprocessing/src/test/java/org/apache/druid/timeline/VersionedIntervalTimelineSpecificDataTest.java:4",
-      "duration_seconds": 1.875
+      "result_snippet": "=== Search Results for 'VersionedIntervalTimeline' (19 matches) ===\nbenchmarks/src/test/java/org/apache/druid/timeline/VersionedIntervalTimelineBenchmark.java:60: public class VersionedIntervalTimelineBenchmark\nbenchmarks/src/test/java/org/apache/druid/timeline/VersionedIntervalTimelineBenchmark.java:279: .include(VersionedIntervalTimelineBenchmark.class.getSimpleName())\nprocessing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:55: * VersionedIntervalTimeline is a data st",
+      "duration_seconds": 0.34
     },
     {
       "iteration": 2,
       "tool": "read_source_file",
       "arguments": {
         "file_path": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-        "start_line": 1,
+        "start_line": 300,
         "end_line": 400
       },
-      "result_snippet": "=== File: processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java (Lines 1-400 of 884) ===\n   1 | /*\n   2 |  * Licensed to the Apache Software Foundation (ASF) under one\n   3 |  * or more contributor license agreements.  See the NOTICE file\n   4 |  * distributed with this work for additional information\n   5 |  * regarding copyright ownership.  The ASF licenses this file\n   6 |  * to you under the Apache License, Version 2.0 (the\n   7 |  * \"License\"); you may not use th",
+      "result_snippet": "=== File: processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java (Lines 300-400 of 884) ===\n 300 |   /**\n 301 |    * Does a lookup for the objects representing the given time interval.  Will *only* return\n 302 |    * PartitionHolders that are {@linkplain PartitionHolder#isComplete() complete}.\n 303 |    *\n 304 |    * @param interval interval to find objects for\n 305 |    *\n 306 |    * @return Holders representing the interval that the objects exist for, PartitionHolder",
       "duration_seconds": 0.001
     },
     {
       "iteration": 3,
       "tool": "search_source_code",
       "arguments": {
-        "query": "lookup(Interval, Partitions",
-        "file_pattern": "*.java",
+        "query": "lookup(org.joda.time.Interval, org.apache.druid.timeline.Partitions)",
+        "file_pattern": "*VersionedIntervalTimeline*.java",
         "max_results": 20
       },
-      "result_snippet": "=== Search Results for 'lookup(Interval, Partitions' (2 matches) ===\nprocessing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:314: return lookup(interval, Partitions.ONLY_COMPLETE);\nprocessing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:326: return lookup(interval, Partitions.INCOMPLETE_OK);",
-      "duration_seconds": 1.224
+      "result_snippet": "No matches found for query 'lookup(org.joda.time.Interval, org.apache.druid.timeline.Partitions)' across *VersionedIntervalTimeline*.java files in src.",
+      "duration_seconds": 0.184
     },
     {
       "iteration": 4,
       "tool": "search_source_code",
       "arguments": {
         "query": "lookup(Interval, Partitions",
-        "file_pattern": "VersionedIntervalTimeline.java",
+        "file_pattern": "*VersionedIntervalTimeline*.java",
         "max_results": 20
       },
       "result_snippet": "=== Search Results for 'lookup(Interval, Partitions' (2 matches) ===\nprocessing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:314: return lookup(interval, Partitions.ONLY_COMPLETE);\nprocessing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:326: return lookup(interval, Partitions.INCOMPLETE_OK);",
-      "duration_seconds": 0.107
+      "duration_seconds": 0.214
     },
     {
       "iteration": 5,
       "tool": "search_source_code",
       "arguments": {
-        "query": "lookup(Interval, Partitions",
-        "file_pattern": "*.java",
-        "max_results": 200
+        "query": "List<TimelineObjectHolder",
+        "file_pattern": "*VersionedIntervalTimeline*.java",
+        "max_results": 20
       },
-      "result_snippet": "=== Search Results for 'lookup(Interval, Partitions' (2 matches) ===\nprocessing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:314: return lookup(interval, Partitions.ONLY_COMPLETE);\nprocessing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:326: return lookup(interval, Partitions.INCOMPLETE_OK);",
-      "duration_seconds": 1.166
+      "result_snippet": "=== Search Results for 'List<TimelineObjectHolder' (8 matches) ===\nprocessing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:110: final List<TimelineObjectHolder<VersionType, ObjectType>> holders\nprocessing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:161: final List<TimelineObjectHolder<VersionType, ObjectType>> holders;\nprocessing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:310: public List<TimelineObjectHolder<Versio",
+      "duration_seconds": 0.184
     },
     {
       "iteration": 6,
-      "tool": "search_source_code",
-      "arguments": {
-        "query": "lookup(org.joda.time.Interval, org.apache.druid.timeline.Partitions)",
-        "file_pattern": "*.java",
-        "max_results": 20
-      },
-      "result_snippet": "No matches found for query 'lookup(org.joda.time.Interval, org.apache.druid.timeline.Partitions)' across *.java files in src.",
-      "duration_seconds": 1.026
-    },
-    {
-      "iteration": 7,
-      "tool": "search_source_code",
-      "arguments": {
-        "query": "Partitions completeness",
-        "file_pattern": "*.java",
-        "max_results": 20
-      },
-      "result_snippet": "=== Search Results for 'Partitions completeness' (2 matches) ===\nprocessing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:159: public Set<ObjectType> findNonOvershadowedObjectsInInterval(Interval interval, Partitions completeness)\nprocessing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:723: private List<TimelineObjectHolder<VersionType, ObjectType>> lookup(Interval interval, Partitions completeness)",
-      "duration_seconds": 1.177
-    },
-    {
-      "iteration": 8,
       "tool": "read_source_file",
       "arguments": {
         "file_path": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
         "start_line": 700,
-        "end_line": 780
+        "end_line": 770
       },
-      "result_snippet": "=== File: processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java (Lines 700-780 of 884) ===\n 700 |       boolean incompleteOk\n 701 |   )\n 702 |   {\n 703 |     timeline.remove(interval);\n 704 | \n 705 |     for (Entry<Interval, TreeMap<VersionType, TimelineEntry>> versionEntry : allTimelineEntries.entrySet()) {\n 706 |       if (versionEntry.getKey().overlap(interval) != null) {\n 707 |         if (incompleteOk) {\n 708 |           add(timeline, versionEntry.getKey(), versi",
+      "result_snippet": "=== File: processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java (Lines 700-770 of 884) ===\n 700 |       boolean incompleteOk\n 701 |   )\n 702 |   {\n 703 |     timeline.remove(interval);\n 704 | \n 705 |     for (Entry<Interval, TreeMap<VersionType, TimelineEntry>> versionEntry : allTimelineEntries.entrySet()) {\n 706 |       if (versionEntry.getKey().overlap(interval) != null) {\n 707 |         if (incompleteOk) {\n 708 |           add(timeline, versionEntry.getKey(), versi",
+      "duration_seconds": 0.001
+    },
+    {
+      "iteration": 7,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+        "start_line": 770,
+        "end_line": 820
+      },
+      "result_snippet": "=== File: processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java (Lines 770-820 of 884) ===\n 770 |     if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\n 771 |       retVal.set(\n 772 |           retVal.size() - 1,\n 773 |           new TimelineObjectHolder<>(\n 774 |               new Interval(lastEntry.getInterval().getStart(), interval.getEnd()),\n 775 |               lastEntry.getTrueInterval(),\n 776 |    ",
       "duration_seconds": 0.001
     }
   ],
-  "raw_output": "{\n  \"localized_files\": [\"processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\"],\n  \"localized_classes\": [\"org.apache.druid.timeline.VersionedIntervalTimeline\"],\n  \"localized_methods\": [\n    \"org.apache.druid.timeline.VersionedIntervalTimeline.lookup(org.joda.time.Interval)\",\n    \"org.apache.druid.timeline.VersionedIntervalTimeline.lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)\"\n  ],\n  \"localized_lines\": {\n    \"processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\": [739, 740, 756, 757, 770, 771]\n  },\n  \"root_cause_explanation\": \"The bug stems from the use of Joda-Time's `Interval.overlaps` method, which returns false for zero\u2011length intervals that share the same start/end instant with another interval. In `VersionedIntervalTimeline.lookup`, the code checks `timelineInterval.overlaps(interval)` when building the result list and later uses `interval.overlaps(firstEntry.getInterval())` and `interval.overlaps(lastEntry.getInterval())` to trim the returned intervals. For a zero\u2011length query interval, these overlap checks evaluate to false, causing the holder for the containing interval to be omitted or, more critically, preventing the end\u2011point adjustment (lines 770\u2011771). Consequently the timeline returns the full containing interval, making the query match data beyond the intended point in time. The fix is to replace the `overlaps` checks with a condition that also treats a point interval as overlapping when its start (or end) lies within the candidate interval, e.g., `timelineInterval.overlaps(interval) || timelineInterval.contains(interval.getStart())` and similarly for the first/last entry adjustments.\"\n}",
+  "raw_output": "The bug is about zero-length interval (start == end). The code uses interval.overlaps(lastEntry.getInterval()) and interval.getEnd().isBefore(...). For zero-length interval, interval.overlaps(lastEntry.getInterval()) returns false because Joda's Interval.overlaps returns false for zero-length intervals that start at same instant as other interval (as described). So the condition fails, and the end instant is not adjusted, causing the timeline to include later data.\n\nThus bug is in these two checks: lines 756-757 and 770-771. Specifically the condition should consider zero-length intervals overlapping when start equals interval start and end equals start? Actually they want to treat zero-length interval as overlapping if start equals interval start and end equals start (i.e., point interval). Should adjust logic to use interval.overlaps(...) || interval.equals(...)? Or use interval.contains? The fix likely to replace interval.overlaps with interval.overlaps or interval.abuts? But we need to locate bug lines.\n\nThus root cause lines: 756-757 and 770-771. Provide localization.\n\nAlso other places where overlaps used similarly may need fix, but primary bug is here.\n\nThus output JSON with file path, class, method, lines.\n\nFile path: processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\n\nClass: org.apache.druid.timeline.VersionedIntervalTimeline\n\nMethods: lookup (private) maybe also public lookup? The bug is in private lookup method lines 756-757 and 770-771.\n\nProvide lines numbers: 756-757, 770-771 (maybe also 739 where overlaps used but that's fine). Provide both.\n\nReturn JSON.\n{\n  \"localized_files\": [\"processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\"],\n  \"localized_classes\": [\"org.apache.druid.timeline.VersionedIntervalTimeline\"],\n  \"localized_methods\": [\"org.apache.druid.timeline.VersionedIntervalTimeline.lookup\"],\n  \"localized_lines\": {\n    \"processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\": [756, 757, 770, 771]\n  },\n  \"root_cause_explanation\": \"The `lookup(Interval, Partitions)` method adjusts the first and last returned `TimelineObjectHolder` entries based on overlap checks:\\n```java\\nif (interval.overlaps(firstEntry.getInterval()) &&\\n    interval.getStart().isAfter(firstEntry.getInterval().getStart())) { ... }\\n\\nif (interval.overlaps(lastEntry.getInterval()) &&\\n    interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) { ... }\\n```\\nJoda\u2011Time's `Interval.overlaps` returns **false** for zero\u2011length (point) intervals that share the same start instant with another interval. Consequently, for a query interval like `2016-06-27T00:00:11.080Z/2016-06-27T00:00:11.080Z` the overlap test fails, the code never trims the holder\u2019s start or end, and the timeline returns data beyond the point interval. This leads to the observed \u201czero\u2011length interval matches too much data\u201d. The fix is to replace the `overlaps` checks with a condition that also treats point intervals as overlapping, e.g. `interval.overlaps(other) || interval.getStart().equals(other.getStart())` (or use `interval.contains`/`interval.abuts`). The bug is localized to the two conditional blocks at lines 756\u2011757 and 770\u2011771 in `VersionedIntervalTimeline.lookup`.\"\n}",
   "evaluation": {
     "task_id": "apache__druid-14136",
     "condition": "B",
@@ -110,8 +99,8 @@
       "file_precision": 1.0,
       "file_f1": 0.5,
       "exact_file_match": false,
-      "method_hit": false,
-      "min_line_distance": 12.0,
+      "method_hit": true,
+      "min_line_distance": 29.0,
       "exact_line_hit": false,
       "fault_window_localized": false,
       "patch_resolved": false,
@@ -123,16 +112,18 @@
         "processing/src/main/java/org/apache/druid/java/util/common/JodaUtils.java"
       ],
       "spurious_files": [],
-      "matched_methods": []
+      "matched_methods": [
+        "lookup"
+      ]
     },
     "rq2_cost": {
-      "tool_calls_count": 8,
-      "source_tool_calls": 8,
+      "tool_calls_count": 7,
+      "source_tool_calls": 7,
       "mcp_tool_calls": 0,
-      "prompt_tokens": 94623,
-      "completion_tokens": 1936,
-      "total_tokens": 96559,
-      "latency_seconds": 82.32,
+      "prompt_tokens": 67439,
+      "completion_tokens": 1272,
+      "total_tokens": 68711,
+      "latency_seconds": 26.09,
       "compilation_status": "OK"
     },
     "rq1b_repair": {
@@ -141,50 +132,210 @@
       "patch_applied": true,
       "compile_checked": true,
       "compile_passed": true,
-      "repair_attempts": 1,
-      "repair_tokens": 4645,
-      "repair_latency_seconds": 288.18,
+      "repair_attempts": 2,
+      "repair_tokens": 12450,
+      "repair_latency_seconds": 534.81,
       "swebench_evaluated": true,
-      "f2p_passed": 0,
+      "f2p_passed": 3,
       "f2p_total": 3,
-      "p2p_passed": 0,
+      "p2p_passed": 2,
       "p2p_total": 2,
-      "swebench_resolved": false,
-      "swebench_failure_reason": "Failed 3/3 FAIL_TO_PASS test(s)"
+      "swebench_resolved": true,
+      "swebench_failure_reason": "",
+      "initial_swebench_resolved": false,
+      "initial_f2p_passed": 0,
+      "initial_f2p_total": 3,
+      "initial_p2p_passed": 0,
+      "initial_p2p_total": 2,
+      "verification_attempts": 2,
+      "verification_feedback_mode": "sanitized",
+      "verification_latency_seconds": 738.24
     }
   },
   "patch_synthesis": {
     "task_id": "apache__druid-14136",
     "condition": "B",
     "model": "gpt-oss-120b",
-    "patch_size_bytes": 2067,
+    "patch_size_bytes": 938,
     "edited_files": [
       "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java"
     ],
     "compile_checked": true,
     "compile_passed": true,
-    "repair_attempts": 1,
+    "repair_attempts": 2,
     "token_usage": {
-      "prompt_tokens": 3129,
-      "completion_tokens": 1516,
-      "total_tokens": 4645
+      "prompt_tokens": 7628,
+      "completion_tokens": 4822,
+      "total_tokens": 12450
     },
-    "latency_seconds": 288.18,
+    "latency_seconds": 534.81,
     "warnings": [],
-    "compile_error": ""
+    "compile_error": "",
+    "system_prompt": "You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.\nYou MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.\nReview EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.\nPreserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.\nCarefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.\nUse exact APIs, types, imports, and code style/formatting conventions already used in the repository.\nIn each `search` field, copy existing lines VERBATIM with exact whitespace and indentation (do NOT include `// --- Lines ... ---` headers).\nReturn STRICT JSON in this exact format:\n```json\n{\n  \"edits\": [\n    {\n      \"file\": \"exact/relative/path.java\",\n      \"search\": \"exact verbatim existing code snippet from the file\",\n      \"replace\": \"exact replacement code snippet\"\n    }\n  ]\n}\n```",
+    "initial_user_prompt": "### Target Repository: apache/druid\n### Issue Description:\nZero-length interval matches too much data\nOn the example wikipedia dataset, this query matches all data after `2016-06-27T00:00:11.080Z`, but should really match nothing. The problem is in `VersionedIntervalTimeline.lookup` and stems from the fact that `interval1.overlaps(interval2)` does *not* consider the intervals to be overlapping if `interval1` is zero-length and has the same start instant as `interval2`. This causes the `interval.overlaps(lastEntry.getInterval())` check to be false, so the end instant of the timeline holder is not adjusted.\r\n\r\nThere may be other places that `overlaps` is used in a similar way, so we should check those too.\r\n\r\n```\r\n{\r\n  \"queryType\": \"timeseries\",\r\n  \"dataSource\": \"wikipedia\",\r\n  \"intervals\": {\r\n    \"type\": \"intervals\",\r\n    \"intervals\": [\r\n      \"2016-06-27T00:00:11.080Z/2016-06-27T00:00:11.080Z\"\r\n    ]\r\n  },\r\n  \"granularity\": \"hour\",\r\n  \"aggregations\": [\r\n    {\r\n      \"type\": \"count\",\r\n      \"name\": \"a0\"\r\n    }\r\n  ]\r\n}\r\n```\n\n\n### Stage-1 Fault Localization (Condition B):\n- Localized files: ['processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java']\n- Localized methods: ['org.apache.druid.timeline.VersionedIntervalTimeline.lookup']\n- Diagnosis summary: The `lookup(Interval, Partitions)` method adjusts the first and last returned `TimelineObjectHolder` entries based on overlap checks:\n```java\nif (interval.overlaps(firstEntry.getInterval()) &&\n    interval.getStart().isAfter(firstEntry.getInterval().getStart())) { ... }\n\nif (interval.overlaps(lastEntry.getInterval()) &&\n    interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) { ... }\n```\nJoda\u2011Time's `Interval.overlaps` returns **false** for zero\u2011length (point) intervals that share the same start instant with another interval. Consequently, for a query interval like `2016-06-27T00:00:11.080Z/2016-06-27T00:00:11.080Z` the overlap test fails, the code never trims the holder\u2019s start or end, and the timeline returns data beyond the point interval. This leads to the observed \u201czero\u2011length interval matches too much data\u201d. The fix is to replace the `overlaps` checks with a condition that also treats point intervals as overlapping, e.g. `interval.overlaps(other) || interval.getStart().equals(other.getStart())` (or use `interval.contains`/`interval.abuts`). The bug is localized to the two conditional blocks at lines 756\u2011757 and 770\u2011771 in `VersionedIntervalTimeline.lookup`.\n\n### Source Code (strictly scoped to localized files):\n### File: `processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java` (localized lines: [756, 757, 770, 771])\nLocalized line anchors:\n- Line 756: `if (interval.overlaps(firstEntry.getInterval()) &&` [in `private List<TimelineObjectHolder<VersionType, ObjectType>> lookup(Interval interval, Part`]\n- Line 757: `interval.getStart().isAfter(firstEntry.getInterval().getStart())) {`\n- Line 770: `if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {`\n- Line 771: `retVal.set(`\n```java\n// --- Lines 1-45 ---\n/*\n * Licensed to the Apache Software Foundation (ASF) under one\n * or more contributor license agreements.  See the NOTICE file\n * distributed with this work for additional information\n * regarding copyright ownership.  The ASF licenses this file\n * to you under the Apache License, Version 2.0 (the\n * \"License\"); you may not use this file except in compliance\n * with the License.  You may obtain a copy of the License at\n *\n *   http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing,\n * software distributed under the License is distributed on an\n * \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY\n * KIND, either express or implied.  See the License for the\n * specific language governing permissions and limitations\n * under the License.\n */\n\npackage org.apache.druid.timeline;\n\nimport com.google.common.annotations.VisibleForTesting;\nimport com.google.common.base.Preconditions;\nimport com.google.common.collect.FluentIterable;\nimport com.google.common.collect.Iterators;\nimport com.google.errorprone.annotations.concurrent.GuardedBy;\nimport org.apache.druid.java.util.common.DateTimes;\nimport org.apache.druid.java.util.common.UOE;\nimport org.apache.druid.java.util.common.guava.Comparators;\nimport org.apache.druid.timeline.partition.PartitionChunk;\nimport org.apache.druid.timeline.partition.PartitionHolder;\nimport org.apache.druid.utils.CollectionUtils;\nimport org.joda.time.Interval;\n\nimport javax.annotation.Nullable;\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.Comparator;\nimport java.util.HashMap;\nimport java.util.IdentityHashMap;\nimport java.util.Iterator;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.Map.Entry;\nimport java.util.NavigableMap;\n\n// --- Lines 646-881 ---\n\n      currKey = nextKey;\n      retVal = true;\n    }\n\n    addIntervalToTimeline(entryInterval, entry, timeline);\n\n    return retVal;\n  }\n\n  @GuardedBy(\"lock\")\n  private void addIntervalToTimeline(\n      Interval interval,\n      TimelineEntry entry,\n      NavigableMap<Interval, TimelineEntry> timeline\n  )\n  {\n    if (interval != null && interval.toDurationMillis() > 0) {\n      timeline.put(interval, entry);\n    }\n  }\n\n  @GuardedBy(\"lock\")\n  private void remove(\n      NavigableMap<Interval, TimelineEntry> timeline,\n      Interval interval,\n      TimelineEntry entry,\n      boolean incompleteOk\n  )\n  {\n    List<Interval> intervalsToRemove = new ArrayList<>();\n    TimelineEntry removed = timeline.get(interval);\n\n    if (removed == null) {\n      Iterator<Entry<Interval, TimelineEntry>> iter = timeline.entrySet().iterator();\n      while (iter.hasNext()) {\n        Entry<Interval, TimelineEntry> timelineEntry = iter.next();\n        if (timelineEntry.getValue() == entry) {\n          intervalsToRemove.add(timelineEntry.getKey());\n        }\n      }\n    } else {\n      intervalsToRemove.add(interval);\n    }\n\n    for (Interval i : intervalsToRemove) {\n      remove(timeline, i, incompleteOk);\n    }\n  }\n\n  @GuardedBy(\"lock\")\n  private void remove(\n      NavigableMap<Interval, TimelineEntry> timeline,\n      Interval interval,\n      boolean incompleteOk\n  )\n  {\n    timeline.remove(interval);\n\n    for (Entry<Interval, TreeMap<VersionType, TimelineEntry>> versionEntry : allTimelineEntries.entrySet()) {\n      if (versionEntry.getKey().overlap(interval) != null) {\n        if (incompleteOk) {\n          add(timeline, versionEntry.getKey(), versionEntry.getValue().lastEntry().getValue());\n        } else {\n          for (VersionType ver : versionEntry.getValue().descendingKeySet()) {\n            TimelineEntry timelineEntry = versionEntry.getValue().get(ver);\n            if (timelineEntry.getPartitionHolder().isComplete()) {\n              add(timeline, versionEntry.getKey(), timelineEntry);\n              break;\n            }\n          }\n        }\n      }\n    }\n  }\n\n  @GuardedBy(\"lock\")\n  private List<TimelineObjectHolder<VersionType, ObjectType>> lookup(Interval interval, Partitions completeness)\n  {\n    List<TimelineObjectHolder<VersionType, ObjectType>> retVal = new ArrayList<>();\n    NavigableMap<Interval, TimelineEntry> timeline;\n    if (completeness == Partitions.INCOMPLETE_OK) {\n      timeline = incompletePartitionsTimeline;\n    } else {\n      timeline = completePartitionsTimeline;\n    }\n\n    for (Entry<Interval, TimelineEntry> entry : timeline.entrySet()) {\n      Interval timelineInterval = entry.getKey();\n      TimelineEntry val = entry.getValue();\n\n      // exclude empty partition holders (i.e. tombstones) since they do not add value\n      // for higher level code...they have no data rows...\n      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {\n        retVal.add(\n            new TimelineObjectHolder<>(\n                timelineInterval,\n                val.getTrueInterval(),\n                val.getVersion(),\n                PartitionHolder.copyWithOnlyVisibleChunks(val.getPartitionHolder())\n            )\n        );\n      }\n    }\n\n    if (retVal.isEmpty()) {\n      return retVal;\n    }\n\n    TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);\n    if (interval.overlaps(firstEntry.getInterval()) &&\n        interval.getStart().isAfter(firstEntry.getInterval().getStart())) {\n      retVal.set(\n          0,\n          new TimelineObjectHolder<>(\n              new Interval(interval.getStart(), firstEntry.getInterval().getEnd()),\n              firstEntry.getTrueInterval(),\n              firstEntry.getVersion(),\n              firstEntry.getObject()\n          )\n      );\n    }\n\n    TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);\n    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\n      retVal.set(\n          retVal.size() - 1,\n          new TimelineObjectHolder<>(\n              new Interval(lastEntry.getInterval().getStart(), interval.getEnd()),\n              lastEntry.getTrueInterval(),\n              lastEntry.getVersion(),\n              lastEntry.getObject()\n          )\n      );\n    }\n\n    return retVal;\n  }\n\n  public class TimelineEntry\n  {\n    private final Interval trueInterval;\n    private final VersionType version;\n    private final PartitionHolder<ObjectType> partitionHolder;\n\n    TimelineEntry(Interval trueInterval, VersionType version, PartitionHolder<ObjectType> partitionHolder)\n    {\n      this.trueInterval = Preconditions.checkNotNull(trueInterval);\n      this.version = Preconditions.checkNotNull(version);\n      this.partitionHolder = Preconditions.checkNotNull(partitionHolder);\n    }\n\n    Interval getTrueInterval()\n    {\n      return trueInterval;\n    }\n\n    public VersionType getVersion()\n    {\n      return version;\n    }\n\n    public PartitionHolder<ObjectType> getPartitionHolder()\n    {\n      return partitionHolder;\n    }\n\n    @Override\n    public boolean equals(Object o)\n    {\n      if (this == o) {\n        return true;\n      }\n\n      if (o == null || getClass() != o.getClass()) {\n        return false;\n      }\n\n      final TimelineEntry that = (TimelineEntry) o;\n\n      if (!this.trueInterval.equals(that.trueInterval)) {\n        return false;\n      }\n\n      if (!this.version.equals(that.version)) {\n        return false;\n      }\n\n      if (!this.partitionHolder.equals(that.partitionHolder)) {\n        return false;\n      }\n\n      return true;\n    }\n\n    @Override\n    public int hashCode()\n    {\n      return Objects.hash(trueInterval, version, partitionHolder);\n    }\n  }\n\n  /**\n   * Stores a {@link PartitionChunk} for a given interval and version. The\n   * interval corresponds to the {@link LogicalSegment#getInterval()}\n   */\n  public static class PartitionChunkEntry<VersionType, ObjectType>\n  {\n    private final Interval interval;\n    private final VersionType version;\n    private final PartitionChunk<ObjectType> chunk;\n\n    public PartitionChunkEntry(\n        Interval interval,\n        VersionType version,\n        PartitionChunk<ObjectType> chunk\n    )\n    {\n      this.interval = interval;\n      this.version = version;\n      this.chunk = chunk;\n    }\n\n    public Interval getInterval()\n    {\n      return interval;\n    }\n\n    public VersionType getVersion()\n    {\n      return version;\n    }\n\n    public PartitionChunk<ObjectType> getChunk()\n    {\n      return chunk;\n```\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).",
+    "attempts": [
+      {
+        "attempt": 1,
+        "round_attempt": 1,
+        "verification_attempt": 1,
+        "user_prompt": "### Target Repository: apache/druid\n### Issue Description:\nZero-length interval matches too much data\nOn the example wikipedia dataset, this query matches all data after `2016-06-27T00:00:11.080Z`, but should really match nothing. The problem is in `VersionedIntervalTimeline.lookup` and stems from the fact that `interval1.overlaps(interval2)` does *not* consider the intervals to be overlapping if `interval1` is zero-length and has the same start instant as `interval2`. This causes the `interval.overlaps(lastEntry.getInterval())` check to be false, so the end instant of the timeline holder is not adjusted.\r\n\r\nThere may be other places that `overlaps` is used in a similar way, so we should check those too.\r\n\r\n```\r\n{\r\n  \"queryType\": \"timeseries\",\r\n  \"dataSource\": \"wikipedia\",\r\n  \"intervals\": {\r\n    \"type\": \"intervals\",\r\n    \"intervals\": [\r\n      \"2016-06-27T00:00:11.080Z/2016-06-27T00:00:11.080Z\"\r\n    ]\r\n  },\r\n  \"granularity\": \"hour\",\r\n  \"aggregations\": [\r\n    {\r\n      \"type\": \"count\",\r\n      \"name\": \"a0\"\r\n    }\r\n  ]\r\n}\r\n```\n\n\n### Stage-1 Fault Localization (Condition B):\n- Localized files: ['processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java']\n- Localized methods: ['org.apache.druid.timeline.VersionedIntervalTimeline.lookup']\n- Diagnosis summary: The `lookup(Interval, Partitions)` method adjusts the first and last returned `TimelineObjectHolder` entries based on overlap checks:\n```java\nif (interval.overlaps(firstEntry.getInterval()) &&\n    interval.getStart().isAfter(firstEntry.getInterval().getStart())) { ... }\n\nif (interval.overlaps(lastEntry.getInterval()) &&\n    interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) { ... }\n```\nJoda\u2011Time's `Interval.overlaps` returns **false** for zero\u2011length (point) intervals that share the same start instant with another interval. Consequently, for a query interval like `2016-06-27T00:00:11.080Z/2016-06-27T00:00:11.080Z` the overlap test fails, the code never trims the holder\u2019s start or end, and the timeline returns data beyond the point interval. This leads to the observed \u201czero\u2011length interval matches too much data\u201d. The fix is to replace the `overlaps` checks with a condition that also treats point intervals as overlapping, e.g. `interval.overlaps(other) || interval.getStart().equals(other.getStart())` (or use `interval.contains`/`interval.abuts`). The bug is localized to the two conditional blocks at lines 756\u2011757 and 770\u2011771 in `VersionedIntervalTimeline.lookup`.\n\n### Source Code (strictly scoped to localized files):\n### File: `processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java` (localized lines: [756, 757, 770, 771])\nLocalized line anchors:\n- Line 756: `if (interval.overlaps(firstEntry.getInterval()) &&` [in `private List<TimelineObjectHolder<VersionType, ObjectType>> lookup(Interval interval, Part`]\n- Line 757: `interval.getStart().isAfter(firstEntry.getInterval().getStart())) {`\n- Line 770: `if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {`\n- Line 771: `retVal.set(`\n```java\n// --- Lines 1-45 ---\n/*\n * Licensed to the Apache Software Foundation (ASF) under one\n * or more contributor license agreements.  See the NOTICE file\n * distributed with this work for additional information\n * regarding copyright ownership.  The ASF licenses this file\n * to you under the Apache License, Version 2.0 (the\n * \"License\"); you may not use this file except in compliance\n * with the License.  You may obtain a copy of the License at\n *\n *   http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing,\n * software distributed under the License is distributed on an\n * \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY\n * KIND, either express or implied.  See the License for the\n * specific language governing permissions and limitations\n * under the License.\n */\n\npackage org.apache.druid.timeline;\n\nimport com.google.common.annotations.VisibleForTesting;\nimport com.google.common.base.Preconditions;\nimport com.google.common.collect.FluentIterable;\nimport com.google.common.collect.Iterators;\nimport com.google.errorprone.annotations.concurrent.GuardedBy;\nimport org.apache.druid.java.util.common.DateTimes;\nimport org.apache.druid.java.util.common.UOE;\nimport org.apache.druid.java.util.common.guava.Comparators;\nimport org.apache.druid.timeline.partition.PartitionChunk;\nimport org.apache.druid.timeline.partition.PartitionHolder;\nimport org.apache.druid.utils.CollectionUtils;\nimport org.joda.time.Interval;\n\nimport javax.annotation.Nullable;\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.Comparator;\nimport java.util.HashMap;\nimport java.util.IdentityHashMap;\nimport java.util.Iterator;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.Map.Entry;\nimport java.util.NavigableMap;\n\n// --- Lines 646-881 ---\n\n      currKey = nextKey;\n      retVal = true;\n    }\n\n    addIntervalToTimeline(entryInterval, entry, timeline);\n\n    return retVal;\n  }\n\n  @GuardedBy(\"lock\")\n  private void addIntervalToTimeline(\n      Interval interval,\n      TimelineEntry entry,\n      NavigableMap<Interval, TimelineEntry> timeline\n  )\n  {\n    if (interval != null && interval.toDurationMillis() > 0) {\n      timeline.put(interval, entry);\n    }\n  }\n\n  @GuardedBy(\"lock\")\n  private void remove(\n      NavigableMap<Interval, TimelineEntry> timeline,\n      Interval interval,\n      TimelineEntry entry,\n      boolean incompleteOk\n  )\n  {\n    List<Interval> intervalsToRemove = new ArrayList<>();\n    TimelineEntry removed = timeline.get(interval);\n\n    if (removed == null) {\n      Iterator<Entry<Interval, TimelineEntry>> iter = timeline.entrySet().iterator();\n      while (iter.hasNext()) {\n        Entry<Interval, TimelineEntry> timelineEntry = iter.next();\n        if (timelineEntry.getValue() == entry) {\n          intervalsToRemove.add(timelineEntry.getKey());\n        }\n      }\n    } else {\n      intervalsToRemove.add(interval);\n    }\n\n    for (Interval i : intervalsToRemove) {\n      remove(timeline, i, incompleteOk);\n    }\n  }\n\n  @GuardedBy(\"lock\")\n  private void remove(\n      NavigableMap<Interval, TimelineEntry> timeline,\n      Interval interval,\n      boolean incompleteOk\n  )\n  {\n    timeline.remove(interval);\n\n    for (Entry<Interval, TreeMap<VersionType, TimelineEntry>> versionEntry : allTimelineEntries.entrySet()) {\n      if (versionEntry.getKey().overlap(interval) != null) {\n        if (incompleteOk) {\n          add(timeline, versionEntry.getKey(), versionEntry.getValue().lastEntry().getValue());\n        } else {\n          for (VersionType ver : versionEntry.getValue().descendingKeySet()) {\n            TimelineEntry timelineEntry = versionEntry.getValue().get(ver);\n            if (timelineEntry.getPartitionHolder().isComplete()) {\n              add(timeline, versionEntry.getKey(), timelineEntry);\n              break;\n            }\n          }\n        }\n      }\n    }\n  }\n\n  @GuardedBy(\"lock\")\n  private List<TimelineObjectHolder<VersionType, ObjectType>> lookup(Interval interval, Partitions completeness)\n  {\n    List<TimelineObjectHolder<VersionType, ObjectType>> retVal = new ArrayList<>();\n    NavigableMap<Interval, TimelineEntry> timeline;\n    if (completeness == Partitions.INCOMPLETE_OK) {\n      timeline = incompletePartitionsTimeline;\n    } else {\n      timeline = completePartitionsTimeline;\n    }\n\n    for (Entry<Interval, TimelineEntry> entry : timeline.entrySet()) {\n      Interval timelineInterval = entry.getKey();\n      TimelineEntry val = entry.getValue();\n\n      // exclude empty partition holders (i.e. tombstones) since they do not add value\n      // for higher level code...they have no data rows...\n      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {\n        retVal.add(\n            new TimelineObjectHolder<>(\n                timelineInterval,\n                val.getTrueInterval(),\n                val.getVersion(),\n                PartitionHolder.copyWithOnlyVisibleChunks(val.getPartitionHolder())\n            )\n        );\n      }\n    }\n\n    if (retVal.isEmpty()) {\n      return retVal;\n    }\n\n    TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);\n    if (interval.overlaps(firstEntry.getInterval()) &&\n        interval.getStart().isAfter(firstEntry.getInterval().getStart())) {\n      retVal.set(\n          0,\n          new TimelineObjectHolder<>(\n              new Interval(interval.getStart(), firstEntry.getInterval().getEnd()),\n              firstEntry.getTrueInterval(),\n              firstEntry.getVersion(),\n              firstEntry.getObject()\n          )\n      );\n    }\n\n    TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);\n    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\n      retVal.set(\n          retVal.size() - 1,\n          new TimelineObjectHolder<>(\n              new Interval(lastEntry.getInterval().getStart(), interval.getEnd()),\n              lastEntry.getTrueInterval(),\n              lastEntry.getVersion(),\n              lastEntry.getObject()\n          )\n      );\n    }\n\n    return retVal;\n  }\n\n  public class TimelineEntry\n  {\n    private final Interval trueInterval;\n    private final VersionType version;\n    private final PartitionHolder<ObjectType> partitionHolder;\n\n    TimelineEntry(Interval trueInterval, VersionType version, PartitionHolder<ObjectType> partitionHolder)\n    {\n      this.trueInterval = Preconditions.checkNotNull(trueInterval);\n      this.version = Preconditions.checkNotNull(version);\n      this.partitionHolder = Preconditions.checkNotNull(partitionHolder);\n    }\n\n    Interval getTrueInterval()\n    {\n      return trueInterval;\n    }\n\n    public VersionType getVersion()\n    {\n      return version;\n    }\n\n    public PartitionHolder<ObjectType> getPartitionHolder()\n    {\n      return partitionHolder;\n    }\n\n    @Override\n    public boolean equals(Object o)\n    {\n      if (this == o) {\n        return true;\n      }\n\n      if (o == null || getClass() != o.getClass()) {\n        return false;\n      }\n\n      final TimelineEntry that = (TimelineEntry) o;\n\n      if (!this.trueInterval.equals(that.trueInterval)) {\n        return false;\n      }\n\n      if (!this.version.equals(that.version)) {\n        return false;\n      }\n\n      if (!this.partitionHolder.equals(that.partitionHolder)) {\n        return false;\n      }\n\n      return true;\n    }\n\n    @Override\n    public int hashCode()\n    {\n      return Objects.hash(trueInterval, version, partitionHolder);\n    }\n  }\n\n  /**\n   * Stores a {@link PartitionChunk} for a given interval and version. The\n   * interval corresponds to the {@link LogicalSegment#getInterval()}\n   */\n  public static class PartitionChunkEntry<VersionType, ObjectType>\n  {\n    private final Interval interval;\n    private final VersionType version;\n    private final PartitionChunk<ObjectType> chunk;\n\n    public PartitionChunkEntry(\n        Interval interval,\n        VersionType version,\n        PartitionChunk<ObjectType> chunk\n    )\n    {\n      this.interval = interval;\n      this.version = version;\n      this.chunk = chunk;\n    }\n\n    public Interval getInterval()\n    {\n      return interval;\n    }\n\n    public VersionType getVersion()\n    {\n      return version;\n    }\n\n    public PartitionChunk<ObjectType> getChunk()\n    {\n      return chunk;\n```\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\",\n      \"search\": \"if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {\",\n      \"replace\": \"if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.toDurationMillis() == 0 && timelineInterval.contains(interval.getStart())))) {\"\n    },\n    {\n      \"file\": \"processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\",\n      \"search\": \"if (interval.overlaps(firstEntry.getInterval()) &&\\n        interval.getStart().isAfter(firstEntry.getInterval().getStart())) {\",\n      \"replace\": \"if ((interval.overlaps(firstEntry.getInterval()) ||\\n        (interval.toDurationMillis() == 0 && firstEntry.getInterval().contains(interval.getStart()))) &&\\n        interval.getStart().isAfter(firstEntry.getInterval().getStart())) {\"\n    },\n    {\n      \"file\": \"processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\",\n      \"search\": \"if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\",\n      \"replace\": \"if ((interval.overlaps(lastEntry.getInterval()) ||\\n        (interval.toDurationMillis() == 0 && lastEntry.getInterval().contains(interval.getStart()))) &&\\n        interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+            "search": "if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {",
+            "replace": "if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.toDurationMillis() == 0 && timelineInterval.contains(interval.getStart())))) {"
+          },
+          {
+            "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+            "search": "if (interval.overlaps(firstEntry.getInterval()) &&\n        interval.getStart().isAfter(firstEntry.getInterval().getStart())) {",
+            "replace": "if ((interval.overlaps(firstEntry.getInterval()) ||\n        (interval.toDurationMillis() == 0 && firstEntry.getInterval().contains(interval.getStart()))) &&\n        interval.getStart().isAfter(firstEntry.getInterval().getStart())) {"
+          },
+          {
+            "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+            "search": "if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {",
+            "replace": "if ((interval.overlaps(lastEntry.getInterval()) ||\n        (interval.toDurationMillis() == 0 && lastEntry.getInterval().contains(interval.getStart()))) &&\n        interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {"
+          }
+        ],
+        "edited_files": [
+          "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java"
+        ],
+        "model_patch": "diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\nindex dc7c252..c7f5cf4 100644\n--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\n+++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\n@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n \n       // exclude empty partition holders (i.e. tombstones) since they do not add value\n       // for higher level code...they have no data rows...\n-      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {\n+      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.toDurationMillis() == 0 && timelineInterval.contains(interval.getStart())))) {\n         retVal.add(\n             new TimelineObjectHolder<>(\n                 timelineInterval,\n@@ -753,7 +753,8 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n     }\n \n     TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);\n-    if (interval.overlaps(firstEntry.getInterval()) &&\n+    if ((interval.overlaps(firstEntry.getInterval()) ||\n+        (interval.toDurationMillis() == 0 && firstEntry.getInterval().contains(interval.getStart()))) &&\n         interval.getStart().isAfter(firstEntry.getInterval().getStart())) {\n       retVal.set(\n           0,\n@@ -767,7 +768,9 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n     }\n \n     TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);\n-    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\n+    if ((interval.overlaps(lastEntry.getInterval()) ||\n+        (interval.toDurationMillis() == 0 && lastEntry.getInterval().contains(interval.getStart()))) &&\n+        interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\n       retVal.set(\n           retVal.size() - 1,\n           new TimelineObjectHolder<>(\n",
+        "compile_checked": true,
+        "compile_passed": true,
+        "compile_error": "",
+        "warnings": [],
+        "token_usage": {
+          "prompt_tokens": 2959,
+          "completion_tokens": 3259,
+          "total_tokens": 6218
+        },
+        "latency_seconds": 384.69,
+        "status": "compile_passed"
+      },
+      {
+        "attempt": 2,
+        "round_attempt": 1,
+        "verification_attempt": 2,
+        "user_prompt": "Your previous patch failed Stage-3 SWE-bench verification tests.\nPrevious patch that was evaluated:\n```diff\ndiff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\nindex dc7c252..c7f5cf4 100644\n--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\n+++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\n@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n \n       // exclude empty partition holders (i.e. tombstones) since they do not add value\n       // for higher level code...they have no data rows...\n-      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {\n+      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.toDurationMillis() == 0 && timelineInterval.contains(interval.getStart())))) {\n         retVal.add(\n             new TimelineObjectHolder<>(\n                 timelineInterval,\n@@ -753,7 +753,8 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n     }\n \n     TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);\n-    if (interval.overlaps(firstEntry.getInterval()) &&\n+    if ((interval.overlaps(firstEntry.getInterval()) ||\n+        (interval.toDurationMillis() == 0 && firstEntry.getInterval().contains(interval.getStart()))) &&\n         interval.getStart().isAfter(firstEntry.getInterval().getStart())) {\n       retVal.set(\n           0,\n@@ -767,7 +768,9 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n     }\n \n     TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);\n-    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\n+    if ((interval.overlaps(lastEntry.getInterval()) ||\n+        (interval.toDurationMillis() == 0 && lastEntry.getInterval().contains(interval.getStart()))) &&\n+        interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\n       retVal.set(\n           retVal.size() - 1,\n           new TimelineObjectHolder<>(\n```\nVerification feedback (sanitized):\n```text\nStage-3 SWE-bench Verification Failed:\n- Patch applied cleanly: Yes\n- FAIL_TO_PASS: 0/3 passed\n- PASS_TO_PASS: 0/2 passed (runner may abort remaining tests with `&&` after first failure)\n- Summary: Failed 3/3 FAIL_TO_PASS test(s)\n- Failing FAIL_TO_PASS entries: org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval2, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval3\n- Sanitized failure diagnostics:\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.392 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest\n  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.362 s  <<< FAILURE!\n  java.lang.AssertionError (assertion expectation details redacted in sanitized mode)\n  \tat org.apache.druid.timeline.VersionedIntervalTimelineTestBase.assertValues(VersionedIntervalTimelineTestBase.java:57)\n  \tat org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval(VersionedIntervalTimelineTest.java:482)\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.444 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest\n  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0 s  <<< FAILURE!\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.472 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest\n  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.001 s  <<< FAILURE!\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.494 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest\n  [ERROR] Failures:\n  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval\n  [ERROR]   Run 1: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57\n  [ERROR]   Run 2: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57\n  [ERROR]   Run 3: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57\n  [ERROR]   Run 4: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0\n```\nCarefully re-read the Issue Description and diagnose why your previous patch failed these tests.\nKeep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\",\n      \"search\": \"List<TimelineObjectHolder<VersionType, ObjectType>> retVal = new ArrayList<>();\",\n      \"replace\": \"List<TimelineObjectHolder<VersionType, ObjectType>> retVal = new ArrayList<>();\\n    if (interval == null || interval.toDurationMillis() == 0) {\\n      return retVal;\\n    }\"\n    },\n    {\n      \"file\": \"processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\",\n      \"search\": \"if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {\",\n      \"replace\": \"if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {\"\n    },\n    {\n      \"file\": \"processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\",\n      \"search\": \"if (interval.overlaps(firstEntry.getInterval()) &&\\n        interval.getStart().isAfter(firstEntry.getInterval().getStart())) {\",\n      \"replace\": \"if (interval.overlaps(firstEntry.getInterval()) &&\\n        interval.getStart().isAfter(firstEntry.getInterval().getStart())) {\"\n    },\n    {\n      \"file\": \"processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\",\n      \"search\": \"if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\",\n      \"replace\": \"if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+            "search": "List<TimelineObjectHolder<VersionType, ObjectType>> retVal = new ArrayList<>();",
+            "replace": "List<TimelineObjectHolder<VersionType, ObjectType>> retVal = new ArrayList<>();\n    if (interval == null || interval.toDurationMillis() == 0) {\n      return retVal;\n    }"
+          },
+          {
+            "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+            "search": "if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {",
+            "replace": "if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {"
+          },
+          {
+            "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+            "search": "if (interval.overlaps(firstEntry.getInterval()) &&\n        interval.getStart().isAfter(firstEntry.getInterval().getStart())) {",
+            "replace": "if (interval.overlaps(firstEntry.getInterval()) &&\n        interval.getStart().isAfter(firstEntry.getInterval().getStart())) {"
+          },
+          {
+            "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+            "search": "if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {",
+            "replace": "if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {"
+          }
+        ],
+        "edited_files": [
+          "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java"
+        ],
+        "model_patch": "diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\nindex dc7c252..8204ea3 100644\n--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\n+++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\n@@ -723,6 +723,9 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n   private List<TimelineObjectHolder<VersionType, ObjectType>> lookup(Interval interval, Partitions completeness)\n   {\n     List<TimelineObjectHolder<VersionType, ObjectType>> retVal = new ArrayList<>();\n+    if (interval == null || interval.toDurationMillis() == 0) {\n+      return retVal;\n+    }\n     NavigableMap<Interval, TimelineEntry> timeline;\n     if (completeness == Partitions.INCOMPLETE_OK) {\n       timeline = incompletePartitionsTimeline;\n",
+        "compile_checked": true,
+        "compile_passed": true,
+        "compile_error": "",
+        "warnings": [],
+        "token_usage": {
+          "prompt_tokens": 4669,
+          "completion_tokens": 1563,
+          "total_tokens": 6232
+        },
+        "latency_seconds": 150.12,
+        "status": "compile_passed"
+      }
+    ]
   },
   "swebench_evaluation": {
     "instance_id": "apache__druid-14136",
     "model_name_or_path": "gpt-oss-120b-cond-B",
     "patch_generated": true,
     "patch_applied": true,
-    "f2p_passed": 0,
+    "f2p_passed": 3,
     "f2p_total": 3,
-    "p2p_passed": 0,
+    "p2p_passed": 2,
     "p2p_total": 2,
-    "resolved": false,
-    "eval_duration_seconds": 230.3,
-    "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_runs/logs/run_evaluation/apache__druid-14136_cond_B_1796820061/gpt-oss-120b-cond-B/apache__druid-14136/report.json",
-    "failure_reason": "Failed 3/3 FAIL_TO_PASS test(s)"
-  }
+    "resolved": true,
+    "eval_duration_seconds": 505.81,
+    "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_runs/logs/run_evaluation/apache__druid-14136_cond_B_v2_1797253537/gpt-oss-120b-cond-B/apache__druid-14136/report.json",
+    "failure_reason": "",
+    "test_output_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_runs/logs/run_evaluation/apache__druid-14136_cond_B_v2_1797253537/gpt-oss-120b-cond-B/apache__druid-14136/test_output.txt",
+    "f2p_failed_tests": [],
+    "p2p_failed_tests": []
+  },
+  "verification_attempts": [
+    {
+      "verification_attempt": 1,
+      "feedback_mode": "none (zero-oracle)",
+      "feedback_prompt": "",
+      "feedback_summary": "",
+      "repair_attempts_in_round": 1,
+      "repair_tokens_in_round": {
+        "prompt_tokens": 2959,
+        "completion_tokens": 3259,
+        "total_tokens": 6218
+      },
+      "repair_latency_seconds": 384.69,
+      "compile_checked": true,
+      "compile_passed": true,
+      "compile_error": "",
+      "model_patch": "diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\nindex dc7c252..c7f5cf4 100644\n--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\n+++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\n@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n \n       // exclude empty partition holders (i.e. tombstones) since they do not add value\n       // for higher level code...they have no data rows...\n-      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {\n+      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.toDurationMillis() == 0 && timelineInterval.contains(interval.getStart())))) {\n         retVal.add(\n             new TimelineObjectHolder<>(\n                 timelineInterval,\n@@ -753,7 +753,8 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n     }\n \n     TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);\n-    if (interval.overlaps(firstEntry.getInterval()) &&\n+    if ((interval.overlaps(firstEntry.getInterval()) ||\n+        (interval.toDurationMillis() == 0 && firstEntry.getInterval().contains(interval.getStart()))) &&\n         interval.getStart().isAfter(firstEntry.getInterval().getStart())) {\n       retVal.set(\n           0,\n@@ -767,7 +768,9 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n     }\n \n     TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);\n-    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\n+    if ((interval.overlaps(lastEntry.getInterval()) ||\n+        (interval.toDurationMillis() == 0 && lastEntry.getInterval().contains(interval.getStart()))) &&\n+        interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\n       retVal.set(\n           retVal.size() - 1,\n           new TimelineObjectHolder<>(\n",
+      "edited_files": [
+        "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java"
+      ],
+      "patch_generated": true,
+      "patch_applied": true,
+      "f2p_passed": 0,
+      "f2p_total": 3,
+      "p2p_passed": 0,
+      "p2p_total": 2,
+      "resolved": false,
+      "eval_duration_seconds": 232.43,
+      "failure_reason": "Failed 3/3 FAIL_TO_PASS test(s)",
+      "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_runs/logs/run_evaluation/apache__druid-14136_cond_B_1797253155/gpt-oss-120b-cond-B/apache__druid-14136/report.json"
+    },
+    {
+      "verification_attempt": 2,
+      "feedback_mode": "sanitized",
+      "feedback_prompt": "Your previous patch failed Stage-3 SWE-bench verification tests.\nPrevious patch that was evaluated:\n```diff\ndiff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\nindex dc7c252..c7f5cf4 100644\n--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\n+++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\n@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n \n       // exclude empty partition holders (i.e. tombstones) since they do not add value\n       // for higher level code...they have no data rows...\n-      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {\n+      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.toDurationMillis() == 0 && timelineInterval.contains(interval.getStart())))) {\n         retVal.add(\n             new TimelineObjectHolder<>(\n                 timelineInterval,\n@@ -753,7 +753,8 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n     }\n \n     TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);\n-    if (interval.overlaps(firstEntry.getInterval()) &&\n+    if ((interval.overlaps(firstEntry.getInterval()) ||\n+        (interval.toDurationMillis() == 0 && firstEntry.getInterval().contains(interval.getStart()))) &&\n         interval.getStart().isAfter(firstEntry.getInterval().getStart())) {\n       retVal.set(\n           0,\n@@ -767,7 +768,9 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n     }\n \n     TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);\n-    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\n+    if ((interval.overlaps(lastEntry.getInterval()) ||\n+        (interval.toDurationMillis() == 0 && lastEntry.getInterval().contains(interval.getStart()))) &&\n+        interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {\n       retVal.set(\n           retVal.size() - 1,\n           new TimelineObjectHolder<>(\n```\nVerification feedback (sanitized):\n```text\nStage-3 SWE-bench Verification Failed:\n- Patch applied cleanly: Yes\n- FAIL_TO_PASS: 0/3 passed\n- PASS_TO_PASS: 0/2 passed (runner may abort remaining tests with `&&` after first failure)\n- Summary: Failed 3/3 FAIL_TO_PASS test(s)\n- Failing FAIL_TO_PASS entries: org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval2, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval3\n- Sanitized failure diagnostics:\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.392 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest\n  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.362 s  <<< FAILURE!\n  java.lang.AssertionError (assertion expectation details redacted in sanitized mode)\n  \tat org.apache.druid.timeline.VersionedIntervalTimelineTestBase.assertValues(VersionedIntervalTimelineTestBase.java:57)\n  \tat org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval(VersionedIntervalTimelineTest.java:482)\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.444 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest\n  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0 s  <<< FAILURE!\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.472 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest\n  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.001 s  <<< FAILURE!\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.494 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest\n  [ERROR] Failures:\n  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval\n  [ERROR]   Run 1: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57\n  [ERROR]   Run 2: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57\n  [ERROR]   Run 3: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57\n  [ERROR]   Run 4: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0\n```\nCarefully re-read the Issue Description and diagnose why your previous patch failed these tests.\nKeep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).",
+      "feedback_summary": "Stage-3 SWE-bench Verification Failed:\n- Patch applied cleanly: Yes\n- FAIL_TO_PASS: 0/3 passed\n- PASS_TO_PASS: 0/2 passed (runner may abort remaining tests with `&&` after first failure)\n- Summary: Failed 3/3 FAIL_TO_PASS test(s)\n- Failing FAIL_TO_PASS entries: org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval2, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval3\n- Sanitized failure diagnostics:\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.392 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest\n  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.362 s  <<< FAILURE!\n  java.lang.AssertionError (assertion expectation details redacted in sanitized mode)\n  \tat org.apache.druid.timeline.VersionedIntervalTimelineTestBase.assertValues(VersionedIntervalTimelineTestBase.java:57)\n  \tat org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval(VersionedIntervalTimelineTest.java:482)\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.444 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest\n  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0 s  <<< FAILURE!\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.472 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest\n  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.001 s  <<< FAILURE!\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.494 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest\n  [ERROR] Failures:\n  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval\n  [ERROR]   Run 1: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57\n  [ERROR]   Run 2: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57\n  [ERROR]   Run 3: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57\n  [ERROR]   Run 4: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57\n  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0",
+      "repair_attempts_in_round": 1,
+      "repair_tokens_in_round": {
+        "prompt_tokens": 4669,
+        "completion_tokens": 1563,
+        "total_tokens": 6232
+      },
+      "repair_latency_seconds": 150.12,
+      "compile_checked": true,
+      "compile_passed": true,
+      "compile_error": "",
+      "model_patch": "diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\nindex dc7c252..8204ea3 100644\n--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\n+++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java\n@@ -723,6 +723,9 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado\n   private List<TimelineObjectHolder<VersionType, ObjectType>> lookup(Interval interval, Partitions completeness)\n   {\n     List<TimelineObjectHolder<VersionType, ObjectType>> retVal = new ArrayList<>();\n+    if (interval == null || interval.toDurationMillis() == 0) {\n+      return retVal;\n+    }\n     NavigableMap<Interval, TimelineEntry> timeline;\n     if (completeness == Partitions.INCOMPLETE_OK) {\n       timeline = incompletePartitionsTimeline;\n",
+      "edited_files": [
+        "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java"
+      ],
+      "patch_generated": true,
+      "patch_applied": true,
+      "f2p_passed": 3,
+      "f2p_total": 3,
+      "p2p_passed": 2,
+      "p2p_total": 2,
+      "resolved": true,
+      "eval_duration_seconds": 505.81,
+      "failure_reason": "",
+      "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_runs/logs/run_evaluation/apache__druid-14136_cond_B_v2_1797253537/gpt-oss-120b-cond-B/apache__druid-14136/report.json"
+    }
+  ]
 }

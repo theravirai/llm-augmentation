@@ -1,31 +1,14 @@
 diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-index dc7c252..6b3064b 100644
+index dc7c252..8204ea3 100644
 --- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 +++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
- 
-       // exclude empty partition holders (i.e. tombstones) since they do not add value
-       // for higher level code...they have no data rows...
--      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
-+      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || timelineInterval.contains(interval.getStart()))) {
-         retVal.add(
-             new TimelineObjectHolder<>(
-                 timelineInterval,
-@@ -753,7 +753,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
- 
-     TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
--    if (interval.overlaps(firstEntry.getInterval()) &&
-+    if ((interval.overlaps(firstEntry.getInterval()) || firstEntry.getInterval().contains(interval.getStart())) &&
-         interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
-       retVal.set(
-           0,
-@@ -767,7 +767,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
- 
-     TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
--    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-+    if ((interval.overlaps(lastEntry.getInterval()) || lastEntry.getInterval().contains(interval.getStart())) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-       retVal.set(
-           retVal.size() - 1,
-           new TimelineObjectHolder<>(
+@@ -723,6 +723,9 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+   private List<TimelineObjectHolder<VersionType, ObjectType>> lookup(Interval interval, Partitions completeness)
+   {
+     List<TimelineObjectHolder<VersionType, ObjectType>> retVal = new ArrayList<>();
++    if (interval == null || interval.toDurationMillis() == 0) {
++      return retVal;
++    }
+     NavigableMap<Interval, TimelineEntry> timeline;
+     if (completeness == Partitions.INCOMPLETE_OK) {
+       timeline = incompletePartitionsTimeline;

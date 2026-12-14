@@ -1,54 +1,46 @@
 diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-index dc7c252..b422546 100644
+index dc7c252..d3ddaeb 100644
 --- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 +++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-@@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-           new Interval(interval.getStart(), DateTimes.MAX)
-       );
+@@ -720,6 +720,23 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+   }
  
--      if (lower == null || !lower.overlaps(interval)) {
-+      if (lower == null || !overlapsInclusive(lower, interval)) {
-         return false;
-       }
- 
-@@ -565,11 +565,11 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     Interval currKey = key;
-     Interval entryInterval = entry.getTrueInterval();
- 
--    if (!currKey.overlaps(entryInterval)) {
-+    if (!overlapsInclusive(currKey, entryInterval)) {
-       return false;
-     }
- 
--    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
-+    while (entryInterval != null && currKey != null && overlapsInclusive(currKey, entryInterval)) {
-       final Interval nextKey = timeline.higherKey(currKey);
- 
-       final int versionCompare = versionComparator.compare(
-@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
- 
-       // exclude empty partition holders (i.e. tombstones) since they do not add value
-       // for higher level code...they have no data rows...
--      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
-+      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && overlapsInclusive(timelineInterval, interval)) {
-         retVal.add(
-             new TimelineObjectHolder<>(
-                 timelineInterval,
-@@ -753,7 +753,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+   @GuardedBy("lock")
++  /**
++   * Returns true if {@code query} overlaps {@code target} or, when {@code query} is zero-length,
++   * if its start instant lies within {@code target}. Zero‑length {@code query} intervals never
++   * match any target.
++   */
++  private static boolean intervalOverlapsOrContains(Interval query, Interval target)
++  {
++    if (query.overlaps(target)) {
++      return true;
++    }
++    if (query.toDurationMillis() == 0) {
++      // Treat a zero‑length query as overlapping if its start is within the target interval (including start, excluding end).
++      return !query.getStart().isBefore(target.getStart()) && query.getStart().isBefore(target.getEnd());
++    }
++    return false;
++  }
++
+   private List<TimelineObjectHolder<VersionType, ObjectType>> lookup(Interval interval, Partitions completeness)
+   {
+     List<TimelineObjectHolder<VersionType, ObjectType>> retVal = new ArrayList<>();
+@@ -753,7 +770,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
 -    if (interval.overlaps(firstEntry.getInterval()) &&
-+    if (overlapsInclusive(interval, firstEntry.getInterval()) &&
++    if (intervalOverlapsOrContains(interval, firstEntry.getInterval()) &&
          interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
        retVal.set(
            0,
-@@ -767,7 +767,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -767,7 +784,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
 -    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-+    if (overlapsInclusive(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
++    if (intervalOverlapsOrContains(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
        retVal.set(
            retVal.size() - 1,
            new TimelineObjectHolder<>(

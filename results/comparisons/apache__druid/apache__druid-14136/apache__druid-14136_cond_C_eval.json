@@ -12,7 +12,7 @@
     "file_f1": 0.5,
     "exact_file_match": false,
     "method_hit": true,
-    "min_line_distance": 12.0,
+    "min_line_distance": 29.0,
     "exact_line_hit": false,
     "fault_window_localized": false,
     "patch_resolved": false,
@@ -20,8 +20,8 @@
       "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java"
     ],
     "missed_files": [
-      "processing/src/main/java/org/apache/druid/java/util/common/JodaUtils.java",
-      "processing/src/main/java/org/apache/druid/query/spec/MultipleIntervalSegmentSpec.java"
+      "processing/src/main/java/org/apache/druid/query/spec/MultipleIntervalSegmentSpec.java",
+      "processing/src/main/java/org/apache/druid/java/util/common/JodaUtils.java"
     ],
     "spurious_files": [],
     "matched_methods": [
@@ -30,12 +30,12 @@
   },
   "rq2_cost": {
     "tool_calls_count": 13,
-    "source_tool_calls": 11,
-    "mcp_tool_calls": 2,
-    "prompt_tokens": 178441,
-    "completion_tokens": 4822,
-    "total_tokens": 183263,
-    "latency_seconds": 109.97,
+    "source_tool_calls": 10,
+    "mcp_tool_calls": 3,
+    "prompt_tokens": 176813,
+    "completion_tokens": 4278,
+    "total_tokens": 181091,
+    "latency_seconds": 77.06,
     "compilation_status": "OK"
   },
   "rq1b_repair": {
@@ -43,16 +43,24 @@
     "patch_generated": true,
     "patch_applied": true,
     "compile_checked": true,
-    "compile_passed": false,
-    "repair_attempts": 3,
-    "repair_tokens": 29196,
-    "repair_latency_seconds": 382.58,
+    "compile_passed": true,
+    "repair_attempts": 4,
+    "repair_tokens": 33465,
+    "repair_latency_seconds": 646.75,
     "swebench_evaluated": true,
-    "f2p_passed": 0,
+    "f2p_passed": 1,
     "f2p_total": 3,
     "p2p_passed": 0,
     "p2p_total": 2,
     "swebench_resolved": false,
-    "swebench_failure_reason": "Failed 3/3 FAIL_TO_PASS test(s)"
+    "swebench_failure_reason": "Failed 2/3 FAIL_TO_PASS test(s)",
+    "initial_swebench_resolved": false,
+    "initial_f2p_passed": 1,
+    "initial_f2p_total": 3,
+    "initial_p2p_passed": 0,
+    "initial_p2p_total": 2,
+    "verification_attempts": 3,
+    "verification_feedback_mode": "sanitized",
+    "verification_latency_seconds": 801.16
   }
 }
