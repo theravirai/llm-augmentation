@@ -1,31 +1,18 @@
 diff --git a/gson/src/main/java/com/google/gson/JsonPrimitive.java b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-index 66dacfe..31317eb 100644
+index 66dacfe..018df2e 100644
 --- a/gson/src/main/java/com/google/gson/JsonPrimitive.java
 +++ b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-@@ -254,8 +254,13 @@ public final class JsonPrimitive extends JsonElement {
-     }
-     // Using recommended hashing algorithm from Effective Java for longs and doubles
-     if (isIntegral(this)) {
--      long value = getAsNumber().longValue();
--      return (int) (value ^ (value >>> 32));
-+      // For integral numbers we compute a hash based on the numeric value. For BigInteger we must use its
-+      // own hashCode to avoid truncation to long.
-+      if (value instanceof BigInteger) {
-+        return value.hashCode();
-+      }
-+      long v = getAsNumber().longValue();
-+      return (int) (v ^ (v >>> 32));
-     }
-     if (value instanceof Number) {
-       long value = Double.doubleToLongBits(getAsNumber().doubleValue());
-@@ -282,6 +287,11 @@ public final class JsonPrimitive extends JsonElement {
+@@ -282,6 +282,14 @@ public final class JsonPrimitive extends JsonElement {
        return other.value == null;
      }
      if (isIntegral(this) && isIntegral(other)) {
-+      // For integral numbers we compare by value. However, BigInteger values may exceed the range of long,
-+      // so using longValue() can cause loss of information. Handle BigInteger specially.
-+      if (value instanceof BigInteger && other.value instanceof BigInteger) {
-+        return ((BigInteger) value).equals((BigInteger) other.value);
++      // If either primitive holds a BigInteger, compare using BigInteger to avoid loss of precision
++      if (value instanceof BigInteger || other.value instanceof BigInteger) {
++        BigInteger b1 = (value instanceof BigInteger) ? (BigInteger) value
++            : BigInteger.valueOf(getAsNumber().longValue());
++        BigInteger b2 = (other.value instanceof BigInteger) ? (BigInteger) other.value
++            : BigInteger.valueOf(other.getAsNumber().longValue());
++        return b1.equals(b2);
 +      }
        return getAsNumber().longValue() == other.getAsNumber().longValue();
      }
