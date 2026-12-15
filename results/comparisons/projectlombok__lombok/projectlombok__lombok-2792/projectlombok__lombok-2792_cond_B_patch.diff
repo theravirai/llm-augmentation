@@ -1,0 +1,23 @@
+diff --git a/src/core/lombok/javac/JavacResolution.java b/src/core/lombok/javac/JavacResolution.java
+index e96079e..dfed12a 100644
+--- a/src/core/lombok/javac/JavacResolution.java
++++ b/src/core/lombok/javac/JavacResolution.java
+@@ -206,14 +206,17 @@ public class JavacResolution {
+ 		MemberEnter memberEnter = MemberEnter.instance(context);
+ 		Env<AttrContext> oldEnv = getEnvOfMemberEnter(memberEnter);
+ 		setEnvOfMemberEnter(memberEnter, env);
++		// First attribute to obtain preliminary types (e.g., for lambda target typing) before memberEnter.
++		attrib(copy, env);
+ 		try {
+ 			copy.accept(memberEnter);
+ 		} catch (Exception ignore) {
+-			// intentionally ignored; usually even if this step fails, val will work (but not for val in method local inner classes and anonymous inner classes).
++			// If memberEnter fails (e.g., for certain anonymous classes or lambdas), we already have the best effort types from the prior attribution.
+ 			AssertionLogger.assertLog("member enter failed.", ignore);
+ 		} finally {
+ 			setEnvOfMemberEnter(memberEnter, oldEnv);
+ 		}
++		// Ensure final attribution to capture any types resolved by memberEnter.
+ 		attrib(copy, env);
+ 	}
+ 	
