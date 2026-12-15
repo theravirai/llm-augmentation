@@ -1,0 +1,331 @@
+=== CLASS HIERARCHY FACT ===
+Target: com.github.javaparser.ast.Node
+Method Override Filter: next
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 113 subclasses across 113 declaring files/containers):
+ Declaring outer files/classes: com.github.javaparser.ast.ArrayCreationLevel, com.github.javaparser.ast.CompilationUnit, com.github.javaparser.ast.ImportDeclaration, com.github.javaparser.ast.Modifier, com.github.javaparser.ast.PackageDeclaration, com.github.javaparser.ast.body.AnnotationDeclaration, com.github.javaparser.ast.body.AnnotationMemberDeclaration, com.github.javaparser.ast.body.BodyDeclaration, com.github.javaparser.ast.body.CallableDeclaration, com.github.javaparser.ast.body.ClassOrInterfaceDeclaration, com.github.javaparser.ast.body.CompactConstructorDeclaration, com.github.javaparser.ast.body.ConstructorDeclaration, com.github.javaparser.ast.body.EnumConstantDeclaration, com.github.javaparser.ast.body.EnumDeclaration, com.github.javaparser.ast.body.FieldDeclaration, com.github.javaparser.ast.body.InitializerDeclaration, com.github.javaparser.ast.body.MethodDeclaration, com.github.javaparser.ast.body.Parameter, com.github.javaparser.ast.body.ReceiverParameter, com.github.javaparser.ast.body.RecordDeclaration, com.github.javaparser.ast.body.TypeDeclaration, com.github.javaparser.ast.body.VariableDeclarator, com.github.javaparser.ast.comments.BlockComment, com.github.javaparser.ast.comments.Comment, com.github.javaparser.ast.comments.JavadocComment, com.github.javaparser.ast.comments.LineComment, com.github.javaparser.ast.expr.AnnotationExpr, com.github.javaparser.ast.expr.ArrayAccessExpr, com.github.javaparser.ast.expr.ArrayCreationExpr, com.github.javaparser.ast.expr.ArrayInitializerExpr, com.github.javaparser.ast.expr.AssignExpr, com.github.javaparser.ast.expr.BinaryExpr, com.github.javaparser.ast.expr.BooleanLiteralExpr, com.github.javaparser.ast.expr.CastExpr, com.github.javaparser.ast.expr.CharLiteralExpr, com.github.javaparser.ast.expr.ClassExpr, com.github.javaparser.ast.expr.ConditionalExpr, com.github.javaparser.ast.expr.DoubleLiteralExpr, com.github.javaparser.ast.expr.EnclosedExpr, com.github.javaparser.ast.expr.Expression, com.github.javaparser.ast.expr.FieldAccessExpr, com.github.javaparser.ast.expr.InstanceOfExpr, com.github.javaparser.ast.expr.IntegerLiteralExpr, com.github.javaparser.ast.expr.LambdaExpr, com.github.javaparser.ast.expr.LiteralExpr, com.github.javaparser.ast.expr.LiteralStringValueExpr, com.github.javaparser.ast.expr.LongLiteralExpr, com.github.javaparser.ast.expr.MarkerAnnotationExpr, com.github.javaparser.ast.expr.MemberValuePair, com.github.javaparser.ast.expr.MethodCallExpr, com.github.javaparser.ast.expr.MethodReferenceExpr, com.github.javaparser.ast.expr.Name, com.github.javaparser.ast.expr.NameExpr, com.github.javaparser.ast.expr.NormalAnnotationExpr, com.github.javaparser.ast.expr.NullLiteralExpr, com.github.javaparser.ast.expr.ObjectCreationExpr, com.github.javaparser.ast.expr.PatternExpr, com.github.javaparser.ast.expr.RecordPatternExpr, com.github.javaparser.ast.expr.SimpleName, com.github.javaparser.ast.expr.SingleMemberAnnotationExpr, com.github.javaparser.ast.expr.StringLiteralExpr, com.github.javaparser.ast.expr.SuperExpr, com.github.javaparser.ast.expr.SwitchExpr, com.github.javaparser.ast.expr.TextBlockLiteralExpr, com.github.javaparser.ast.expr.ThisExpr, com.github.javaparser.ast.expr.TypeExpr, com.github.javaparser.ast.expr.TypePatternExpr, com.github.javaparser.ast.expr.UnaryExpr, com.github.javaparser.ast.expr.VariableDeclarationExpr, com.github.javaparser.ast.modules.ModuleDeclaration, com.github.javaparser.ast.modules.ModuleDirective, com.github.javaparser.ast.modules.ModuleExportsDirective, com.github.javaparser.ast.modules.ModuleOpensDirective, com.github.javaparser.ast.modules.ModuleProvidesDirective, com.github.javaparser.ast.modules.ModuleRequiresDirective, com.github.javaparser.ast.modules.ModuleUsesDirective, com.github.javaparser.ast.stmt.AssertStmt, com.github.javaparser.ast.stmt.BlockStmt, com.github.javaparser.ast.stmt.BreakStmt, com.github.javaparser.ast.stmt.CatchClause, com.github.javaparser.ast.stmt.ContinueStmt, com.github.javaparser.ast.stmt.DoStmt, com.github.javaparser.ast.stmt.EmptyStmt, com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt, com.github.javaparser.ast.stmt.ExpressionStmt, com.github.javaparser.ast.stmt.ForEachStmt, com.github.javaparser.ast.stmt.ForStmt, com.github.javaparser.ast.stmt.IfStmt, com.github.javaparser.ast.stmt.LabeledStmt, com.github.javaparser.ast.stmt.LocalClassDeclarationStmt, com.github.javaparser.ast.stmt.LocalRecordDeclarationStmt, com.github.javaparser.ast.stmt.ReturnStmt, com.github.javaparser.ast.stmt.Statement, com.github.javaparser.ast.stmt.SwitchEntry, com.github.javaparser.ast.stmt.SwitchStmt, com.github.javaparser.ast.stmt.SynchronizedStmt, com.github.javaparser.ast.stmt.ThrowStmt, com.github.javaparser.ast.stmt.TryStmt, com.github.javaparser.ast.stmt.UnparsableStmt, com.github.javaparser.ast.stmt.WhileStmt, com.github.javaparser.ast.stmt.YieldStmt, com.github.javaparser.ast.type.ArrayType, com.github.javaparser.ast.type.ClassOrInterfaceType, com.github.javaparser.ast.type.IntersectionType, com.github.javaparser.ast.type.PrimitiveType, com.github.javaparser.ast.type.ReferenceType, com.github.javaparser.ast.type.Type, com.github.javaparser.ast.type.TypeParameter, com.github.javaparser.ast.type.UnionType, com.github.javaparser.ast.type.UnknownType, com.github.javaparser.ast.type.VarType, com.github.javaparser.ast.type.VoidType, com.github.javaparser.ast.type.WildcardType
+
+ [Declared in file/class: com.github.javaparser.ast.ArrayCreationLevel] (1 subclasses, 0 declaring next):
+   - com.github.javaparser.ast.ArrayCreationLevel
+
+ [Declared in file/class: com.github.javaparser.ast.CompilationUnit] (1 subclasses, 0 declaring next):
+   - com.github.javaparser.ast.CompilationUnit
+
+ [Declared in file/class: com.github.javaparser.ast.ImportDeclaration] (1 subclasses, 0 declaring next):
+   - com.github.javaparser.ast.ImportDeclaration
+
+ [Declared in file/class: com.github.javaparser.ast.Modifier] (1 subclasses, 0 declaring next):
+   - com.github.javaparser.ast.Modifier
+
+ [Declared in file/class: com.github.javaparser.ast.PackageDeclaration] (1 subclasses, 0 declaring next):
+   - com.github.javaparser.ast.PackageDeclaration
+
+ [Declared in file/class: com.github.javaparser.ast.body.AnnotationDeclaration] (1 subclasses, 0 declaring next):
+   - com.github.javaparser.ast.body.AnnotationDeclaration
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: com.github.javaparser.ast.CompilationUnit
+Method Override Filter: next
+
+Superclasses:
+ - com.github.javaparser.ast.Node
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+ - com.github.javaparser.HasParentNode
+ - com.github.javaparser.ast.observer.Observable
+ - com.github.javaparser.ast.visitor.Visitable
+ - com.github.javaparser.ast.nodeTypes.NodeWithRange
+ - com.github.javaparser.ast.nodeTypes.NodeWithTokenRange
+ - java.lang.Cloneable
+
+=== CLASS HIERARCHY FACT ===
+Target: com.github.javaparser.ast.Node$PostOrderIterator
+Method Override Filter: next
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+ - java.util.Iterator
+
+=== INVOCATION SITE FACT ===
+Target Method: *.next
+Total Matches: 469 across 148 declaring files/containers
+Containers summary: com.github.javaparser.CommentsInserter (5), com.github.javaparser.GeneratedJavaParser (1), com.github.javaparser.GeneratedJavaParserBase (1), com.github.javaparser.JavaParser (2), com.github.javaparser.ParseException (1), com.github.javaparser.ParseProblemException (1), com.github.javaparser.ParseResult (1), com.github.javaparser.TokenRange (2), com.github.javaparser.ast.CompilationUnit (1), com.github.javaparser.ast.Node (12), com.github.javaparser.ast.NodeList (6), com.github.javaparser.ast.body.CallableDeclaration (1), com.github.javaparser.ast.body.CompactConstructorDeclaration (1), com.github.javaparser.ast.body.ConstructorDeclaration (1), com.github.javaparser.ast.body.MethodDeclaration (1), com.github.javaparser.ast.comments.CommentsCollection (1), com.github.javaparser.ast.nodeTypes.NodeWithMembers (1), com.github.javaparser.ast.nodeTypes.NodeWithModifiers (2), com.github.javaparser.ast.nodeTypes.NodeWithStatements (1), com.github.javaparser.ast.nodeTypes.NodeWithVariables (1), com.github.javaparser.ast.validator.TreeVisitorValidator (1), com.github.javaparser.ast.validator.language_level_validations.Java7Validator (1), com.github.javaparser.ast.validator.language_level_validations.chunks.CommonValidators (1), com.github.javaparser.ast.validator.language_level_validations.chunks.ModifierValidator (3), com.github.javaparser.ast.visitor.CloneVisitor (2), com.github.javaparser.ast.visitor.GenericVisitorAdapter (1), com.github.javaparser.ast.visitor.HashCodeVisitor (1), com.github.javaparser.ast.visitor.ModifierVisitor (2), com.github.javaparser.ast.visitor.NoCommentHashCodeVisitor (1), com.github.javaparser.ast.visitor.NodeFinderVisitor (1), com.github.javaparser.ast.visitor.TreeVisitor (2), com.github.javaparser.ast.visitor.VoidVisitorAdapter (1), com.github.javaparser.generator.AbstractGenerator (1), com.github.javaparser.generator.CompilationUnitGenerator (1), com.github.javaparser.generator.Generator (1), com.github.javaparser.generator.NodeGenerator (1), com.github.javaparser.generator.core.node.MainConstructorGenerator (1), com.github.javaparser.generator.core.node.PropertyGenerator (3), com.github.javaparser.generator.core.node.RemoveMethodGenerator (1), com.github.javaparser.generator.core.node.ReplaceMethodGenerator (1), ... (+108 more containers)
+Container sites overview:
+ - com.github.javaparser.CommentsInserter: attributeLineCommentToNodeOrChild:186, insertComments:92, insertComments:121, insertComments:140, insertComments:63 [Iterator.next]
+ - com.github.javaparser.GeneratedJavaParser: jj_add_error_token:14388 [Iterator.next]
+ - com.github.javaparser.GeneratedJavaParserBase: makeMessageForParseException:377 [Iterator.next]
+ - com.github.javaparser.JavaParser: parse:120, parse:127 [Iterator.next]
+ - com.github.javaparser.ParseException: _initialise:131 [Iterator.next]
+ - com.github.javaparser.ParseProblemException: createMessage:50 [Iterator.next]
+ - com.github.javaparser.ParseResult: toString:102 [Iterator.next]
+ - com.github.javaparser.TokenRange: toString:71, next (via iterator):79 [Iterator.next, TokenRange$1.next]
+ - com.github.javaparser.ast.CompilationUnit: recalculatePositions:737 [Iterator.next]
+ - com.github.javaparser.ast.Node: getAllContainedComments:423, findFirst:954, getChildNodesByType:491, findByRange:1004, registerForSubtree:697, walk:892, ... [Iterator.next, Node$BreadthFirstIterator.next]
+ - com.github.javaparser.ast.NodeList: addAll:348, removeAll:360, addAll:174, setAsParentNodeOf:549, next (via listIterator):588, next (via listIterator):566 [Iterator.next, ListIterator.next]
+ - com.github.javaparser.ast.body.CallableDeclaration: appendThrowsIfRequested:215 [Iterator.next]
+ - com.github.javaparser.ast.body.CompactConstructorDeclaration: appendThrowsIfRequested:284 [Iterator.next]
+ - com.github.javaparser.ast.body.ConstructorDeclaration: getDeclarationAsString:233 [Iterator.next]
+ - com.github.javaparser.ast.body.MethodDeclaration: getDeclarationAsString:307 [Iterator.next]
+ - com.github.javaparser.ast.comments.CommentsCollection: contains:74 [Iterator.next]
+ - com.github.javaparser.ast.nodeTypes.NodeWithMembers: addFieldWithInitializer:158 [Iterator.next]
+ - com.github.javaparser.ast.nodeTypes.NodeWithModifiers: getAccessSpecifier:105, hasModifier:85 [Iterator.next]
+ - com.github.javaparser.ast.nodeTypes.NodeWithStatements: copyStatements:108 [Iterator.next]
+ - com.github.javaparser.ast.nodeTypes.NodeWithVariables: setAllTypes:109 [Iterator.next]
+ - com.github.javaparser.ast.validator.TreeVisitorValidator: accept:39 [Iterator.next]
+ - com.github.javaparser.ast.validator.language_level_validations.Java7Validator: lambda$new$0:40 [Iterator.next]
+ - com.github.javaparser.ast.validator.language_level_validations.chunks.CommonValidators: lambda$new$7:75 [Iterator.next]
+ - com.github.javaparser.ast.validator.language_level_validations.chunks.ModifierValidator: visit:138, validateAtMostOneOf:248, validateModifiers:215 [Iterator.next]
+ - ... (+124 more containers)
+
+--- Container: com.github.javaparser.CommentsInserter (5 matches) ---
+Match Found:
+ - Invokes: <java.util.Iterator: java.lang.Object next()>
+ - Enclosing Method: <com.github.javaparser.CommentsInserter: boolean attributeLineCommentToNodeOrChild(com.github.javaparser.ast.Node,com.github.javaparser.ast.comments.LineComment)>
+ - Source Line: 186
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.findAll
+Total Matches: 12 across 9 declaring files/containers
+Containers summary: com.github.javaparser.ast.CompilationUnit (1), com.github.javaparser.ast.validator.SingleNodeTypeValidator (1), com.github.javaparser.ast.validator.postprocessors.Java10PostProcessor (1), com.github.javaparser.generator.AbstractGenerator (1), com.github.javaparser.generator.core.other.TokenKindGenerator (1), com.github.javaparser.generator.core.quality.NotNullGenerator (3), com.github.javaparser.symbolsolver.javaparsermodel.TypeExtractor (1), com.github.javaparser.symbolsolver.javaparsermodel.contexts.AbstractMethodLikeDeclarationContext (1), com.github.javaparser.symbolsolver.resolution.typeinference.constraintformulas.ExpressionCompatibleWithType (2)
+Container sites overview:
+ - com.github.javaparser.ast.CompilationUnit: getLocalDeclarationFromClassname:563 [CompilationUnit.findAll]
+ - com.github.javaparser.ast.validator.SingleNodeTypeValidator: accept:44 [Node.findAll]
+ - com.github.javaparser.ast.validator.postprocessors.Java10PostProcessor: lambda$postProcess$1 (via <init>):52 [Node.findAll]
+ - com.github.javaparser.generator.AbstractGenerator: removeAnnotationImportIfUnused:213 [CompilationUnit.findAll]
+ - com.github.javaparser.generator.core.other.TokenKindGenerator: generate:67 [SwitchStmt.findAll]
+ - com.github.javaparser.generator.core.quality.NotNullGenerator: getSimilarAssertionInBlock:190, generateCompilationUnit:58, generateCompilationUnit:59 [BlockStmt.findAll, CompilationUnit.findAll]
+ - com.github.javaparser.symbolsolver.javaparsermodel.TypeExtractor: resolveLambda:570 [BlockStmt.findAll]
+ - com.github.javaparser.symbolsolver.javaparsermodel.contexts.AbstractMethodLikeDeclarationContext: solveType:112 [Node.findAll]
+ - com.github.javaparser.symbolsolver.resolution.typeinference.constraintformulas.ExpressionCompatibleWithType: getAllReturnExpressions:332, isValueCompatibleBlock:346 [BlockStmt.findAll, Statement.findAll]
+
+--- Container: com.github.javaparser.ast.CompilationUnit (1 matches) ---
+Match Found:
+ - Invokes: <com.github.javaparser.ast.CompilationUnit: java.util.List findAll(java.lang.Class)>
+ - Enclosing Method: <com.github.javaparser.ast.CompilationUnit: java.util.List getLocalDeclarationFromClassname(java.lang.String)>
+ - Source Line: 563
+ - Jimple Stmt: $stack2 = virtualinvoke this.<com.github.javaparser.ast.CompilationUnit: java.util.List findAll(java.lang.Class)>(class "Lcom/github/javaparser/ast/body/ClassOrInterfaceDeclaration;")
+
+--- Container: com.github.javaparser.ast.validator.SingleNodeTypeValidator (1 matches) ---
+Match Found:
+ - Invokes: <com.github.javaparser.ast.Node: java.util.List findAll(java.lang.Class)>
+ - Enclosing Method: <com.github.javaparser.ast.validator.SingleNodeTypeValidator: void accept(com.github.javaparser.ast.Node,com.github.javaparser.ast.validator.ProblemReporter)>
+ - Source Line: 44
+ - Jimple Stmt: $stack7 = virtualinvoke node.<com.github.javaparser.ast.Node: java.util.List findAll(java.lang.Class)>($stack5)
+
+--- Container: com.github.javaparser.ast.validator.postprocessors.Java10PostProcessor (1 matches) ---
+Match Found:
+ - Invokes: <com.github.javaparser.ast.Node: java.util.List findAll(java.lang.Class)>
+ - Enclosing Method: <com.github.javaparser.ast.validator.postprocessors.Java10PostProcessor$1: void lambda$postProcess$1(com.github.javaparser.ast.Node)>
+ - Source Line: 52
+ - Jimple Stmt: $stack3 = virtualinvoke node.<com.github.javaparser.ast.Node: java.util.List findAll(java.lang.Class)>(class "Lcom/github/javaparser/ast/type/ClassOrInterfaceType;")
+
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.peek
+Total Matches: 8 across 4 declaring files/containers
+Containers summary: com.github.javaparser.ast.Node (3), com.github.javaparser.ast.visitor.TreeVisitor (1), com.github.javaparser.printer.SourcePrinter (3), com.github.javaparser.printer.lexicalpreservation.ReshuffledDiffElementExtractor (1)
+Container sites overview:
+ - com.github.javaparser.ast.Node: next (via treeIterator):1164, next (via treeIterator):1165, nextFromLevel (via treeIterator):1182 [Stack.peek]
+ - com.github.javaparser.ast.visitor.TreeVisitor: visitBreadthFirst:75 [Queue.peek]
+ - com.github.javaparser.printer.SourcePrinter: duplicateIndent:292, indent:84, print:187 [Deque.peek]
+ - com.github.javaparser.printer.lexicalpreservation.ReshuffledDiffElementExtractor: findIndexOfCorrespondingNodeTextElement:221 [PeekingIterator.peek]
+
+--- Container: com.github.javaparser.ast.Node (3 matches) ---
+Match Found:
+ - Invokes: <java.util.Stack: java.lang.Object peek()>
+ - Enclosing Method: <com.github.javaparser.ast.Node$PostOrderIterator: com.github.javaparser.ast.Node next()>
+ - Source Line: 1164
+ - Jimple Stmt: $stack6 = virtualinvoke $stack5.<java.util.Stack: java.lang.Object peek()>()
+
+Match Found:
+ - Invokes: <java.util.Stack: java.lang.Object peek()>
+ - Enclosing Method: <com.github.javaparser.ast.Node$PostOrderIterator: com.github.javaparser.ast.Node next()>
+ - Source Line: 1165
+ - Jimple Stmt: $stack8 = virtualinvoke $stack7.<java.util.Stack: java.lang.Object peek()>()
+
+Match Found:
+ - Invokes: <java.util.Stack: java.lang.Object peek()>
+ - Enclosing Method: <com.github.javaparser.ast.Node$PostOrderIterator: com.github.javaparser.ast.Node nextFromLevel()>
+ - Source Line: 1182
+ - Jimple Stmt: $stack4 = virtualinvoke $stack3.<java.util.Stack: java.lang.Object peek()>()
+
+--- Container: com.github.javaparser.ast.visitor.TreeVisitor (1 matches) ---
+Match Found:
+ - Invokes: <java.util.Queue: java.lang.Object peek()>
+ - Enclosing Method: <com.github.javaparser.ast.visitor.TreeVisitor: void visitBreadthFirst(com.github.javaparser.ast.Node)>
+ - Source Line: 75
+ - Jimple Stmt: $stack8 = interfaceinvoke queue.<java.util.Queue: java.lang.Object peek()>()
+
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: com.github.javaparser.TokenRange.iterator
+Total Matches: 3 across 3 declaring files/containers
+Containers summary: com.github.javaparser.TokenRange (1), com.github.javaparser.ast.CompilationUnit (1), com.github.javaparser.printer.lexicalpreservation.LexicalPreservingPrinter (1)
+Container sites overview:
+ - com.github.javaparser.TokenRange: toString:71 [TokenRange.iterator]
+ - com.github.javaparser.ast.CompilationUnit: recalculatePositions:737 [TokenRange.iterator]
+ - com.github.javaparser.printer.lexicalpreservation.LexicalPreservingPrinter: lambda$storeInitialText$3:463 [TokenRange.iterator]
+
+--- Container: com.github.javaparser.TokenRange (1 matches) ---
+Match Found:
+ - Invokes: <com.github.javaparser.TokenRange: java.util.Iterator iterator()>
+ - Enclosing Method: <com.github.javaparser.TokenRange: java.lang.String toString()>
+ - Source Line: 71
+ - Jimple Stmt: l2 = virtualinvoke this.<com.github.javaparser.TokenRange: java.util.Iterator iterator()>()
+
+--- Container: com.github.javaparser.ast.CompilationUnit (1 matches) ---
+Match Found:
+ - Invokes: <com.github.javaparser.TokenRange: java.util.Iterator iterator()>
+ - Enclosing Method: <com.github.javaparser.ast.CompilationUnit: void recalculatePositions()>
+ - Source Line: 737
+ - Jimple Stmt: l2 = virtualinvoke $stack9.<com.github.javaparser.TokenRange: java.util.Iterator iterator()>()
+
+--- Container: com.github.javaparser.printer.lexicalpreservation.LexicalPreservingPrinter (1 matches) ---
+Match Found:
+ - Invokes: <com.github.javaparser.TokenRange: java.util.Iterator iterator()>
+ - Enclosing Method: <com.github.javaparser.printer.lexicalpreservation.LexicalPreservingPrinter: void lambda$storeInitialText$3(com.github.javaparser.ast.Node,java.util.Map,com.github.javaparser.TokenRange)>
+ - Source Line: 463
+ - Jimple Stmt: l3 = virtualinvoke rootTokenRange.<com.github.javaparser.TokenRange: java.util.Iterator iterator()>()
+
+=== INVOCATION SITE FACT ===
+Target Method: com.github.javaparser.ast.NodeList.listIterator
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: com.github.javaparser.symbolsolver.javaparsermodel.contexts.StatementContext (1)
+Container sites overview:
+ - com.github.javaparser.symbolsolver.javaparsermodel.contexts.StatementContext: solveSymbol:277 [NodeList.listIterator]
+
+--- Container: com.github.javaparser.symbolsolver.javaparsermodel.contexts.StatementContext (1 matches) ---
+Match Found:
+ - Invokes: <com.github.javaparser.ast.NodeList: java.util.ListIterator listIterator(int)>
+ - Enclosing Method: <com.github.javaparser.symbolsolver.javaparsermodel.contexts.StatementContext: com.github.javaparser.resolution.model.SymbolReference solveSymbol(java.lang.String,boolean)>
+ - Source Line: 277
+ - Jimple Stmt: statementListIterator = virtualinvoke $stack27.<com.github.javaparser.ast.NodeList: java.util.ListIterator listIterator(int)>(position)
+
+=== INVOCATION SITE FACT ===
+Target Method: com.github.javaparser.CommentsInserter.attributeLineCommentToNodeOrChild
+Total Matches: 2 across 1 declaring files/containers
+Containers summary: com.github.javaparser.CommentsInserter (2)
+Container sites overview:
+ - com.github.javaparser.CommentsInserter: attributeLineCommentToNodeOrChild:187, lambda$attributeLineCommentsOnSameLine$5:160 [CommentsInserter.attributeLineCommentToNodeOrChild]
+
+--- Container: com.github.javaparser.CommentsInserter (2 matches) ---
+Match Found:
+ - Invokes: <com.github.javaparser.CommentsInserter: boolean attributeLineCommentToNodeOrChild(com.github.javaparser.ast.Node,com.github.javaparser.ast.comments.LineComment)>
+ - Enclosing Method: <com.github.javaparser.CommentsInserter: boolean attributeLineCommentToNodeOrChild(com.github.javaparser.ast.Node,com.github.javaparser.ast.comments.LineComment)>
+ - Source Line: 187
+ - Jimple Stmt: $stack20 = specialinvoke this.<com.github.javaparser.CommentsInserter: boolean attributeLineCommentToNodeOrChild(com.github.javaparser.ast.Node,com.github.javaparser.ast.comments.LineComment)>(child, lineComment)
+
+Match Found:
+ - Invokes: <com.github.javaparser.CommentsInserter: boolean attributeLineCommentToNodeOrChild(com.github.javaparser.ast.Node,com.github.javaparser.ast.comments.LineComment)>
+ - Enclosing Method: <com.github.javaparser.CommentsInserter: void lambda$attributeLineCommentsOnSameLine$5(com.github.javaparser.ast.comments.Comment,java.util.List,com.github.javaparser.ast.Node)>
+ - Source Line: 160
+ - Jimple Stmt: $stack15 = specialinvoke this.<com.github.javaparser.CommentsInserter: boolean attributeLineCommentToNodeOrChild(com.github.javaparser.ast.Node,com.github.javaparser.ast.comments.LineComment)>(child, $stack14)
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.github.javaparser.ast.Node
+Total Matches: 540 across 106 declaring files/containers
+Containers summary: com.github.javaparser.GeneratedJavaParser (168), com.github.javaparser.GeneratedJavaParserBase (10), com.github.javaparser.GeneratedJavaParserTokenManagerBase (3), com.github.javaparser.ast.ArrayCreationLevel (1), com.github.javaparser.ast.CompilationUnit (9), com.github.javaparser.ast.ImportDeclaration (1), com.github.javaparser.ast.Modifier (14), com.github.javaparser.ast.Node (2), com.github.javaparser.ast.PackageDeclaration (1), com.github.javaparser.ast.body.AnnotationDeclaration (2), com.github.javaparser.ast.body.AnnotationMemberDeclaration (3), com.github.javaparser.ast.body.CallableDeclaration (1), com.github.javaparser.ast.body.ClassOrInterfaceDeclaration (2), com.github.javaparser.ast.body.CompactConstructorDeclaration (7), com.github.javaparser.ast.body.ConstructorDeclaration (7), com.github.javaparser.ast.body.EnumConstantDeclaration (2), com.github.javaparser.ast.body.EnumDeclaration (3), com.github.javaparser.ast.body.FieldDeclaration (9), com.github.javaparser.ast.body.InitializerDeclaration (1), com.github.javaparser.ast.body.MethodDeclaration (7), com.github.javaparser.ast.body.Parameter (3), com.github.javaparser.ast.body.ReceiverParameter (3), com.github.javaparser.ast.body.RecordDeclaration (2), com.github.javaparser.ast.body.TypeDeclaration (2), com.github.javaparser.ast.body.VariableDeclarator (5), com.github.javaparser.ast.expr.AnnotationExpr (1), com.github.javaparser.ast.expr.ArrayAccessExpr (2), com.github.javaparser.ast.expr.ArrayCreationExpr (6), com.github.javaparser.ast.expr.AssignExpr (2), com.github.javaparser.ast.expr.BinaryExpr (2), com.github.javaparser.ast.expr.CastExpr (2), com.github.javaparser.ast.expr.CharLiteralExpr (1), com.github.javaparser.ast.expr.ClassExpr (1), com.github.javaparser.ast.expr.ConditionalExpr (3), com.github.javaparser.ast.expr.EnclosedExpr (1), com.github.javaparser.ast.expr.FieldAccessExpr (3), com.github.javaparser.ast.expr.InstanceOfExpr (2), com.github.javaparser.ast.expr.LambdaExpr (3), com.github.javaparser.ast.expr.MarkerAnnotationExpr (1), com.github.javaparser.ast.expr.MemberValuePair (3), ... (+66 more containers)
+Container sites overview:
+ - com.github.javaparser.GeneratedJavaParser: MemberValueArrayInitializer:8067, VariableDeclarator:1886, ContinueStatement:7291, ModuleDeclaration:8582, LabeledStatement:5933, Expression:3577, ... [new ArrayInitializerExpr, new VariableDeclarator]
+ - com.github.javaparser.GeneratedJavaParserBase: juggleArrayCreation:344, juggleArrayCreation:346, generateLambda:318, generateLambda:319, generateLambda:322, generateLambda:323, ... [new ArrayCreationLevel, new ArrayCreationExpr]
+ - com.github.javaparser.GeneratedJavaParserTokenManagerBase: createCommentFromToken:50, createCommentFromToken:52, createCommentFromToken:54 [new JavadocComment, new BlockComment]
+ - com.github.javaparser.ast.ArrayCreationLevel: <init>:56 [new IntegerLiteralExpr]
+ - com.github.javaparser.ast.CompilationUnit: addClass:467, <init>:101, addAnnotationDeclaration:538, addEnum:515, getImportPackageName:328, setModule:723, ... [new ClassOrInterfaceDeclaration, new PackageDeclaration]
+ - com.github.javaparser.ast.ImportDeclaration: <init>:56 [new Name]
+ - com.github.javaparser.ast.Modifier: staticModifier:57, transientModifier:65, nonSealedModifier:93, privateModifier:49, publicModifier:41, finalModifier:61, ... [new Modifier]
+ - com.github.javaparser.ast.Node: setLineComment:309, setBlockComment:318 [new LineComment, new BlockComment]
+ - com.github.javaparser.ast.PackageDeclaration: <init>:52 [new Name]
+ - com.github.javaparser.ast.body.AnnotationDeclaration: <init>:55, <init>:51 [new SimpleName]
+ - com.github.javaparser.ast.body.AnnotationMemberDeclaration: <init>:75, <init>:79 [new ClassOrInterfaceType, new SimpleName]
+ - com.github.javaparser.ast.body.CallableDeclaration: getTypeWithVarargsAsArray:348 [new ArrayType]
+ - com.github.javaparser.ast.body.ClassOrInterfaceDeclaration: <init>:73, <init>:88 [new SimpleName]
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.github.javaparser.ast.CompilationUnit
+Total Matches: 4 across 3 declaring files/containers
+Containers summary: com.github.javaparser.GeneratedJavaParser (2), com.github.javaparser.ast.visitor.CloneVisitor (1), com.github.javaparser.generator.metamodel.NodeMetaModelGenerator (1)
+Container sites overview:
+ - com.github.javaparser.GeneratedJavaParser: CompilationUnit:214, CompilationUnit:211 [new CompilationUnit]
+ - com.github.javaparser.ast.visitor.CloneVisitor: visit:48 [new CompilationUnit]
+ - com.github.javaparser.generator.metamodel.NodeMetaModelGenerator: generate:101 [new CompilationUnit]
+
+--- Container: com.github.javaparser.GeneratedJavaParser (2 matches) ---
+Match Found:
+ - Allocates: com.github.javaparser.ast.CompilationUnit
+ - Enclosing Method: <com.github.javaparser.GeneratedJavaParser: com.github.javaparser.ast.CompilationUnit CompilationUnit()>
+ - Source Line: 214
+ - Jimple Stmt: $stack43 = new com.github.javaparser.ast.CompilationUnit
+
+Match Found:
+ - Allocates: com.github.javaparser.ast.CompilationUnit
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.github.javaparser.ast.Node: java.util.List findAll(java.lang.Class)>
+Declaring Class: com.github.javaparser.ast.Node
+Source File: /task_cache/classes/javaparser-core/target/classes/com/github/javaparser/ast/Node.class
+
+Jimple Body:
+[Line 919] this := @this: com.github.javaparser.ast.Node
+[Line 919] nodeType := @parameter0: java.lang.Class
+[Line 919] $stack3 = new java.util.ArrayList
+[Line 919] specialinvoke $stack3.<java.util.ArrayList: void <init>()>()
+[Line 919] found = $stack3
+[Line 920] staticinvoke <java.util.Objects: java.lang.Object requireNonNull(java.lang.Object)>(found)
+[Line 920] $stack4 = dynamicinvoke "accept" <java.util.function.Consumer (java.util.List)>(found) <java.lang.invoke.LambdaMetafactory: java.lang.invoke.CallSite metafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.invoke.MethodType,java.lang.invoke.MethodHandle,java.lang.invoke.MethodType)>(methodtype: void __METHODTYPE__(java.lang.Object), methodhandle: "REF_INVOKE_INTERFACE" <java.util.List: boolean add(java.lang.Object)>, methodtype: void __METHODTYPE__(com.github.javaparser.ast.Node))
+[Line 920] virtualinvoke this.<com.github.javaparser.ast.Node: void walk(java.lang.Class,java.util.function.Consumer)>(nodeType, $stack4)
+[Line 921] return found
+
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.github.javaparser.ast.Node$PostOrderIterator: com.github.javaparser.ast.Node next()>
+Declaring Class: com.github.javaparser.ast.Node$PostOrderIterator
+Source File: /task_cache/classes/javaparser-core/target/classes/com/github/javaparser/ast/Node$PostOrderIterator.class
+
+Jimple Body:
+[Line 1164] this := @this: com.github.javaparser.ast.Node$PostOrderIterator
+[Line 1164] $stack5 = this.<com.github.javaparser.ast.Node$PostOrderIterator: java.util.Stack nodesStack>
+[Line 1164] $stack6 = virtualinvoke $stack5.<java.util.Stack: java.lang.Object peek()>()
+[Line 1164] nodes = (java.util.List) $stack6
+[Line 1165] $stack7 = this.<com.github.javaparser.ast.Node$PostOrderIterator: java.util.Stack cursorStack>
+[Line 1165] $stack8 = virtualinvoke $stack7.<java.util.Stack: java.lang.Object peek()>()
+[Line 1165] $stack9 = (java.lang.Integer) $stack8
+[Line 1165] cursor = virtualinvoke $stack9.<java.lang.Integer: int intValue()>()
+[Line 1166] $stack10 = interfaceinvoke nodes.<java.util.List: int size()>()
+[Line 1166] if cursor >= $stack10
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <java.util.Stack: java.lang.Object peek()>
+Declaring Class: java.util.Stack
+Source File: /java/util/Stack.class
+
+Jimple Body:
+[Line 98] this := @this: java.util.Stack
+[Line 98] len = virtualinvoke this.<java.util.Stack: int size()>()
+[Line 100] if len != 0
+[Line 101] $stack4 = new java.util.EmptyStackException
+[Line 101] specialinvoke $stack4.<java.util.EmptyStackException: void <init>()>()
+[Line 101] throw $stack4
+[Line 102] $stack2 = len - 1
+[Line 102] $stack3 = virtualinvoke this.<java.util.Stack: java.lang.Object elementAt(int)>($stack2)
+[Line 102] return $stack3

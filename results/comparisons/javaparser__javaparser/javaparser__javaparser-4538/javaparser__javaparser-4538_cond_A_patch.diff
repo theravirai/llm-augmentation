@@ -1,0 +1,25 @@
+diff --git a/javaparser-core/src/main/java/com/github/javaparser/ast/Node.java b/javaparser-core/src/main/java/com/github/javaparser/ast/Node.java
+index 1728e7e..edb01f3 100644
+--- a/javaparser-core/src/main/java/com/github/javaparser/ast/Node.java
++++ b/javaparser-core/src/main/java/com/github/javaparser/ast/Node.java
+@@ -1161,6 +1161,11 @@ public abstract class Node
+ 
+         @Override
+         public Node next() {
++            // If the root has no children, the stack will be empty. Return the root and mark iteration as finished.
++            if (nodesStack.isEmpty()) {
++                hasNext = false;
++                return root;
++            }
+             final List<Node> nodes = nodesStack.peek();
+             final int cursor = cursorStack.peek();
+             final boolean levelHasNext = cursor < nodes.size();
+@@ -1175,6 +1180,8 @@ public abstract class Node
+             if (hasNext) {
+                 return nextFromLevel();
+             }
++            // When the stack becomes empty after popping, return the root node.
++            hasNext = false;
+             return root;
+         }
+ 
