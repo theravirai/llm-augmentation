@@ -25,50 +25,49 @@
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 7 (7 Source, 0 SootUp MCP) |
-| Prompt Tokens | 35634 |
-| Completion Tokens | 1255 |
-| Total Tokens | 36889 |
-| Execution Latency | 16.55s |
+| Tool Calls Count | 10 (10 Source, 0 SootUp MCP) |
+| Prompt Tokens | 46566 |
+| Completion Tokens | 1281 |
+| Total Tokens | 47847 |
+| Execution Latency | 19.91s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
-| Patch Generated | ✅ Yes (5 attempt(s)) |
+| Patch Generated | ✅ Yes (3 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
 | Verification Attempts | 3 (feedback: `sanitized`) |
 | Initial SWE-bench Resolved (Pass@1) | ❌ No (0/1 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 0/1 |
-| PASS_TO_PASS | 297/300 |
+| PASS_TO_PASS | 282/300 |
 | SWE-bench Resolved | ❌ No |
 | Resolution Notes | Failed 1/1 FAIL_TO_PASS test(s) |
-| Repair Tokens | 30667 |
-| Repair Latency | 107.18s |
-| Verification Latency | 175.51s |
+| Repair Tokens | 16179 |
+| Repair Latency | 75.29s |
+| Verification Latency | 209.13s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Source Tool | `search_source_code` | `{"query": "class Val", "file_pattern": "*.java", "max_results": 20}` |  |
-| 2 | Source Tool | `search_source_code` | `{"query": "val", "file_pattern": "*Val*.java", "max_results": 20}` |  |
-| 3 | Source Tool | `search_source_code` | `{"query": "ValHandler", "file_pattern": "*.java", "max_results": 20}` |  |
-| 4 | Source Tool | `search_source_code` | `{"query": "lombok.val", "file_pattern": "*.java", "max_results": 20}` |  |
-| 5 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleVal.java", "start_line": ...` |  |
-| 6 | Source Tool | `search_source_code` | `{"query": "class JavacResolution", "file_pattern": "*.java", "max_results": 20}` |  |
-| 7 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/JavacResolution.java", "start_line": 1, ...` |  |
+| 1 | Source Tool | `search_source_code` | `{"query": "val", "file_pattern": "*.java", "max_results": 20}` | === Search Results for 'val' (20 matches) === src/spiProcessor/lombok/spi/Provides.java:32: Class... |
+| 2 | Source Tool | `search_source_code` | `{"query": "class Val", "file_pattern": "*.java", "max_results": 20}` | === Search Results for 'class Val' (20 matches) === src/eclipseAgent/lombok/launch/PatchFixesHide... |
+| 3 | Source Tool | `search_source_code` | `{"query": "HandlerVal", "file_pattern": "*.java", "max_results": 20}` | No matches found for query 'HandlerVal' across *.java files in src. |
+| 4 | Source Tool | `search_source_code` | `{"query": "val ", "file_pattern": "src/**/*.java", "max_results": 20}` | === Search Results for 'val ' (20 matches) === src/eclipseAgent/lombok/launch/PatchFixesHider.jav... |
+| 5 | Source Tool | `list_directory` | `{"path": "src", "max_depth": 2}` | === Directory Listing: src (max depth: 2) === [DIR]  src/ant/   [DIR]  src/ant/lombok/ [DIR]  src... |
+| 6 | Source Tool | `search_source_code` | `{"query": "class Val", "file_pattern": "src/core/**/*.java", "max_results": 20}` | No matches found for query 'class Val' across src/core/**/*.java files in src. |
+| 7 | Source Tool | `search_source_code` | `{"query": "@val", "file_pattern": "*.java", "max_results": 20}` | === Search Results for '@val' (20 matches) === src/eclipseAgent/lombok/eclipse/agent/PatchValEcli... |
+| 8 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/val.java", "start_line": 1, "end_line": 200}` | === File: src/core/lombok/val.java (Lines 1-34 of 34) ===    1 \| /*    2 \|  * Copyright (C) 201... |
+| 9 | Source Tool | `search_source_code` | `{"query": "HandleVal", "file_pattern": "*.java", "max_results": 20}` | === Search Results for 'HandleVal' (18 matches) === src/eclipseAgent/lombok/launch/PatchFixesHide... |
+| 10 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleVal.java", "start_line": ...` | === File: src/core/lombok/javac/handlers/HandleVal.java (Lines 1-188 of 188) ===    1 \| /*    2 ... |
 
 ## LLM Model Final Diagnosis
 ```json
-Thus resolveMethodMember returns map of original to copy. In HandleVal they call resolver.resolveMethodMember(localNode).get(local.init). That map contains mapping from original init expression to its copy after attribute. Works if init is a method invocation. However they pass localNode (the variable decl) which is fine; the resolver will find the variable decl node and attribute it, which includes its init expression. But maybe for generic method, the type inference requires target type (the variable's type) which is unknown because they replace vartype with placeholder earlier. The code sets local.vartype to placeholder before resolution? Actually they set placeholder earlier at line 118-122 before type resolution. That placeholder may affect inference for generic method. For generic method assumeNoThrow, the return type is inferred from target type, which is placeholder "___Lombok_VAL_Attrib__". That placeholder is not a proper type, causing failure.
+The bug occurs when initializer is a method call that returns generic type, maybe type inference fails due to generic method with type parameters and lambda? In our case: assumeNoThrow returns T, but type inference for val cipher = assumeNoThrow(...). The method is generic, returns T, but the lambda returns Cipher. The type of the call is inferred as Object? Actually generic method with type inference should deduce Cipher. However, the code uses lambda expression returning Cipher, but the generic method's type parameter is not bound by any explicit type, so inference uses target type? In Java 8, generic method inference can use expected type from assignment context. But val's handling may replace the variable type with placeholder ___Lombok_VAL_Attrib__ before type inference, causing loss of target type for generic method inference. Indeed in code: if platformHasTargetTyping, they set vartype to placeholder identifier before resolution. This placeholder may break inference for generic method calls where target typing is needed. The bug likely that they set placeholder before resolving RHS, causing generic method inference to not see target type, leading to type cannot be resolved. The fix: should resolve RHS first, then set vartype based on inferred type, not placeholder. The placeholder is used for target typing support but maybe should be after resolution? The code sets placeholder before resolution (line 118-122). Then later they compute type and replacement, and set vartype to replacement. That seems okay. However, the placeholder may affect resolution of method call because resolver.resolveMethodMember uses the current AST where vartype is placeholder, but target typing may be needed for generic method inference. The placeholder may be considered as unknown, causing failure. The bug is that they set placeholder before calling resolver.resolveMethodMember, which uses target typing to infer generic method return type based on expected type. Since placeholder is not the actual type, inference fails. So root cause is lines 118-122: setting local.vartype to placeholder before resolution, causing loss of target typing for generic method calls. The fix would be to delay placeholder assignment until after resolution, or use a different mechanism.
 
-Thus bug: they set placeholder before resolving initializer, causing generic inference to fail. Should resolve initializer first, then set placeholder after type is known. The code currently sets placeholder before type resolution (line 118). The fix: move placeholder assignment after type resolution, or only set placeholder if platformHasTargetTyping is false? Actually they set placeholder to allow later replacement. But for generic inference they need to not set placeholder before resolution. So bug lines 118-122.
+Thus bug location: HandleVal.java lines 118-122. Provide line range. Also maybe related to platformHasTargetTyping condition. So answer.
 
-Thus root cause: In HandleVal, when platform supports target typing, they replace vartype with dummy type before resolving initializer, breaking generic type inference for methods like assumeNoThrow. This leads to "Type cannot be resolved". The fix: defer placeholder assignment until after type is resolved, or use Object as placeholder.
 
-Thus we localize bug to HandleVal.java lines 118-122.
-
-Provide JSON.
 {
   "localized_files": ["src/core/lombok/javac/handlers/HandleVal.java"],
   "localized_classes": ["lombok.javac.handlers.HandleVal"],
@@ -76,18 +75,16 @@ Provide JSON.
   "localized_lines": {
     "src/core/lombok/javac/handlers/HandleVal.java": [118, 122]
   },
-  "root_cause_explanation": "When processing a `val` variable, `HandleVal` replaces the variable's type with a dummy placeholder (`___Lombok_VAL_Attrib__`) **before** it resolves the initializer expression (lines 118‑122). For generic method calls like `assumeNoThrow(...)`, the compiler needs the target type of the variable to infer the method's return type. The placeholder is not a real type, so type inference fails and the resolver cannot determine a representable type, resulting in the compilation error \"Type cannot be resolved\". Deferring the placeholder assignment until after the initializer's type has been resolved (or using a neutral type such as `Object`) fixes the issue."
+  "root_cause_explanation": "In `HandleVal.visitLocal`, Lombok replaces the variable's type with a placeholder identifier (`___Lombok_VAL_Attrib__`) before it attempts to resolve the initializer expression (lines 118‑122). When the initializer is a generic method call (e.g., `assumeNoThrow(...)` returning a type inferred from the assignment context), Java's target‑typing inference relies on the expected type of the left‑hand side. The placeholder breaks this target‑typing, causing the resolver to be unable to determine a representable type and emitting the error \"Type cannot be resolved\". The premature assignment of the placeholder therefore loses the necessary type information for generic inference, leading to the compilation failure."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 4049 | 16.36s |
-| 2 | 2 | `compile_failed` | ❌ Failed | 5705 | 19.63s |
-| 3 | 2 | `compile_failed` | ❌ Failed | 5695 | 19.67s |
-| 4 | 2 | `no_search_match` | Not run | 8714 | 35.04s |
-| 5 | 3 | `compile_passed` | ✅ Passed | 6504 | 16.35s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 4806 | 28.50s |
+| 2 | 2 | `compile_passed` | ✅ Passed | 5163 | 22.61s |
+| 3 | 3 | `compile_passed` | ✅ Passed | 6210 | 24.04s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -216,7 +213,7 @@ The Eclipse plugin (same Lombok version) does not mark errors at the commented l
 ### Stage-1 Fault Localization (Condition A):
 - Localized files: ['src/core/lombok/javac/handlers/HandleVal.java']
 - Localized methods: ['lombok.javac.handlers.HandleVal.visitLocal']
-- Diagnosis summary: When processing a `val` variable, `HandleVal` replaces the variable's type with a dummy placeholder (`___Lombok_VAL_Attrib__`) **before** it resolves the initializer expression (lines 118‑122). For generic method calls like `assumeNoThrow(...)`, the compiler needs the target type of the variable to infer the method's return type. The placeholder is not a real type, so type inference fails and the resolver cannot determine a representable type, resulting in the compilation error "Type cannot be resolved". Deferring the placeholder assignment until after the initializer's type has been resolved (or using a neutral type such as `Object`) fixes the issue.
+- Diagnosis summary: In `HandleVal.visitLocal`, Lombok replaces the variable's type with a placeholder identifier (`___Lombok_VAL_Attrib__`) before it attempts to resolve the initializer expression (lines 118‑122). When the initializer is a generic method call (e.g., `assumeNoThrow(...)` returning a type inferred from the assignment context), Java's target‑typing inference relies on the expected type of the left‑hand side. The placeholder breaks this target‑typing, causing the resolver to be unable to determine a representable type and emitting the error "Type cannot be resolved". The premature assignment of the placeholder therefore loses the necessary type information for generic inference, leading to the compilation failure.
 
 ### Source Code (strictly scoped to localized files):
 ### File: `src/core/lombok/javac/handlers/HandleVal.java` (localized lines: [118, 122])
@@ -427,8 +424,8 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
   "edits": [
     {
       "file": "src/core/lombok/javac/handlers/HandleVal.java",
-      "search": "if (JavacResolution.platformHasTargetTyping()) {\n\t\t\tlocal.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName(\"___Lombok_VAL_Attrib__\"));\n\t\t\t} else {\n\t\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t\t}",
-      "replace": "\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());"
+      "search": "\t\tif (JavacResolution.platformHasTargetTyping()) {\n\t\t\tlocal.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName(\"___Lombok_VAL_Attrib__\"));\n\t\t} else {\n\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t}",
+      "replace": "\t\t// Do not assign a placeholder type here; let type inference determine the correct type."
     }
   ]
 }
@@ -440,7 +437,7 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..ec64266 100644
+index 7a524ca..3d9917d 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
 @@ -115,11 +115,7 @@ public class HandleVal extends JavacASTAdapter {
@@ -450,15 +447,16 @@ index 7a524ca..ec64266 100644
 -		if (JavacResolution.platformHasTargetTyping()) {
 -			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
 -		} else {
- 			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
+-			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
 -		}
++		// Do not assign a placeholder type here; let type inference determine the correct type.
  		
  		Type type;
  		try {
 ```
 </details>
 
-### Repair Attempt 2 (`compile_failed`)
+### Repair Attempt 2 (`compile_passed`)
 <details>
 <summary><b>Attempt 2: User Prompt</b></summary>
 
@@ -467,7 +465,7 @@ Your previous patch failed Stage-3 SWE-bench verification tests.
 Previous patch that was evaluated:
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..ec64266 100644
+index 7a524ca..3d9917d 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
 @@ -115,11 +115,7 @@ public class HandleVal extends JavacASTAdapter {
@@ -477,8 +475,9 @@ index 7a524ca..ec64266 100644
 -		if (JavacResolution.platformHasTargetTyping()) {
 -			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
 -		} else {
- 			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
+-			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
 -		}
++		// Do not assign a placeholder type here; let type inference determine the correct type.
  		
  		Type type;
  		try {
@@ -488,10 +487,10 @@ Verification feedback (sanitized):
 Stage-3 SWE-bench Verification Failed:
 - Patch applied cleanly: Yes
 - FAIL_TO_PASS: 0/1 passed
-- PASS_TO_PASS: 297/300 passed
+- PASS_TO_PASS: 282/300 passed
 - Summary: Failed 1/1 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: javac-ValInLambda.java(lombok.transform.TestWithDelombok)
-- Failing PASS_TO_PASS entries: javac-ValLambda.java(lombok.transform.TestWithDelombok), javac-ValLub.java(lombok.transform.TestWithDelombok), javac-ValWeirdTypes.java(lombok.transform.TestWithDelombok)
+- Failing PASS_TO_PASS entries: javac-MixGetterVal.java(lombok.transform.TestWithDelombok), javac-ValAnonymousSubclassWithGenerics.java(lombok.transform.TestWithDelombok), javac-ValComplex.java(lombok.transform.TestWithDelombok), javac-ValDefault.java(lombok.transform.TestWithDelombok), javac-ValDelegateMethodReference.java(lombok.transform.TestWithDelombok), javac-ValFinal.java(lombok.transform.TestWithDelombok), javac-ValInFor.java(lombok.transform.TestWithDelombok), javac-ValInMultiDeclaration.java(lombok.transform.TestWithDelombok), javac-ValInTryWithResources.java(lombok.transform.TestWithDelombok), javac-ValLambda.java(lombok.transform.TestWithDelombok) (+8 more)
 ```
 Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
 Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
@@ -507,7 +506,7 @@ Keep any edits from your previous patch that are still required, add/revise edit
     {
       "file": "src/core/lombok/javac/handlers/HandleVal.java",
       "search": "\t\tif (JavacResolution.platformHasTargetTyping()) {\n\t\t\tlocal.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName(\"___Lombok_VAL_Attrib__\"));\n\t\t} else {\n\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t}",
-      "replace": "\t\tif (JavacResolution.platformHasTargetTyping()) {\n\t\t\t// Use a neutral type unless the initializer is a lambda or method reference, which require a placeholder for target typing.\n\t\t\tif (local.init instanceof JCTree.JCLambda || local.init instanceof JCTree.JCMethodRef) {\n\t\t\t\tlocal.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName(\"___Lombok_VAL_Attrib__\"));\n\t\t\t} else {\n\t\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t\t}\n\t\t} else {\n\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t}"
+      "replace": "\t\tif (!JavacResolution.platformHasTargetTyping()) {\n\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t}"
     }
   ]
 }
@@ -519,45 +518,57 @@ Keep any edits from your previous patch that are still required, add/revise edit
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..90afd1e 100644
+index 7a524ca..066da1f 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -116,7 +116,12 @@ public class HandleVal extends JavacASTAdapter {
+@@ -115,9 +115,7 @@ public class HandleVal extends JavacASTAdapter {
+ 			local.mods.annotations = local.mods.annotations == null ? List.of(valAnnotation) : local.mods.annotations.append(valAnnotation);
  		}
  		
- 		if (JavacResolution.platformHasTargetTyping()) {
+-		if (JavacResolution.platformHasTargetTyping()) {
 -			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
-+			// Use a neutral type unless the initializer is a lambda or method reference, which require a placeholder for target typing.
-+			if (local.init instanceof JCTree.JCLambda || local.init instanceof JCTree.JCMethodRef) {
-+				local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
-+			} else {
-+				local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
-+			}
- 		} else {
+-		} else {
++		if (!JavacResolution.platformHasTargetTyping()) {
  			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
  		}
 ```
 </details>
 
-<details>
-<summary><b>Attempt 2: Compile / Test Error</b></summary>
-
-```text
-BUILD FAILED
-```
-</details>
-
-### Repair Attempt 3 (`compile_failed`)
+### Repair Attempt 3 (`compile_passed`)
 <details>
 <summary><b>Attempt 3: User Prompt</b></summary>
 
 ```text
-Your patch failed repository compilation / Checkstyle verification inside the target build environment.
-Build error output:
-```text
-BUILD FAILED
+Your previous patch failed Stage-3 SWE-bench verification tests.
+Previous patch that was evaluated:
+```diff
+diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
+index 7a524ca..066da1f 100644
+--- a/src/core/lombok/javac/handlers/HandleVal.java
++++ b/src/core/lombok/javac/handlers/HandleVal.java
+@@ -115,9 +115,7 @@ public class HandleVal extends JavacASTAdapter {
+ 			local.mods.annotations = local.mods.annotations == null ? List.of(valAnnotation) : local.mods.annotations.append(valAnnotation);
+ 		}
+ 		
+-		if (JavacResolution.platformHasTargetTyping()) {
+-			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
+-		} else {
++		if (!JavacResolution.platformHasTargetTyping()) {
+ 			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
+ 		}
 ```
-Fix all compiler, API, and Checkstyle issues while editing ONLY the localized files, and return a complete updated JSON `edits` list against the original unpatched file contents.
+Verification feedback (sanitized):
+```text
+Stage-3 SWE-bench Verification Failed:
+- Patch applied cleanly: Yes
+- FAIL_TO_PASS: 0/1 passed
+- PASS_TO_PASS: 282/300 passed
+- Summary: Failed 1/1 FAIL_TO_PASS test(s)
+- Failing FAIL_TO_PASS entries: javac-ValInLambda.java(lombok.transform.TestWithDelombok)
+- Failing PASS_TO_PASS entries: javac-MixGetterVal.java(lombok.transform.TestWithDelombok), javac-ValAnonymousSubclassWithGenerics.java(lombok.transform.TestWithDelombok), javac-ValComplex.java(lombok.transform.TestWithDelombok), javac-ValDefault.java(lombok.transform.TestWithDelombok), javac-ValDelegateMethodReference.java(lombok.transform.TestWithDelombok), javac-ValFinal.java(lombok.transform.TestWithDelombok), javac-ValInFor.java(lombok.transform.TestWithDelombok), javac-ValInMultiDeclaration.java(lombok.transform.TestWithDelombok), javac-ValInTryWithResources.java(lombok.transform.TestWithDelombok), javac-ValLambda.java(lombok.transform.TestWithDelombok) (+8 more)
+```
+Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
+Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
 ```
 </details>
 
@@ -570,7 +581,7 @@ Fix all compiler, API, and Checkstyle issues while editing ONLY the localized fi
     {
       "file": "src/core/lombok/javac/handlers/HandleVal.java",
       "search": "\t\tif (JavacResolution.platformHasTargetTyping()) {\n\t\t\tlocal.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName(\"___Lombok_VAL_Attrib__\"));\n\t\t} else {\n\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t}",
-      "replace": "\t\tif (JavacResolution.platformHasTargetTyping()) {\n\t\t\t// Use a neutral type unless the initializer is a lambda, which requires a placeholder for target typing.\n\t\t\tif (local.init instanceof JCTree.JCLambda) {\n\t\t\t\tlocal.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName(\"___Lombok_VAL_Attrib__\"));\n\t\t\t} else {\n\t\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t\t}\n\t\t} else {\n\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t}"
+      "replace": ""
     }
   ]
 }
@@ -582,127 +593,7 @@ Fix all compiler, API, and Checkstyle issues while editing ONLY the localized fi
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..2f3abd5 100644
---- a/src/core/lombok/javac/handlers/HandleVal.java
-+++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -116,7 +116,12 @@ public class HandleVal extends JavacASTAdapter {
- 		}
- 		
- 		if (JavacResolution.platformHasTargetTyping()) {
--			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
-+			// Use a neutral type unless the initializer is a lambda, which requires a placeholder for target typing.
-+			if (local.init instanceof JCTree.JCLambda) {
-+				local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
-+			} else {
-+				local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
-+			}
- 		} else {
- 			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
- 		}
-```
-</details>
-
-<details>
-<summary><b>Attempt 3: Compile / Test Error</b></summary>
-
-```text
-BUILD FAILED
-```
-</details>
-
-### Repair Attempt 4 (`no_search_match`)
-- **Warnings:** Search block not matched in src/core/lombok/javac/handlers/HandleVal.java
-<details>
-<summary><b>Attempt 4: User Prompt</b></summary>
-
-```text
-Your patch failed repository compilation / Checkstyle verification inside the target build environment.
-Build error output:
-```text
-BUILD FAILED
-```
-Fix all compiler, API, and Checkstyle issues while editing ONLY the localized files, and return a complete updated JSON `edits` list against the original unpatched file contents.
-```
-</details>
-
-<details>
-<summary><b>Attempt 4: Raw LLM Response</b></summary>
-
-```text
-{
-  "edits": [
-    {
-      "file": "src/core/lombok/javac/handlers/HandleVal.java",
-      "search": "\t\tif (JavacResolution.platformHasTargetTyping()) {\n\t\t\t// Use a neutral type unless the initializer is a lambda, which requires a placeholder for target typing.\n\t\t\tif (local.init instanceof JCTree.JCLambda) {\n\t\t\t\tlocal.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName(\"___Lombok_VAL_Attrib__\"));\n\t\t\t} else {\n\t\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t\t}\n\t\t} else {\n\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t}",
-      "replace": "\t\tif (JavacResolution.platformHasTargetTyping()) {\n\t\t\t// Use a neutral type unless the initializer is a lambda or method reference, which require a placeholder for target typing.\n\t\t\tif (local.init instanceof JCTree.JCLambda || local.init instanceof JCTree.JCMethodRef) {\n\t\t\t\tlocal.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName(\"___Lombok_VAL_Attrib__\"));\n\t\t\t} else {\n\t\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t\t}\n\t\t} else {\n\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t}"
-    }
-  ]
-}
-```
-</details>
-
-### Repair Attempt 5 (`compile_passed`)
-<details>
-<summary><b>Attempt 5: User Prompt</b></summary>
-
-```text
-Your previous patch failed Stage-3 SWE-bench verification tests.
-Previous patch that was evaluated:
-```diff
-diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..2f3abd5 100644
---- a/src/core/lombok/javac/handlers/HandleVal.java
-+++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -116,7 +116,12 @@ public class HandleVal extends JavacASTAdapter {
- 		}
- 		
- 		if (JavacResolution.platformHasTargetTyping()) {
--			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
-+			// Use a neutral type unless the initializer is a lambda, which requires a placeholder for target typing.
-+			if (local.init instanceof JCTree.JCLambda) {
-+				local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
-+			} else {
-+				local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
-+			}
- 		} else {
- 			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
- 		}
-```
-Verification feedback (sanitized):
-```text
-Stage-3 SWE-bench Verification Failed:
-- Patch applied cleanly: No
-- FAIL_TO_PASS: 0/0 passed
-- PASS_TO_PASS: 0/0 passed
-- Summary: Patch failed to apply cleanly
-```
-Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
-Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
-```
-</details>
-
-<details>
-<summary><b>Attempt 5: Raw LLM Response</b></summary>
-
-```text
-{
-  "edits": [
-    {
-      "file": "src/core/lombok/javac/handlers/HandleVal.java",
-      "search": "\tif (JavacResolution.platformHasTargetTyping()) {\n\t\tlocal.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName(\"___Lombok_VAL_Attrib__\"));\n\t} else {\n\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t}",
-      "replace": "\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());"
-    }
-  ]
-}
-```
-</details>
-
-<details>
-<summary><b>Attempt 5: Generated Patch</b></summary>
-
-```diff
-diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..b7e594c 100644
+index 7a524ca..e1cedc6 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
 @@ -115,11 +115,7 @@ public class HandleVal extends JavacASTAdapter {
@@ -714,7 +605,7 @@ index 7a524ca..b7e594c 100644
 -		} else {
 -			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
 -		}
-+	local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
++
  		
  		Type type;
  		try {
@@ -724,9 +615,9 @@ index 7a524ca..b7e594c 100644
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 297/300 | ❌ No | 69.85s |
-| 2 | `sanitized` | ❌ No | 0/0 | 0/0 | ❌ No | 35.58s |
-| 3 | `sanitized` | ✅ Yes | 0/1 | 297/300 | ❌ No | 70.09s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 282/300 | ❌ No | 69.75s |
+| 2 | `sanitized` | ✅ Yes | 0/1 | 282/300 | ❌ No | 68.74s |
+| 3 | `sanitized` | ✅ Yes | 0/1 | 282/300 | ❌ No | 70.64s |
 
 ### Verification Attempt 1 (Failed)
 - **Failure Reason:** Failed 1/1 FAIL_TO_PASS test(s)
@@ -735,7 +626,7 @@ index 7a524ca..b7e594c 100644
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..ec64266 100644
+index 7a524ca..3d9917d 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
 @@ -115,11 +115,7 @@ public class HandleVal extends JavacASTAdapter {
@@ -745,8 +636,9 @@ index 7a524ca..ec64266 100644
 -		if (JavacResolution.platformHasTargetTyping()) {
 -			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
 -		} else {
- 			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
+-			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
 -		}
++		// Do not assign a placeholder type here; let type inference determine the correct type.
  		
  		Type type;
  		try {
@@ -754,7 +646,7 @@ index 7a524ca..ec64266 100644
 </details>
 
 ### Verification Attempt 2 (Failed)
-- **Failure Reason:** Patch failed to apply cleanly
+- **Failure Reason:** Failed 1/1 FAIL_TO_PASS test(s)
 <details>
 <summary><b>Verification Attempt 2: Feedback Sent to LLM</b></summary>
 
@@ -762,10 +654,10 @@ index 7a524ca..ec64266 100644
 Stage-3 SWE-bench Verification Failed:
 - Patch applied cleanly: Yes
 - FAIL_TO_PASS: 0/1 passed
-- PASS_TO_PASS: 297/300 passed
+- PASS_TO_PASS: 282/300 passed
 - Summary: Failed 1/1 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: javac-ValInLambda.java(lombok.transform.TestWithDelombok)
-- Failing PASS_TO_PASS entries: javac-ValLambda.java(lombok.transform.TestWithDelombok), javac-ValLub.java(lombok.transform.TestWithDelombok), javac-ValWeirdTypes.java(lombok.transform.TestWithDelombok)
+- Failing PASS_TO_PASS entries: javac-MixGetterVal.java(lombok.transform.TestWithDelombok), javac-ValAnonymousSubclassWithGenerics.java(lombok.transform.TestWithDelombok), javac-ValComplex.java(lombok.transform.TestWithDelombok), javac-ValDefault.java(lombok.transform.TestWithDelombok), javac-ValDelegateMethodReference.java(lombok.transform.TestWithDelombok), javac-ValFinal.java(lombok.transform.TestWithDelombok), javac-ValInFor.java(lombok.transform.TestWithDelombok), javac-ValInMultiDeclaration.java(lombok.transform.TestWithDelombok), javac-ValInTryWithResources.java(lombok.transform.TestWithDelombok), javac-ValLambda.java(lombok.transform.TestWithDelombok) (+8 more)
 ```
 </details>
 
@@ -774,21 +666,17 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..2f3abd5 100644
+index 7a524ca..066da1f 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -116,7 +116,12 @@ public class HandleVal extends JavacASTAdapter {
+@@ -115,9 +115,7 @@ public class HandleVal extends JavacASTAdapter {
+ 			local.mods.annotations = local.mods.annotations == null ? List.of(valAnnotation) : local.mods.annotations.append(valAnnotation);
  		}
  		
- 		if (JavacResolution.platformHasTargetTyping()) {
+-		if (JavacResolution.platformHasTargetTyping()) {
 -			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
-+			// Use a neutral type unless the initializer is a lambda, which requires a placeholder for target typing.
-+			if (local.init instanceof JCTree.JCLambda) {
-+				local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
-+			} else {
-+				local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
-+			}
- 		} else {
+-		} else {
++		if (!JavacResolution.platformHasTargetTyping()) {
  			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
  		}
 ```
@@ -801,10 +689,12 @@ index 7a524ca..2f3abd5 100644
 
 ```text
 Stage-3 SWE-bench Verification Failed:
-- Patch applied cleanly: No
-- FAIL_TO_PASS: 0/0 passed
-- PASS_TO_PASS: 0/0 passed
-- Summary: Patch failed to apply cleanly
+- Patch applied cleanly: Yes
+- FAIL_TO_PASS: 0/1 passed
+- PASS_TO_PASS: 282/300 passed
+- Summary: Failed 1/1 FAIL_TO_PASS test(s)
+- Failing FAIL_TO_PASS entries: javac-ValInLambda.java(lombok.transform.TestWithDelombok)
+- Failing PASS_TO_PASS entries: javac-MixGetterVal.java(lombok.transform.TestWithDelombok), javac-ValAnonymousSubclassWithGenerics.java(lombok.transform.TestWithDelombok), javac-ValComplex.java(lombok.transform.TestWithDelombok), javac-ValDefault.java(lombok.transform.TestWithDelombok), javac-ValDelegateMethodReference.java(lombok.transform.TestWithDelombok), javac-ValFinal.java(lombok.transform.TestWithDelombok), javac-ValInFor.java(lombok.transform.TestWithDelombok), javac-ValInMultiDeclaration.java(lombok.transform.TestWithDelombok), javac-ValInTryWithResources.java(lombok.transform.TestWithDelombok), javac-ValLambda.java(lombok.transform.TestWithDelombok) (+8 more)
 ```
 </details>
 
@@ -813,7 +703,7 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..b7e594c 100644
+index 7a524ca..e1cedc6 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
 @@ -115,11 +115,7 @@ public class HandleVal extends JavacASTAdapter {
@@ -825,7 +715,7 @@ index 7a524ca..b7e594c 100644
 -		} else {
 -			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
 -		}
-+	local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
++
  		
  		Type type;
  		try {

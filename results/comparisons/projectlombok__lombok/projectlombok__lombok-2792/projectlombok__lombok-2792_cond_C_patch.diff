@@ -1,5 +1,5 @@
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..47b535c 100644
+index 7a524ca..db166d7 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
 @@ -130,7 +130,7 @@ public class HandleVal extends JavacASTAdapter {
@@ -7,7 +7,7 @@ index 7a524ca..47b535c 100644
  					JavacResolution resolver = new JavacResolution(localNode.getContext());
  					try {
 -						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
-+						type = resolver.resolveMethodMember(localNode, local.init).type;
++						type = ((JCExpression) resolver.resolveMethodMember(localNode.getNodeFor(local.init)).get(local.init)).type;
  					} catch (RuntimeException e) {
  						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
  						throw e;
@@ -16,16 +16,7 @@ index 7a524ca..47b535c 100644
  							JavacResolution resolver = new JavacResolution(localNode.getContext());
  							local.type = Symtab.instance(localNode.getContext()).unknownType;
 -							type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
-+							type = resolver.resolveMethodMember(localNode, local.init).type;
++							type = ((JCExpression) resolver.resolveMethodMember(localNode.getNodeFor(local.init)).get(local.init)).type;
  						} catch (RuntimeException e) {
  							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
  							throw e;
-@@ -151,7 +151,7 @@ public class HandleVal extends JavacASTAdapter {
- 			} else {
- 				if (rhsOfEnhancedForLoop.type == null) {
- 					JavacResolution resolver = new JavacResolution(localNode.getContext());
--					type = ((JCExpression) resolver.resolveMethodMember(localNode.directUp()).get(rhsOfEnhancedForLoop)).type;
-+					type = resolver.resolveMethodMember(localNode.directUp(), rhsOfEnhancedForLoop).type;
- 				} else {
- 					type = rhsOfEnhancedForLoop.type;
- 				}

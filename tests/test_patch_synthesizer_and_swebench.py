@@ -601,3 +601,62 @@ def test_partial_search_match_retries_and_container_reuse(tmp_path, monkeypatch)
     assert "Previous patch that was evaluated:" in seen_prompts[1][-1]["content"]
     assert "return 1;" in seen_prompts[1][-1]["content"]
     assert "ORIGINAL unpatched `base_commit`" in seen_prompts[2][-1]["content"]
+
+
+def test_compile_check_selects_baseline_tests_per_stem(monkeypatch):
+    """Ensures multi-file edits generate per-stem baseline test selection instead of a global head-4 truncation."""
+    import subprocess
+
+    captured_scripts = []
+
+    def fake_run(cmd, **kwargs):
+        if cmd[:2] == ["docker", "exec"]:
+            captured_scripts.append(cmd[-1])
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    ok, err = PatchSynthesizer._run_container_compile_check(
+        "dummy-ctr",
+        "abc123",
+        "diff --git a/gson/src/main/java/Gson.java b/gson/src/main/java/Gson.java\n",
+        ["gson/src/main/java/Gson.java", "gson/src/main/java/TypeAdapters.java"],
+    )
+    assert ok is True
+    assert err == ""
+    assert captured_scripts
+    script = captured_scripts[0]
+    assert "EDITED_STEMS='Gson TypeAdapters'" in script
+    assert "PER_STEM_LIMIT=3" in script
+
+
+def test_format_compile_error_lines_preserves_ecj_and_javac_details():
+    """Ensures ECJ/Ant and javac compiler mismatch details are preserved instead of only 'BUILD FAILED'."""
+    ecj_output = [
+        "compile:",
+        "[compile:javac] Compiling 3 source files to /testbed/build/lombok-main",
+        "Compile errors:",
+        "----------",
+        "1. ERROR in /testbed/src/core/lombok/javac/handlers/HandleVal.java (at line 133)",
+        "    type = resolver.resolveMethodMember(localNode, local.init).type;",
+        "                    ^^^^^^^^^^^^^^^^^^^",
+        "The method resolveMethodMember(JavacNode) is not applicable for the arguments (JavacNode, JCTree.JCExpression)",
+        "----------",
+        "BUILD FAILED",
+        "/testbed/buildScripts/compile.ant.xml:163: Compilation not successful",
+    ]
+    extracted_ecj = "\n".join(PatchSynthesizer._format_compile_error_lines(ecj_output))
+    assert "1. ERROR in /testbed/src/core/lombok/javac/handlers/HandleVal.java (at line 133)" in extracted_ecj
+    assert "The method resolveMethodMember(JavacNode) is not applicable" in extracted_ecj
+
+    javac_output = [
+        "[INFO] Compiling 2 source files",
+        "src/Foo.java:14: error: cannot find symbol",
+        "    bar.missingMethod();",
+        "       ^",
+        "  symbol:   method missingMethod()",
+        "  location: variable bar of type Bar",
+        "[ERROR] Failed to execute goal",
+    ]
+    extracted_javac = "\n".join(PatchSynthesizer._format_compile_error_lines(javac_output))
+    assert "src/Foo.java:14: error: cannot find symbol" in extracted_javac
+    assert "symbol:   method missingMethod()" in extracted_javac

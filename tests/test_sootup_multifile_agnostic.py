@@ -28,9 +28,13 @@ def test_prompts_and_schemas_are_repository_agnostic():
 
     hierarchy_props = next(t for t in SOOTUP_TOOLS if t["name"] == "sootup_hierarchy")["parameters"]["properties"]
     assert "target_method" in hierarchy_props
+    for tool_def in SOOTUP_TOOLS:
+        assert "target_dir" not in tool_def["parameters"]["properties"]
 
     inv_props = next(t for t in SOOTUP_TOOLS if t["name"] == "sootup_find_invocations")["parameters"]["properties"]
     assert "signature_filter" in inv_props
+    inspect_props = next(t for t in SOOTUP_TOOLS if t["name"] == "sootup_inspect_method")["parameters"]["properties"]
+    assert "include_inner" in inspect_props
 
     forbidden = [
         "TypeAdapter",
@@ -196,6 +200,30 @@ def test_condition_b_deprioritizes_trivial_accessors(tmp_path: Path):
     assert "getInterval" not in methods[:methods.index("overlaps")]
 
 
+def test_condition_b_prioritizes_repo_local_handlers_and_annotations(tmp_path: Path):
+    repo_dir = tmp_path / "src_repo"
+    pkg_dir = repo_dir / "src" / "main" / "java" / "com" / "acme" / "handlers"
+    pkg_dir.mkdir(parents=True)
+    (pkg_dir / "HandleSnap.java").write_text("package com.acme.handlers;\npublic class HandleSnap {}\n")
+
+    task = Task(
+        instance_id="acme__widget-404",
+        repo="acme/widget",
+        base_commit="deadbeef",
+        problem_statement=(
+            "@snap fails inside lambda when using com.acme.snap:\n"
+            "val x = javax.crypto.Cipher.getInstance(\"AES\");\n"
+            "val k = java.security.KeyStore.getInstance(\"JKS\");\n"
+        ),
+        patch="",
+        test_patch="",
+    )
+    repo_ctx = RepoContext(repo_path=repo_dir, task_id=task.instance_id, base_commit=task.base_commit)
+    agent = ConditionBAgent()
+    candidates, _, _ = agent._identify_target_elements(task, repo_ctx)
+    assert candidates[0] == "com.acme.handlers.HandleSnap"
+
+
 def test_sootup_multifile_grouping_and_filters_on_synthetic_java(tmp_path: Path):
     engine_dir = PROJECT_ROOT / "sootup_engine"
     src_dir = tmp_path / "src"
@@ -240,6 +268,7 @@ def test_sootup_multifile_grouping_and_filters_on_synthetic_java(tmp_path: Path)
     (pkg_dir / "BetaService.java").write_text(
         "package com.acme;\n"
         "public class BetaService {\n"
+        "  public static void dispatch(BaseHandler h, DataSink sink, Number n) { h.process(sink, n); }\n"
         "  public static BaseHandler makeBeta() {\n"
         "    return new BaseHandler() {\n"
         "      @Override public void process(DataSink sink, Number n) { sink.emit(n); }\n"
@@ -313,3 +342,28 @@ def test_sootup_multifile_grouping_and_filters_on_synthetic_java(tmp_path: Path)
             },
         )
         assert "com.acme.BetaService$1" in scoped
+
+        # 5. Simple class names work seamlessly across SootUp MCP tools (without FQCN or target_dir)
+        simple_h = client.call_tool("sootup_hierarchy", {"target_class": "BaseHandler"})
+        assert "com.acme.AlphaRegistry" in simple_h
+        simple_inv = client.call_tool(
+            "sootup_find_invocations",
+            {"target_class": "DataSink", "target_method": "emit", "signature_filter": "java.lang.Number"},
+        )
+        assert "Total Matches: 2 across 2 declaring files/containers" in simple_inv
+
+        # 6. Outer container inspect_method with include_inner=True (or automatic fallback) disassembles AlphaRegistry$1.process
+        batch_insp = client.call_tool(
+            "sootup_inspect_method",
+            {"target_class": "AlphaRegistry", "target_method": "process", "include_inner": True},
+        )
+        assert "=== METHOD INSPECTION FACT ===" in batch_insp
+        assert "com.acme.AlphaRegistry$1" in batch_insp
+        assert "void emit(java.lang.Number)" in batch_insp
+
+        # 7. Supertype annotation & polymorphic caller discovery on overriding subclass
+        sub_hier = client.call_tool("sootup_hierarchy", {"target_class": "AlphaRegistry$1", "target_method": "process"})
+        assert "com.acme.BaseHandler [declares process]" in sub_hier
+        poly_inv = client.call_tool("sootup_find_invocations", {"target_class": "AlphaRegistry$1", "target_method": "process"})
+        assert "com.acme.BetaService" in poly_inv
+        assert "dispatch:" in poly_inv

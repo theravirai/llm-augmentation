@@ -1,11 +1,12 @@
 import json
 import re
+import shlex
 import subprocess
 import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from llm_augmentation.agents.base_agent import LocalizationResult
 from llm_augmentation.agents.llm_gateway import LLMGateway
@@ -827,8 +828,9 @@ class PatchSynthesizer:
         # Infer candidate top-level directories; bash verifies <dir>/pom.xml exists before passing -pl
         cand_dirs = sorted({p.split("/")[0] for p in edited_paths if "/" in p})
         cand_dirs_str = " ".join(cand_dirs)
-        edited_stems = sorted({Path(p).stem for p in edited_paths if p.endswith(".java")})
-        stems_regex = "|".join(re.escape(s) for s in edited_stems) if edited_stems else ""
+        edited_stems = sorted({Path(p).stem for p in edited_paths if p.endswith(".java") and re.fullmatch(r"[A-Za-z0-9_$]+", Path(p).stem)})
+        stems_list_str = " ".join(edited_stems)
+        per_stem_limit = 4 if len(edited_stems) <= 1 else 3
 
         with tempfile.NamedTemporaryFile("w", suffix=".patch", delete=False, encoding="utf-8") as pf:
             pf.write(model_patch)
@@ -894,16 +896,31 @@ class PatchSynthesizer:
             "else\n"
             "  echo 'No supported build tool detected'; exit 0\n"
             "fi\n"
-            "# Run targeted existing baseline tests (strictly from base_commit, never test_patch) when available\n"
-            f"STEMS_RE=\"{stems_regex}\"\n"
-            "if [ -n \"$STEMS_RE\" ] && { command -v mvnd >/dev/null 2>&1 || [ -f pom.xml ] || [ -f mvnw ]; }; then\n"
+            "# Run targeted existing baseline tests per edited file stem (strictly from base_commit, never test_patch)\n"
+            f"EDITED_STEMS={shlex.quote(stems_list_str)}\n"
+            f"PER_STEM_LIMIT={per_stem_limit}\n"
+            "if [ -n \"$EDITED_STEMS\" ] && { command -v mvnd >/dev/null 2>&1 || [ -f pom.xml ] || [ -f mvnw ]; }; then\n"
             "  TEST_CLASSES=\"\"\n"
             "  SEARCH_ROOTS=\"${MODULES//,/ }\"\n"
             "  [ -z \"$SEARCH_ROOTS\" ] && SEARCH_ROOTS=\".\"\n"
-            "  for tf in $(find $SEARCH_ROOTS -path '*/test/*' -not -path '*/target/*' -type f \\( -name '*Test.java' -o -name 'Test*.java' \\) 2>/dev/null | grep -E \"($STEMS_RE).*Test|Test.*($STEMS_RE)\" | head -n 4); do\n"
-            "    cls=$(basename \"$tf\" .java)\n"
-            "    TEST_CLASSES=\"${TEST_CLASSES:+$TEST_CLASSES,}$cls\"\n"
-            "  done\n"
+            "  ALL_TESTS=$(find $SEARCH_ROOTS -path '*/test/*' -not -path '*/target/*' -type f \\( -name '*Test.java' -o -name 'Test*.java' \\) 2>/dev/null || true)\n"
+            "  if [ -n \"$ALL_TESTS\" ]; then\n"
+            "    SEEN_CLASSES=\",\"\n"
+            "    COUNT=0\n"
+            "    for STEM in $EDITED_STEMS; do\n"
+            "      MATCHED_FOR_STEM=$(printf '%s\\n' \"$ALL_TESTS\" | awk -v s=\"$STEM\" -F/ '{b=$NF; if (index(b, s) > 0) print length(b) \"\\t\" b \"\\t\" $0}' | sort -t$'\\t' -n -k1,1 -k2,2 | cut -f3- | head -n \"$PER_STEM_LIMIT\")\n"
+            "      for tf in $MATCHED_FOR_STEM; do\n"
+            "        cls=$(basename \"$tf\" .java)\n"
+            "        case \"$SEEN_CLASSES\" in\n"
+            "          *\",$cls,\"*) continue ;;\n"
+            "        esac\n"
+            "        SEEN_CLASSES=\"${SEEN_CLASSES}${cls},\"\n"
+            "        TEST_CLASSES=\"${TEST_CLASSES:+$TEST_CLASSES,}$cls\"\n"
+            "        COUNT=$((COUNT + 1))\n"
+            "        [ \"$COUNT\" -ge 6 ] && break 2\n"
+            "      done\n"
+            "    done\n"
+            "  fi\n"
             "  if [ -n \"$TEST_CLASSES\" ]; then\n"
             "    run_baseline_test() {\n"
             "      local mode_flag=\"$1\"\n"
@@ -978,8 +995,7 @@ class PatchSynthesizer:
             if not has_new:
                 return True, ""
             p_lines = patched_log.splitlines()
-            err_lines = [ln for ln in p_lines if "[ERROR]" in ln or "error:" in ln.lower() or "FAILED" in ln]
-            tail = err_lines[-40:] if err_lines else p_lines[-40:]
+            tail = PatchSynthesizer._format_compile_error_lines(p_lines, limit=40)
             prefix = (
                 f"Newly introduced baseline test failure(s): {', '.join(new_failures)}\n"
                 if new_failures
@@ -988,9 +1004,44 @@ class PatchSynthesizer:
             return False, prefix + "\n".join(tail)
 
         combined = (res.stdout + "\n" + res.stderr).splitlines()
-        error_lines = [ln for ln in combined if "[ERROR]" in ln or "error:" in ln.lower() or "FAILED" in ln]
-        tail = error_lines[-40:] if error_lines else combined[-40:]
+        tail = PatchSynthesizer._format_compile_error_lines(combined, limit=50)
         return False, "\n".join(tail)
+
+    @staticmethod
+    def _format_compile_error_lines(lines: List[str], limit: int = 50) -> List[str]:
+        """
+        Extracts compiler diagnostic blocks with surrounding context across Maven (`[ERROR]`),
+        javac (`Foo.java:12: error:`), ECJ/Ant (`1. ERROR in ...` / `Compile errors:`),
+        and Gradle (`> Compilation failed` / `Task :... FAILED`), keeping multi-line
+        type-mismatch explanations intact rather than collapsing to `BUILD FAILED`.
+        """
+        ecj_re = re.compile(r"^\s*(?:\[[^\]]+\]\s*)?\d+\.\s+ERROR\s+in\s+")
+        javac_re = re.compile(r"(?:\.java|\.kt):\d+(?::\d+)?:\s*error:")
+        gradle_re = re.compile(r"^\s*(?:>?\s*Task\s+:\S+\s+FAILED|>\s*Compilation failed)")
+
+        selected_indices: Set[int] = set()
+        for idx, ln in enumerate(lines):
+            stripped = ln.strip()
+            is_compiler_header = (
+                stripped == "Compile errors:"
+                or bool(ecj_re.match(ln))
+                or bool(javac_re.search(ln))
+                or ln.lstrip().startswith("error:")
+            )
+            if is_compiler_header:
+                for j in range(max(0, idx - 1), min(len(lines), idx + 6)):
+                    selected_indices.add(j)
+            elif "[ERROR]" in ln or gradle_re.match(ln):
+                selected_indices.add(idx)
+
+        if selected_indices:
+            extracted = [lines[i] for i in sorted(selected_indices)]
+            return extracted[-limit:]
+
+        failed_lines = [ln for ln in lines if "FAILED" in ln or "error:" in ln.lower()]
+        if failed_lines:
+            return failed_lines[-limit:]
+        return lines[-limit:]
 
     @staticmethod
     def _extract_marker_block(text: str, start_marker: str, end_marker: str) -> str:

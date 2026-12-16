@@ -1,5 +1,5 @@
 === CLASS HIERARCHY FACT ===
-Target: java.security.KeyStore
+Target: lombok.Lombok
 Method Override Filter: doFinal
 
 Superclasses:
@@ -25,7 +25,7 @@ Container sites overview:
  - lombok.javac.apt.Processor: init:68 [AbstractProcessor.init]
  - lombok.javac.handlers.HandleBuilder: handle:208 [HandleBuilder$BuilderJob.init]
  - lombok.javac.handlers.HandleSuperBuilder: handle:140 [HandleSuperBuilder$SuperBuilderJob.init]
- - lombok.javac.handlers.JavacHandlerUtil: setAnnotations:1125, is:1110, getUnderlyingType:1132, initByLoader:1094, getAnnotations:1116 [JavacHandlerUtil$JCAnnotatedTypeReflect.init]
+ - lombok.javac.handlers.JavacHandlerUtil: initByLoader:1094, setAnnotations:1125, getAnnotations:1116, getUnderlyingType:1132, is:1110 [JavacHandlerUtil$JCAnnotatedTypeReflect.init]
  - lombok.launch.AnnotationProcessorHider: init:64, init:65 [AbstractProcessor.init]
  - lombok.launch.PatchFixesHider: transform:207, transform_swapped:212 [PatchFixesHider$Transform.init]
 
@@ -46,40 +46,4 @@ Match Found:
 Match Found:
  - Invokes: <lombok.core.PostCompiler: void init(lombok.core.DiagnosticsReceiver)>
  - Enclosing Method: <lombok.core.PostCompiler: byte[] applyTransformations(byte[],java.lang.String,lombok.core.DiagnosticsReceiver)>
-  ... (truncated for conciseness)
-
-=== METHOD INSPECTION FACT ===
-Signature: <javax.crypto.Cipher: int doFinal(byte[],int,int,byte[],int)>
-Declaring Class: javax.crypto.Cipher
-Source File: /javax/crypto/Cipher.class
-
-Jimple Body:
-[Line 2404] this := @this: javax.crypto.Cipher
-[Line 2404] input := @parameter0: byte[]
-[Line 2404] inputOffset := @parameter1: int
-[Line 2404] inputLen := @parameter2: int
-[Line 2404] output := @parameter3: byte[]
-[Line 2404] outputOffset := @parameter4: int
-[Line 2404] virtualinvoke this.<javax.crypto.Cipher: void checkCipherState()>()
-[Line 2407] if input == null
-[Line 2407] if inputOffset < 0
-[Line 2407] $stack7 = lengthof input
-  ... (truncated for conciseness)
-
-=== METHOD INSPECTION FACT ===
-Signature: <javax.crypto.Cipher: void init(int,java.security.cert.Certificate,java.security.SecureRandom)>
-Declaring Class: javax.crypto.Cipher
-Source File: /javax/crypto/Cipher.class
-
-Jimple Body:
-[Line 1726] this := @this: javax.crypto.Cipher
-[Line 1726] opmode := @parameter0: int
-[Line 1726] certificate := @parameter1: java.security.cert.Certificate
-[Line 1726] random := @parameter2: java.security.SecureRandom
-[Line 1726] this.<javax.crypto.Cipher: boolean initialized> = 0
-[Line 1727] staticinvoke <javax.crypto.Cipher: void checkOpmode(int)>(opmode)
-[Line 1731] $stack7 = certificate instanceof java.security.cert.X509Certificate
-[Line 1731] if $stack7 == 0
-[Line 1734] cert = (java.security.cert.X509Certificate) certificate
-[Line 1735] critSet = virtualinvoke cert.<java.security.cert.X509Certificate: java.util.Set getCriticalExtensionOIDs()>()
   ... (truncated for conciseness)

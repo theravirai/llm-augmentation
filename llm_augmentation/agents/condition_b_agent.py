@@ -666,10 +666,23 @@ Produce your localization diagnosis in the required JSON format.
                 return prod_classes[stem[:-1]]
             return []
 
-        # 1. Explicit FQCN mentions (e.g. com.example.Foo)
+        all_prod_fqdns = {fq for fqs in prod_classes.values() for fq in fqs}
+
+        # 1. Explicit FQCN mentions (e.g. com.example.Foo) and annotation imports (e.g. pkg.annotation -> HandleAnnotation / AnnotationHandler)
         for pkg, cls_name in re.findall(r"\b([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)+)\.([A-Z][A-Za-z0-9_$]*)\b", ps):
             fq = f"{pkg}.{cls_name}"
             _add_candidate(fq, 20)
+
+        handler_tokens: Set[str] = set()
+        for tok in re.findall(r"@([A-Za-z_][A-Za-z0-9_]{1,})", ps):
+            handler_tokens.add(tok)
+        for _, sym in re.findall(r"\b([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)+)\.([a-z][A-Za-z0-9_]{1,})\b", ps):
+            handler_tokens.add(sym)
+        for raw_tok in handler_tokens:
+            cap = raw_tok[0].upper() + raw_tok[1:]
+            for stem in (cap, f"Handle{cap}", f"{cap}Handler"):
+                for fq in _resolve_stem_fqcns(stem):
+                    _add_candidate(fq, 22)
 
         # 2. Explicit ClassName.methodName[(Param)] or ClassName#methodName patterns
         call_pattern = r"\b([A-Z][A-Za-z0-9_$]{1,})\s*(?:\.|#)\s*([a-z][A-Za-z0-9_]{1,})(?:\s*\(([^()\n]{0,60})\))?"
@@ -726,11 +739,11 @@ Produce your localization diagnosis in the required JSON format.
                 if m not in reserved and len(m) >= 3:
                     method_scores[m] = method_scores.get(m, 0) + max(weight, 2)
 
-        # Sort candidates by score descending, then shallower package depth & shorter name (prefer core abstractions)
+        # Sort candidates preferring repository-local production classes over external JDK classes, then score descending
         ordered_candidates = [
             fq for fq, _ in sorted(
                 candidate_scores.items(),
-                key=lambda kv: (-kv[1], kv[0].count("."), len(kv[0]), kv[0]),
+                key=lambda kv: (0 if (not all_prod_fqdns or kv[0] in all_prod_fqdns) else 1, -kv[1], kv[0].count("."), len(kv[0]), kv[0]),
             )
         ]
         trivial_accessors = re.compile(r"^(?:get|set|is|has)[A-Z]")
