@@ -255,11 +255,13 @@ Inside [`SootUpAnalyzer`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentat
 
 | Primitive Name | CLI Mode (`SootUpAnalyzer`) | MCP Tool Name (`SootUpMcpServer`) | Required / Optional Args | Capability & Output Format |
 | :--- | :--- | :--- | :--- | :--- |
-| Hierarchy | `hierarchy` | `sootup_hierarchy` | `target_class`, `[target_method]` | Superclasses, interfaces, subclasses/implementers grouped under `Declaring outer files/classes:`, highlighting subclasses declaring `target_method`. |
-| Invocations | `find-invocations` | `sootup_find_invocations` | `target_method`, `[target_class="*"]`, `[scope_class]`, `[signature_filter]` | Scans `InvokableStmt` across application classes (including subtype receivers of `target_class`), emitting `Containers summary:` and `Container sites overview:` (annotating anonymous/inner sites with `(via outerFactoryMethod)`). |
+| Hierarchy | `hierarchy` | `sootup_hierarchy` | `target_class`, `[target_method]` | Superclasses, interfaces, subclasses/implementers grouped under `Declaring outer files/classes:`, annotating `[declares <targetMethod>]` on both overriding subclasses **and** declaring superclasses/interfaces. |
+| Invocations | `find-invocations` | `sootup_find_invocations` | `target_method`, `[target_class="*"]`, `[scope_class]`, `[signature_filter]` | Scans `InvokableStmt` across application classes (walking both subtypes and declaring superclasses/interfaces of `target_class`), emitting `Containers summary:` and `Container sites overview:` (annotating anonymous/inner sites with `(via outerFactoryMethod)`). |
 | Allocations | `find-allocations` | `sootup_find_allocations` | `target_class`, `[scope_class]` | Scans `JNewExpr` across application classes (and subtypes) to locate factory instantiation sites grouped by outer container. |
-| Method IR | `inspect-method` | `sootup_inspect_method` | `target_class`, `target_method` | Disassembles bytecode into Jimple 3-address IR with `[Line N]` source line numbers, declaring class, and outer class. |
+| Method IR | `inspect-method` | `sootup_inspect_method` | `target_class`, `target_method`, `[include_inner]` | Disassembles bytecode into Jimple 3-address IR with `[Line N]` source line numbers, declaring class, and outer class. Set `include_inner=true` on an outer class to inspect nested/anonymous `$*` classes in one call. |
 | Call Graph | `callgraph` | `sootup_callgraph` | `algorithm` (`cha`\|`rta`\|`spark`), `entry_class`, `entry_method`, `return_type`, `[param_types]` | Constructs interprocedural call graph from entry method and reports outgoing/incoming edges. |
+
+**Dependency-JAR Isolation (`SafeTypeHierarchy`):** Inside `SootUpAnalyzer`, hierarchy resolution (`SafeTypeHierarchy`) indexes application `.class` directories (`applicationClassNames`) and resolves superclasses/interfaces lazily via `safeGetClass(...)`, avoiding SootUp's global `ViewTypeHierarchy` `view.getClasses()` scan across dependency JARs (which can throw ASM `IndexOutOfBoundsException` on third-party dependency bytecode, e.g., Lombok's 20 dep JARs, and break subsequent MCP calls in the session).
 
 Two execution transports share this exact analyzer core:
 - **`SootUpAnalyzer --batch` (Condition B):** Reads tab-delimited commands (`mode\targ1\targ2...`) on `stdin`, writes output followed by `__SOOTUP_END__` on `stdout`, reusing one initialized `JavaView` across all queries.
@@ -275,7 +277,7 @@ All three agents share `max_tool_iterations = 30` (from `config.yaml` via `cli.g
 2. **Condition B (`ConditionBAgent`) — Ahead-of-Time Static Injection** ([condition_b_agent.py](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/agents/condition_b_agent.py)):
    - **Zero MCP dependency.** Checks `datasets/precomputed_facts/{repo_slug}/{instance_id}.txt` + `.meta.json` (`FACTS_CACHE_SCHEMA_VERSION = 3`).
    - Validates `schema_version`, `task_id`, `base_commit`, `verified_head_commit`, `manifest_sha256`, and `facts_sha256` (pass `-r` / `--refresh-facts` to force regeneration).
-   - On cache miss, [`_identify_target_elements`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/agents/condition_b_agent.py#L638-L745) maps production Java classes in `src/` and extracts repo-agnostic targets (top 4 classes, top 4 non-accessor methods, top 4 explicit `Class.method(Arg)` specs) from explicit FQCNs, `Class.method(...)` / `Class#method` calls, CamelCase stems, and spaced CamelCase phrases.
+   - On cache miss, [`_identify_target_elements`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/agents/condition_b_agent.py#L638-L760) maps production Java classes in `src/` and extracts repo-agnostic targets (top 4 classes, top 4 non-accessor methods, top 4 explicit `Class.method(Arg)` specs) from explicit FQCNs, `Class.method(...)` / `Class#method` calls, `@annotation` / `pkg.annotation` tokens (mapped to repo-local `Tag` / `HandleTag` / `TagHandler` classes), CamelCase stems, and spaced CamelCase phrases—prioritizing repo-local production classes ahead of external JDK classes.
    - Opens one [`SootUpBatchSession`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/mcp/sootup_runner.py#L144-L169) and queries with tiered block budgets so Jimple bodies cannot crowd out structural summaries:
      - Up to 3 `hierarchy` blocks (capped at `28` lines each, auto-adding up to 2 discovered local superclasses/interfaces)
      - Up to 8 `find-invocations` blocks (`36` lines each for explicit specs & global `*` method queries + up to 3 1-hop helper targets and up to 2 intra-class wrapper expansions at `30` lines each)
@@ -286,10 +288,10 @@ All three agents share `max_tool_iterations = 30` (from `config.yaml` via `cli.g
 3. **Condition C (`ConditionCAgent`) — Active On-Demand SootUp MCP** ([condition_c_agent.py](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/agents/condition_c_agent.py)):
    - Opens `McpClient(repo_context=repo_context)` exposing `SOOTUP_TOOLS + SOURCE_TOOLS`.
    - Normalizes minor model tool typos (`soothup_*` -> `sootup_*`), injects `target_dir` when omitted, and appends an `[Analysis Tip]` if the model inspects multiple anonymous inner `$` classes sequentially instead of using `sootup_find_invocations`.
-   - **Verification guardrails inside the ReAct loop:**
-     - If the model tries to conclude with zero `sootup_*` calls, sends a one-time `MANDATORY` prompt enforcing SootUp consultation.
-     - If `len(localized_files) <= 1`, triggers a one-time `CROSS-FILE VERIFICATION STEP` prompting shared-API/1-hop pipeline/hierarchy checks (`sootup_find_invocations`, `sootup_hierarchy`).
-     - If still single-file after reflection with zero repo-wide external `sootup_find_invocations`, triggers one final `ACTION REQUIRED` prompt before accepting the JSON diagnosis.
+   - **Verification guardrails inside the ReAct loop ([`condition_c_agent.py`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/agents/condition_c_agent.py#L230-L315)):**
+     - **SootUp enforcement gate:** If the model tries to conclude with zero `sootup_*` calls, sends a `MANDATORY` prompt enforcing SootUp consultation.
+     - **Surfaced companion-container gate (`need_companion_check`):** Tracks outer container stems surfaced by `sootup_find_invocations` / `sootup_find_allocations` (`Containers summary:`, `Container sites overview:`); if unchecked companion containers (`unchecked_companions`) were omitted from `localized_files` and not yet inspected (`read_source_file` / `sootup_inspect_method`), prompts one `CROSS-FILE VERIFICATION STEP` (and warns against an overly narrow `signature_filter` hiding sibling overloads).
+     - **Single-file invocation audit (`need_inv_query`):** If still single-file with zero `sootup_find_invocations` / `sootup_find_allocations` calls, triggers one cross-file invocation audit prompt before accepting the JSON diagnosis.
 
 ### 5.4 Stage 1C: Localization Evaluation (`PatchParser` & `MetricsCalculator`)
 - [`PatchParser.parse`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/evaluation/patch_parser.py#L120-L150+) classifies diff paths into `production_java`, `test`, `documentation`, or `other`. Only `production_java` hunks count as ground truth (`F_gold`, `M_gold`, `L_gold`).
@@ -315,13 +317,19 @@ Implemented in [`PatchSynthesizer`](file:///Volumes/BrainStorm/Github/Thesis/llm
    - Builds a clean unified diff in a temporary git directory (`build_git_diff`).
 
 3. **Containerized Compile, Style & Unpatched Baseline Regression Check (`_run_container_compile_check`):**
-   - Lazily starts one container named `llm_aug.compile.<instance_id>.<condition>.<ts>` (`keep_container_open=True` when `max_verification_retries > 0`, so the **same warm container** is reused across all Stage-3 verification retries without re-pulling or re-booting).
-   - Inside `/testbed`: captures `/tmp/_container_env.patch` once, resets to `base_commit`, reapplies `_container_env.patch`, runs `git apply --verbose /tmp/candidate.patch`, scopes `-pl <modules>` for Maven builds (`./mvnw`, `mvnd`, `mvn`, offline `-o` -> `-o -am` -> online fallback) or `./gradlew testClasses` / `ant compile` (catching compiler errors, Checkstyle, and Error Prone issues).
+   - Lazily starts one container named `llm_aug.compile.<instance_id>.<condition>.<ts>` (kept open via `keep_container_open=True` / `tail -f /dev/null` across all Stage-3 verification retries so the **same warm compile container** is reused immediately whenever Stage 3 triggers a new repair round, then stopped in `finally`). Note that this container never receives `test_patch`.
+   - Inside `/testbed`: captures `/tmp/_container_env.patch` once, resets to `base_commit`, reapplies `_container_env.patch`, runs `git apply --verbose /tmp/candidate.patch`, scopes `-pl <modules>` for Maven builds (`./mvnw`, `mvnd`, `mvn`, offline `-o` -> `-o -am` -> online fallback) or `./gradlew testClasses` / `ant compile`.
+   - **Multi-compiler error extraction (`_format_compile_error_lines`):** Extracts actionable compiler error blocks with `[i-1 .. i+5]` context across **ECJ / Ant** (`\d+\. ERROR in ...`), **javac** (`*.java:\d+: error:`), **Maven** (`[ERROR]`), and **Gradle** (`Task :... FAILED`) so retries receive the exact type/method diagnostic instead of a bare `BUILD FAILED` line.
    - Discovers up to `4` stem-matched existing `base_commit` test classes (`*Test.java` / `Test*.java` under `*/test/*`) and runs targeted smoke tests (`timeout 180`).
    - **Unpatched `base_commit` regression diffing (`exit 99` -> `_has_new_baseline_regressions`):** If patched baseline tests exit non-zero, runs (and caches per `MODULES|TEST_CLASSES` inside `/tmp/_unpatched_*`) the exact same test command on unpatched `base_commit`, normalizing failing `ClassName.methodName` IDs. Pre-existing `base_commit` test failures or identical missing offline test-runner failures pass cleanly (`return True, ""`); only **newly introduced regressions** trigger a Stage-2 compile retry.
 
 ### 5.6 Stage 3: Official SWE-bench Docker Verification & Dual-Metric Retries
-Implemented in [`SweBenchRunner`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/evaluation/swebench_runner.py) and [`PatchSynthesizer.synthesize_with_verification`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/repair/patch_synthesizer.py#L421-L610). Enabled via `--swebench-eval` (implies `--with-repair`).
+Implemented in [`SweBenchRunner`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/evaluation/swebench_runner.py) and [`PatchSynthesizer.synthesize_with_verification`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/repair/patch_synthesizer.py#L422-L610). Enabled via `--swebench-eval` (implies `--with-repair`).
+
+#### Two-Container Lifecycle During `--swebench-eval` (`llm_aug.compile.*` vs. `sweb.eval.*`)
+During `--swebench-eval`, Docker Desktop displays two SWE-bench image containers:
+- **`llm_aug.compile.<id>.<cond>.<ts>` (Stage 2, ours):** Holds `base_commit` + candidate `model_patch` **without `test_patch`**; parked idle (`tail -f /dev/null`) while Stage 3 scores Attempt 1 so verification retries (Attempts 2–3) can compile-check revised patches without container startup overhead. Cleaned up automatically when `synthesize_with_verification` exits.
+- **`sweb.eval.<id>.<run_id>` (Stage 3, official `swebench` harness):** Created fresh for each verification attempt (`<id>_cond_<C>[_v2|_v3]_<ts>`), applies **both** `model_patch` and the benchmark's `test_patch`, executes all `FAIL_TO_PASS` and `PASS_TO_PASS` tests, writes logs/`report.json`, and removes itself once scoring completes.
 
 1. **Docker Image Resolution & Harness Execution (`run_evaluation`):**
    - Resolves image name via `task.image` fast-path (or cached `make_test_spec` lookup in `_image_name_cache`), pre-pulls `linux/amd64`, exports `scratch/swebench_runs/{instance_id}_{model_label}_pred.jsonl`, clamps `--max_workers`, and runs:
@@ -496,7 +504,7 @@ cd sootup_engine && mvn -o compile && cd ..
   tests/test_phase2_docker_sootup.py \
   -k "not live_dockerized"
 
-# Run EVERY test including live Docker execution (requires Docker daemon running)
+# Run EVERY test across all 11 test files (including live Docker SootUp execution)
 "$PY" -m pytest -v
 
 # Check Docker status, VM memory/architecture, and clean up orphaned containers if a run was killed
@@ -507,7 +515,57 @@ docker ps -a --format '{{.Names}}' | grep -E '^(llm_aug\.|sweb\.eval\.)' | xargs
 
 ---
 
-## 7. Practical Operational Notes & Troubleshooting
+## 7. Verification & Test Evidence on Disk
+
+To audit and prove that both framework unit tests and Dockerized Java benchmark tests execute properly end-to-end, inspect the two layers of evidence persisted in the repository.
+
+### 7.1 Automated Pytest Suite Inventory (`50 Tests` Across `11 Files`)
+Latest verified full run (with Docker daemon active and `sootup_engine` compiled via `mvn -o compile`): **`50 passed in 24.33s`**, zero failures, zero skips.
+
+| Test Module | Tests | Verified Scope |
+| :--- | :---: | :--- |
+| [`test_agents.py`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/tests/test_agents.py) | 4 | JSON diagnosis extraction, Condition A/C ReAct loops, smart cross-file reflection gates |
+| [`test_benchmark_and_patch.py`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/tests/test_benchmark_and_patch.py) | 5 | Task loading, `PatchParser` hunk/classification on `gson` & `druid`, `RepoManager` |
+| [`test_condition_b_cache_phase3.py`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/tests/test_condition_b_cache_phase3.py) | 3 | Condition B schema validation, stale cache rejection, live fact regeneration on `google__gson-2158` |
+| [`test_evaluation_engine.py`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/tests/test_evaluation_engine.py) | 1 | Condition A vs. C metric computation (`MetricsCalculator`) |
+| [`test_isolation_and_build_systems_phase4.py`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/tests/test_isolation_and_build_systems_phase4.py) | 4 | Immutable cache isolation, manifest tamper checks, build scripts (`mvnw`, `gradlew`, `ant`) |
+| [`test_mcp.py`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/tests/test_mcp.py) | 1 | Live Docker JSON-RPC 2.0 MCP handshake + tool execution on `sootup_engine` |
+| [`test_patch_synthesizer_and_swebench.py`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/tests/test_patch_synthesizer_and_swebench.py) | 11 | Search/replace edits, compile retries, ECJ/javac error extraction, `test_patch` stripping, baseline regression diffing, `Pass@1` / `Verified@K` accounting |
+| [`test_phase2_docker_sootup.py`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/tests/test_phase2_docker_sootup.py) | 3 | RO mount mapping, clean source tools, live Docker SootUp MCP & Condition B on `google__gson-2158` |
+| [`test_repo_manager_phase1.py`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/tests/test_repo_manager_phase1.py) | 4 | All 43 task Docker metadata presence, build detection, manifest reuse, zero `.complete` on failure |
+| [`test_sootup_multifile_agnostic.py`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/tests/test_sootup_multifile_agnostic.py) | 8 | Repo-agnostic prompt/schema guards, `@annotation`/`Handle*` prioritization, multi-file SootUp grouping & filters |
+| [`test_source_tools.py`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/tests/test_source_tools.py) | 6 | Schemas and execution of `search_source_code`, `read_source_file`, `find_files`, `list_directory` |
+
+### 7.2 Raw Per-Task Container Test Execution Logs (Stage 2 & Stage 3 Proof)
+For every `--swebench-eval` run, exact container execution evidence is saved to disk across two directories:
+
+1. **Official SWE-bench Harness Per-Run Directory** (`scratch/swebench_runs/logs/run_evaluation/<run_id>/<model_label>/<instance_id>/`):
+   - `eval.sh`: Exact shell command run inside the `sweb.eval.*` Docker container (`git apply`, build/test runner invocation).
+   - `patch.diff`: Exact candidate patch scored in that attempt.
+   - `test_output.txt`: Full raw JUnit / Surefire / Gradle / Ant test log (`>>>>> Start Test Output` ... `>>>>> End Test Output`).
+   - `report.json`: Machine-verifiable per-test-method results listing every test under `tests_status.FAIL_TO_PASS.{success,failure}` and `tests_status.PASS_TO_PASS.{success,failure}`.
+   - `run_instance.log`: Container start, patch application, timeout/exit status, and cleanup log.
+
+2. **Aggregated Experiment Reports & Traces** (`results/comparisons/{repo_slug}/{task_id}/`):
+   - `{task_id}_cond_{C}_report.md` & `_trace.json`: Records every Stage-2 compile attempt (`compile_checked`, `compile_passed`, compiler error output) and every Stage-3 verification attempt (`verification_attempts`), separating `Initial SWE-bench Resolved (Pass@1)` from final `SWE-bench Resolved`.
+   - `{repo_prefix}_combined_condition_comparison.md`: Cross-task matrix aggregating all metrics.
+
+**Quick Inspection Commands & Recorded Benchmarks on Disk:**
+```bash
+# Inspect exact executed F2P/P2P test names & pass/fail counts from a real Stage-3 run
+cat scratch/swebench_runs/logs/run_evaluation/reactivex__rxjava-7597_cond_C_1797452733/*/*/report.json
+
+# View raw container JUnit/Gradle/Maven/Ant test runner log
+sed -n '1,120p' scratch/swebench_runs/logs/run_evaluation/reactivex__rxjava-7597_cond_C_1797452733/*/*/test_output.txt
+```
+
+- **`google/gson` 9-Task Suite ([`google_gson_combined_condition_comparison.md`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/results/comparisons/google__gson/google_gson_combined_condition_comparison.md)):** Condition B & C achieved **`9/9 (100.0%)` SWE-bench Resolved** (`20/20` `FAIL_TO_PASS`, `18/18` `PASS_TO_PASS`; Pass@1 `6/9 = 66.7%`) vs. Condition A **`7/9 (77.8%)`** (`17/20` F2P, `10/18` P2P; Pass@1 `5/9 = 55.6%`).
+- **`reactivex__rxjava-7597` ([`reactivex__rxjava-7597_cond_C_report.md`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/results/comparisons/reactivex__rxjava/reactivex__rxjava-7597/reactivex__rxjava-7597_cond_C_report.md)):** Resolved on **Pass@1** (`1/1` F2P `innerOnSubscribeOuterCancelRace`, `56/56` P2P) across Conditions A, B, and C (verified by Gradle inside `sweb.eval.*`: `58 tests, 57 passed, 0 failed, 1 skipped` in [`test_output.txt`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_runs/logs/run_evaluation/reactivex__rxjava-7597_cond_C_1797452733/gpt-oss-120b-cond-C/reactivex__rxjava-7597/test_output.txt) and [`report.json`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_runs/logs/run_evaluation/reactivex__rxjava-7597_cond_C_1797452733/gpt-oss-120b-cond-C/reactivex__rxjava-7597/report.json)).
+- **`projectlombok__lombok-2792` ([`projectlombok__lombok-2792_condition_comparison.md`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/results/comparisons/projectlombok__lombok/projectlombok__lombok-2792/projectlombok__lombok-2792_condition_comparison.md)):** Condition C achieved `100%` File Recall/Precision, `Container Compile Pass: ✅ Yes`, and **`300/300` P2P** (`0/1` F2P) using `15` tool calls (`13` Source, `2` MCP).
+
+---
+
+## 8. Practical Operational Notes & Troubleshooting
 
 1. **Docker Desktop `⚠️ AMD64` Warning on Apple Silicon:**
    Even with Apple Rosetta enabled (`--rosetta` in Docker Desktop Virtualization), Docker Desktop displays `⚠️ AMD64` on `sweb.eval.x86_64.*` and `llm_aug.compile.*` containers because SWE-bench task images are built for `linux/amd64`. Verify Rosetta and CPU/RAM allocation with `docker info` rather than removing `--platform linux/amd64`.
