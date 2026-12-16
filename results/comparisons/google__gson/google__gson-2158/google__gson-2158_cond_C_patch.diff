@@ -1,55 +1,25 @@
 diff --git a/gson/src/main/java/com/google/gson/Gson.java b/gson/src/main/java/com/google/gson/Gson.java
-index afdfc31..9d06eb7 100644
+index afdfc31..3968a2c 100644
 --- a/gson/src/main/java/com/google/gson/Gson.java
 +++ b/gson/src/main/java/com/google/gson/Gson.java
-@@ -399,15 +399,15 @@ public final class Gson {
+@@ -406,7 +406,7 @@ public final class Gson {
          }
-         return in.nextDouble();
-       }
--      @Override public void write(JsonWriter out, Number value) throws IOException {
--        if (value == null) {
--          out.nullValue();
--          return;
-+        @Override public void write(JsonWriter out, Number value) throws IOException {
-+          if (value == null) {
-+            out.nullValue();
-+            return;
-+          }
-+          double doubleValue = value.doubleValue();
-+          checkValidFloatingPoint(doubleValue);
-+          out.value(doubleValue);
-         }
--        double doubleValue = value.doubleValue();
--        checkValidFloatingPoint(doubleValue);
+         double doubleValue = value.doubleValue();
+         checkValidFloatingPoint(doubleValue);
 -        out.value(value);
--      }
++        out.value(doubleValue);
+       }
      };
    }
- 
-@@ -423,15 +423,15 @@ public final class Gson {
+@@ -430,7 +430,7 @@ public final class Gson {
          }
-         return (float) in.nextDouble();
-       }
--      @Override public void write(JsonWriter out, Number value) throws IOException {
--        if (value == null) {
--          out.nullValue();
--          return;
-+        @Override public void write(JsonWriter out, Number value) throws IOException {
-+          if (value == null) {
-+            out.nullValue();
-+            return;
-+          }
-+          float floatValue = value.floatValue();
-+          checkValidFloatingPoint(floatValue);
-+          out.value(floatValue);
-         }
--        float floatValue = value.floatValue();
--        checkValidFloatingPoint(floatValue);
+         float floatValue = value.floatValue();
+         checkValidFloatingPoint(floatValue);
 -        out.value(value);
--      }
++        out.value(floatValue);
+       }
      };
    }
- 
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 index 84723b1..7149885 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java

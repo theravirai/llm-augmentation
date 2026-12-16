@@ -1,0 +1,391 @@
+=== CLASS HIERARCHY FACT ===
+Target: io.reactivex.rxjava3.core.Observable
+Method Override Filter: onNext
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 156 subclasses across 149 declaring files/containers):
+ Declaring outer files/classes: io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsObservable, io.reactivex.rxjava3.internal.jdk8.ObservableCollectWithCollector, io.reactivex.rxjava3.internal.jdk8.ObservableFlatMapStream, io.reactivex.rxjava3.internal.jdk8.ObservableFromCompletionStage, io.reactivex.rxjava3.internal.jdk8.ObservableFromStream, io.reactivex.rxjava3.internal.jdk8.ObservableMapOptional, io.reactivex.rxjava3.internal.jdk8.SingleFlattenStreamAsObservable, io.reactivex.rxjava3.internal.operators.completable.CompletableToObservable, io.reactivex.rxjava3.internal.operators.maybe.MaybeFlatMapIterableObservable, io.reactivex.rxjava3.internal.operators.maybe.MaybeToObservable, io.reactivex.rxjava3.internal.operators.mixed.CompletableAndThenObservable, io.reactivex.rxjava3.internal.operators.mixed.MaybeFlatMapObservable, io.reactivex.rxjava3.internal.operators.mixed.ObservableConcatMapMaybe, io.reactivex.rxjava3.internal.operators.mixed.ObservableConcatMapSingle, io.reactivex.rxjava3.internal.operators.mixed.ObservableSwitchMapMaybe, io.reactivex.rxjava3.internal.operators.mixed.ObservableSwitchMapSingle, io.reactivex.rxjava3.internal.operators.mixed.SingleFlatMapObservable, io.reactivex.rxjava3.internal.operators.observable.AbstractObservableWithUpstream, io.reactivex.rxjava3.internal.operators.observable.ObservableAll, io.reactivex.rxjava3.internal.operators.observable.ObservableAmb, io.reactivex.rxjava3.internal.operators.observable.ObservableAny, io.reactivex.rxjava3.internal.operators.observable.ObservableAutoConnect, io.reactivex.rxjava3.internal.operators.observable.ObservableBuffer, io.reactivex.rxjava3.internal.operators.observable.ObservableBufferBoundary, io.reactivex.rxjava3.internal.operators.observable.ObservableBufferExactBoundary, io.reactivex.rxjava3.internal.operators.observable.ObservableBufferTimed, io.reactivex.rxjava3.internal.operators.observable.ObservableCache, io.reactivex.rxjava3.internal.operators.observable.ObservableCollect, io.reactivex.rxjava3.internal.operators.observable.ObservableConcatMap, io.reactivex.rxjava3.internal.operators.observable.ObservableConcatMapEager, io.reactivex.rxjava3.internal.operators.observable.ObservableConcatMapScheduler, io.reactivex.rxjava3.internal.operators.observable.ObservableConcatWithCompletable, io.reactivex.rxjava3.internal.operators.observable.ObservableConcatWithMaybe, io.reactivex.rxjava3.internal.operators.observable.ObservableConcatWithSingle, io.reactivex.rxjava3.internal.operators.observable.ObservableCount, io.reactivex.rxjava3.internal.operators.observable.ObservableCreate, io.reactivex.rxjava3.internal.operators.observable.ObservableDebounce, io.reactivex.rxjava3.internal.operators.observable.ObservableDebounceTimed, io.reactivex.rxjava3.internal.operators.observable.ObservableDefer, io.reactivex.rxjava3.internal.operators.observable.ObservableDelay, io.reactivex.rxjava3.internal.operators.observable.ObservableDelaySubscriptionOther, io.reactivex.rxjava3.internal.operators.observable.ObservableDematerialize, io.reactivex.rxjava3.internal.operators.observable.ObservableDetach, io.reactivex.rxjava3.internal.operators.observable.ObservableDistinct, io.reactivex.rxjava3.internal.operators.observable.ObservableDistinctUntilChanged, io.reactivex.rxjava3.internal.operators.observable.ObservableDoAfterNext, io.reactivex.rxjava3.internal.operators.observable.ObservableDoFinally, io.reactivex.rxjava3.internal.operators.observable.ObservableDoOnEach, io.reactivex.rxjava3.internal.operators.observable.ObservableDoOnLifecycle, io.reactivex.rxjava3.internal.operators.observable.ObservableElementAt, io.reactivex.rxjava3.internal.operators.observable.ObservableEmpty, io.reactivex.rxjava3.internal.operators.observable.ObservableError, io.reactivex.rxjava3.internal.operators.observable.ObservableFilter, io.reactivex.rxjava3.internal.operators.observable.ObservableFlatMap, io.reactivex.rxjava3.internal.operators.observable.ObservableFlatMapCompletable, io.reactivex.rxjava3.internal.operators.observable.ObservableFlatMapMaybe, io.reactivex.rxjava3.internal.operators.observable.ObservableFlatMapSingle, io.reactivex.rxjava3.internal.operators.observable.ObservableFlattenIterable, io.reactivex.rxjava3.internal.operators.observable.ObservableFromAction, io.reactivex.rxjava3.internal.operators.observable.ObservableFromArray, io.reactivex.rxjava3.internal.operators.observable.ObservableFromCallable, io.reactivex.rxjava3.internal.operators.observable.ObservableFromCompletable, io.reactivex.rxjava3.internal.operators.observable.ObservableFromFuture, io.reactivex.rxjava3.internal.operators.observable.ObservableFromIterable, io.reactivex.rxjava3.internal.operators.observable.ObservableFromPublisher, io.reactivex.rxjava3.internal.operators.observable.ObservableFromRunnable, io.reactivex.rxjava3.internal.operators.observable.ObservableFromSupplier, io.reactivex.rxjava3.internal.operators.observable.ObservableFromUnsafeSource, io.reactivex.rxjava3.internal.operators.observable.ObservableGenerate, io.reactivex.rxjava3.internal.operators.observable.ObservableGroupBy, io.reactivex.rxjava3.internal.operators.observable.ObservableGroupJoin, io.reactivex.rxjava3.internal.operators.observable.ObservableHide, io.reactivex.rxjava3.internal.operators.observable.ObservableIgnoreElements, io.reactivex.rxjava3.internal.operators.observable.ObservableInterval, io.reactivex.rxjava3.internal.operators.observable.ObservableIntervalRange, io.reactivex.rxjava3.internal.operators.observable.ObservableJoin, io.reactivex.rxjava3.internal.operators.observable.ObservableJust, io.reactivex.rxjava3.internal.operators.observable.ObservableLift, io.reactivex.rxjava3.internal.operators.observable.ObservableMap, io.reactivex.rxjava3.internal.operators.observable.ObservableMapNotification, io.reactivex.rxjava3.internal.operators.observable.ObservableMaterialize, io.reactivex.rxjava3.internal.operators.observable.ObservableMergeWithCompletable, io.reactivex.rxjava3.internal.operators.observable.ObservableMergeWithMaybe, io.reactivex.rxjava3.internal.operators.observable.ObservableMergeWithSingle, io.reactivex.rxjava3.internal.operators.observable.ObservableNever, io.reactivex.rxjava3.internal.operators.observable.ObservableObserveOn, io.reactivex.rxjava3.internal.operators.observable.ObservableOnErrorComplete, io.reactivex.rxjava3.internal.operators.observable.ObservableOnErrorNext, io.reactivex.rxjava3.internal.operators.observable.ObservableOnErrorReturn, io.reactivex.rxjava3.internal.operators.observable.ObservablePublish, io.reactivex.rxjava3.internal.operators.observable.ObservablePublishSelector, io.reactivex.rxjava3.internal.operators.observable.ObservableRange, io.reactivex.rxjava3.internal.operators.observable.ObservableRangeLong, io.reactivex.rxjava3.internal.operators.observable.ObservableRefCount, io.reactivex.rxjava3.internal.operators.observable.ObservableRepeat, io.reactivex.rxjava3.internal.operators.observable.ObservableRepeatUntil, io.reactivex.rxjava3.internal.operators.observable.ObservableRepeatWhen, io.reactivex.rxjava3.internal.operators.observable.ObservableReplay, io.reactivex.rxjava3.internal.operators.observable.ObservableRetryBiPredicate, io.reactivex.rxjava3.internal.operators.observable.ObservableRetryPredicate, io.reactivex.rxjava3.internal.operators.observable.ObservableRetryWhen, io.reactivex.rxjava3.internal.operators.observable.ObservableSampleTimed, io.reactivex.rxjava3.internal.operators.observable.ObservableSampleWithObservable, io.reactivex.rxjava3.internal.operators.observable.ObservableScalarXMap, io.reactivex.rxjava3.internal.operators.observable.ObservableScan, io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed, io.reactivex.rxjava3.internal.operators.observable.ObservableSequenceEqual, io.reactivex.rxjava3.internal.operators.observable.ObservableSerialized, io.reactivex.rxjava3.internal.operators.observable.ObservableSkip, io.reactivex.rxjava3.internal.operators.observable.ObservableSkipLast, io.reactivex.rxjava3.internal.operators.observable.ObservableSkipLastTimed, io.reactivex.rxjava3.internal.operators.observable.ObservableSkipUntil, io.reactivex.rxjava3.internal.operators.observable.ObservableSkipWhile, io.reactivex.rxjava3.internal.operators.observable.ObservableSubscribeOn, io.reactivex.rxjava3.internal.operators.observable.ObservableSwitchIfEmpty, io.reactivex.rxjava3.internal.operators.observable.ObservableSwitchMap, io.reactivex.rxjava3.internal.operators.observable.ObservableTake, io.reactivex.rxjava3.internal.operators.observable.ObservableTakeLast, io.reactivex.rxjava3.internal.operators.observable.ObservableTakeLastOne, io.reactivex.rxjava3.internal.operators.observable.ObservableTakeLastTimed, io.reactivex.rxjava3.internal.operators.observable.ObservableTakeUntil, io.reactivex.rxjava3.internal.operators.observable.ObservableTakeUntilPredicate, io.reactivex.rxjava3.internal.operators.observable.ObservableTakeWhile, io.reactivex.rxjava3.internal.operators.observable.ObservableThrottleFirstTimed, io.reactivex.rxjava3.internal.operators.observable.ObservableTimeInterval, io.reactivex.rxjava3.internal.operators.observable.ObservableTimeout, io.reactivex.rxjava3.internal.operators.observable.ObservableTimeoutTimed, io.reactivex.rxjava3.internal.operators.observable.ObservableTimer, io.reactivex.rxjava3.internal.operators.observable.ObservableToList, io.reactivex.rxjava3.internal.operators.observable.ObservableUnsubscribeOn, io.reactivex.rxjava3.internal.operators.observable.ObservableUsing, io.reactivex.rxjava3.internal.operators.observable.ObservableWindow, io.reactivex.rxjava3.internal.operators.observable.ObservableWindowBoundary, io.reactivex.rxjava3.internal.operators.observable.ObservableWindowBoundarySelector, io.reactivex.rxjava3.internal.operators.observable.ObservableWindowSubscribeIntercept, io.reactivex.rxjava3.internal.operators.observable.ObservableWindowTimed, io.reactivex.rxjava3.internal.operators.observable.ObservableZip, io.reactivex.rxjava3.internal.operators.observable.ObservableZipIterable, io.reactivex.rxjava3.internal.operators.single.SingleFlatMapIterableObservable, io.reactivex.rxjava3.internal.operators.single.SingleToObservable, io.reactivex.rxjava3.observables.ConnectableObservable, io.reactivex.rxjava3.observables.GroupedObservable, io.reactivex.rxjava3.subjects.AsyncSubject, io.reactivex.rxjava3.subjects.BehaviorSubject, io.reactivex.rxjava3.subjects.PublishSubject, io.reactivex.rxjava3.subjects.ReplaySubject, io.reactivex.rxjava3.subjects.SerializedSubject, io.reactivex.rxjava3.subjects.Subject, io.reactivex.rxjava3.subjects.UnicastSubject
+
+ [Declared in file/class: io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsObservable] (1 subclasses, 0 declaring onNext):
+   - io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsObservable
+
+ [Declared in file/class: io.reactivex.rxjava3.internal.jdk8.ObservableCollectWithCollector] (1 subclasses, 0 declaring onNext):
+   - io.reactivex.rxjava3.internal.jdk8.ObservableCollectWithCollector
+
+ [Declared in file/class: io.reactivex.rxjava3.internal.jdk8.ObservableFlatMapStream] (1 subclasses, 0 declaring onNext):
+   - io.reactivex.rxjava3.internal.jdk8.ObservableFlatMapStream
+
+ [Declared in file/class: io.reactivex.rxjava3.internal.jdk8.ObservableFromCompletionStage] (1 subclasses, 0 declaring onNext):
+   - io.reactivex.rxjava3.internal.jdk8.ObservableFromCompletionStage
+
+ [Declared in file/class: io.reactivex.rxjava3.internal.jdk8.ObservableFromStream] (1 subclasses, 0 declaring onNext):
+   - io.reactivex.rxjava3.internal.jdk8.ObservableFromStream
+
+ [Declared in file/class: io.reactivex.rxjava3.internal.jdk8.ObservableMapOptional] (1 subclasses, 0 declaring onNext):
+   - io.reactivex.rxjava3.internal.jdk8.ObservableMapOptional
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed
+Method Override Filter: onNext
+
+Superclasses:
+ - io.reactivex.rxjava3.internal.operators.observable.AbstractObservableWithUpstream
+ - io.reactivex.rxjava3.core.Observable
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+ - io.reactivex.rxjava3.internal.fuseable.HasUpstreamObservableSource
+ - io.reactivex.rxjava3.core.ObservableSource
+
+=== CLASS HIERARCHY FACT ===
+Target: io.reactivex.rxjava3.subjects.BehaviorSubject
+Method Override Filter: onNext
+
+Superclasses:
+ - io.reactivex.rxjava3.subjects.Subject
+ - io.reactivex.rxjava3.core.Observable
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+ - io.reactivex.rxjava3.core.Observer
+ - io.reactivex.rxjava3.core.ObservableSource
+
+=== INVOCATION SITE FACT ===
+Target Method: io.reactivex.rxjava3.operators.SimpleQueue.offer
+Signature Filter: java.lang.Object
+Total Matches: 123 across 73 declaring files/containers
+Containers summary: io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream (1), io.reactivex.rxjava3.internal.observers.QueueDrainObserver (3), io.reactivex.rxjava3.internal.operators.completable.CompletableConcat (1), io.reactivex.rxjava3.internal.operators.flowable.BlockingFlowableIterable (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableBufferBoundary (2), io.reactivex.rxjava3.internal.operators.flowable.FlowableBufferExactBoundary (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableBufferTimed (3), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMap (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMapEager (2), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMapScheduler (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableCreate (2), io.reactivex.rxjava3.internal.operators.flowable.FlowableFlatMap (4), io.reactivex.rxjava3.internal.operators.flowable.FlowableFlatMapMaybe (2), io.reactivex.rxjava3.internal.operators.flowable.FlowableFlatMapSingle (2), io.reactivex.rxjava3.internal.operators.flowable.FlowableFlattenIterable (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableGroupBy (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableGroupJoin (2), io.reactivex.rxjava3.internal.operators.flowable.FlowableJoin (2), io.reactivex.rxjava3.internal.operators.flowable.FlowableMergeWithMaybe (3), io.reactivex.rxjava3.internal.operators.flowable.FlowableMergeWithSingle (3), io.reactivex.rxjava3.internal.operators.flowable.FlowableObserveOn (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableOnBackpressureBuffer (1), io.reactivex.rxjava3.internal.operators.flowable.FlowablePublish (1), io.reactivex.rxjava3.internal.operators.flowable.FlowablePublishMulticast (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableScanSeed (2), io.reactivex.rxjava3.internal.operators.flowable.FlowableSequenceEqual (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableSkipLastTimed (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableSwitchMap (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableTakeLastTimed (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableWindow (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableWindowBoundary (2), io.reactivex.rxjava3.internal.operators.flowable.FlowableWindowBoundarySelector (3), io.reactivex.rxjava3.internal.operators.flowable.FlowableWindowTimed (4), io.reactivex.rxjava3.internal.operators.flowable.FlowableZip (1), io.reactivex.rxjava3.internal.operators.maybe.MaybeMergeArray (3), io.reactivex.rxjava3.internal.operators.mixed.ConcatMapXMainObserver (1), io.reactivex.rxjava3.internal.operators.mixed.ConcatMapXMainSubscriber (1), io.reactivex.rxjava3.internal.operators.observable.BlockingObservableIterable (1), io.reactivex.rxjava3.internal.operators.observable.ObservableBufferBoundary (2), io.reactivex.rxjava3.internal.operators.observable.ObservableBufferExactBoundary (1), ... (+33 more containers)
+Container sites overview:
+ - io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream: onNext (via subscribe):175 [SimpleQueue.offer]
+ - io.reactivex.rxjava3.internal.observers.QueueDrainObserver: fastPathEmit:70, fastPathOrderedEmit:95, fastPathOrderedEmit:98 [SimplePlainQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.completable.CompletableConcat: onNext (via subscribeActual):122 [SimpleQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.BlockingFlowableIterable: onNext (via iterator):140 [SpscArrayQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableBufferBoundary: onComplete (via subscribeActual):151, close (via subscribeActual):228 [SpscLinkedArrayQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableBufferExactBoundary: onComplete (via subscribeActual):126 [SimplePlainQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableBufferTimed: onComplete (via subscribeActual):505, onComplete (via subscribeActual):165, onComplete (via subscribeActual):306 [SimplePlainQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMap: onNext:153 [SimpleQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMapEager: onNext (via subscribeActual):132, innerNext (via subscribeActual):199 [SpscLinkedArrayQueue.offer, SimpleQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMapScheduler: onNext:152 [SimpleQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableCreate: onNext (via subscribeActual):477, onNext:120 [SpscLinkedArrayQueue.offer, SimplePlainQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableFlatMap: tryEmit (via subscribe):280, tryEmit (via subscribe):293, tryEmitScalar (via subscribe):245, tryEmitScalar (via subscribe):254 [SimpleQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableFlatMapMaybe: innerSuccess (via subscribeActual):188, innerSuccess (via subscribeActual):197 [SpscLinkedArrayQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableFlatMapSingle: innerSuccess (via subscribeActual):188, innerSuccess (via subscribeActual):197 [SpscLinkedArrayQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableFlattenIterable: onNext (via subscribeActual):182 [SimpleQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableGroupBy: onNext:433 [SpscLinkedArrayQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableGroupJoin: innerValue (via subscribeActual):365, innerClose (via subscribeActual):373 [SpscLinkedArrayQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableJoin: innerValue (via subscribeActual):377, innerClose (via subscribeActual):385 [SpscLinkedArrayQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableMergeWithMaybe: onNext (via subscribeActual):123, onNext (via subscribeActual):127, onNext (via subscribeActual):134 [SimplePlainQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableMergeWithSingle: onNext (via subscribeActual):123, onNext (via subscribeActual):127, onNext (via subscribeActual):134 [SimplePlainQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableObserveOn: onNext:113 [SimpleQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableOnBackpressureBuffer: onNext (via subscribeActual):100 [SimplePlainQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowablePublish: onNext (via connect):228 [SimpleQueue.offer]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowablePublishMulticast: onNext (via subscribeActual):213 [SimpleQueue.offer]
+ - ... (+49 more containers)
+
+--- Container: io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream (1 matches) ---
+Match Found:
+ - Invokes: <io.reactivex.rxjava3.operators.SimpleQueue: boolean offer(java.lang.Object)>
+ - Enclosing Method: <io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream$FlatMapStreamSubscriber: void onNext(java.lang.Object)>
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.onNext
+Total Matches: 461 across 272 declaring files/containers
+Containers summary: io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream (1), io.reactivex.rxjava3.internal.jdk8.FlowableFromStream (1), io.reactivex.rxjava3.internal.jdk8.FlowableMapOptional (3), io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsFlowable (2), io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsObservable (2), io.reactivex.rxjava3.internal.jdk8.ObservableFlatMapStream (1), io.reactivex.rxjava3.internal.jdk8.ObservableFromStream (1), io.reactivex.rxjava3.internal.jdk8.ObservableMapOptional (2), io.reactivex.rxjava3.internal.jdk8.ParallelMapOptional (1), io.reactivex.rxjava3.internal.jdk8.ParallelMapTryOptional (1), io.reactivex.rxjava3.internal.observers.DeferredScalarDisposable (2), io.reactivex.rxjava3.internal.observers.DisposableLambdaObserver (1), io.reactivex.rxjava3.internal.operators.completable.CompletableConcat (1), io.reactivex.rxjava3.internal.operators.completable.CompletableMerge (1), io.reactivex.rxjava3.internal.operators.flowable.AbstractBackpressureThrottlingSubscriber (1), io.reactivex.rxjava3.internal.operators.flowable.BlockingFlowableNext (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableAmb (2), io.reactivex.rxjava3.internal.operators.flowable.FlowableBuffer (5), io.reactivex.rxjava3.internal.operators.flowable.FlowableBufferBoundary (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableBufferExactBoundary (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableBufferTimed (3), io.reactivex.rxjava3.internal.operators.flowable.FlowableCache (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatArray (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMap (5), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMapEager (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMapScheduler (4), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatWithCompletable (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatWithMaybe (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatWithSingle (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableCreate (5), io.reactivex.rxjava3.internal.operators.flowable.FlowableDebounce (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableDebounceTimed (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableDelay (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableDelaySubscriptionOther (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableDematerialize (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableDetach (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableDistinct (2), io.reactivex.rxjava3.internal.operators.flowable.FlowableDistinctUntilChanged (3), io.reactivex.rxjava3.internal.operators.flowable.FlowableDoAfterNext (2), io.reactivex.rxjava3.internal.operators.flowable.FlowableDoFinally (2), ... (+232 more containers)
+Container sites overview:
+ - io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream: drain (via subscribe):296 [Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.jdk8.FlowableFromStream: run (via subscribeStream):215 [Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.jdk8.FlowableMapOptional: tryOnNext (via subscribeActual):140, tryOnNext (via subscribeActual):75, tryOnNext (via subscribeActual):88 [ConditionalSubscriber.onNext, Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsFlowable: drain (via subscribeActual):223, drain (via subscribeActual):242 [Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsObservable: drain (via subscribeActual):210, drain (via subscribeActual):227 [Observer.onNext]
+ - io.reactivex.rxjava3.internal.jdk8.ObservableFlatMapStream: onNext (via subscribeActual):120 [Observer.onNext]
+ - io.reactivex.rxjava3.internal.jdk8.ObservableFromStream: run (via subscribeStream):198 [Observer.onNext]
+ - io.reactivex.rxjava3.internal.jdk8.ObservableMapOptional: onNext (via subscribeActual):61, onNext (via subscribeActual):74 [Observer.onNext]
+ - io.reactivex.rxjava3.internal.jdk8.ParallelMapOptional: tryOnNext (via subscribe):130 [Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.jdk8.ParallelMapTryOptional: tryOnNext (via subscribe):167 [Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.observers.DeferredScalarDisposable: complete:79, complete:82 [Observer.onNext]
+ - io.reactivex.rxjava3.internal.observers.DisposableLambdaObserver: onNext:58 [Observer.onNext]
+ - io.reactivex.rxjava3.internal.operators.completable.CompletableConcat: onNext (via subscribeActual):42 [CompletableConcat$CompletableConcatSubscriber.onNext]
+ - io.reactivex.rxjava3.internal.operators.completable.CompletableMerge: onNext (via subscribeActual):43 [CompletableMerge$CompletableMergeSubscriber.onNext]
+ - io.reactivex.rxjava3.internal.operators.flowable.AbstractBackpressureThrottlingSubscriber: drain:124 [Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.operators.flowable.BlockingFlowableNext: onNext (via iterator):132 [BlockingFlowableNext$NextSubscriber.onNext]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableAmb: onNext:180, onNext:184 [Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableBuffer: onNext (via subscribeActual):124, onComplete (via subscribeActual):152, onNext (via subscribeActual):402, onComplete (via subscribeActual):281, onNext (via subscribeActual):247 [Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableBufferBoundary: drain (via subscribeActual):280 [Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableBufferExactBoundary: accept (via subscribeActual):188 [Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableBufferTimed: accept (via subscribeActual):516, accept (via subscribeActual):212, accept (via subscribeActual):361 [Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableCache: replay:272 [Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatArray: onNext (via subscribeActual):78 [Subscriber.onNext]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMap: innerNext (via subscribe):390, drain (via subscribe):510, drain (via subscribe):307, innerNext (via subscribe):206, request:347 [Subscriber.onNext, HalfSerializer.onNext]
+ - ... (+248 more containers)
+
+--- Container: io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream (1 matches) ---
+Match Found:
+ - Invokes: <org.reactivestreams.Subscriber: void onNext(java.lang.Object)>
+ - Enclosing Method: <io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream$FlatMapStreamSubscriber: void drain()>
+ - Source Line: 296
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.subscribe
+Total Matches: 785 across 480 declaring files/containers
+Containers summary: io.reactivex.rxjava3.core.Completable (12), io.reactivex.rxjava3.core.Flowable (27), io.reactivex.rxjava3.core.Maybe (12), io.reactivex.rxjava3.core.Observable (21), io.reactivex.rxjava3.core.Single (12), io.reactivex.rxjava3.internal.jdk8.FlowableCollectWithCollector (1), io.reactivex.rxjava3.internal.jdk8.FlowableCollectWithCollectorSingle (1), io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream (2), io.reactivex.rxjava3.internal.jdk8.FlowableMapOptional (2), io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsFlowable (1), io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsObservable (1), io.reactivex.rxjava3.internal.jdk8.MaybeMapOptional (1), io.reactivex.rxjava3.internal.jdk8.ObservableCollectWithCollector (1), io.reactivex.rxjava3.internal.jdk8.ObservableCollectWithCollectorSingle (1), io.reactivex.rxjava3.internal.jdk8.ObservableFlatMapStream (1), io.reactivex.rxjava3.internal.jdk8.ObservableMapOptional (1), io.reactivex.rxjava3.internal.jdk8.ParallelCollector (1), io.reactivex.rxjava3.internal.jdk8.ParallelFlatMapStream (2), io.reactivex.rxjava3.internal.jdk8.ParallelMapOptional (1), io.reactivex.rxjava3.internal.jdk8.ParallelMapTryOptional (1), io.reactivex.rxjava3.internal.jdk8.SingleFlattenStreamAsFlowable (1), io.reactivex.rxjava3.internal.jdk8.SingleFlattenStreamAsObservable (1), io.reactivex.rxjava3.internal.jdk8.SingleMapOptional (1), io.reactivex.rxjava3.internal.operators.completable.CompletableAmb (1), io.reactivex.rxjava3.internal.operators.completable.CompletableAndThenCompletable (2), io.reactivex.rxjava3.internal.operators.completable.CompletableCache (1), io.reactivex.rxjava3.internal.operators.completable.CompletableConcat (2), io.reactivex.rxjava3.internal.operators.completable.CompletableConcatArray (1), io.reactivex.rxjava3.internal.operators.completable.CompletableConcatIterable (1), io.reactivex.rxjava3.internal.operators.completable.CompletableCreate (1), io.reactivex.rxjava3.internal.operators.completable.CompletableDefer (1), io.reactivex.rxjava3.internal.operators.completable.CompletableDelay (1), io.reactivex.rxjava3.internal.operators.completable.CompletableDetach (1), io.reactivex.rxjava3.internal.operators.completable.CompletableDisposeOn (1), io.reactivex.rxjava3.internal.operators.completable.CompletableDoFinally (1), io.reactivex.rxjava3.internal.operators.completable.CompletableDoOnEvent (1), io.reactivex.rxjava3.internal.operators.completable.CompletableFromObservable (1), io.reactivex.rxjava3.internal.operators.completable.CompletableFromPublisher (1), io.reactivex.rxjava3.internal.operators.completable.CompletableFromSingle (1), io.reactivex.rxjava3.internal.operators.completable.CompletableFromUnsafeSource (1), ... (+440 more containers)
+Container sites overview:
+ - io.reactivex.rxjava3.core.Completable: blockingAwait:1497, blockingSubscribe:1597, subscribe:3000, subscribe:2936, test:3400, subscribe:2846, ... [Completable.subscribe]
+ - io.reactivex.rxjava3.core.Flowable: subscribeWith:16201, subscribe:16090, subscribe:16093, subscribe:16081, subscribe:15995, blockingSubscribe:6660, ... [Flowable.subscribe, FlowableBlockingSubscribe.subscribe]
+ - io.reactivex.rxjava3.core.Maybe: subscribe:5262, test:6080, blockingSubscribe:3017, blockingSubscribe:2991, subscribe:5289, blockingGet:2861, ... [Maybe.subscribe]
+ - io.reactivex.rxjava3.core.Observable: test:16822, subscribeWith:13315, subscribe:13171, blockingSubscribe:5936, blockingSubscribe:5959, subscribe:13249, ... [Observable.subscribe, ObservableBlockingSubscribe.subscribe]
+ - io.reactivex.rxjava3.core.Single: subscribe:4771, subscribe:4803, subscribe:4841, subscribe:4742, subscribeWith:4905, blockingSubscribe:3718, ... [Single.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.FlowableCollectWithCollector: subscribeActual:63 [Flowable.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.FlowableCollectWithCollectorSingle: subscribeActual:71 [Flowable.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream: subscribeActual:77 [FlowableFlatMapStream.subscribe, Flowable.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.FlowableMapOptional: subscribeActual:45, subscribeActual:47 [Flowable.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsFlowable: subscribeActual:52 [Maybe.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsObservable: subscribeActual:50 [Maybe.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.MaybeMapOptional: subscribeActual:44 [Maybe.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ObservableCollectWithCollector: subscribeActual:63 [Observable.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ObservableCollectWithCollectorSingle: subscribeActual:68 [Observable.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ObservableFlatMapStream: subscribeActual:69 [Observable.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ObservableMapOptional: subscribeActual:42 [Observable.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ParallelCollector: subscribeActual:61 [ParallelFlowable.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ParallelFlatMapStream: subscribe:64, subscribe:67 [FlowableFlatMapStream.subscribe, ParallelFlowable.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ParallelMapOptional: subscribe:64 [ParallelFlowable.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ParallelMapTryOptional: subscribe:70 [ParallelFlowable.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.SingleFlattenStreamAsFlowable: subscribeActual:45 [Single.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.SingleFlattenStreamAsObservable: subscribeActual:43 [Single.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.SingleMapOptional: subscribeActual:44 [Single.subscribe]
+ - io.reactivex.rxjava3.internal.operators.completable.CompletableAmb: subscribeActual:83 [CompletableSource.subscribe]
+ - ... (+456 more containers)
+
+--- Container: io.reactivex.rxjava3.core.Completable (12 matches) ---
+Match Found:
+ - Invokes: <io.reactivex.rxjava3.core.Completable: void subscribe(io.reactivex.rxjava3.core.CompletableObserver)>
+ - Enclosing Method: <io.reactivex.rxjava3.core.Completable: boolean blockingAwait(long,java.util.concurrent.TimeUnit)>
+ - Source Line: 1497
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.onSubscribe
+Total Matches: 590 across 501 declaring files/containers
+Containers summary: io.reactivex.rxjava3.core.Completable (2), io.reactivex.rxjava3.core.Flowable (1), io.reactivex.rxjava3.core.Maybe (2), io.reactivex.rxjava3.core.Observable (1), io.reactivex.rxjava3.core.Single (2), io.reactivex.rxjava3.internal.disposables.EmptyDisposable (7), io.reactivex.rxjava3.internal.jdk8.CompletableFromCompletionStage (1), io.reactivex.rxjava3.internal.jdk8.FlowableCollectWithCollector (1), io.reactivex.rxjava3.internal.jdk8.FlowableCollectWithCollectorSingle (1), io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream (3), io.reactivex.rxjava3.internal.jdk8.FlowableFromCompletionStage (1), io.reactivex.rxjava3.internal.jdk8.FlowableFromStream (2), io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsFlowable (1), io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsObservable (1), io.reactivex.rxjava3.internal.jdk8.MaybeFromCompletionStage (1), io.reactivex.rxjava3.internal.jdk8.MaybeMapOptional (1), io.reactivex.rxjava3.internal.jdk8.ObservableCollectWithCollector (1), io.reactivex.rxjava3.internal.jdk8.ObservableCollectWithCollectorSingle (1), io.reactivex.rxjava3.internal.jdk8.ObservableFlatMapStream (1), io.reactivex.rxjava3.internal.jdk8.ObservableFromCompletionStage (1), io.reactivex.rxjava3.internal.jdk8.ObservableFromStream (1), io.reactivex.rxjava3.internal.jdk8.ParallelCollector (1), io.reactivex.rxjava3.internal.jdk8.ParallelMapOptional (2), io.reactivex.rxjava3.internal.jdk8.ParallelMapTryOptional (2), io.reactivex.rxjava3.internal.jdk8.SingleFromCompletionStage (1), io.reactivex.rxjava3.internal.jdk8.SingleMapOptional (1), io.reactivex.rxjava3.internal.observers.BasicFuseableObserver (1), io.reactivex.rxjava3.internal.observers.DeferredScalarObserver (1), io.reactivex.rxjava3.internal.observers.DisposableLambdaObserver (1), io.reactivex.rxjava3.internal.observers.SafeCompletableObserver (1), io.reactivex.rxjava3.internal.observers.SafeMaybeObserver (1), io.reactivex.rxjava3.internal.observers.SafeSingleObserver (1), io.reactivex.rxjava3.internal.operators.completable.CompletableAmb (1), io.reactivex.rxjava3.internal.operators.completable.CompletableAndThenCompletable (1), io.reactivex.rxjava3.internal.operators.completable.CompletableCache (1), io.reactivex.rxjava3.internal.operators.completable.CompletableConcat (3), io.reactivex.rxjava3.internal.operators.completable.CompletableConcatArray (1), io.reactivex.rxjava3.internal.operators.completable.CompletableConcatIterable (1), io.reactivex.rxjava3.internal.operators.completable.CompletableCreate (1), io.reactivex.rxjava3.internal.operators.completable.CompletableDelay (1), ... (+461 more containers)
+Container sites overview:
+ - io.reactivex.rxjava3.core.Completable: blockingSubscribe:1596, subscribe:2856 [CompletableObserver.onSubscribe, RxJavaPlugins.onSubscribe]
+ - io.reactivex.rxjava3.core.Flowable: subscribe:16140 [RxJavaPlugins.onSubscribe]
+ - io.reactivex.rxjava3.core.Maybe: blockingSubscribe:3016, subscribe:5372 [MaybeObserver.onSubscribe, RxJavaPlugins.onSubscribe]
+ - io.reactivex.rxjava3.core.Observable: subscribe:13258 [RxJavaPlugins.onSubscribe]
+ - io.reactivex.rxjava3.core.Single: blockingSubscribe:3743, subscribe:4850 [SingleObserver.onSubscribe, RxJavaPlugins.onSubscribe]
+ - io.reactivex.rxjava3.internal.disposables.EmptyDisposable: complete:52, complete:67, error:82, complete:57, error:72, error:62, ... [Observer.onSubscribe, CompletableObserver.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.CompletableFromCompletionStage: subscribeActual:44 [CompletableObserver.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.FlowableCollectWithCollector: onSubscribe (via subscribeActual):94 [Subscriber.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.FlowableCollectWithCollectorSingle: onSubscribe (via subscribeActual):100 [SingleObserver.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream: onSubscribe (via subscribe):150, onSubscribe (via subscribe):157, onSubscribe (via subscribe):166 [Subscriber.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.FlowableFromCompletionStage: subscribeActual:46 [Subscriber.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.FlowableFromStream: subscribeStream:74, subscribeStream:76 [Subscriber.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsFlowable: onSubscribe (via subscribeActual):92 [Subscriber.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.MaybeFlattenStreamAsObservable: onSubscribe (via subscribeActual):85 [Observer.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.MaybeFromCompletionStage: subscribeActual:44 [MaybeObserver.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.MaybeMapOptional: onSubscribe (via subscribeActual):77 [MaybeObserver.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ObservableCollectWithCollector: onSubscribe (via subscribeActual):94 [Observer.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ObservableCollectWithCollectorSingle: onSubscribe (via subscribeActual):97 [SingleObserver.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ObservableFlatMapStream: onSubscribe (via subscribeActual):98 [Observer.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ObservableFromCompletionStage: subscribeActual:44 [Observer.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ObservableFromStream: subscribeStream:69 [Observer.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ParallelCollector: subscribeActual:59 [Subscriber.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ParallelMapOptional: onSubscribe (via subscribe):186, onSubscribe (via subscribe):102 [ConditionalSubscriber.onSubscribe, Subscriber.onSubscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ParallelMapTryOptional: onSubscribe (via subscribe):229, onSubscribe (via subscribe):113 [ConditionalSubscriber.onSubscribe, Subscriber.onSubscribe]
+ - ... (+477 more containers)
+
+--- Container: io.reactivex.rxjava3.core.Completable (2 matches) ---
+Match Found:
+ - Invokes: <io.reactivex.rxjava3.core.CompletableObserver: void onSubscribe(io.reactivex.rxjava3.disposables.Disposable)>
+ - Enclosing Method: <io.reactivex.rxjava3.core.Completable: void blockingSubscribe(io.reactivex.rxjava3.core.CompletableObserver)>
+ - Source Line: 1596
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.subscribeActual
+Total Matches: 11 across 7 declaring files/containers
+Containers summary: io.reactivex.rxjava3.core.Completable (1), io.reactivex.rxjava3.core.Flowable (1), io.reactivex.rxjava3.core.Maybe (1), io.reactivex.rxjava3.core.Observable (1), io.reactivex.rxjava3.core.Single (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMap (3), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMapScheduler (3)
+Container sites overview:
+ - io.reactivex.rxjava3.core.Completable: subscribe:2860 [Completable.subscribeActual]
+ - io.reactivex.rxjava3.core.Flowable: subscribe:16144 [Flowable.subscribeActual]
+ - io.reactivex.rxjava3.core.Maybe: subscribe:5377 [Maybe.subscribeActual]
+ - io.reactivex.rxjava3.core.Observable: subscribe:13262 [Observable.subscribeActual]
+ - io.reactivex.rxjava3.core.Single: subscribe:4855 [Single.subscribeActual]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMap: onSubscribe:122, onSubscribe:131, onSubscribe:140 [FlowableConcatMap$BaseConcatMapSubscriber.subscribeActual]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMapScheduler: onSubscribe:121, onSubscribe:130, onSubscribe:139 [FlowableConcatMapScheduler$BaseConcatMapSubscriber.subscribeActual]
+
+--- Container: io.reactivex.rxjava3.core.Completable (1 matches) ---
+Match Found:
+ - Invokes: <io.reactivex.rxjava3.core.Completable: void subscribeActual(io.reactivex.rxjava3.core.CompletableObserver)>
+ - Enclosing Method: <io.reactivex.rxjava3.core.Completable: void subscribe(io.reactivex.rxjava3.core.CompletableObserver)>
+ - Source Line: 2860
+ - Jimple Stmt: virtualinvoke this.<io.reactivex.rxjava3.core.Completable: void subscribeActual(io.reactivex.rxjava3.core.CompletableObserver)>(observer)
+
+--- Container: io.reactivex.rxjava3.core.Flowable (1 matches) ---
+Match Found:
+ - Invokes: <io.reactivex.rxjava3.core.Flowable: void subscribeActual(org.reactivestreams.Subscriber)>
+ - Enclosing Method: <io.reactivex.rxjava3.core.Flowable: void subscribe(io.reactivex.rxjava3.core.FlowableSubscriber)>
+ - Source Line: 16144
+ - Jimple Stmt: virtualinvoke this.<io.reactivex.rxjava3.core.Flowable: void subscribeActual(org.reactivestreams.Subscriber)>(flowableSubscriber)
+
+--- Container: io.reactivex.rxjava3.core.Maybe (1 matches) ---
+Match Found:
+ - Invokes: <io.reactivex.rxjava3.core.Maybe: void subscribeActual(io.reactivex.rxjava3.core.MaybeObserver)>
+ - Enclosing Method: <io.reactivex.rxjava3.core.Maybe: void subscribe(io.reactivex.rxjava3.core.MaybeObserver)>
+ - Source Line: 5377
+ - Jimple Stmt: virtualinvoke this.<io.reactivex.rxjava3.core.Maybe: void subscribeActual(io.reactivex.rxjava3.core.MaybeObserver)>(observer)
+
+--- Container: io.reactivex.rxjava3.core.Observable (1 matches) ---
+Match Found:
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream.subscribe
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream (1), io.reactivex.rxjava3.internal.jdk8.ParallelFlatMapStream (1)
+Container sites overview:
+ - io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream: subscribeActual:77 [FlowableFlatMapStream.subscribe]
+ - io.reactivex.rxjava3.internal.jdk8.ParallelFlatMapStream: subscribe:64 [FlowableFlatMapStream.subscribe]
+
+--- Container: io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream (1 matches) ---
+Match Found:
+ - Invokes: <io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream: org.reactivestreams.Subscriber subscribe(org.reactivestreams.Subscriber,io.reactivex.rxjava3.functions.Function,int)>
+ - Enclosing Method: <io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream: void subscribeActual(org.reactivestreams.Subscriber)>
+ - Source Line: 77
+ - Jimple Stmt: $stack9 = staticinvoke <io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream: org.reactivestreams.Subscriber subscribe(org.reactivestreams.Subscriber,io.reactivex.rxjava3.functions.Function,int)>(s, $stack7, $stack6)
+
+--- Container: io.reactivex.rxjava3.internal.jdk8.ParallelFlatMapStream (1 matches) ---
+Match Found:
+ - Invokes: <io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream: org.reactivestreams.Subscriber subscribe(org.reactivestreams.Subscriber,io.reactivex.rxjava3.functions.Function,int)>
+ - Enclosing Method: <io.reactivex.rxjava3.internal.jdk8.ParallelFlatMapStream: void subscribe(org.reactivestreams.Subscriber[])>
+ - Source Line: 64
+ - Jimple Stmt: $stack10 = staticinvoke <io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream: org.reactivestreams.Subscriber subscribe(org.reactivestreams.Subscriber,io.reactivex.rxjava3.functions.Function,int)>($stack9, $stack8, $stack7)
+
+=== INVOCATION SITE FACT ===
+Target Method: io.reactivex.rxjava3.internal.jdk8.FlowableFromStream.subscribeStream
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream (1), io.reactivex.rxjava3.internal.jdk8.FlowableFromStream (1)
+Container sites overview:
+ - io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream: subscribeActual:72 [FlowableFromStream.subscribeStream]
+ - io.reactivex.rxjava3.internal.jdk8.FlowableFromStream: subscribeActual:47 [FlowableFromStream.subscribeStream]
+
+--- Container: io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream (1 matches) ---
+Match Found:
+ - Invokes: <io.reactivex.rxjava3.internal.jdk8.FlowableFromStream: void subscribeStream(org.reactivestreams.Subscriber,java.util.stream.Stream)>
+ - Enclosing Method: <io.reactivex.rxjava3.internal.jdk8.FlowableFlatMapStream: void subscribeActual(org.reactivestreams.Subscriber)>
+ - Source Line: 72
+ - Jimple Stmt: staticinvoke <io.reactivex.rxjava3.internal.jdk8.FlowableFromStream: void subscribeStream(org.reactivestreams.Subscriber,java.util.stream.Stream)>(s, stream)
+
+--- Container: io.reactivex.rxjava3.internal.jdk8.FlowableFromStream (1 matches) ---
+Match Found:
+ - Invokes: <io.reactivex.rxjava3.internal.jdk8.FlowableFromStream: void subscribeStream(org.reactivestreams.Subscriber,java.util.stream.Stream)>
+ - Enclosing Method: <io.reactivex.rxjava3.internal.jdk8.FlowableFromStream: void subscribeActual(org.reactivestreams.Subscriber)>
+ - Source Line: 47
+ - Jimple Stmt: staticinvoke <io.reactivex.rxjava3.internal.jdk8.FlowableFromStream: void subscribeStream(org.reactivestreams.Subscriber,java.util.stream.Stream)>(s, $stack2)
+
+=== ALLOCATION SITE FACT ===
+Target Class: io.reactivex.rxjava3.core.Observable
+Total Matches: 218 across 34 declaring files/containers
+Containers summary: io.reactivex.rxjava3.core.Completable (2), io.reactivex.rxjava3.core.Flowable (1), io.reactivex.rxjava3.core.Maybe (4), io.reactivex.rxjava3.core.Observable (156), io.reactivex.rxjava3.core.Single (5), io.reactivex.rxjava3.internal.jdk8.ObservableCollectWithCollectorSingle (1), io.reactivex.rxjava3.internal.operators.observable.BlockingObservableNext (1), io.reactivex.rxjava3.internal.operators.observable.ObservableAllSingle (1), io.reactivex.rxjava3.internal.operators.observable.ObservableAnySingle (1), io.reactivex.rxjava3.internal.operators.observable.ObservableCollectSingle (1), io.reactivex.rxjava3.internal.operators.observable.ObservableCountSingle (1), io.reactivex.rxjava3.internal.operators.observable.ObservableElementAtMaybe (1), io.reactivex.rxjava3.internal.operators.observable.ObservableElementAtSingle (1), io.reactivex.rxjava3.internal.operators.observable.ObservableEmpty (1), io.reactivex.rxjava3.internal.operators.observable.ObservableFlatMapCompletableCompletable (1), io.reactivex.rxjava3.internal.operators.observable.ObservableGroupBy (1), io.reactivex.rxjava3.internal.operators.observable.ObservableIgnoreElementsCompletable (1), io.reactivex.rxjava3.internal.operators.observable.ObservableInternalHelper (3), io.reactivex.rxjava3.internal.operators.observable.ObservableNever (1), io.reactivex.rxjava3.internal.operators.observable.ObservableReplay (2), io.reactivex.rxjava3.internal.operators.observable.ObservableScalarXMap (1), io.reactivex.rxjava3.internal.operators.observable.ObservableSequenceEqualSingle (1), io.reactivex.rxjava3.internal.operators.observable.ObservableToListSingle (1), io.reactivex.rxjava3.internal.operators.observable.ObservableWindow (2), io.reactivex.rxjava3.internal.operators.observable.ObservableWindowBoundary (1), io.reactivex.rxjava3.internal.operators.observable.ObservableWindowBoundarySelector (1), io.reactivex.rxjava3.internal.operators.observable.ObservableWindowTimed (6), io.reactivex.rxjava3.observables.ConnectableObservable (3), io.reactivex.rxjava3.subjects.AsyncSubject (1), io.reactivex.rxjava3.subjects.BehaviorSubject (2), io.reactivex.rxjava3.subjects.PublishSubject (1), io.reactivex.rxjava3.subjects.ReplaySubject (6), io.reactivex.rxjava3.subjects.Subject (1), io.reactivex.rxjava3.subjects.UnicastSubject (5)
+Container sites overview:
+ - io.reactivex.rxjava3.core.Completable: toObservable:3286, andThen:1344 [new CompletableToObservable, new CompletableAndThenObservable]
+ - io.reactivex.rxjava3.core.Flowable: toObservable:18780 [new ObservableFromPublisher]
+ - io.reactivex.rxjava3.core.Maybe: flattenAsObservable:4008, toObservable:4551, flattenStreamAsObservable:6351, flatMapObservable:4033 [new MaybeFlatMapIterableObservable, new MaybeToObservable]
+ - io.reactivex.rxjava3.core.Observable: just:2650, window:15821, range:3942, flatMap:9177, serialize:12456, concatWith:7692, ... [new ObservableJust, new ObservableWindow]
+ - io.reactivex.rxjava3.core.Single: toObservable:5479, flatMapObservable:3595, flattenAsObservable:3570, flattenStreamAsObservable:5762, concat:220 [new SingleToObservable, new SingleFlatMapObservable]
+ - io.reactivex.rxjava3.internal.jdk8.ObservableCollectWithCollectorSingle: fuseToObservable:49 [new ObservableCollectWithCollector]
+ - io.reactivex.rxjava3.internal.operators.observable.BlockingObservableNext: moveToNext:83 [new ObservableMaterialize]
+ - io.reactivex.rxjava3.internal.operators.observable.ObservableAllSingle: fuseToObservable:40 [new ObservableAll]
+ - io.reactivex.rxjava3.internal.operators.observable.ObservableAnySingle: fuseToObservable:41 [new ObservableAny]
+ - io.reactivex.rxjava3.internal.operators.observable.ObservableCollectSingle: fuseToObservable:56 [new ObservableCollect]
+ - io.reactivex.rxjava3.internal.operators.observable.ObservableCountSingle: fuseToObservable:35 [new ObservableCount]
+ - io.reactivex.rxjava3.internal.operators.observable.ObservableElementAtMaybe: fuseToObservable:37 [new ObservableElementAt]
+ - io.reactivex.rxjava3.internal.operators.observable.ObservableElementAtSingle: fuseToObservable:42 [new ObservableElementAt]
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: io.reactivex.rxjava3.core.Observable (1)
+Container sites overview:
+ - io.reactivex.rxjava3.core.Observable: scanWith:12430 [new ObservableScanSeed]
+
+--- Container: io.reactivex.rxjava3.core.Observable (1 matches) ---
+Match Found:
+ - Allocates: io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed
+ - Enclosing Method: <io.reactivex.rxjava3.core.Observable: io.reactivex.rxjava3.core.Observable scanWith(io.reactivex.rxjava3.functions.Supplier,io.reactivex.rxjava3.functions.BiFunction)>
+ - Source Line: 12430
+ - Jimple Stmt: $stack3 = new io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed
+
+=== METHOD INSPECTION FACT ===
+Signature: <io.reactivex.rxjava3.core.Observable: io.reactivex.rxjava3.disposables.Disposable subscribe(io.reactivex.rxjava3.functions.Consumer,io.reactivex.rxjava3.functions.Consumer,io.reactivex.rxjava3.functions.Action,io.reactivex.rxjava3.disposables.DisposableContainer)>
+Declaring Class: io.reactivex.rxjava3.core.Observable
+Source File: /task_cache/classes/build/classes/java/main/io/reactivex/rxjava3/core/Observable.class
+
+Jimple Body:
+[Line 13241] this := @this: io.reactivex.rxjava3.core.Observable
+[Line 13241] onNext := @parameter0: io.reactivex.rxjava3.functions.Consumer
+[Line 13241] onError := @parameter1: io.reactivex.rxjava3.functions.Consumer
+[Line 13241] onComplete := @parameter2: io.reactivex.rxjava3.functions.Action
+[Line 13241] container := @parameter3: io.reactivex.rxjava3.disposables.DisposableContainer
+[Line 13241] staticinvoke <java.util.Objects: java.lang.Object requireNonNull(java.lang.Object,java.lang.String)>(onNext, "onNext is null")
+[Line 13242] staticinvoke <java.util.Objects: java.lang.Object requireNonNull(java.lang.Object,java.lang.String)>(onError, "onError is null")
+[Line 13243] staticinvoke <java.util.Objects: java.lang.Object requireNonNull(java.lang.Object,java.lang.String)>(onComplete, "onComplete is null")
+[Line 13244] staticinvoke <java.util.Objects: java.lang.Object requireNonNull(java.lang.Object,java.lang.String)>(container, "container is null")
+[Line 13246] $stack6 = new io.reactivex.rxjava3.internal.observers.DisposableAutoReleaseObserver
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <io.reactivex.rxjava3.core.Observable: void subscribeActual(io.reactivex.rxjava3.core.Observer)>
+Declaring Class: io.reactivex.rxjava3.core.Observable
+Source File: /task_cache/classes/build/classes/java/main/io/reactivex/rxjava3/core/Observable.class
+
+Jimple Body:
+<No body available>
+
+[Note: 'onNext' is not declared directly on io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed; showing 1 nested inner class(es) declaring 'onNext']
+
+=== METHOD INSPECTION FACT ===
+Signature: <io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed$ScanSeedObserver: void onNext(java.lang.Object)>
+Declaring Class: io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed$ScanSeedObserver
+Source File: /task_cache/classes/build/classes/java/main/io/reactivex/rxjava3/internal/operators/observable/ObservableScanSeed$ScanSeedObserver.class
+
+Jimple Body:
+[Line 89] this := @this: io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed$ScanSeedObserver
+[Line 89] t := @parameter0: java.lang.Object
+[Line 89] $stack5 = this.<io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed$ScanSeedObserver: boolean done>
+[Line 89] if $stack5 == 0
+[Line 90] return
+[Line 93] v = this.<io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed$ScanSeedObserver: java.lang.Object value>
+[Line 98] $stack6 = this.<io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed$ScanSeedObserver: io.reactivex.rxjava3.functions.BiFunction accumulator>
+[Line 98] $stack7 = interfaceinvoke $stack6.<io.reactivex.rxjava3.functions.BiFunction: java.lang.Object apply(java.lang.Object,java.lang.Object)>(v, t)
+  ... (truncated for conciseness)
+
+[Note: 'onSubscribe' is not declared directly on io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed; showing 1 nested inner class(es) declaring 'onSubscribe']
+
+=== METHOD INSPECTION FACT ===
+Signature: <io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed$ScanSeedObserver: void onSubscribe(io.reactivex.rxjava3.disposables.Disposable)>
+Declaring Class: io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed$ScanSeedObserver
+Source File: /task_cache/classes/build/classes/java/main/io/reactivex/rxjava3/internal/operators/observable/ObservableScanSeed$ScanSeedObserver.class
+
+Jimple Body:
+[Line 68] this := @this: io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed$ScanSeedObserver
+[Line 68] d := @parameter0: io.reactivex.rxjava3.disposables.Disposable
+[Line 68] $stack2 = this.<io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed$ScanSeedObserver: io.reactivex.rxjava3.disposables.Disposable upstream>
+[Line 68] $stack3 = staticinvoke <io.reactivex.rxjava3.internal.disposables.DisposableHelper: boolean validate(io.reactivex.rxjava3.disposables.Disposable,io.reactivex.rxjava3.disposables.Disposable)>($stack2, d)
+[Line 68] if $stack3 == 0
+[Line 69] this.<io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed$ScanSeedObserver: io.reactivex.rxjava3.disposables.Disposable upstream> = d
+[Line 71] $stack4 = this.<io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed$ScanSeedObserver: io.reactivex.rxjava3.core.Observer downstream>
+[Line 71] interfaceinvoke $stack4.<io.reactivex.rxjava3.core.Observer: void onSubscribe(io.reactivex.rxjava3.disposables.Disposable)>(this)
+  ... (truncated for conciseness)

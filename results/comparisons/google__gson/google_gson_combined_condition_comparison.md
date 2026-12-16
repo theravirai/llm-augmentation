@@ -14,8 +14,8 @@
 
 This section defines the experimental conditions and quantitative evaluation metrics used throughout this report. It is designed to provide immediate context without requiring external documentation.
 
-### 1.1. Scope Boundary: Fault Localization (FL) vs. Automated Program Repair (APR)
-This empirical study focuses strictly on **Fault Localization (FL)**—the task of accurately diagnosing *which files, methods, and exact line ranges contain the root-cause defect* given a developer bug report. It does **not** perform code synthesis, automated program repair (APR), or patch generation. Metrics measure how closely the model's diagnosed fault window matches the actual developer ground-truth fix.
+### 1.1. Evaluation Pipeline: Fault Localization (Stage 1) & Scoped SWE-bench Verification (Stages 2–3)
+This empirical study focuses on **Fault Localization (FL)**—diagnosing *which files, methods, and exact line ranges contain the root-cause defect*—and evaluates downstream impact via **Scoped Patch Synthesis (Stage 2)** and isolated **Docker SWE-bench Verification (Stage 3)** (`FAIL_TO_PASS` / `PASS_TO_PASS`, including `Pass@1` and feedback-driven verification retries strictly scoped to Stage-1 localized files).
 
 ### 1.2. The Three Experimental Conditions
 
@@ -49,18 +49,18 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | Evaluation Dimension / Metric | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
 | :--- | :--- | :--- | :--- |
 | **Mean File Recall** | **88.9%** | **100.0%** | **100.0%** |
-| **Mean File Precision** | **100.0%** | **96.3%** | **90.7%** |
-| **Mean File F1-Score** | **92.6%** | **97.8%** | **94.1%** |
+| **Mean File Precision** | **100.0%** | **100.0%** | **94.4%** |
+| **Mean File F1-Score** | **92.6%** | **100.0%** | **96.3%** |
 | **Exact File Match Rate** | **77.8%** (7/9) | **100.0%** (9/9) | **100.0%** (9/9) |
 | **Method Hit Rate** | **66.7%** (6/9) | **55.6%** (5/9) | **55.6%** (5/9) |
 | **Fault Window Localized Rate (≤25 lines)** | **77.8%** (7/9) | **100.0%** (9/9) | **100.0%** (9/9) |
-| **Average Total Tokens / Task** | 45,521 tokens | 34,575 tokens | 136,691 tokens |
-| **Average Tool Calls / Task** | 6.8 (6.8 Source, 0.0 SootUp) | 4.0 (4.0 Source, 0.0 SootUp) | 12.7 (8.8 Source, 3.9 SootUp) |
+| **Average Total Tokens / Task** | 42,830 tokens | 48,160 tokens | 139,090 tokens |
+| **Average Tool Calls / Task** | 6.4 (6.4 Source, 0.0 SootUp) | 4.7 (4.7 Source, 0.0 SootUp) | 12.9 (9.3 Source, 3.6 SootUp) |
 | **Initial Resolved Rate (Pass@1)** | **55.6%** (5/9) | **66.7%** (6/9) | **66.7%** (6/9) |
 | **SWE-bench Resolved Rate (F2P + P2P)** | **77.8%** (7/9) | **100.0%** (9/9) | **100.0%** (9/9) |
 | **Total FAIL_TO_PASS Passed** | 17/20 | 20/20 | 20/20 |
 | **Total PASS_TO_PASS Passed** | 10/18 | 18/18 | 18/18 |
-| **Average Execution Latency / Task** | 17.1s | 26.7s | 53.0s |
+| **Average Execution Latency / Task** | 15.5s | 28.7s | 50.1s |
 
 ---
 
@@ -74,7 +74,7 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | [`google__gson-2024`](#googlegson2024) | `16b42ff5` | [`16b42ff5` ↗](https://github.com/google/gson/commit/16b42ff5805074126c2e5484450c182773e408a2) | [#2024 ↗](https://github.com/google/gson/issues/2024) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 3/3 / 3/3 / 3/3 | 0/0 / 0/0 / 0/0 | ✅ / ✅ / ✅ | 3 |
 | [`google__gson-2061`](#googlegson2061) | `be0a1f4f` | [`be0a1f4f` ↗](https://github.com/google/gson/commit/be0a1f4ff74bcd01580887cc9f3ec592d773f24c) | [#2061 ↗](https://github.com/google/gson/issues/2061) | Multi-file (2) | 50% / 100% / 100% | ❌ / ✅ / ✅ | 1/2 / 2/2 / 2/2 | 0/4 / 4/4 / 4/4 | ❌ / ✅ / ✅ | 2 |
 | [`google__gson-2134`](#googlegson2134) | `96ab171e` | [`96ab171e` ↗](https://github.com/google/gson/commit/96ab171eb48dcea94fd9b8f425f65c531e6c3aad) | [#2134 ↗](https://github.com/google/gson/issues/2134) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 2/2 / 2/2 / 2/2 | 1/1 / 1/1 / 1/1 | ✅ / ✅ / ✅ | 4 |
-| [`google__gson-2158`](#googlegson2158) | `796193d0` | [`796193d0` ↗](https://github.com/google/gson/commit/796193d0326a2f44bc314bf24262732ea3e64014) | [#2158 ↗](https://github.com/google/gson/issues/2158) | Multi-file (2) | 50% / 100% / 100% | ❌ / ✅ / ✅ | 4/6 / 6/6 / 6/6 | 0/4 / 4/4 / 4/4 | ❌ / ✅ / ✅ | 5 |
+| [`google__gson-2158`](#googlegson2158) | `796193d0` | [`796193d0` ↗](https://github.com/google/gson/commit/796193d0326a2f44bc314bf24262732ea3e64014) | [#2158 ↗](https://github.com/google/gson/issues/2158) | Multi-file (2) | 50% / 100% / 100% | ❌ / ✅ / ✅ | 4/6 / 6/6 / 6/6 | 0/4 / 4/4 / 4/4 | ❌ / ✅ / ✅ | 2 |
 | [`google__gson-2311`](#googlegson2311) | `9f26679e` | [`9f26679e` ↗](https://github.com/google/gson/commit/9f26679e7a96f0bb9952c326b2d9f79ef03ea9f5) | [#2311 ↗](https://github.com/google/gson/issues/2311) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | ✅ / ✅ / ✅ | 4 |
 | [`google__gson-2479`](#googlegson2479) | `4dfae77a` | [`4dfae77a` ↗](https://github.com/google/gson/commit/4dfae77af3d543bea2782f85a154cc070290f086) | [#2479 ↗](https://github.com/google/gson/issues/2479) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 2/2 / 2/2 / 2/2 | 1/1 / 1/1 / 1/1 | ✅ / ✅ / ✅ | 5 |
 
@@ -229,18 +229,20 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | Dimension | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
 | :--- | :--- | :--- | :--- |
 | **File Recall** | 50% | 100% | 100% |
-| **File Precision** | 100% | 67% | 67% |
+| **File Precision** | 100% | 100% | 100% |
 | **Exact Match** | ❌ No | ✅ Yes | ✅ Yes |
 | **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Min Line Distance** | N/A | 0.0 lines | 0.0 lines |
+| **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **Fault Window Localized (≤25 lines)** | ❌ No | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 18 (18 Source, 0 SootUp MCP) | 8 (8 Source, 0 SootUp MCP) | 16 (11 Source, 5 SootUp MCP) |
-| **Total Tokens** | 105974 | 90119 | 188646 |
-| **Latency** | 40.5s | 23.7s | 74.2s |
+| **Tool Calls Breakdown** | 15 (15 Source, 0 SootUp MCP) | 14 (14 Source, 0 SootUp MCP) | 18 (16 Source, 2 SootUp MCP) |
+| **Total Tokens** | 81750 | 212384 | 210242 |
+| **Latency** | 25.9s | 41.1s | 48.3s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **FAIL_TO_PASS** | 4/6 | 6/6 | 6/6 |
 | **PASS_TO_PASS** | 0/4 | 4/4 | 4/4 |
+| **Initial Resolved (Pass@1)** | ❌ No | ✅ Yes | ✅ Yes |
+| **Verification Attempts** | 3 | 1 | 1 |
 | **SWE-bench Resolved** | ❌ No | ✅ Yes | ✅ Yes |
 
 ---
