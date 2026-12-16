@@ -1,0 +1,93 @@
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.queries.intervals.IntervalBuilder
+Method Override Filter: query
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.util.Version
+Method Override Filter: query
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.search.DocIdSetIterator
+Method Override Filter: query
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 341 subclasses across 158 declaring files/containers):
+ Declaring outer files/classes: org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader, org.apache.lucene.backward_codecs.lucene50.compressing.Lucene50CompressingTermVectorsReader, org.apache.lucene.backward_codecs.lucene80.IndexedDISI, org.apache.lucene.backward_codecs.lucene80.Lucene80DocValuesProducer, org.apache.lucene.backward_codecs.lucene80.Lucene80NormsProducer, org.apache.lucene.backward_codecs.lucene84.Lucene84PostingsReader, org.apache.lucene.backward_codecs.lucene90.Lucene90HnswVectorsReader, org.apache.lucene.backward_codecs.lucene91.Lucene91HnswVectorsReader, org.apache.lucene.backward_codecs.lucene92.OffHeapVectorValues, org.apache.lucene.codecs.DocValuesConsumer, org.apache.lucene.codecs.KnnVectorsWriter, org.apache.lucene.codecs.NormsConsumer, org.apache.lucene.codecs.lucene90.IndexedDISI, org.apache.lucene.codecs.lucene90.Lucene90DocValuesConsumer, org.apache.lucene.codecs.lucene90.Lucene90DocValuesProducer, org.apache.lucene.codecs.lucene90.Lucene90NormsProducer, org.apache.lucene.codecs.lucene90.Lucene90PostingsReader, org.apache.lucene.codecs.lucene90.compressing.Lucene90CompressingTermVectorsReader, org.apache.lucene.codecs.lucene94.ExpandingVectorValues, org.apache.lucene.codecs.lucene94.OffHeapVectorValues, org.apache.lucene.codecs.memory.DirectPostingsFormat, org.apache.lucene.codecs.simpletext.SimpleTextDocValuesReader, org.apache.lucene.codecs.simpletext.SimpleTextDocValuesWriter, org.apache.lucene.codecs.simpletext.SimpleTextFieldsReader, org.apache.lucene.codecs.simpletext.SimpleTextKnnVectorsReader, org.apache.lucene.codecs.simpletext.SimpleTextTermVectorsReader, org.apache.lucene.codecs.uniformsplit.sharedterms.STMergingTermsEnum, org.apache.lucene.document.BinaryRangeDocValues, org.apache.lucene.document.LatLonPointDistanceFeatureQuery, org.apache.lucene.document.LongDistanceFeatureQuery, org.apache.lucene.facet.FacetUtils, org.apache.lucene.facet.taxonomy.OrdinalMappingLeafReader, org.apache.lucene.index.BinaryDocValues, org.apache.lucene.index.BinaryDocValuesFieldUpdates, org.apache.lucene.index.BinaryDocValuesWriter, org.apache.lucene.index.BufferingKnnVectorsWriter, org.apache.lucene.index.DocValues, org.apache.lucene.index.DocValuesFieldUpdates, org.apache.lucene.index.DocValuesIterator, org.apache.lucene.index.ExitableDirectoryReader, org.apache.lucene.index.FilterBinaryDocValues, org.apache.lucene.index.FilterLeafReader, org.apache.lucene.index.FilterNumericDocValues, org.apache.lucene.index.FilterSortedDocValues, org.apache.lucene.index.FilterSortedNumericDocValues, org.apache.lucene.index.FilterSortedSetDocValues, org.apache.lucene.index.FilterVectorValues, org.apache.lucene.index.FreqProxFields, org.apache.lucene.index.FreqProxTermsWriter, org.apache.lucene.index.ImpactsEnum, org.apache.lucene.index.MappingMultiPostingsEnum, org.apache.lucene.index.MultiDocValues, org.apache.lucene.index.MultiPostingsEnum, org.apache.lucene.index.NormValuesWriter, org.apache.lucene.index.NumericDocValues, org.apache.lucene.index.NumericDocValuesFieldUpdates, org.apache.lucene.index.NumericDocValuesWriter, org.apache.lucene.index.PostingsEnum, org.apache.lucene.index.ReadersAndUpdates, org.apache.lucene.index.SingletonSortedNumericDocValues, org.apache.lucene.index.SingletonSortedSetDocValues, org.apache.lucene.index.SlowImpactsEnum, org.apache.lucene.index.SortedDocValues, org.apache.lucene.index.SortedDocValuesWriter, org.apache.lucene.index.SortedNumericDocValues, org.apache.lucene.index.SortedNumericDocValuesWriter, org.apache.lucene.index.SortedSetDocValues, org.apache.lucene.index.SortedSetDocValuesWriter, org.apache.lucene.index.VectorValues, org.apache.lucene.index.memory.MemoryIndex, org.apache.lucene.queries.function.valuesource.TFValueSource, org.apache.lucene.queries.function.valuesource.TermFreqValueSource, org.apache.lucene.queries.intervals.BlockIntervalsSource, org.apache.lucene.queries.intervals.ConjunctionIntervalIterator, org.apache.lucene.queries.intervals.ContainedByIntervalsSource, org.apache.lucene.queries.intervals.ContainingIntervalsSource, org.apache.lucene.queries.intervals.DisjunctionDISIApproximation, org.apache.lucene.queries.intervals.DisjunctionIntervalsSource, org.apache.lucene.queries.intervals.ExtendedIntervalIterator, org.apache.lucene.queries.intervals.FilteredIntervalsSource, org.apache.lucene.queries.intervals.FilteringIntervalIterator, org.apache.lucene.queries.intervals.IntervalBuilder, org.apache.lucene.queries.intervals.IntervalFilter, org.apache.lucene.queries.intervals.IntervalIterator, org.apache.lucene.queries.intervals.IntervalMatches, org.apache.lucene.queries.intervals.MinimumShouldMatchIntervalsSource, org.apache.lucene.queries.intervals.NonOverlappingIntervalsSource, org.apache.lucene.queries.intervals.NotContainedByIntervalsSource, org.apache.lucene.queries.intervals.NotContainingIntervalsSource, org.apache.lucene.queries.intervals.OffsetIntervalsSource, org.apache.lucene.queries.intervals.OrderedIntervalsSource, org.apache.lucene.queries.intervals.OverlappingIntervalsSource, org.apache.lucene.queries.intervals.PayloadFilteredTermIntervalsSource, org.apache.lucene.queries.intervals.RelativeIterator, org.apache.lucene.queries.intervals.RepeatingIntervalsSource, org.apache.lucene.queries.intervals.TermIntervalsSource, org.apache.lucene.queries.intervals.UnorderedIntervalsSource, org.apache.lucene.queries.payloads.PayloadScoreQuery, org.apache.lucene.queries.payloads.SpanPayloadCheckQuery, org.apache.lucene.queries.spans.ConjunctionSpans, org.apache.lucene.queries.spans.ContainSpans, org.apache.lucene.queries.spans.FilterSpans, org.apache.lucene.queries.spans.NearSpansOrdered, org.apache.lucene.queries.spans.NearSpansUnordered, org.apache.lucene.queries.spans.SpanContainingQuery, org.apache.lucene.queries.spans.SpanDisjunctionDISIApproximation, org.apache.lucene.queries.spans.SpanNearQuery, org.apache.lucene.queries.spans.SpanNotQuery, org.apache.lucene.queries.spans.SpanOrQuery, org.apache.lucene.queries.spans.SpanPositionCheckQuery, org.apache.lucene.queries.spans.SpanWithinQuery, org.apache.lucene.queries.spans.Spans, org.apache.lucene.queries.spans.TermSpans, org.apache.lucene.sandbox.codecs.idversion.SingleDocsEnum, org.apache.lucene.sandbox.codecs.idversion.SinglePostingsEnum, org.apache.lucene.sandbox.search.CoveringScorer, org.apache.lucene.sandbox.search.IndexSortSortedNumericDocValuesRangeQuery, org.apache.lucene.sandbox.search.MultiNormsLeafSimScorer, org.apache.lucene.sandbox.search.QueryProfilerScorer, org.apache.lucene.sandbox.search.TermAutomatonScorer, org.apache.lucene.search.BlockMaxConjunctionScorer, org.apache.lucene.search.BlockMaxDISI, org.apache.lucene.search.BlockMaxMaxscoreScorer, org.apache.lucene.search.ConjunctionDISI, org.apache.lucene.search.ConstantScoreScorer, org.apache.lucene.search.DisjunctionDISIApproximation, org.apache.lucene.search.DocIdSetIterator, org.apache.lucene.search.DoubleValuesSource, org.apache.lucene.search.FilteredDocIdSetIterator, org.apache.lucene.search.ImpactsDISI, org.apache.lucene.search.KnnVectorQuery, org.apache.lucene.search.LongValuesSource, org.apache.lucene.search.MultiPhraseQuery, org.apache.lucene.search.ReqOptSumScorer, org.apache.lucene.search.SortedNumericSelector, org.apache.lucene.search.SortedSetSelector, org.apache.lucene.search.TwoPhaseIterator, org.apache.lucene.search.WANDScorer, org.apache.lucene.search.Weight, org.apache.lucene.search.comparators.DocComparator, org.apache.lucene.search.comparators.MinDocIterator, org.apache.lucene.search.comparators.NumericComparator, org.apache.lucene.search.comparators.TermOrdValComparator, org.apache.lucene.search.join.GenericTermsCollector, org.apache.lucene.search.join.ParentChildrenBlockJoinQuery, org.apache.lucene.search.join.ToChildBlockJoinQuery, org.apache.lucene.search.join.ToParentBlockJoinQuery, org.apache.lucene.search.join.ToParentBlockJoinSortField, org.apache.lucene.search.join.ToParentDocValues, org.apache.lucene.search.uhighlight.OverlaySingleDocTermsLeafReader, org.apache.lucene.search.uhighlight.UnifiedHighlighter, org.apache.lucene.spatial.prefix.ContainsPrefixTreeQuery, org.apache.lucene.util.BitSetIterator, org.apache.lucene.util.DocBaseBitSetIterator, org.apache.lucene.util.IntArrayDocIdSet, org.apache.lucene.util.NotDocIdSet, org.apache.lucene.util.RoaringDocIdSet, org.apache.lucene.util.bkd.BKDReader
+
+ [Declared in file/class: org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader] (4 subclasses, 0 declaring query):
+   - org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader$BlockDocsEnum (instantiated in method: postings)
+   - org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader$BlockImpactsEverythingEnum (instantiated in method: impacts)
+   - org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader$BlockImpactsPostingsEnum (instantiated in method: impacts)
+   - org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader$EverythingEnum (instantiated in method: postings)
+
+ [Declared in file/class: org.apache.lucene.backward_codecs.lucene50.compressing.Lucene50CompressingTermVectorsReader] (1 subclasses, 0 declaring query):
+   - org.apache.lucene.backward_codecs.lucene50.compressing.Lucene50CompressingTermVectorsReader$TVPostingsEnum
+
+ [Declared in file/class: org.apache.lucene.backward_codecs.lucene80.IndexedDISI] (1 subclasses, 0 declaring query):
+   - org.apache.lucene.backward_codecs.lucene80.IndexedDISI
+
+ [Declared in file/class: org.apache.lucene.backward_codecs.lucene80.Lucene80DocValuesProducer] (26 subclasses, 0 declaring query):
+   - org.apache.lucene.backward_codecs.lucene80.Lucene80DocValuesProducer$1 (instantiated in method: getNumeric)
+   - org.apache.lucene.backward_codecs.lucene80.Lucene80DocValuesProducer$14 (instantiated in method: getUncompressedBinary)
+   - org.apache.lucene.backward_codecs.lucene80.Lucene80DocValuesProducer$15 (instantiated in method: getUncompressedBinary)
+   - org.apache.lucene.backward_codecs.lucene80.Lucene80DocValuesProducer$16 (instantiated in method: getUncompressedBinary)
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.lucene.util.Version
+Total Matches: 7 across 1 declaring files/containers
+Containers summary: org.apache.lucene.util.Version (7)
+Container sites overview:
+ - org.apache.lucene.util.Version: fromBits:249, <clinit>:39, <clinit>:46, <clinit>:53, <clinit>:60, <clinit>:67, ... [new Version]
+
+--- Container: org.apache.lucene.util.Version (7 matches) ---
+Match Found:
+ - Allocates: org.apache.lucene.util.Version
+ - Enclosing Method: <org.apache.lucene.util.Version: org.apache.lucene.util.Version fromBits(int,int,int)>
+ - Source Line: 249
+ - Jimple Stmt: $stack3 = new org.apache.lucene.util.Version
+
+Match Found:
+ - Allocates: org.apache.lucene.util.Version
+ - Enclosing Method: <org.apache.lucene.util.Version: void <clinit>()>
+ - Source Line: 39
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.lucene.search.DocIdSetIterator
+Total Matches: 393 across 146 declaring files/containers
+Containers summary: org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader (7), org.apache.lucene.backward_codecs.lucene50.compressing.Lucene50CompressingTermVectorsReader (2), org.apache.lucene.backward_codecs.lucene80.IndexedDISI (1), org.apache.lucene.backward_codecs.lucene80.Lucene80DocValuesProducer (26), org.apache.lucene.backward_codecs.lucene80.Lucene80NormsProducer (11), org.apache.lucene.backward_codecs.lucene84.Lucene84PostingsReader (8), org.apache.lucene.backward_codecs.lucene90.Lucene90HnswVectorsReader (2), org.apache.lucene.backward_codecs.lucene91.Lucene91HnswVectorsReader (2), org.apache.lucene.backward_codecs.lucene92.OffHeapVectorValues (6), org.apache.lucene.codecs.DocValuesConsumer (5), org.apache.lucene.codecs.KnnVectorsWriter (1), org.apache.lucene.codecs.NormsConsumer (1), org.apache.lucene.codecs.lucene90.IndexedDISI (1), org.apache.lucene.codecs.lucene90.Lucene90DocValuesConsumer (2), org.apache.lucene.codecs.lucene90.Lucene90DocValuesProducer (27), org.apache.lucene.codecs.lucene90.Lucene90NormsProducer (11), org.apache.lucene.codecs.lucene90.Lucene90PostingsReader (8), org.apache.lucene.codecs.lucene90.compressing.Lucene90CompressingTermVectorsReader (2), org.apache.lucene.codecs.lucene94.Lucene94HnswVectorsReader (1), org.apache.lucene.codecs.lucene94.Lucene94HnswVectorsWriter (1), org.apache.lucene.codecs.lucene94.OffHeapVectorValues (6), org.apache.lucene.codecs.memory.DirectPostingsFormat (18), org.apache.lucene.codecs.simpletext.SimpleTextDocValuesReader (7), org.apache.lucene.codecs.simpletext.SimpleTextDocValuesWriter (1), org.apache.lucene.codecs.simpletext.SimpleTextFieldsReader (3), org.apache.lucene.codecs.simpletext.SimpleTextKnnVectorsReader (1), org.apache.lucene.codecs.simpletext.SimpleTextTermVectorsReader (3), org.apache.lucene.codecs.uniformsplit.sharedterms.STMergingTermsEnum (1), org.apache.lucene.document.BinaryRangeFieldRangeQuery (1), org.apache.lucene.document.FeatureQuery (1), org.apache.lucene.document.LatLonPointDistanceFeatureQuery (2), org.apache.lucene.document.LatLonPointDistanceQuery (1), org.apache.lucene.document.LongDistanceFeatureQuery (2), org.apache.lucene.document.SpatialQuery (4), org.apache.lucene.facet.FacetUtils (1), org.apache.lucene.facet.StringValueFacetCounts (1), org.apache.lucene.facet.sortedset.DefaultSortedSetDocValuesReaderState (1), org.apache.lucene.facet.taxonomy.OrdinalMappingLeafReader (1), org.apache.lucene.index.BinaryDocValuesFieldUpdates (1), org.apache.lucene.index.BinaryDocValuesWriter (4), ... (+106 more containers)
+Container sites overview:
+ - org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader: impacts:261, impacts:277, impacts:280, postings:236, postings:239, postings:247, ... [new SlowImpactsEnum, new Lucene50PostingsReader$BlockImpactsPostingsEnum]
+ - org.apache.lucene.backward_codecs.lucene50.compressing.Lucene50CompressingTermVectorsReader: postings:1117, impacts:1134 [new Lucene50CompressingTermVectorsReader$TVPostingsEnum, new SlowImpactsEnum]
+ - org.apache.lucene.backward_codecs.lucene80.IndexedDISI: flush:127 [new BitSetIterator]
+ - org.apache.lucene.backward_codecs.lucene80.Lucene80DocValuesProducer: getNumeric:512, getNumeric:523, getNumeric:535, getNumeric:555, getNumeric:564, getNumeric:575, ... [new Lucene80DocValuesProducer$1, new Lucene80DocValuesProducer$2]
+ - org.apache.lucene.backward_codecs.lucene80.Lucene80NormsProducer: getNorms:377, getNorms:422, getNorms:431, getNorms:408, getNorms:401, getNorms:394, ... [new Lucene80NormsProducer$2, new IndexedDISI]
+ - org.apache.lucene.backward_codecs.lucene84.Lucene84PostingsReader: impacts:294, impacts:306, impacts:315, impacts:318, postings:269, postings:272, ... [new SlowImpactsEnum, new Lucene84PostingsReader$BlockImpactsDocsEnum]
+ - org.apache.lucene.backward_codecs.lucene90.Lucene90HnswVectorsReader: getOffHeapVectorValues:282, copy:453 [new Lucene90HnswVectorsReader$OffHeapVectorValues]
+ - org.apache.lucene.backward_codecs.lucene91.Lucene91HnswVectorsReader: getOffHeapVectorValues:272, copy:501 [new Lucene91HnswVectorsReader$OffHeapVectorValues]
+ - org.apache.lucene.backward_codecs.lucene92.OffHeapVectorValues: load:90, load:95, load:97, copy:146, <init>:177, copy:219 [new OffHeapVectorValues$EmptyOffHeapVectorValues, new OffHeapVectorValues$DenseOffHeapVectorValues]
+ - org.apache.lucene.codecs.DocValuesConsumer: mergeSortedValues:710, mergeNumericValues:224, getBinary:323, getSortedNumeric:445, getSortedSet:909 [new DocValuesConsumer$6, new DocValuesConsumer$2]
+ - org.apache.lucene.codecs.KnnVectorsWriter: mergeVectorValues:132 [new KnnVectorsWriter$MergedVectorValues]
+ - org.apache.lucene.codecs.NormsConsumer: getNorms:135 [new NormsConsumer$1$1]
+ - org.apache.lucene.codecs.lucene90.IndexedDISI: flush:128 [new BitSetIterator]
+  ... (truncated for conciseness)
