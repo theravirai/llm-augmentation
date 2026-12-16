@@ -143,19 +143,18 @@ public class SootUpMcpServer {
                 "sootup_hierarchy",
                 "Retrieves transitive superclasses, direct/indirect subclasses (including anonymous inner classes grouped by declaring file), and implemented interfaces for a target Java class. Optionally highlights which subclasses declare/override target_method.",
                 new String[]{"target_class"},
-                new ParamDef("target_class", "string", "Fully-qualified class name (e.g. com.example.BaseHandler)"),
-                new ParamDef("target_method", "string", "Optional method name to highlight which subclasses declare or override it (e.g. process)"),
-                new ParamDef("target_dir", "string", "Path to compiled bytecode target/classes (defaults to workspace classes)")
+                new ParamDef("target_class", "string", "Java class name (FQCN or simple class name, e.g. com.example.BaseHandler or BaseHandler)"),
+                new ParamDef("target_method", "string", "Optional method name to highlight which subclasses declare or override it (e.g. process)")
         ));
 
         // 2. sootup_inspect_method
         tools.add(createTool(
                 "sootup_inspect_method",
-                "Disassembles a Java method into Jimple 3-address IR with source line numbers, declaring class, and outer enclosing class.",
+                "Disassembles a Java method into Jimple 3-address IR with source line numbers, declaring class, and outer enclosing class. Set include_inner=true on an outer class to inspect all nested/anonymous inner class declarations of target_method in one call.",
                 new String[]{"target_class", "target_method"},
-                new ParamDef("target_class", "string", "Fully-qualified class name (e.g. com.example.Outer$1)"),
+                new ParamDef("target_class", "string", "Java class name (FQCN or simple class name, e.g. com.example.Outer$1 or Outer)"),
                 new ParamDef("target_method", "string", "Method name to disassemble (e.g. execute)"),
-                new ParamDef("target_dir", "string", "Path to compiled bytecode directory")
+                new ParamDef("include_inner", "boolean", "Optional: set true to also inspect nested/anonymous ($*) inner classes declaring target_method in one call")
         ));
 
         // 3. sootup_find_allocations
@@ -163,21 +162,19 @@ public class SootUpMcpServer {
                 "sootup_find_allocations",
                 "Scans Jimple method bodies for JNewExpr to locate instantiation sites of a target class and its subtypes, grouped by declaring container. Pinpoints factory instantiation sites.",
                 new String[]{"target_class"},
-                new ParamDef("target_class", "string", "Fully-qualified class name or base type being instantiated (e.g. com.example.BaseHandler)"),
-                new ParamDef("scope_class", "string", "Optional outer class to restrict scan (includes inner classes)"),
-                new ParamDef("target_dir", "string", "Path to compiled bytecode directory")
+                new ParamDef("target_class", "string", "Class name or base type being instantiated (FQCN or simple name, e.g. BaseHandler)"),
+                new ParamDef("scope_class", "string", "Optional outer class to restrict scan (FQCN or simple name; includes inner classes)")
         ));
 
         // 4. sootup_find_invocations
         tools.add(createTool(
                 "sootup_find_invocations",
                 "Scans Jimple method bodies for InvokableStmt to find caller sites for a target method (including subtype receivers) grouped by outer container across files.",
-                new String[]{"target_class", "target_method"},
-                new ParamDef("target_class", "string", "Declaring class/interface of invoked method (or '*' for any class)"),
+                new String[]{"target_method"},
+                new ParamDef("target_class", "string", "Declaring class/interface of invoked method (FQCN, simple name, or '*' / omit for any class)"),
                 new ParamDef("target_method", "string", "Method name invoked"),
-                new ParamDef("scope_class", "string", "Optional outer class to restrict search (includes inner classes)"),
-                new ParamDef("signature_filter", "string", "Optional substring filter on invoked method signature/parameter types (e.g. 'java.lang.Number' or 'int')"),
-                new ParamDef("target_dir", "string", "Path to compiled bytecode directory")
+                new ParamDef("scope_class", "string", "Optional outer class to restrict search (FQCN or simple name; includes inner classes)"),
+                new ParamDef("signature_filter", "string", "Optional substring filter on invoked method signature/parameter types (e.g. 'java.lang.Number' or 'int')")
         ));
 
         // 5. sootup_callgraph
@@ -186,11 +183,10 @@ public class SootUpMcpServer {
                 "Constructs an interprocedural Call Graph using CHA, RTA, or SPARK starting from an entry point signature.",
                 new String[]{"algorithm", "entry_class", "entry_method", "return_type"},
                 new ParamDef("algorithm", "string", "Call graph algorithm: cha, rta, or spark"),
-                new ParamDef("entry_class", "string", "Entry point class name"),
+                new ParamDef("entry_class", "string", "Entry point class name (FQCN or simple name)"),
                 new ParamDef("entry_method", "string", "Entry point method name"),
                 new ParamDef("return_type", "string", "Method return type (e.g. void)"),
-                new ParamDef("param_types", "array", "Optional list of parameter types"),
-                new ParamDef("target_dir", "string", "Path to compiled bytecode directory")
+                new ParamDef("param_types", "array", "Optional list of parameter types")
         ));
 
         result.add("tools", tools);
@@ -255,7 +251,8 @@ public class SootUpMcpServer {
                     String targetMethod = getArg(args, "target_method", "");
                     if (targetClass.isEmpty()) return makeToolError("target_class parameter is required");
                     if (targetMethod.isEmpty()) return makeToolError("target_method parameter is required");
-                    outputText = analyzer.inspectMethod(targetClass, targetMethod);
+                    boolean includeInner = args.has("include_inner") && !args.get("include_inner").isJsonNull() && args.get("include_inner").getAsBoolean();
+                    outputText = analyzer.inspectMethod(targetClass, targetMethod, includeInner);
                     break;
                 }
                 case "sootup_find_allocations": {

@@ -5,8 +5,6 @@ import sootup.java.bytecode.frontend.inputlocation.PathBasedAnalysisInputLocatio
 import sootup.java.bytecode.frontend.inputlocation.DefaultRuntimeAnalysisInputLocation;
 import sootup.core.model.SourceType;
 import sootup.java.core.views.JavaView;
-import sootup.core.typehierarchy.TypeHierarchy;
-import sootup.core.typehierarchy.ViewTypeHierarchy;
 import sootup.java.core.types.JavaClassType;
 import sootup.core.types.ClassType;
 import sootup.java.core.JavaIdentifierFactory;
@@ -41,6 +39,8 @@ public class SootUpAnalyzer {
 
     private final JavaView view;
     private final JavaIdentifierFactory factory;
+    private final List<String> applicationClassNames;
+    private SafeTypeHierarchy safeHierarchyCache;
 
     public SootUpAnalyzer(String targetDir) {
         this(targetDir, System.getenv("SOOTUP_LIBRARY_PATHS"), System.getenv("SOOTUP_RUNTIME_PATHS"));
@@ -48,6 +48,7 @@ public class SootUpAnalyzer {
 
     public SootUpAnalyzer(String targetDir, String libraryPaths, String runtimePaths) {
         List<AnalysisInputLocation> inputLocations = new ArrayList<>();
+        Set<String> appNames = new LinkedHashSet<>();
 
         // 1. Application class directories first so project classes always take precedence
         if (targetDir != null && !targetDir.trim().isEmpty()) {
@@ -57,6 +58,9 @@ public class SootUpAnalyzer {
                     Path p = Paths.get(trimmed);
                     if (Files.exists(p)) {
                         inputLocations.add(PathBasedAnalysisInputLocation.create(p, SourceType.Application));
+                        if (Files.isDirectory(p)) {
+                            collectClassNamesFromDir(p, appNames);
+                        }
                     }
                 }
             }
@@ -110,6 +114,49 @@ public class SootUpAnalyzer {
 
         this.view = new JavaView(inputLocations);
         this.factory = view.getIdentifierFactory();
+        List<String> sortedNames = new ArrayList<>(appNames);
+        sortedNames.sort(SootUpAnalyzer::compareInnerClassNames);
+        this.applicationClassNames = Collections.unmodifiableList(sortedNames);
+    }
+
+    private static void collectClassNamesFromDir(Path root, Set<String> out) {
+        try (Stream<Path> walk = Files.walk(root)) {
+            walk.filter(Files::isRegularFile)
+                .forEach(file -> {
+                    String rel = root.relativize(file).toString().replace('\\', '/');
+                    if (!rel.endsWith(".class")) return;
+                    if (rel.startsWith("META-INF/") || rel.endsWith("module-info.class") || rel.endsWith("package-info.class")) {
+                        return;
+                    }
+                    String fqcn = rel.substring(0, rel.length() - 6).replace('/', '.');
+                    if (!fqcn.isEmpty()) {
+                        out.add(fqcn);
+                    }
+                });
+        } catch (Exception ignored) {
+        }
+    }
+
+    private Optional<JavaSootClass> safeGetClass(ClassType classType) {
+        if (classType == null) {
+            return Optional.empty();
+        }
+        try {
+            return view.getClass(classType);
+        } catch (Throwable ignored) {
+            return Optional.empty();
+        }
+    }
+
+    private Optional<JavaSootClass> safeGetClass(String fqcn) {
+        if (fqcn == null || fqcn.isEmpty()) {
+            return Optional.empty();
+        }
+        try {
+            return view.getClass(factory.getClassType(fqcn));
+        } catch (Throwable ignored) {
+            return Optional.empty();
+        }
     }
 
     public JavaView getView() {
@@ -121,7 +168,8 @@ public class SootUpAnalyzer {
     }
 
     /**
-     * Resolves a JavaClassType, supporting both fully-qualified names and simple class names.
+     * Resolves a JavaClassType, supporting FQCN, nested dot notation (Outer.Inner), and simple class names.
+     * Prefers production application classes and shallower package names over arbitrary hash iteration order.
      */
     public JavaClassType resolveClassType(String targetClassName) {
         if (targetClassName == null || targetClassName.trim().isEmpty()) {
@@ -129,26 +177,51 @@ public class SootUpAnalyzer {
         }
         String trimmed = targetClassName.trim();
         JavaClassType classType = factory.getClassType(trimmed);
-        if (view.getClass(classType).isPresent()) {
+        if (safeGetClass(classType).isPresent()) {
             return classType;
         }
 
-        String simpleName = trimmed.contains(".")
-                ? trimmed.substring(trimmed.lastIndexOf('.') + 1)
-                : trimmed;
+        // Handle Outer.Inner or pkg.Outer.Inner dot-notation -> Outer$Inner
+        String dotCandidate = trimmed;
+        for (int hop = 0; hop < 3 && dotCandidate.contains("."); hop++) {
+            int lastDot = dotCandidate.lastIndexOf('.');
+            dotCandidate = dotCandidate.substring(0, lastDot) + "$" + dotCandidate.substring(lastDot + 1);
+            JavaClassType innerType = factory.getClassType(dotCandidate);
+            if (safeGetClass(innerType).isPresent()) {
+                return innerType;
+            }
+        }
 
-        Optional<JavaSootClass> matched = view.getClasses()
-                .filter(c -> c instanceof JavaSootClass)
-                .map(c -> (JavaSootClass) c)
-                .filter(c -> c.getName().equals(simpleName) || c.getName().endsWith("." + simpleName))
-                .findFirst();
+        String suffix = "." + trimmed;
+        List<String> nameMatches = applicationClassNames.stream()
+                .filter(n -> n.equals(trimmed)
+                        || n.endsWith(suffix)
+                        || n.endsWith("$" + trimmed))
+                .sorted(Comparator
+                        .comparing((String n) -> !isProductionClass(n))
+                        .thenComparing(n -> n.contains(".internal."))
+                        .thenComparingInt(String::length)
+                        .thenComparing(n -> n))
+                .collect(java.util.stream.Collectors.toList());
 
-        return matched.map(c -> factory.getClassType(c.getName())).orElse(classType);
+        for (String cand : nameMatches) {
+            if (safeGetClass(cand).isPresent()) {
+                return factory.getClassType(cand);
+            }
+        }
+
+        // Fallback for common JDK simple names when not present in application dirs
+        for (String stdPrefix : new String[]{"java.lang.", "java.util.", "java.io.", "java.math.", "java.text."}) {
+            if (safeGetClass(stdPrefix + trimmed).isPresent()) {
+                return factory.getClassType(stdPrefix + trimmed);
+            }
+        }
+        return classType;
     }
 
     private String findAllocatingMethod(String innerClassName, String outerClassName) {
         JavaClassType outerType = resolveClassType(outerClassName);
-        Optional<JavaSootClass> outerOpt = view.getClass(outerType);
+        Optional<JavaSootClass> outerOpt = safeGetClass(outerType);
         if (!outerOpt.isPresent()) return null;
         for (SootMethod method : outerOpt.get().getMethods()) {
             try {
@@ -183,7 +256,7 @@ public class SootUpAnalyzer {
             return false;
         }
         String wanted = targetMethod.trim();
-        Optional<JavaSootClass> scOpt = view.getClass(factory.getClassType(classFqn));
+        Optional<JavaSootClass> scOpt = safeGetClass(classFqn);
         if (!scOpt.isPresent()) {
             return false;
         }
@@ -193,6 +266,29 @@ public class SootUpAnalyzer {
             }
         }
         return false;
+    }
+
+    private static int compareInnerClassNames(String a, String b) {
+        if (a.equals(b)) return 0;
+        String[] pa = a.split("\\$");
+        String[] pb = b.split("\\$");
+        int baseCmp = pa[0].compareTo(pb[0]);
+        if (baseCmp != 0) return baseCmp;
+        int minLen = Math.min(pa.length, pb.length);
+        for (int i = 1; i < minLen; i++) {
+            boolean aNum = pa[i].chars().allMatch(Character::isDigit);
+            boolean bNum = pb[i].chars().allMatch(Character::isDigit);
+            if (aNum && bNum) {
+                int cmp = Integer.compare(Integer.parseInt(pa[i]), Integer.parseInt(pb[i]));
+                if (cmp != 0) return cmp;
+            } else if (aNum != bNum) {
+                return aNum ? -1 : 1;
+            } else {
+                int cmp = pa[i].compareTo(pb[i]);
+                if (cmp != 0) return cmp;
+            }
+        }
+        return Integer.compare(pa.length, pb.length);
     }
 
     private void appendGroupedSubclasses(StringBuilder sb, Collection<ClassType> subclasses, String targetMethod) {
@@ -210,7 +306,7 @@ public class SootUpAnalyzer {
         boolean hasMethodFilter = targetMethod != null && !targetMethod.trim().isEmpty();
 
         byOuter.forEach((outer, list) -> {
-            Collections.sort(list);
+            list.sort(SootUpAnalyzer::compareInnerClassNames);
             int methodMatchCount = 0;
             List<String> highlighted = new ArrayList<>();
             List<String> anonymous = new ArrayList<>();
@@ -287,19 +383,18 @@ public class SootUpAnalyzer {
             sb.append("Method Override Filter: ").append(targetMethod.trim()).append("\n");
         }
 
-        if (!view.getClass(classType).isPresent()) {
+        if (!safeGetClass(classType).isPresent()) {
             sb.append("Status: Class not found in view.\n");
             return sb.toString();
         }
 
-        TypeHierarchy th = new ViewTypeHierarchy(view);
+        SafeTypeHierarchy th = getSafeHierarchy();
         boolean isInterface = th.isInterface(classType);
 
         if (isInterface) {
             sb.append("\nType: Interface\n");
             sb.append("\nExtended Interfaces:\n");
-            List<ClassType> extended = new ArrayList<>();
-            th.directlyExtendedInterfacesOf(classType).forEach(extended::add);
+            List<ClassType> extended = th.directlyExtendedInterfacesOf(classType);
             if (extended.isEmpty()) {
                 sb.append(" (None)\n");
             } else {
@@ -307,8 +402,7 @@ public class SootUpAnalyzer {
             }
 
             sb.append("\nSubinterfaces:\n");
-            List<ClassType> subifaces = new ArrayList<>();
-            th.subinterfacesOf(classType).forEach(subifaces::add);
+            List<ClassType> subifaces = th.subinterfacesOf(classType);
             if (subifaces.isEmpty()) {
                 sb.append(" (None)\n");
             } else {
@@ -316,8 +410,7 @@ public class SootUpAnalyzer {
             }
 
             sb.append("\nImplementing Classes:\n");
-            List<ClassType> implementers = new ArrayList<>();
-            th.implementersOf(classType).forEach(implementers::add);
+            List<ClassType> implementers = th.implementersOf(classType);
             if (implementers.isEmpty()) {
                 sb.append(" (None)\n");
             } else {
@@ -327,10 +420,16 @@ public class SootUpAnalyzer {
         }
 
         sb.append("\nSuperclasses:\n");
-        th.superClassesOf(classType).forEach(sc -> sb.append(" - ").append(sc.getFullyQualifiedName()).append("\n"));
+        String trimmedMethod = (targetMethod != null && !targetMethod.trim().isEmpty()) ? targetMethod.trim() : null;
+        th.superClassesOf(classType).forEach(sc -> {
+            String fqn = sc.getFullyQualifiedName();
+            String suffix = (trimmedMethod != null && classDeclaresMethod(fqn, trimmedMethod))
+                    ? " [declares " + trimmedMethod + "]"
+                    : "";
+            sb.append(" - ").append(fqn).append(suffix).append("\n");
+        });
 
-        List<ClassType> subclasses = new ArrayList<>();
-        th.subclassesOf(classType).forEach(subclasses::add);
+        List<ClassType> subclasses = th.subclassesOf(classType);
 
         sb.append("\nSubclasses:\n");
         if (subclasses.isEmpty()) {
@@ -339,18 +438,18 @@ public class SootUpAnalyzer {
             if (targetClassName.endsWith("s")) {
                 String simpleName = targetClassName.substring(targetClassName.lastIndexOf('.') + 1);
                 String nonPluralSimple = simpleName.substring(0, simpleName.length() - 1);
-                Optional<JavaSootClass> appClassOpt = view.getClasses()
-                    .filter(c -> c instanceof JavaSootClass)
-                    .map(c -> (JavaSootClass) c)
-                    .filter(c -> c.getName().endsWith("." + nonPluralSimple) || c.getName().equals(nonPluralSimple))
+                Optional<JavaSootClass> appClassOpt = applicationClassNames.stream()
+                    .filter(n -> n.endsWith("." + nonPluralSimple) || n.equals(nonPluralSimple))
+                    .map(this::safeGetClass)
+                    .filter(Optional::isPresent)
+                    .map(Optional::get)
                     .findFirst();
                 if (appClassOpt.isPresent()) {
                     JavaSootClass appClass = appClassOpt.get();
                     sb.append("\nNOTE: '").append(targetClassName).append("' is a container class with no direct subclasses.")
                       .append("\nSubclasses of base class '").append(appClass.getName()).append("':\n");
                     JavaClassType baseType = factory.getClassType(appClass.getName());
-                    List<ClassType> baseSubclasses = new ArrayList<>();
-                    th.subclassesOf(baseType).forEach(baseSubclasses::add);
+                    List<ClassType> baseSubclasses = th.subclassesOf(baseType);
                     appendGroupedSubclasses(sb, baseSubclasses, targetMethod);
                 }
             }
@@ -359,7 +458,13 @@ public class SootUpAnalyzer {
         }
 
         sb.append("\nImplemented Interfaces:\n");
-        th.implementedInterfacesOf(classType).forEach(sc -> sb.append(" - ").append(sc.getFullyQualifiedName()).append("\n"));
+        th.implementedInterfacesOf(classType).forEach(sc -> {
+            String fqn = sc.getFullyQualifiedName();
+            String suffix = (trimmedMethod != null && classDeclaresMethod(fqn, trimmedMethod))
+                    ? " [declares " + trimmedMethod + "]"
+                    : "";
+            sb.append(" - ").append(fqn).append(suffix).append("\n");
+        });
 
         return sb.toString();
     }
@@ -367,19 +472,39 @@ public class SootUpAnalyzer {
     /**
      * Primitive 2: Inspect Method
      * Disassembles method body into Jimple 3-address IR with source line mappings.
+     * Supports inspecting nested inner classes via includeInner=true (or automatically
+     * when the outer class does not declare targetMethod directly).
      */
     public String inspectMethod(String targetClass, String targetMethod) {
+        return inspectMethod(targetClass, targetMethod, false);
+    }
+
+    public String inspectMethod(String targetClass, String targetMethod, boolean includeInner) {
         StringBuilder sb = new StringBuilder();
         JavaClassType classType = resolveClassType(targetClass);
-        Optional<JavaSootClass> scOpt = view.getClass(classType);
+        Optional<JavaSootClass> scOpt = safeGetClass(classType);
 
         if (!scOpt.isPresent()) {
             return "Error: Class " + targetClass + " not found.";
         }
 
         JavaSootClass sc = scOpt.get();
-        Set<? extends SootMethod> methods = sc.getMethodsByName(targetMethod);
-        if (methods.isEmpty()) {
+        Set<? extends SootMethod> directMethods = sc.getMethodsByName(targetMethod);
+
+        List<JavaSootClass> innerMatches = Collections.emptyList();
+        if (includeInner || directMethods.isEmpty()) {
+            String innerPrefix = sc.getName() + "$";
+            innerMatches = applicationClassNames.stream()
+                    .filter(n -> n.startsWith(innerPrefix))
+                    .map(this::safeGetClass)
+                    .filter(Optional::isPresent)
+                    .map(Optional::get)
+                    .filter(c -> !c.getMethodsByName(targetMethod).isEmpty())
+                    .sorted((a, b) -> compareInnerClassNames(a.getName(), b.getName()))
+                    .collect(java.util.stream.Collectors.toList());
+        }
+
+        if (directMethods.isEmpty() && innerMatches.isEmpty()) {
             StringBuilder err = new StringBuilder();
             err.append("Error: Method '").append(targetMethod).append("' not found in ").append(targetClass).append(".\n");
 
@@ -407,33 +532,102 @@ public class SootUpAnalyzer {
             return err.toString();
         }
 
-        for (SootMethod method : methods) {
-            sb.append("=== METHOD INSPECTION FACT ===\n");
-            sb.append("Signature: ").append(method.getSignature()).append("\n");
-            sb.append("Declaring Class: ").append(sc.getName()).append("\n");
+        int batchCount = directMethods.size() + (includeInner || directMethods.isEmpty() ? innerMatches.size() : 0);
+        int maxStmtsPerMethod = batchCount > 4 ? 25 : Integer.MAX_VALUE;
 
-            if (sc.hasOuterClass()) {
-                sb.append("Outer Class: ").append(sc.getOuterClass().get().getClassName()).append("\n");
+        for (SootMethod method : directMethods) {
+            appendMethodBodyFact(sb, sc, method, maxStmtsPerMethod);
+        }
+
+        if (!innerMatches.isEmpty() && (includeInner || directMethods.isEmpty())) {
+            if (directMethods.isEmpty()) {
+                sb.append("[Note: '").append(targetMethod).append("' is not declared directly on ")
+                  .append(sc.getName()).append("; showing ").append(innerMatches.size())
+                  .append(" nested inner class(es) declaring '").append(targetMethod).append("']\n\n");
             }
-
-            SootClassSource source = sc.getClassSource();
-            if (source != null) {
-                sb.append("Source File: ").append(source.getSourcePath()).append("\n");
-            }
-
-            sb.append("\nJimple Body:\n");
-            if (method.hasBody()) {
-                for (Stmt stmt : method.getBody().getStmts()) {
-                    int line = stmt.getPositionInfo().getStmtPosition().getFirstLine();
-                    String linePrefix = line > 0 ? "[Line " + line + "] " : "[Line ?] ";
-                    sb.append(linePrefix).append(stmt.toString()).append("\n");
+            int maxInnerClasses = 20;
+            int shown = 0;
+            for (JavaSootClass innerSc : innerMatches) {
+                if (shown >= maxInnerClasses) {
+                    List<String> remaining = innerMatches.subList(shown, innerMatches.size()).stream()
+                            .map(JavaSootClass::getName)
+                            .collect(java.util.stream.Collectors.toList());
+                    sb.append("(").append(remaining.size()).append(" additional nested inner classes omitted: ")
+                      .append(remaining).append(")\n");
+                    break;
                 }
-            } else {
-                sb.append("<No body available>\n");
+                for (SootMethod method : innerSc.getMethodsByName(targetMethod)) {
+                    // Skip compiler-generated synthetic bridge overloads when concrete overrides exist
+                    if (innerSc.getMethodsByName(targetMethod).size() > 1 && isSyntheticBridge(innerSc, method)) {
+                        continue;
+                    }
+                    appendMethodBodyFact(sb, innerSc, method, maxStmtsPerMethod);
+                }
+                shown++;
             }
-            sb.append("\n");
         }
         return sb.toString();
+    }
+
+    private static boolean isSyntheticBridge(JavaSootClass sc, SootMethod method) {
+        if (!method.hasBody()) {
+            return false;
+        }
+        List<Stmt> stmts = method.getBody().getStmts();
+        if (stmts.size() > 8) {
+            return false;
+        }
+        String className = sc.getName();
+        String methodName = method.getName();
+        for (Stmt stmt : stmts) {
+            AbstractInvokeExpr invoke = null;
+            if (stmt.isInvokableStmt() && stmt.asInvokableStmt().getInvokeExpr().isPresent()) {
+                invoke = stmt.asInvokableStmt().getInvokeExpr().get();
+            } else if (stmt.isJAssignStmt() && stmt.asJAssignStmt().getRightOp() instanceof AbstractInvokeExpr) {
+                invoke = (AbstractInvokeExpr) stmt.asJAssignStmt().getRightOp();
+            }
+            if (invoke != null) {
+                MethodSignature sig = invoke.getMethodSignature();
+                if (sig.getDeclClassType().getFullyQualifiedName().equals(className)
+                        && sig.getName().equals(methodName)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void appendMethodBodyFact(StringBuilder sb, JavaSootClass sc, SootMethod method, int maxStmts) {
+        sb.append("=== METHOD INSPECTION FACT ===\n");
+        sb.append("Signature: ").append(method.getSignature()).append("\n");
+        sb.append("Declaring Class: ").append(sc.getName()).append("\n");
+
+        if (sc.hasOuterClass()) {
+            sb.append("Outer Class: ").append(sc.getOuterClass().get().getClassName()).append("\n");
+        }
+
+        SootClassSource source = sc.getClassSource();
+        if (source != null) {
+            sb.append("Source File: ").append(source.getSourcePath()).append("\n");
+        }
+
+        sb.append("\nJimple Body:\n");
+        if (method.hasBody()) {
+            List<Stmt> stmts = method.getBody().getStmts();
+            int limit = Math.min(stmts.size(), maxStmts);
+            for (int i = 0; i < limit; i++) {
+                Stmt stmt = stmts.get(i);
+                int line = stmt.getPositionInfo().getStmtPosition().getFirstLine();
+                String linePrefix = line > 0 ? "[Line " + line + "] " : "[Line ?] ";
+                sb.append(linePrefix).append(stmt.toString()).append("\n");
+            }
+            if (stmts.size() > limit) {
+                sb.append("... (").append(stmts.size() - limit).append(" additional Jimple statements omitted)\n");
+            }
+        } else {
+            sb.append("<No body available>\n");
+        }
+        sb.append("\n");
     }
 
     /**
@@ -449,7 +643,7 @@ public class SootUpAnalyzer {
         }
 
         JavaClassType resolvedType = resolveClassType(targetClass);
-        TypeHierarchy th = new ViewTypeHierarchy(view);
+        SafeTypeHierarchy th = getSafeHierarchy();
         Set<String> matchTypes = new HashSet<>();
         matchTypes.add(targetClass);
         matchTypes.add(resolvedType.getFullyQualifiedName());
@@ -466,18 +660,12 @@ public class SootUpAnalyzer {
             matchTypes.add(nonPlural);
             matchTypes.add(baseType.getFullyQualifiedName());
             matchTypes.add(baseType.getClassName());
-            th.subclassesOf(baseType).forEach(sc -> {
-                matchTypes.add(sc.getFullyQualifiedName());
-                matchTypes.add(sc.getClassName());
-            });
+            addSubtypeNames(th, baseType, matchTypes);
         }
 
         // If targetClass is a base class or interface with subclasses, include all its subtypes
-        if (view.getClass(resolvedType).isPresent()) {
-            th.subclassesOf(resolvedType).forEach(sc -> {
-                matchTypes.add(sc.getFullyQualifiedName());
-                matchTypes.add(sc.getClassName());
-            });
+        if (safeGetClass(resolvedType).isPresent()) {
+            addSubtypeNames(th, resolvedType, matchTypes);
         }
 
         List<JavaSootClass> classesToScan = getClassesToScan(scopeClass);
@@ -569,17 +757,37 @@ public class SootUpAnalyzer {
                 targetTypeNames.add(trimmedTarget.substring(trimmedTarget.lastIndexOf('.') + 1));
             }
             try {
-                if (view.getClass(resolvedTarget).isPresent()) {
-                    TypeHierarchy th = new ViewTypeHierarchy(view);
+                if (safeGetClass(resolvedTarget).isPresent()) {
+                    SafeTypeHierarchy th = getSafeHierarchy();
                     if (th.isInterface(resolvedTarget)) {
                         th.implementersOf(resolvedTarget).forEach(c -> targetTypeNames.add(c.getFullyQualifiedName()));
                         th.subinterfacesOf(resolvedTarget).forEach(c -> targetTypeNames.add(c.getFullyQualifiedName()));
+                        th.directlyExtendedInterfacesOf(resolvedTarget).forEach(c -> {
+                            String anc = c.getFullyQualifiedName();
+                            if (!"java.lang.Object".equals(anc) && classDeclaresMethod(anc, targetMethod)) {
+                                targetTypeNames.add(anc);
+                            }
+                        });
                     } else {
                         th.subclassesOf(resolvedTarget).forEach(c -> targetTypeNames.add(c.getFullyQualifiedName()));
+                        // Include superclasses & implemented interfaces that declare targetMethod so
+                        // querying an overriding subclass discovers polymorphic interface/superclass callers.
+                        th.superClassesOf(resolvedTarget).forEach(c -> {
+                            String anc = c.getFullyQualifiedName();
+                            if (!"java.lang.Object".equals(anc) && classDeclaresMethod(anc, targetMethod)) {
+                                targetTypeNames.add(anc);
+                            }
+                        });
+                        th.implementedInterfacesOf(resolvedTarget).forEach(c -> {
+                            String anc = c.getFullyQualifiedName();
+                            if (!"java.lang.Object".equals(anc) && classDeclaresMethod(anc, targetMethod)) {
+                                targetTypeNames.add(anc);
+                            }
+                        });
                     }
                 }
             } catch (Throwable ignored) {
-                // Fall back to direct target class name matching if ViewTypeHierarchy hits malformed dependency bytecode
+                // Fall back to direct target class name matching if class resolution fails
             }
         }
 
@@ -642,7 +850,10 @@ public class SootUpAnalyzer {
             }
             sb.append("\n");
         } else {
-            appendGroupedMatches(sb, matchesByOuter, totalMatches, 3, 36);
+            boolean hasScope = scopeClass != null && !scopeClass.trim().isEmpty();
+            int maxPerContainer = hasScope ? 15 : (totalMatches <= 24 ? 12 : 3);
+            int maxDetailedTotal = hasScope ? 45 : 36;
+            appendGroupedMatches(sb, matchesByOuter, totalMatches, maxPerContainer, maxDetailedTotal);
         }
         return sb.toString();
     }
@@ -655,7 +866,7 @@ public class SootUpAnalyzer {
         StringBuilder sb = new StringBuilder();
         if (paramTypes == null) paramTypes = Collections.emptyList();
 
-        JavaClassType classType = factory.getClassType(entryClass);
+        JavaClassType classType = resolveClassType(entryClass);
         MethodSignature entrySignature = factory.getMethodSignature(classType, entryMethod, returnType, paramTypes);
 
         CallGraph cg;
@@ -701,13 +912,27 @@ public class SootUpAnalyzer {
             JavaClassType resolved = resolveClassType(scopeClass.trim());
             String fq = resolved.getFullyQualifiedName();
             String innerPrefix = fq + "$";
-            view.getClasses()
-                .filter(c -> c.isApplicationClass() && c instanceof JavaSootClass)
-                .map(c -> (JavaSootClass) c)
-                .filter(c -> c.getName().equals(fq) || c.getName().startsWith(innerPrefix))
-                .forEach(classes::add);
+            if (!applicationClassNames.isEmpty()) {
+                for (String n : applicationClassNames) {
+                    if (n.equals(fq) || n.startsWith(innerPrefix)) {
+                        safeGetClass(n).ifPresent(classes::add);
+                    }
+                }
+            } else {
+                view.getClasses()
+                    .filter(c -> c.isApplicationClass() && c instanceof JavaSootClass)
+                    .map(c -> (JavaSootClass) c)
+                    .filter(c -> c.getName().equals(fq) || c.getName().startsWith(innerPrefix))
+                    .forEach(classes::add);
+            }
+        } else if (!applicationClassNames.isEmpty()) {
+            for (String n : applicationClassNames) {
+                if (isProductionClass(n)) {
+                    safeGetClass(n).ifPresent(classes::add);
+                }
+            }
         } else {
-            // Only scan production application classes, skipping benchmarks, examples, and tests
+            // Fallback only if targetDir had no walked directories (e.g., JAR target)
             view.getClasses()
                 .filter(c -> c.isApplicationClass() && c instanceof JavaSootClass)
                 .map(c -> (JavaSootClass) c)
@@ -826,6 +1051,259 @@ public class SootUpAnalyzer {
         }
     }
 
+    private void addSubtypeNames(SafeTypeHierarchy th, ClassType type, Set<String> out) {
+        List<ClassType> subs = th.isInterface(type) ? th.implementersOf(type) : th.subclassesOf(type);
+        for (ClassType sc : subs) {
+            out.add(sc.getFullyQualifiedName());
+            out.add(sc.getClassName());
+        }
+    }
+
+    private synchronized SafeTypeHierarchy getSafeHierarchy() {
+        if (safeHierarchyCache == null) {
+            safeHierarchyCache = new SafeTypeHierarchy();
+        }
+        return safeHierarchyCache;
+    }
+
+    /**
+     * Lightweight type hierarchy built from application bytecode plus transitive ancestor
+     * resolution via {@link #safeGetClass}, avoiding SootUp {@code ViewTypeHierarchy}'s
+     * repeated full-view dependency scans that can throw on malformed dependency JAR classes.
+     */
+    private final class SafeTypeHierarchy {
+        private final Set<String> indexed = new HashSet<>();
+        private final Map<String, Boolean> isInterfaceMap = new HashMap<>();
+        private final Map<String, String> superClassMap = new HashMap<>();
+        private final Map<String, LinkedHashSet<String>> directInterfacesMap = new HashMap<>();
+        private final Map<String, LinkedHashSet<String>> directClassSubtypesMap = new HashMap<>();
+        private final Map<String, LinkedHashSet<String>> directInterfaceSubtypesMap = new HashMap<>();
+        private final Map<String, LinkedHashSet<String>> directImplementersMap = new HashMap<>();
+
+        SafeTypeHierarchy() {
+            if (!applicationClassNames.isEmpty()) {
+                indexFromQueue(applicationClassNames);
+            } else {
+                List<String> viewNames = new ArrayList<>();
+                try {
+                    view.getClasses().forEach(c -> viewNames.add(c.getName()));
+                } catch (Throwable ignored) {
+                }
+                indexFromQueue(viewNames);
+            }
+        }
+
+        private void ensureIndexed(String fqcn) {
+            if (fqcn != null && !fqcn.isEmpty() && !indexed.contains(fqcn)) {
+                indexFromQueue(Collections.singletonList(fqcn));
+            }
+        }
+
+        private void indexFromQueue(Collection<String> seeds) {
+            ArrayDeque<String> queue = new ArrayDeque<>(seeds);
+            while (!queue.isEmpty()) {
+                String cur = queue.poll();
+                if (cur == null || cur.isEmpty() || !indexed.add(cur)) {
+                    continue;
+                }
+                Optional<JavaSootClass> opt = safeGetClass(cur);
+                if (!opt.isPresent()) {
+                    continue;
+                }
+                JavaSootClass sc = opt.get();
+                boolean isIface = sc.isInterface();
+                isInterfaceMap.put(cur, isIface);
+
+                if (isIface) {
+                    for (ClassType ext : sc.getInterfaces()) {
+                        String extName = ext.getFullyQualifiedName();
+                        if (!extName.equals(cur)) {
+                            directInterfacesMap.computeIfAbsent(cur, k -> new LinkedHashSet<>()).add(extName);
+                            directInterfaceSubtypesMap.computeIfAbsent(extName, k -> new LinkedHashSet<>()).add(cur);
+                            queue.add(extName);
+                        }
+                    }
+                } else {
+                    if (sc.hasSuperclass() && sc.getSuperclass().isPresent()) {
+                        String supName = sc.getSuperclass().get().getFullyQualifiedName();
+                        if (!supName.equals(cur)) {
+                            superClassMap.put(cur, supName);
+                            directClassSubtypesMap.computeIfAbsent(supName, k -> new LinkedHashSet<>()).add(cur);
+                            queue.add(supName);
+                        }
+                    }
+                    for (ClassType impl : sc.getInterfaces()) {
+                        String implName = impl.getFullyQualifiedName();
+                        directInterfacesMap.computeIfAbsent(cur, k -> new LinkedHashSet<>()).add(implName);
+                        directImplementersMap.computeIfAbsent(implName, k -> new LinkedHashSet<>()).add(cur);
+                        queue.add(implName);
+                    }
+                }
+            }
+        }
+
+        boolean isInterface(ClassType classType) {
+            if (classType == null) return false;
+            String fqn = classType.getFullyQualifiedName();
+            ensureIndexed(fqn);
+            return Boolean.TRUE.equals(isInterfaceMap.get(fqn));
+        }
+
+        List<ClassType> directlyExtendedInterfacesOf(ClassType iface) {
+            if (iface == null) return Collections.emptyList();
+            String fqn = iface.getFullyQualifiedName();
+            ensureIndexed(fqn);
+            LinkedHashSet<String> exts = directInterfacesMap.getOrDefault(fqn, new LinkedHashSet<>());
+            List<ClassType> out = new ArrayList<>(exts.size());
+            for (String e : exts) {
+                out.add(factory.getClassType(e));
+            }
+            return out;
+        }
+
+        List<ClassType> superClassesOf(ClassType classType) {
+            if (classType == null) return Collections.emptyList();
+            String fqn = classType.getFullyQualifiedName();
+            ensureIndexed(fqn);
+            List<ClassType> out = new ArrayList<>();
+            Set<String> seen = new HashSet<>();
+            seen.add(fqn);
+            String cur = superClassMap.get(fqn);
+            while (cur != null && seen.add(cur)) {
+                out.add(factory.getClassType(cur));
+                cur = superClassMap.get(cur);
+            }
+            return out;
+        }
+
+        List<ClassType> subclassesOf(ClassType classType) {
+            if (classType == null) return Collections.emptyList();
+            String fqn = classType.getFullyQualifiedName();
+            ensureIndexed(fqn);
+            TreeSet<String> collected = collectBfs(fqn, directClassSubtypesMap);
+            List<ClassType> out = new ArrayList<>(collected.size());
+            for (String s : collected) {
+                out.add(factory.getClassType(s));
+            }
+            return out;
+        }
+
+        List<ClassType> subinterfacesOf(ClassType iface) {
+            if (iface == null) return Collections.emptyList();
+            String fqn = iface.getFullyQualifiedName();
+            ensureIndexed(fqn);
+            TreeSet<String> collected = collectBfs(fqn, directInterfaceSubtypesMap);
+            List<ClassType> out = new ArrayList<>(collected.size());
+            for (String s : collected) {
+                out.add(factory.getClassType(s));
+            }
+            return out;
+        }
+
+        List<ClassType> implementersOf(ClassType iface) {
+            if (iface == null) return Collections.emptyList();
+            String fqn = iface.getFullyQualifiedName();
+            ensureIndexed(fqn);
+            Set<String> allIfaces = new LinkedHashSet<>();
+            allIfaces.add(fqn);
+            allIfaces.addAll(collectBfs(fqn, directInterfaceSubtypesMap));
+
+            TreeSet<String> classes = new TreeSet<>();
+            ArrayDeque<String> queue = new ArrayDeque<>();
+            for (String ifc : allIfaces) {
+                LinkedHashSet<String> direct = directImplementersMap.get(ifc);
+                if (direct != null) {
+                    for (String cls : direct) {
+                        if (classes.add(cls)) {
+                            queue.add(cls);
+                        }
+                    }
+                }
+            }
+            while (!queue.isEmpty()) {
+                String cls = queue.poll();
+                LinkedHashSet<String> subs = directClassSubtypesMap.get(cls);
+                if (subs != null) {
+                    for (String sub : subs) {
+                        if (classes.add(sub)) {
+                            queue.add(sub);
+                        }
+                    }
+                }
+            }
+            List<ClassType> out = new ArrayList<>(classes.size());
+            for (String cls : classes) {
+                out.add(factory.getClassType(cls));
+            }
+            return out;
+        }
+
+        List<ClassType> implementedInterfacesOf(ClassType classType) {
+            if (classType == null) return Collections.emptyList();
+            String fqn = classType.getFullyQualifiedName();
+            ensureIndexed(fqn);
+            Set<String> visited = new LinkedHashSet<>();
+            ArrayDeque<String> ifaceQueue = new ArrayDeque<>();
+
+            Set<String> classChain = new LinkedHashSet<>();
+            classChain.add(fqn);
+            for (ClassType sup : superClassesOf(classType)) {
+                classChain.add(sup.getFullyQualifiedName());
+            }
+            for (String cls : classChain) {
+                LinkedHashSet<String> ifs = directInterfacesMap.get(cls);
+                if (ifs != null) {
+                    for (String ifc : ifs) {
+                        if (visited.add(ifc)) {
+                            ifaceQueue.add(ifc);
+                        }
+                    }
+                }
+            }
+            while (!ifaceQueue.isEmpty()) {
+                String ifc = ifaceQueue.poll();
+                LinkedHashSet<String> exts = directInterfacesMap.get(ifc);
+                if (exts != null) {
+                    for (String ext : exts) {
+                        if (visited.add(ext)) {
+                            ifaceQueue.add(ext);
+                        }
+                    }
+                }
+            }
+            List<ClassType> out = new ArrayList<>(visited.size());
+            for (String ifc : visited) {
+                out.add(factory.getClassType(ifc));
+            }
+            return out;
+        }
+
+        private TreeSet<String> collectBfs(String root, Map<String, LinkedHashSet<String>> adj) {
+            TreeSet<String> result = new TreeSet<>();
+            ArrayDeque<String> queue = new ArrayDeque<>();
+            LinkedHashSet<String> first = adj.get(root);
+            if (first != null) {
+                for (String n : first) {
+                    if (result.add(n)) {
+                        queue.add(n);
+                    }
+                }
+            }
+            while (!queue.isEmpty()) {
+                String cur = queue.poll();
+                LinkedHashSet<String> next = adj.get(cur);
+                if (next != null) {
+                    for (String n : next) {
+                        if (result.add(n)) {
+                            queue.add(n);
+                        }
+                    }
+                }
+            }
+            return result;
+        }
+    }
+
     private String emptyToNull(String val) {
         return (val == null || val.trim().isEmpty()) ? null : val.trim();
     }
@@ -836,8 +1314,9 @@ public class SootUpAnalyzer {
                 if (cmdArgs.isEmpty()) throw new IllegalArgumentException("Usage: hierarchy <class-name> [target-method]");
                 return getHierarchy(cmdArgs.get(0), cmdArgs.size() > 1 ? emptyToNull(cmdArgs.get(1)) : null);
             case "inspect-method":
-                if (cmdArgs.size() < 2) throw new IllegalArgumentException("Usage: inspect-method <class-name> <method-name>");
-                return inspectMethod(cmdArgs.get(0), cmdArgs.get(1));
+                if (cmdArgs.size() < 2) throw new IllegalArgumentException("Usage: inspect-method <class-name> <method-name> [include-inner]");
+                boolean incInner = cmdArgs.size() > 2 && "true".equalsIgnoreCase(cmdArgs.get(2).trim());
+                return inspectMethod(cmdArgs.get(0), cmdArgs.get(1), incInner);
             case "find-allocations":
                 if (cmdArgs.isEmpty()) throw new IllegalArgumentException("Usage: find-allocations <class-name> [scope-class]");
                 return findAllocations(cmdArgs.get(0), cmdArgs.size() > 1 ? emptyToNull(cmdArgs.get(1)) : null);

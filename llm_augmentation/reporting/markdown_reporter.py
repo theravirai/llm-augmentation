@@ -106,7 +106,7 @@ class MarkdownReporter:
                 if len(args_str) > 80:
                     args_str = args_str[:77] + "..."
                 args_cell = f"`{args_str}`"
-                preview = tr.get("output_preview", "").replace("\n", " ").replace("|", "\\|").strip()
+                preview = (tr.get("output_preview") or tr.get("result_snippet", "")).replace("\n", " ").replace("|", "\\|").strip()
                 if len(preview) > 100:
                     preview = preview[:97] + "..."
                 md.append(f"| {idx} | {tool_type} | `{tool_name}` | {args_cell} | {preview} |")

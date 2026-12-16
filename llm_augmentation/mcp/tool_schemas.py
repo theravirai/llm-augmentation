@@ -12,15 +12,11 @@ SOOTUP_TOOLS = [
             "properties": {
                 "target_class": {
                     "type": "string",
-                    "description": "Fully-qualified Java class or interface name (e.g. 'com.example.BaseService')"
+                    "description": "Java class or interface name (FQCN or simple class name, e.g. 'com.example.BaseService' or 'BaseService')"
                 },
                 "target_method": {
                     "type": "string",
                     "description": "Optional method name to flag subclasses across declaring files that override or declare it"
-                },
-                "target_dir": {
-                    "type": "string",
-                    "description": "Optional path to target/classes directory"
                 }
             },
             "required": ["target_class"]
@@ -28,21 +24,21 @@ SOOTUP_TOOLS = [
     },
     {
         "name": "sootup_inspect_method",
-        "description": "Disassembles a Java method into Jimple 3-address IR with source line numbers, declaring class, and outer enclosing class.",
+        "description": "Disassembles a Java method into Jimple 3-address IR with source line numbers, declaring class, and outer enclosing class. Set include_inner=true on an outer class to inspect all nested inner classes declaring target_method in one call.",
         "parameters": {
             "type": "object",
             "properties": {
                 "target_class": {
                     "type": "string",
-                    "description": "Fully-qualified class name containing the method (e.g. 'com.example.Outer$1')"
+                    "description": "Java class name containing the method (FQCN or simple name, e.g. 'com.example.Outer$1' or 'Outer')"
                 },
                 "target_method": {
                     "type": "string",
                     "description": "Method name to disassemble"
                 },
-                "target_dir": {
-                    "type": "string",
-                    "description": "Optional path to target/classes directory"
+                "include_inner": {
+                    "type": "boolean",
+                    "description": "Optional: set true to also disassemble nested/anonymous ($*) inner classes declaring target_method in one batch"
                 }
             },
             "required": ["target_class", "target_method"]
@@ -56,15 +52,11 @@ SOOTUP_TOOLS = [
             "properties": {
                 "target_class": {
                     "type": "string",
-                    "description": "Fully-qualified class name or base type being instantiated"
+                    "description": "Class name or base type being instantiated (FQCN or simple class name)"
                 },
                 "scope_class": {
                     "type": "string",
-                    "description": "Optional enclosing outer class to restrict search (includes inner classes)"
-                },
-                "target_dir": {
-                    "type": "string",
-                    "description": "Optional path to target/classes directory"
+                    "description": "Optional enclosing outer class to restrict search (FQCN or simple name; includes inner classes)"
                 }
             },
             "required": ["target_class"]
@@ -72,13 +64,13 @@ SOOTUP_TOOLS = [
     },
     {
         "name": "sootup_find_invocations",
-        "description": "Scans Jimple method bodies for InvokableStmt to find caller sites of a target method (including subtype receivers) grouped by outer container across all production files.",
+        "description": "Scans Jimple method bodies for InvokableStmt to find caller sites of a target method (including subtype receivers) grouped by outer container across all production files. Set scope_class to expand detailed matches for a specific container.",
         "parameters": {
             "type": "object",
             "properties": {
                 "target_class": {
                     "type": "string",
-                    "description": "Declaring class/interface of target method (or '*' / omit to match any declaring class)"
+                    "description": "Declaring class/interface of target method (FQCN, simple class name, or '*' / omit to match any declaring class)"
                 },
                 "target_method": {
                     "type": "string",
@@ -86,15 +78,11 @@ SOOTUP_TOOLS = [
                 },
                 "scope_class": {
                     "type": "string",
-                    "description": "Optional outer class to restrict search (includes inner classes)"
+                    "description": "Optional outer class to restrict search (FQCN or simple name; includes inner classes)"
                 },
                 "signature_filter": {
                     "type": "string",
                     "description": "Optional substring filter on method signature/parameter types to isolate specific overloads (e.g. 'java.lang.Number' or 'java.lang.String')"
-                },
-                "target_dir": {
-                    "type": "string",
-                    "description": "Optional path to target/classes directory"
                 }
             },
             "required": ["target_method"]
@@ -113,7 +101,7 @@ SOOTUP_TOOLS = [
                 },
                 "entry_class": {
                     "type": "string",
-                    "description": "Entry point fully-qualified class name"
+                    "description": "Entry point class name (FQCN or simple class name)"
                 },
                 "entry_method": {
                     "type": "string",
@@ -127,10 +115,6 @@ SOOTUP_TOOLS = [
                     "type": "array",
                     "items": {"type": "string"},
                     "description": "List of fully-qualified parameter types (e.g. ['java.lang.String'])"
-                },
-                "target_dir": {
-                    "type": "string",
-                    "description": "Optional path to target/classes directory"
                 }
             },
             "required": ["algorithm", "entry_class", "entry_method", "return_type"]
