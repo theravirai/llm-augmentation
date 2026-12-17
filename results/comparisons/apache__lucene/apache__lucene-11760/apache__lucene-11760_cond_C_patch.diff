@@ -1,13 +1,36 @@
 diff --git a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
-index b6e1727..f5b0850 100644
+index b6e1727..0b07d32 100644
 --- a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
 +++ b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
-@@ -269,7 +269,7 @@ final class IntervalBuilder {
+@@ -242,6 +242,8 @@ final class IntervalBuilder {
+         @Override
+         public IntervalIterator intervals(String field, LeafReaderContext ctx) {
+           return new IntervalIterator() {
++            private int doc = -1;
++
+             @Override
+             public int start() {
+               return NO_MORE_INTERVALS;
+@@ -269,17 +271,19 @@ final class IntervalBuilder {
  
              @Override
              public int docID() {
 -              return NO_MORE_DOCS;
-+              return -1;
++              return doc;
+             }
+ 
+             @Override
+             public int nextDoc() {
+-              return NO_MORE_DOCS;
++              doc = NO_MORE_DOCS;
++              return doc;
+             }
+ 
+             @Override
+             public int advance(int target) {
+-              return NO_MORE_DOCS;
++              doc = NO_MORE_DOCS;
++              return doc;
              }
  
              @Override
