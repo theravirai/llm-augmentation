@@ -15,12 +15,54 @@ Subclasses:
 Implemented Interfaces:
  - org.apache.druid.timeline.TimelineLookup
 
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.druid.query.Query
+Method Override Filter: overlaps
+
+Type: Interface
+
+Extended Interfaces:
+ (None)
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 11 subclasses across 11 declaring files/containers):
+ Declaring outer files/classes: org.apache.druid.query.BaseQuery, org.apache.druid.query.datasourcemetadata.DataSourceMetadataQuery, org.apache.druid.query.groupby.GroupByQuery, org.apache.druid.query.metadata.metadata.SegmentMetadataQuery, org.apache.druid.query.operator.WindowOperatorQuery, org.apache.druid.query.scan.ScanQuery, org.apache.druid.query.search.SearchQuery, org.apache.druid.query.select.SelectQuery, org.apache.druid.query.timeboundary.TimeBoundaryQuery, org.apache.druid.query.timeseries.TimeseriesQuery, org.apache.druid.query.topn.TopNQuery
+
+ [Declared in file/class: org.apache.druid.query.BaseQuery] (1 subclasses, 0 declaring overlaps):
+   - org.apache.druid.query.BaseQuery
+
+ [Declared in file/class: org.apache.druid.query.datasourcemetadata.DataSourceMetadataQuery] (1 subclasses, 0 declaring overlaps):
+   - org.apache.druid.query.datasourcemetadata.DataSourceMetadataQuery
+
+ [Declared in file/class: org.apache.druid.query.groupby.GroupByQuery] (1 subclasses, 0 declaring overlaps):
+   - org.apache.druid.query.groupby.GroupByQuery
+
+ [Declared in file/class: org.apache.druid.query.metadata.metadata.SegmentMetadataQuery] (1 subclasses, 0 declaring overlaps):
+   - org.apache.druid.query.metadata.metadata.SegmentMetadataQuery
+
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.druid.java.util.common.Intervals
+Method Override Filter: overlaps
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
 === INVOCATION SITE FACT ===
 Target Method: org.apache.druid.timeline.VersionedIntervalTimeline.lookup
 Total Matches: 3 across 1 declaring files/containers
 Containers summary: org.apache.druid.timeline.VersionedIntervalTimeline (3)
 Container sites overview:
- - org.apache.druid.timeline.VersionedIntervalTimeline: lookupWithIncompletePartitions:326, lookup:314, findNonOvershadowedObjectsInInterval:165 [VersionedIntervalTimeline.lookup]
+ - org.apache.druid.timeline.VersionedIntervalTimeline: lookupWithIncompletePartitions:326, findNonOvershadowedObjectsInInterval:165, lookup:314 [VersionedIntervalTimeline.lookup]
 
 --- Container: org.apache.druid.timeline.VersionedIntervalTimeline (3 matches) ---
 Match Found:
@@ -31,15 +73,15 @@ Match Found:
 
 Match Found:
  - Invokes: <org.apache.druid.timeline.VersionedIntervalTimeline: java.util.List lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)>
- - Enclosing Method: <org.apache.druid.timeline.VersionedIntervalTimeline: java.util.List lookup(org.joda.time.Interval)>
- - Source Line: 314
- - Jimple Stmt: l2 = specialinvoke this.<org.apache.druid.timeline.VersionedIntervalTimeline: java.util.List lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)>(interval, $stack6)
-
-Match Found:
- - Invokes: <org.apache.druid.timeline.VersionedIntervalTimeline: java.util.List lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)>
  - Enclosing Method: <org.apache.druid.timeline.VersionedIntervalTimeline: java.util.Set findNonOvershadowedObjectsInInterval(org.joda.time.Interval,org.apache.druid.timeline.Partitions)>
  - Source Line: 165
  - Jimple Stmt: holders = specialinvoke this.<org.apache.druid.timeline.VersionedIntervalTimeline: java.util.List lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)>(interval, completeness)
+
+Match Found:
+ - Invokes: <org.apache.druid.timeline.VersionedIntervalTimeline: java.util.List lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)>
+ - Enclosing Method: <org.apache.druid.timeline.VersionedIntervalTimeline: java.util.List lookup(org.joda.time.Interval)>
+ - Source Line: 314
+ - Jimple Stmt: l2 = specialinvoke this.<org.apache.druid.timeline.VersionedIntervalTimeline: java.util.List lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)>(interval, $stack6)
 
 === INVOCATION SITE FACT ===
 Target Method: *.overlaps
@@ -57,7 +99,7 @@ Container sites overview:
  - org.apache.druid.segment.incremental.IncrementalIndexStorageAdapter: makeCursors:277 [Interval.overlaps]
  - org.apache.druid.timeline.DataSegment: overshadows:358 [Interval.overlaps]
  - org.apache.druid.timeline.VersionedIntervalTimeline: lookup:739, lookup:756, lookup:770, isOvershadowed:475, addAtKey:568, addAtKey:572 [Interval.overlaps]
- - org.apache.druid.timeline.partition.OvershadowableManager: findOvershadows:352, isOvershadowedByVisibleGroup:381 [OvershadowableManager$RootPartitionRange.overlaps]
+ - org.apache.druid.timeline.partition.OvershadowableManager: isOvershadowedByVisibleGroup:381, findOvershadows:352 [OvershadowableManager$RootPartitionRange.overlaps]
 
 --- Container: org.apache.druid.collections.spatial.search.GutmanSearchStrategy (2 matches) ---
 Match Found:
@@ -90,7 +132,7 @@ Container sites overview:
  - org.apache.druid.java.util.common.DefineClassUtils: <clinit>:46 [MethodHandles.lookup]
  - org.apache.druid.query.BaseQuery: getRunner:119 [QuerySegmentSpec.lookup]
  - org.apache.druid.query.aggregation.post.ArithmeticPostAggregator: <init>:84 [ArithmeticPostAggregator$Ops.lookup]
- - org.apache.druid.timeline.VersionedIntervalTimeline: lookupWithIncompletePartitions:326, lookup:314, findNonOvershadowedObjectsInInterval:165 [VersionedIntervalTimeline.lookup]
+ - org.apache.druid.timeline.VersionedIntervalTimeline: lookupWithIncompletePartitions:326, findNonOvershadowedObjectsInInterval:165, lookup:314 [VersionedIntervalTimeline.lookup]
 
 --- Container: org.apache.druid.common.config.ConfigManager (2 matches) ---
 Match Found:
@@ -123,18 +165,18 @@ Total Matches: 53 across 30 declaring files/containers
 Containers summary: org.apache.druid.frame.segment.FrameSegment (2), org.apache.druid.frame.segment.FrameStorageAdapter (2), org.apache.druid.query.FinalizeResultsQueryRunner (1), org.apache.druid.query.aggregation.FilteredAggregatorFactory (1), org.apache.druid.query.datasourcemetadata.DataSourceMetadataQueryRunnerFactory (1), org.apache.druid.query.datasourcemetadata.DataSourceQueryQueryToolChest (1), org.apache.druid.query.metadata.SegmentMetadataQueryQueryToolChest (2), org.apache.druid.query.scan.ScanQueryRunnerFactory (1), org.apache.druid.query.search.SearchQueryQueryToolChest (1), org.apache.druid.query.spec.MultipleSpecificSegmentSpec (1), org.apache.druid.query.spec.SpecificSegmentSpec (1), org.apache.druid.query.timeboundary.TimeBoundaryQueryQueryToolChest (2), org.apache.druid.query.timeboundary.TimeBoundaryQueryRunnerFactory (3), org.apache.druid.query.topn.BaseTopNAlgorithm (1), org.apache.druid.query.topn.TopNQueryQueryToolChest (1), org.apache.druid.segment.IncrementalIndexSegment (1), org.apache.druid.segment.IndexMerger (1), org.apache.druid.segment.ReferenceCountingSegment (2), org.apache.druid.segment.RowBasedSegment (1), org.apache.druid.segment.RowBasedStorageAdapter (2), org.apache.druid.segment.SegmentUtils (1), org.apache.druid.segment.UnnestStorageAdapter (1), org.apache.druid.segment.incremental.IncrementalIndexStorageAdapter (1), org.apache.druid.segment.join.HashJoinSegmentStorageAdapter (1), org.apache.druid.segment.join.table.BroadcastSegmentIndexedTable (2), org.apache.druid.segment.loading.DataSegmentPusher (4), org.apache.druid.segment.loading.TombstoneSegmentizerFactory (1), org.apache.druid.timeline.DataSegment (5), org.apache.druid.timeline.SegmentTimeline (2), org.apache.druid.timeline.VersionedIntervalTimeline (7)
 Container sites overview:
  - org.apache.druid.frame.segment.FrameSegment: asStorageAdapter:72, getDataInterval:59 [SegmentId.getInterval]
- - org.apache.druid.frame.segment.FrameStorageAdapter: getMinTime:98, getMaxTime:104 [FrameStorageAdapter.getInterval]
+ - org.apache.druid.frame.segment.FrameStorageAdapter: getMaxTime:104, getMinTime:98 [FrameStorageAdapter.getInterval]
  - org.apache.druid.query.FinalizeResultsQueryRunner: apply (via run):100 [BySegmentResultValue.getInterval]
  - org.apache.druid.query.aggregation.FilteredAggregatorFactory: optimizeForSegment:228 [SegmentDescriptor.getInterval]
  - org.apache.druid.query.datasourcemetadata.DataSourceMetadataQueryRunnerFactory: make:115 [StorageAdapter.getInterval]
  - org.apache.druid.query.datasourcemetadata.DataSourceQueryQueryToolChest: lambda$filterSegments$0:70 [LogicalSegment.getInterval]
- - org.apache.druid.query.metadata.SegmentMetadataQueryQueryToolChest: lambda$filterSegments$1:250, filterSegments:244 [LogicalSegment.getInterval]
+ - org.apache.druid.query.metadata.SegmentMetadataQueryQueryToolChest: filterSegments:244, lambda$filterSegments$1:250 [LogicalSegment.getInterval]
  - org.apache.druid.query.scan.ScanQueryRunnerFactory: getIntervalsFromSpecificQuerySpec:293 [SegmentDescriptor.getInterval]
  - org.apache.druid.query.search.SearchQueryQueryToolChest: apply:368 [BySegmentSearchResultValue.getInterval]
  - org.apache.druid.query.spec.MultipleSpecificSegmentSpec: lambda$getIntervals$0:67 [SegmentDescriptor.getInterval]
  - org.apache.druid.query.spec.SpecificSegmentSpec: getIntervals:45 [SegmentDescriptor.getInterval]
  - org.apache.druid.query.timeboundary.TimeBoundaryQueryQueryToolChest: lambda$filterSegments$0:95, lambda$filterSegments$0:96 [LogicalSegment.getInterval]
- - org.apache.druid.query.timeboundary.TimeBoundaryQueryRunnerFactory: apply:109, make:178, queryIntervalContainsAdapterInterval:196 [StorageAdapter.getInterval]
+ - org.apache.druid.query.timeboundary.TimeBoundaryQueryRunnerFactory: apply:109, queryIntervalContainsAdapterInterval:196, make:178 [StorageAdapter.getInterval]
  - org.apache.druid.query.topn.BaseTopNAlgorithm: lambda$computeStartEnd$0:320 [StorageAdapter.getInterval]
  - org.apache.druid.query.topn.TopNQueryQueryToolChest: apply:620 [BySegmentResultValue.getInterval]
  - org.apache.druid.segment.IncrementalIndexSegment: getDataInterval:49 [IncrementalIndex.getInterval]
@@ -215,20 +257,66 @@ Match Found:
  - Source Line: 56
  - Jimple Stmt: unmap = staticinvoke <org.apache.druid.java.util.common.ByteBufferUtils: java.lang.invoke.MethodHandle lookupUnmapMethodHandle()>()
 
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.druid.timeline.VersionedIntervalTimeline
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: org.apache.druid.timeline.SegmentTimeline (1)
+Container sites overview:
+ - org.apache.druid.timeline.SegmentTimeline: forSegments:39 [new SegmentTimeline]
+
+--- Container: org.apache.druid.timeline.SegmentTimeline (1 matches) ---
+Match Found:
+ - Allocates: org.apache.druid.timeline.SegmentTimeline
+ - Enclosing Method: <org.apache.druid.timeline.SegmentTimeline: org.apache.druid.timeline.SegmentTimeline forSegments(java.util.Iterator)>
+ - Source Line: 39
+ - Jimple Stmt: $stack2 = new org.apache.druid.timeline.SegmentTimeline
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.druid.query.Query
+Total Matches: 11 across 5 declaring files/containers
+Containers summary: org.apache.druid.query.Druids (6), org.apache.druid.query.groupby.GroupByQuery (1), org.apache.druid.query.groupby.strategy.GroupByStrategyV2 (1), org.apache.druid.query.operator.WindowOperatorQuery (2), org.apache.druid.query.topn.TopNQueryBuilder (1)
+Container sites overview:
+ - org.apache.druid.query.Druids: build:995, build:821, build:342, build:679, build:555, build:133 [new DataSourceMetadataQuery, new ScanQuery]
+ - org.apache.druid.query.groupby.GroupByQuery: build:1241 [new GroupByQuery]
+ - org.apache.druid.query.groupby.strategy.GroupByStrategyV2: mergeResults:294 [new GroupByQuery]
+ - org.apache.druid.query.operator.WindowOperatorQuery: withOverriddenContext:113, withDataSource:130 [new WindowOperatorQuery]
+ - org.apache.druid.query.topn.TopNQueryBuilder: build:118 [new TopNQuery]
+
+--- Container: org.apache.druid.query.Druids (6 matches) ---
+Match Found:
+ - Allocates: org.apache.druid.query.datasourcemetadata.DataSourceMetadataQuery
+ - Enclosing Method: <org.apache.druid.query.Druids$DataSourceMetadataQueryBuilder: org.apache.druid.query.datasourcemetadata.DataSourceMetadataQuery build()>
+ - Source Line: 995
+ - Jimple Stmt: $stack4 = new org.apache.druid.query.datasourcemetadata.DataSourceMetadataQuery
+
+  ... (truncated for conciseness)
+
 === METHOD INSPECTION FACT ===
-Signature: <org.apache.druid.timeline.VersionedIntervalTimeline: java.util.List lookup(org.joda.time.Interval)>
+Signature: <org.apache.druid.timeline.VersionedIntervalTimeline: java.util.List lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)>
 Declaring Class: org.apache.druid.timeline.VersionedIntervalTimeline
 Source File: /task_cache/classes/processing/target/classes/org/apache/druid/timeline/VersionedIntervalTimeline.class
 
 Jimple Body:
-[Line 312] this := @this: org.apache.druid.timeline.VersionedIntervalTimeline
-[Line 312] interval := @parameter0: org.joda.time.Interval
-[Line 312] $stack4 = this.<org.apache.druid.timeline.VersionedIntervalTimeline: java.util.concurrent.locks.ReentrantReadWriteLock lock>
-[Line 312] $stack5 = virtualinvoke $stack4.<java.util.concurrent.locks.ReentrantReadWriteLock: java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock readLock()>()
-[Line 312] virtualinvoke $stack5.<java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock: void lock()>()
-[Line 314] $stack6 = <org.apache.druid.timeline.Partitions: org.apache.druid.timeline.Partitions ONLY_COMPLETE>
-[Line 314] l2 = specialinvoke this.<org.apache.druid.timeline.VersionedIntervalTimeline: java.util.List lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)>(interval, $stack6)
-[Line 317] $stack7 = this.<org.apache.druid.timeline.VersionedIntervalTimeline: java.util.concurrent.locks.ReentrantReadWriteLock lock>
-[Line 317] $stack8 = virtualinvoke $stack7.<java.util.concurrent.locks.ReentrantReadWriteLock: java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock readLock()>()
-[Line 317] virtualinvoke $stack8.<java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock: void unlock()>()
+[Line 725] this := @this: org.apache.druid.timeline.VersionedIntervalTimeline
+[Line 725] interval := @parameter0: org.joda.time.Interval
+[Line 725] completeness := @parameter1: org.apache.druid.timeline.Partitions
+[Line 725] $stack9 = new java.util.ArrayList
+[Line 725] specialinvoke $stack9.<java.util.ArrayList: void <init>()>()
+[Line 725] retVal = $stack9
+[Line 727] $stack10 = <org.apache.druid.timeline.Partitions: org.apache.druid.timeline.Partitions INCOMPLETE_OK>
+[Line 727] if completeness != $stack10
+[Line 728] timeline = this.<org.apache.druid.timeline.VersionedIntervalTimeline: java.util.NavigableMap incompletePartitionsTimeline>
+[Line 728] goto
   ... (truncated for conciseness)
+
+[Note: 'getInterval' is not declared directly on org.apache.druid.timeline.VersionedIntervalTimeline; showing 1 nested inner class(es) declaring 'getInterval']
+
+=== METHOD INSPECTION FACT ===
+Signature: <org.apache.druid.timeline.VersionedIntervalTimeline$PartitionChunkEntry: org.joda.time.Interval getInterval()>
+Declaring Class: org.apache.druid.timeline.VersionedIntervalTimeline$PartitionChunkEntry
+Source File: /task_cache/classes/processing/target/classes/org/apache/druid/timeline/VersionedIntervalTimeline$PartitionChunkEntry.class
+
+Jimple Body:
+[Line 871] this := @this: org.apache.druid.timeline.VersionedIntervalTimeline$PartitionChunkEntry
+[Line 871] $stack1 = this.<org.apache.druid.timeline.VersionedIntervalTimeline$PartitionChunkEntry: org.joda.time.Interval interval>
+[Line 871] return $stack1

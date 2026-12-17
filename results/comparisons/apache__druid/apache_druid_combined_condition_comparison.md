@@ -54,13 +54,13 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | **Exact File Match Rate** | **50.0%** (1/2) | **50.0%** (1/2) | **50.0%** (1/2) |
 | **Method Hit Rate** | **100.0%** (2/2) | **50.0%** (1/2) | **100.0%** (2/2) |
 | **Fault Window Localized Rate (≤25 lines)** | **50.0%** (1/2) | **50.0%** (1/2) | **50.0%** (1/2) |
-| **Average Total Tokens / Task** | 16,149 tokens | 72,606 tokens | 150,002 tokens |
-| **Average Tool Calls / Task** | 3.0 (3.0 Source, 0.0 SootUp) | 10.0 (10.0 Source, 0.0 SootUp) | 12.0 (10.0 Source, 2.0 SootUp) |
-| **Initial Resolved Rate (Pass@1)** | **50.0%** (1/2) | **50.0%** (1/2) | **50.0%** (1/2) |
-| **SWE-bench Resolved Rate (F2P + P2P)** | **100.0%** (2/2) | **100.0%** (2/2) | **50.0%** (1/2) |
-| **Total FAIL_TO_PASS Passed** | 4/4 | 4/4 | 2/4 |
-| **Total PASS_TO_PASS Passed** | 4/4 | 4/4 | 2/4 |
-| **Average Execution Latency / Task** | 18.4s | 28.9s | 70.7s |
+| **Average Total Tokens / Task** | 40,963 tokens | 98,964 tokens | 158,330 tokens |
+| **Average Tool Calls / Task** | 5.5 (5.5 Source, 0.0 SootUp) | 12.0 (12.0 Source, 0.0 SootUp) | 13.5 (12.0 Source, 1.5 SootUp) |
+| **Initial Resolved Rate (Pass@1)** | **50.0%** (1/2) | **50.0%** (1/2) | **100.0%** (2/2) |
+| **SWE-bench Resolved Rate (F2P + P2P)** | **50.0%** (1/2) | **100.0%** (2/2) | **100.0%** (2/2) |
+| **Total FAIL_TO_PASS Passed** | 2/4 | 4/4 | 4/4 |
+| **Total PASS_TO_PASS Passed** | 2/4 | 4/4 | 4/4 |
+| **Average Execution Latency / Task** | 19.1s | 47.0s | 66.2s |
 
 ---
 
@@ -69,7 +69,7 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | Task ID | Verified Base Commit | GitHub Commit | GitHub Issue | Scope | Recall (A / B / C) | Exact Match | F2P (A / B / C) | P2P (A / B / C) | Resolved (A / B / C) | SootUp Calls (C) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`apache__druid-13704`](#apachedruid13704) | `51dfde02` | [`51dfde02` ↗](https://github.com/apache/druid/commit/51dfde02840017092486fb75be2b16566aff6a19) | [#13704 ↗](https://github.com/apache/druid/issues/13704) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | ✅ / ✅ / ✅ | 1 |
-| [`apache__druid-14136`](#apachedruid14136) | `a7d41621` | [`a7d41621` ↗](https://github.com/apache/druid/commit/a7d4162195a630c380d75516c24229cc23e25271) | [#14136 ↗](https://github.com/apache/druid/issues/14136) | Multi-file (3) | 33% / 33% / 33% | ❌ / ❌ / ❌ | 3/3 / 3/3 / 1/3 | 2/2 / 2/2 / 0/2 | ✅ / ✅ / ❌ | 3 |
+| [`apache__druid-14136`](#apachedruid14136) | `a7d41621` | [`a7d41621` ↗](https://github.com/apache/druid/commit/a7d4162195a630c380d75516c24229cc23e25271) | [#14136 ↗](https://github.com/apache/druid/issues/14136) | Multi-file (3) | 33% / 33% / 33% | ❌ / ❌ / ❌ | 1/3 / 3/3 / 3/3 | 0/2 / 2/2 / 2/2 | ❌ / ✅ / ✅ | 2 |
 
 ---
 
@@ -110,16 +110,16 @@ This empirical study focuses strictly on **Fault Localization (FL)**—the task 
 | **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Min Line Distance** | 12.0 lines | 29.0 lines | 29.0 lines |
 | **Fault Window Localized (≤25 lines)** | ❌ No | ❌ No | ❌ No |
-| **Tool Calls Breakdown** | 4 (4 Source, 0 SootUp MCP) | 7 (7 Source, 0 SootUp MCP) | 13 (10 Source, 3 SootUp MCP) |
-| **Total Tokens** | 23696 | 68711 | 181091 |
-| **Latency** | 23.0s | 26.1s | 77.1s |
+| **Tool Calls Breakdown** | 9 (9 Source, 0 SootUp MCP) | 11 (11 Source, 0 SootUp MCP) | 16 (14 Source, 2 SootUp MCP) |
+| **Total Tokens** | 73324 | 121428 | 197745 |
+| **Latency** | 24.3s | 62.4s | 68.0s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **FAIL_TO_PASS** | 3/3 | 3/3 | 1/3 |
-| **PASS_TO_PASS** | 2/2 | 2/2 | 0/2 |
-| **Initial Resolved (Pass@1)** | ❌ No | ❌ No | ❌ No |
-| **Verification Attempts** | 2 | 2 | 3 |
-| **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ❌ No |
+| **FAIL_TO_PASS** | 1/3 | 3/3 | 3/3 |
+| **PASS_TO_PASS** | 0/2 | 2/2 | 2/2 |
+| **Initial Resolved (Pass@1)** | ❌ No | ❌ No | ✅ Yes |
+| **Verification Attempts** | 3 | 2 | 1 |
+| **SWE-bench Resolved** | ❌ No | ✅ Yes | ✅ Yes |
 
 ---
 
