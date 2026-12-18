@@ -46,11 +46,13 @@ Your final response MUST conclude with a JSON block in the following exact forma
         self,
         model: str = "gpt-oss-120b",
         gateway: Optional[LLMGateway] = None,
-        max_iterations: int = 5
+        max_iterations: int = 5,
+        token_budget: Optional[int] = None,
     ):
         super().__init__(model=model)
         self.gateway = gateway or LLMGateway(default_model=model)
         self.max_iterations = max_iterations
+        self.token_budget = token_budget
 
     def run(self, task: Task, repo_context: RepoContext) -> LocalizationResult:
         start_time = time.time()
@@ -80,6 +82,12 @@ Produce your localization diagnosis in the required JSON format.
         iteration = 0
 
         while iteration < self.max_iterations:
+            if self.token_budget is not None and total_tokens.get("total_tokens", 0) >= self.token_budget:
+                print(
+                    f"  -> [Condition A] Token budget ({self.token_budget}) reached at {total_tokens['total_tokens']} tokens; synthesizing final diagnosis.",
+                    flush=True,
+                )
+                break
             iteration += 1
             print(f"  -> [Condition A] Turn {iteration}/{self.max_iterations}: Consulting model...", flush=True)
 

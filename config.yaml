@@ -4,7 +4,7 @@ defaults:
   model: "gpt-oss-120b"
   timeout_per_task: 600  # seconds
   max_tool_iterations: 30
-  token_budget: 100000
+  token_budget: 300000
 
 paths:
   sootup_engine_dir: "sootup_engine"

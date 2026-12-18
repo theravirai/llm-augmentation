@@ -6,21 +6,29 @@ from typing import Any, Dict, List, Optional
 SOURCE_TOOLS: List[Dict[str, Any]] = [
     {
         "name": "search_source_code",
-        "description": "Searches the target Java repository source code for a specific keyword, class name, or method signature. Returns matching file paths and line numbers.",
+        "description": "Searches the target Java repository source code for a literal text string (or regex when is_regex=true). Returns matching file paths and line numbers.",
         "parameters": {
             "type": "object",
             "properties": {
                 "query": {
                     "type": "string",
-                    "description": "Text, class name, or regex pattern to search for (e.g. 'class TypeAdapter', 'doubleAdapter')"
+                    "description": "Literal text (or regex pattern when is_regex=true) to search for (e.g. 'class TypeAdapter', 'doubleAdapter')"
+                },
+                "path": {
+                    "type": "string",
+                    "description": "Optional relative directory or file path to restrict the search scope (e.g. 'src/main/java' or 'module/src')"
                 },
                 "file_pattern": {
                     "type": "string",
                     "description": "Optional glob pattern for files to search in (defaults to '*.java')"
                 },
+                "is_regex": {
+                    "type": "boolean",
+                    "description": "Optional: set true to interpret query as a regular expression (default: false, literal match)"
+                },
                 "max_results": {
                     "type": "integer",
-                    "description": "Maximum number of matching lines to return (default: 20)"
+                    "description": "Maximum number of matching lines to return (default: 20, max: 50)"
                 }
             },
             "required": ["query"]
@@ -28,13 +36,13 @@ SOURCE_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "read_source_file",
-        "description": "Reads source code lines from a specific Java file in the repository.",
+        "description": "Reads source code lines from a specific Java file in the repository (max 250 lines per call).",
         "parameters": {
             "type": "object",
             "properties": {
                 "file_path": {
                     "type": "string",
-                    "description": "Relative or absolute path to the Java file (e.g. 'gson/src/main/java/com/google/gson/Gson.java' or 'TypeAdapters.java')"
+                    "description": "Relative or absolute path to the Java file (e.g. 'src/main/java/pkg/MyClass.java' or 'MyClass.java')"
                 },
                 "start_line": {
                     "type": "integer",
@@ -42,7 +50,7 @@ SOURCE_TOOLS: List[Dict[str, Any]] = [
                 },
                 "end_line": {
                     "type": "integer",
-                    "description": "Ending line number to read (inclusive, default: 100)"
+                    "description": "Ending line number to read (inclusive, default: 120, max window: 250 lines)"
                 }
             },
             "required": ["file_path"]
@@ -101,14 +109,23 @@ class SourceToolsExecutor:
 
         if tool_name == "search_source_code":
             query = arguments.get("query", "")
+            path_scope = arguments.get("path", "") or arguments.get("file_path", "")
             file_pattern = arguments.get("file_pattern", "*.java")
-            max_results = int(arguments.get("max_results", 20))
-            return cls.search_source_code(query, repo_path, file_pattern=file_pattern, max_results=max_results)
+            is_regex = bool(arguments.get("is_regex", False))
+            max_results = max(1, min(50, int(arguments.get("max_results", 20))))
+            return cls.search_source_code(
+                query,
+                repo_path,
+                file_pattern=file_pattern,
+                max_results=max_results,
+                path_scope=path_scope,
+                is_regex=is_regex,
+            )
 
         elif tool_name == "read_source_file":
             file_path = arguments.get("file_path", "")
             start_line = int(arguments.get("start_line", 1))
-            end_line = int(arguments.get("end_line", 100))
+            end_line = int(arguments.get("end_line", 120))
             return cls.read_source_file(file_path, repo_path, start_line=start_line, end_line=end_line)
 
         elif tool_name == "find_files":
@@ -123,13 +140,17 @@ class SourceToolsExecutor:
 
         return f"Unknown source tool: {tool_name}"
 
+    MAX_READ_LINES = 250
+
     @classmethod
     def search_source_code(
         cls,
         query: str,
         repo_path: Path,
         file_pattern: str = "*.java",
-        max_results: int = 20
+        max_results: int = 20,
+        path_scope: str = "",
+        is_regex: bool = False,
     ) -> str:
         if not query or not query.strip():
             return "Error: query parameter is required."
@@ -137,15 +158,59 @@ class SourceToolsExecutor:
         if not repo_path or not repo_path.exists():
             return f"Error: Repository path '{repo_path}' does not exist on disk."
         repo_path = repo_path.resolve()
+        max_results = max(1, min(50, int(max_results)))
+
+        # Resolve optional path scope cleanly with traversal protection
+        search_root = repo_path
+        single_file: Optional[Path] = None
+        if path_scope and str(path_scope).strip():
+            scoped = (repo_path / str(path_scope).strip()).resolve()
+            try:
+                scoped.relative_to(repo_path)
+            except ValueError:
+                return f"Error: Search path '{path_scope}' is outside repository root."
+            if scoped.is_file():
+                single_file = scoped
+            elif scoped.is_dir():
+                search_root = scoped
+            else:
+                return f"Error: Search path '{path_scope}' does not exist in repository {repo_path.name}."
+
+        # Support subdirectory prefixes passed inside file_pattern (e.g. 'pkg/sub/*.java')
+        norm_pattern = (file_pattern or "*.java").strip()
+        if single_file is None and "/" in norm_pattern and not any(ch in norm_pattern.rsplit("/", 1)[0] for ch in "*?["):
+            prefix_dir, glob_part = norm_pattern.rsplit("/", 1)
+            candidate_root = (search_root / prefix_dir).resolve()
+            try:
+                candidate_root.relative_to(repo_path)
+                if candidate_root.is_dir():
+                    search_root = candidate_root
+                    norm_pattern = glob_part or "*.java"
+                elif candidate_root.is_file() and not glob_part:
+                    single_file = candidate_root
+            except ValueError:
+                pass
 
         results: List[str] = []
         try:
-            pattern = re.compile(re.escape(query), re.IGNORECASE)
-        except Exception:
-            pattern = re.compile(query, re.IGNORECASE)
+            if is_regex:
+                pattern = re.compile(query, re.IGNORECASE)
+            else:
+                pattern = re.compile(re.escape(query), re.IGNORECASE)
+        except re.error as e:
+            return f"Error: Invalid regex pattern '{query}': {e}"
 
-        for path in repo_path.rglob(file_pattern):
-            if any(part.startswith(".") or part in ["target", "build", ".git"] for part in path.parts):
+        if single_file is not None:
+            files_iter = [single_file]
+        elif (search_root / norm_pattern).is_file():
+            files_iter = [(search_root / norm_pattern)]
+        else:
+            files_iter = search_root.rglob(norm_pattern)
+
+        for path in files_iter:
+            if not path.is_file():
+                continue
+            if any(part.startswith(".") or part in ["target", "build", ".git", "node_modules"] for part in path.parts):
                 continue
 
             try:
@@ -166,7 +231,8 @@ class SourceToolsExecutor:
                 break
 
         if not results:
-            return f"No matches found for query '{query}' across {file_pattern} files in {repo_path.name}."
+            scope_note = f" under '{path_scope}'" if path_scope and str(path_scope).strip() else ""
+            return f"No matches found for query '{query}'{scope_note} across {file_pattern} files in {repo_path.name}."
 
         header = f"=== Search Results for '{query}' ({len(results)} matches) ===\n"
         return header + "\n".join(results)
@@ -177,21 +243,26 @@ class SourceToolsExecutor:
         file_path_str: str,
         repo_path: Path,
         start_line: int = 1,
-        end_line: int = 100
+        end_line: int = 120
     ) -> str:
         if not file_path_str or not file_path_str.strip():
             return "Error: file_path parameter is required."
 
         if not repo_path or not repo_path.exists():
             return f"Error: Repository path '{repo_path}' does not exist."
+        repo_path = repo_path.resolve()
 
-        # Locate target file
-        candidate = repo_path / file_path_str
+        # Locate target file with traversal guard
+        candidate = (repo_path / file_path_str).resolve()
         target_file: Optional[Path] = None
+        try:
+            candidate.relative_to(repo_path)
+            if candidate.is_file():
+                target_file = candidate
+        except ValueError:
+            return f"Error: Path '{file_path_str}' is outside repository root."
 
-        if candidate.is_file():
-            target_file = candidate
-        else:
+        if target_file is None:
             # Try searching by basename or partial path
             base_name = Path(file_path_str).name
             matches = [
@@ -221,13 +292,23 @@ class SourceToolsExecutor:
 
         total_lines = len(lines)
         start_idx = max(1, start_line)
-        end_idx = min(total_lines, max(start_idx, end_line))
+        requested_end = min(total_lines, max(start_idx, end_line))
+        truncated = False
+        if requested_end - start_idx + 1 > cls.MAX_READ_LINES:
+            end_idx = start_idx + cls.MAX_READ_LINES - 1
+            truncated = True
+        else:
+            end_idx = requested_end
 
         output = [f"=== File: {rel_path} (Lines {start_idx}-{end_idx} of {total_lines}) ==="]
         for idx in range(start_idx - 1, end_idx):
             line_no = idx + 1
             line_content = lines[idx].rstrip("\r\n")
             output.append(f"{line_no:4d} | {line_content}")
+        if truncated:
+            output.append(
+                f"... (capped at {cls.MAX_READ_LINES} lines; call read_source_file with start_line={end_idx + 1} to continue)"
+            )
 
         return "\n".join(output)
 

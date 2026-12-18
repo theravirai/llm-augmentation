@@ -195,20 +195,34 @@ def get_agent(condition: str, model: str, config: Dict, refresh_facts: bool = Fa
     cond = condition.upper()
     engine_dir = Path(__file__).resolve().parent.parent / config["paths"]["sootup_engine_dir"]
     gateway = LLMGateway(default_model=model)
-    max_iter = config.get("defaults", {}).get("max_tool_iterations", 5)
+    defaults = config.get("defaults", {})
+    max_iter = defaults.get("max_tool_iterations", 15)
+    token_budget = defaults.get("token_budget")
 
     if cond == "A":
-        return ConditionAAgent(model=model, gateway=gateway, max_iterations=max_iter)
+        return ConditionAAgent(
+            model=model,
+            gateway=gateway,
+            max_iterations=max_iter,
+            token_budget=token_budget,
+        )
     elif cond == "B":
         return ConditionBAgent(
             model=model,
             gateway=gateway,
             sootup_engine_dir=engine_dir,
             max_iterations=max_iter,
-            refresh_facts=refresh_facts
+            refresh_facts=refresh_facts,
+            token_budget=token_budget,
         )
     elif cond == "C":
-        return ConditionCAgent(model=model, gateway=gateway, sootup_engine_dir=engine_dir, max_iterations=max_iter)
+        return ConditionCAgent(
+            model=model,
+            gateway=gateway,
+            sootup_engine_dir=engine_dir,
+            max_iterations=max_iter,
+            token_budget=token_budget,
+        )
     else:
         raise ValueError(f"Unknown condition: {condition}")
 
