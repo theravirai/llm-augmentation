@@ -291,6 +291,20 @@ public class SootUpAnalyzer {
         return Integer.compare(pa.length, pb.length);
     }
 
+    private static final int MAX_DECLARING_OUTERS_INLINE = 15;
+    private static final int MAX_CONTAINERS_SUMMARY = 20;
+    private static final int MAX_CONTAINER_OVERVIEW = 18;
+    private static final int MAX_CALLGRAPH_EDGES = 25;
+    private static final int MAX_INSPECT_BATCH_CHARS = 8000;
+
+    private static boolean isJdkOrInternalRuntimeClass(String className) {
+        return className.startsWith("java.")
+                || className.startsWith("javax.")
+                || className.startsWith("jdk.")
+                || className.startsWith("sun.")
+                || className.startsWith("com.sun.");
+    }
+
     private void appendGroupedSubclasses(StringBuilder sb, Collection<ClassType> subclasses, String targetMethod) {
         Map<String, List<String>> byOuter = new TreeMap<>();
         for (ClassType sc : subclasses) {
@@ -299,20 +313,26 @@ public class SootUpAnalyzer {
             String outer = outerClassName(name);
             byOuter.computeIfAbsent(outer, k -> new ArrayList<>()).add(name);
         }
-        sb.append(" (Found ").append(subclasses.size()).append(" subclasses across ").append(byOuter.size()).append(" declaring files/containers):\n");
-        if (!byOuter.isEmpty()) {
-            sb.append(" Declaring outer files/classes: ").append(String.join(", ", byOuter.keySet())).append("\n");
-        }
         boolean hasMethodFilter = targetMethod != null && !targetMethod.trim().isEmpty();
+        String trimmedMethod = hasMethodFilter ? targetMethod.trim() : "";
 
-        byOuter.forEach((outer, list) -> {
+        // Precompute method-match counts so large hierarchies filtered by target_method
+        // only emit containers that actually declare/override the requested method.
+        Map<String, List<String>> matchingByOuter = new TreeMap<>();
+        Map<String, List<String>> anonymousByOuter = new HashMap<>();
+        Map<String, Integer> matchCounts = new HashMap<>();
+        int totalContainersWithMethod = 0;
+
+        for (Map.Entry<String, List<String>> e : byOuter.entrySet()) {
+            String outer = e.getKey();
+            List<String> list = e.getValue();
             list.sort(SootUpAnalyzer::compareInnerClassNames);
             int methodMatchCount = 0;
             List<String> highlighted = new ArrayList<>();
             List<String> anonymous = new ArrayList<>();
 
             for (String sub : list) {
-                boolean declaresMethod = hasMethodFilter && classDeclaresMethod(sub, targetMethod);
+                boolean declaresMethod = hasMethodFilter && classDeclaresMethod(sub, trimmedMethod);
                 if (declaresMethod) {
                     methodMatchCount++;
                 }
@@ -321,7 +341,7 @@ public class SootUpAnalyzer {
                     StringBuilder entry = new StringBuilder("   - ").append(sub);
                     boolean isNotable = declaresMethod || (allocMethod != null && !allocMethod.equals("<init>") && !allocMethod.equals("<clinit>"));
                     if (declaresMethod) {
-                        entry.append(" [declares ").append(targetMethod.trim()).append("]");
+                        entry.append(" [declares ").append(trimmedMethod).append("]");
                     }
                     if (allocMethod != null && !allocMethod.equals("<init>") && !allocMethod.equals("<clinit>")) {
                         entry.append(" (instantiated in method: ").append(allocMethod).append(")");
@@ -332,14 +352,109 @@ public class SootUpAnalyzer {
                         anonymous.add(sub);
                     }
                 } else {
-                    String suffix = declaresMethod ? " [declares " + targetMethod.trim() + "]" : "";
+                    String suffix = declaresMethod ? " [declares " + trimmedMethod + "]" : "";
                     highlighted.add("   - " + sub + suffix);
                 }
             }
 
+            matchCounts.put(outer, methodMatchCount);
+            if (methodMatchCount > 0) {
+                totalContainersWithMethod++;
+            }
+            matchingByOuter.put(outer, highlighted);
+            anonymousByOuter.put(outer, anonymous);
+        }
+
+        boolean filterToMethodMatches = hasMethodFilter && byOuter.size() > 12;
+        Map<String, List<String>> displayMap = new TreeMap<>();
+        if (filterToMethodMatches) {
+            for (Map.Entry<String, List<String>> e : byOuter.entrySet()) {
+                if (matchCounts.getOrDefault(e.getKey(), 0) > 0) {
+                    displayMap.put(e.getKey(), e.getValue());
+                }
+            }
+        } else {
+            displayMap.putAll(byOuter);
+        }
+
+        sb.append(" (Found ").append(subclasses.size()).append(" subclasses across ").append(byOuter.size()).append(" declaring files/containers");
+        if (filterToMethodMatches) {
+            sb.append("; ").append(totalContainersWithMethod).append(" declaring ").append(trimmedMethod);
+        }
+        sb.append("):\n");
+
+        if (filterToMethodMatches && displayMap.isEmpty()) {
+            List<String> keys = new ArrayList<>(byOuter.keySet());
+            int inlineCount = Math.min(keys.size(), MAX_DECLARING_OUTERS_INLINE);
+            sb.append(" Declaring outer files/classes: ")
+              .append(String.join(", ", keys.subList(0, inlineCount)));
+            if (keys.size() > inlineCount) {
+                sb.append(", ... (+").append(keys.size() - inlineCount).append(" more)");
+            }
+            sb.append("\n");
+            // When 0 subclasses declare the filter method (e.g. caller passed an entry/wrapper method),
+            // keep compact factory-site highlights for modest hierarchies (<=30 containers) instead of
+            // dropping all anonymous inner classes.
+            if (byOuter.size() <= 30) {
+                int shown = 0;
+                for (Map.Entry<String, List<String>> e : byOuter.entrySet()) {
+                    if (shown >= 8) {
+                        sb.append(" (").append(byOuter.size() - shown)
+                          .append(" additional declaring container(s) omitted)\n");
+                        break;
+                    }
+                    String outer = e.getKey();
+                    List<String> list = e.getValue();
+                    List<String> highlighted = matchingByOuter.get(outer);
+                    if (highlighted == null || highlighted.isEmpty()) continue;
+                    shown++;
+                    sb.append("\n [Declared in file/class: ").append(outer).append("] (").append(list.size()).append(" subclasses):\n");
+                    int printed = 0;
+                    for (String s : highlighted) {
+                        if (printed >= 6) {
+                            sb.append("   - [").append(highlighted.size() - printed).append(" more in ").append(outer).append("]\n");
+                            break;
+                        }
+                        sb.append(s).append("\n");
+                        printed++;
+                    }
+                }
+            } else {
+                sb.append(" (No subclasses directly declare '").append(trimmedMethod)
+                  .append("'; omitted ").append(byOuter.size()).append(" detailed entries)\n");
+            }
+            return;
+        }
+
+        if (!displayMap.isEmpty()) {
+            List<String> keys = new ArrayList<>(displayMap.keySet());
+            int inlineCount = Math.min(keys.size(), MAX_DECLARING_OUTERS_INLINE);
+            sb.append(" Declaring outer files/classes: ")
+              .append(String.join(", ", keys.subList(0, inlineCount)));
+            if (keys.size() > inlineCount) {
+                sb.append(", ... (+").append(keys.size() - inlineCount).append(" more)");
+            }
+            sb.append("\n");
+        }
+
+        int containersPrinted = 0;
+        int maxContainersDetailed = MAX_CONTAINER_OVERVIEW;
+        for (Map.Entry<String, List<String>> e : displayMap.entrySet()) {
+            if (containersPrinted >= maxContainersDetailed) {
+                sb.append("\n (").append(displayMap.size() - containersPrinted)
+                  .append(" additional declaring container(s) omitted)\n");
+                break;
+            }
+            containersPrinted++;
+            String outer = e.getKey();
+            List<String> list = e.getValue();
+            int methodMatchCount = matchCounts.getOrDefault(outer, 0);
+            List<String> highlighted = matchingByOuter.get(outer);
+            List<String> anonymous = anonymousByOuter.get(outer);
+
             sb.append("\n [Declared in file/class: ").append(outer).append("] (").append(list.size()).append(" subclasses");
             if (hasMethodFilter) {
-                sb.append(", ").append(methodMatchCount).append(" declaring ").append(targetMethod.trim());
+                sb.append(", ").append(methodMatchCount).append(" declaring ").append(trimmedMethod);
             }
             sb.append("):\n");
 
@@ -362,7 +477,11 @@ public class SootUpAnalyzer {
                     sb.append("   - ").append(a).append("\n");
                 }
             }
-        });
+        }
+        if (filterToMethodMatches && byOuter.size() > displayMap.size()) {
+            sb.append("\n (Omitted ").append(byOuter.size() - displayMap.size())
+              .append(" container(s) that do not declare '").append(trimmedMethod).append("')\n");
+        }
     }
 
     /**
@@ -533,10 +652,11 @@ public class SootUpAnalyzer {
         }
 
         int batchCount = directMethods.size() + (includeInner || directMethods.isEmpty() ? innerMatches.size() : 0);
-        int maxStmtsPerMethod = batchCount > 4 ? 25 : Integer.MAX_VALUE;
+        int maxStmtsPerMethod = batchCount > 4 ? 15 : Integer.MAX_VALUE;
+        boolean compactBatch = batchCount > 4;
 
         for (SootMethod method : directMethods) {
-            appendMethodBodyFact(sb, sc, method, maxStmtsPerMethod);
+            appendMethodBodyFact(sb, sc, method, maxStmtsPerMethod, compactBatch);
         }
 
         if (!innerMatches.isEmpty() && (includeInner || directMethods.isEmpty())) {
@@ -545,15 +665,15 @@ public class SootUpAnalyzer {
                   .append(sc.getName()).append("; showing ").append(innerMatches.size())
                   .append(" nested inner class(es) declaring '").append(targetMethod).append("']\n\n");
             }
-            int maxInnerClasses = 20;
+            int maxInnerClasses = 12;
             int shown = 0;
             for (JavaSootClass innerSc : innerMatches) {
-                if (shown >= maxInnerClasses) {
+                if (shown >= maxInnerClasses || sb.length() >= MAX_INSPECT_BATCH_CHARS) {
                     List<String> remaining = innerMatches.subList(shown, innerMatches.size()).stream()
                             .map(JavaSootClass::getName)
                             .collect(java.util.stream.Collectors.toList());
                     sb.append("(").append(remaining.size()).append(" additional nested inner classes omitted: ")
-                      .append(remaining).append(")\n");
+                      .append(remaining).append("; query specific inner class directly if needed)\n");
                     break;
                 }
                 for (SootMethod method : innerSc.getMethodsByName(targetMethod)) {
@@ -561,7 +681,7 @@ public class SootUpAnalyzer {
                     if (innerSc.getMethodsByName(targetMethod).size() > 1 && isSyntheticBridge(innerSc, method)) {
                         continue;
                     }
-                    appendMethodBodyFact(sb, innerSc, method, maxStmtsPerMethod);
+                    appendMethodBodyFact(sb, innerSc, method, maxStmtsPerMethod, compactBatch);
                 }
                 shown++;
             }
@@ -598,6 +718,10 @@ public class SootUpAnalyzer {
     }
 
     private void appendMethodBodyFact(StringBuilder sb, JavaSootClass sc, SootMethod method, int maxStmts) {
+        appendMethodBodyFact(sb, sc, method, maxStmts, false);
+    }
+
+    private void appendMethodBodyFact(StringBuilder sb, JavaSootClass sc, SootMethod method, int maxStmts, boolean compactBatch) {
         sb.append("=== METHOD INSPECTION FACT ===\n");
         sb.append("Signature: ").append(method.getSignature()).append("\n");
         sb.append("Declaring Class: ").append(sc.getName()).append("\n");
@@ -606,9 +730,11 @@ public class SootUpAnalyzer {
             sb.append("Outer Class: ").append(sc.getOuterClass().get().getClassName()).append("\n");
         }
 
-        SootClassSource source = sc.getClassSource();
-        if (source != null) {
-            sb.append("Source File: ").append(source.getSourcePath()).append("\n");
+        if (!compactBatch) {
+            SootClassSource source = sc.getClassSource();
+            if (source != null) {
+                sb.append("Source File: ").append(source.getSourcePath()).append("\n");
+            }
         }
 
         sb.append("\nJimple Body:\n");
@@ -863,11 +989,25 @@ public class SootUpAnalyzer {
      * Computes interprocedural call graph using CHA, RTA, or SPARK.
      */
     public String getCallGraph(String algorithm, String entryClass, String entryMethod, String returnType, List<String> paramTypes) {
+        return getCallGraph(algorithm, entryClass, entryMethod, returnType, paramTypes, 1);
+    }
+
+    public String getCallGraph(
+            String algorithm,
+            String entryClass,
+            String entryMethod,
+            String returnType,
+            List<String> paramTypes,
+            int maxDepth) {
         StringBuilder sb = new StringBuilder();
         if (paramTypes == null) paramTypes = Collections.emptyList();
+        int depth = Math.max(1, Math.min(3, maxDepth));
 
         JavaClassType classType = resolveClassType(entryClass);
-        MethodSignature entrySignature = factory.getMethodSignature(classType, entryMethod, returnType, paramTypes);
+        MethodSignature entrySignature = resolveCallGraphEntry(classType, entryMethod, returnType, paramTypes, sb);
+        if (entrySignature == null) {
+            return sb.toString();
+        }
 
         CallGraph cg;
         String algoUpper = algorithm.toUpperCase();
@@ -886,24 +1026,152 @@ public class SootUpAnalyzer {
 
         sb.append("=== CALL GRAPH FACT ===\n");
         sb.append("Target: ").append(entrySignature).append("\n");
-        sb.append("Algorithm: ").append(algoUpper).append("\n");
+        sb.append("Algorithm: ").append(algoUpper).append(" | Max Depth: ").append(depth).append("\n");
         sb.append("Total Reachable Methods: ").append(cg.getMethodSignatures().size()).append("\n");
 
-        sb.append("\nCalls FROM target:\n");
-        cg.callTargetsFrom(entrySignature).forEach(callee -> sb.append(" -> ").append(callee).append("\n"));
-
-        sb.append("\nCalls TO target:\n");
-        cg.callSourcesTo(entrySignature).forEach(caller -> sb.append(" <- ").append(caller).append("\n"));
+        appendCallGraphNeighbors(sb, cg, entrySignature, true, depth);
+        appendCallGraphNeighbors(sb, cg, entrySignature, false, depth);
 
         return sb.toString();
     }
 
+    private MethodSignature resolveCallGraphEntry(
+            JavaClassType classType,
+            String entryMethod,
+            String returnType,
+            List<String> paramTypes,
+            StringBuilder errOut) {
+        String normRet = returnType == null ? "" : returnType.trim();
+        boolean autoResolve = normRet.isEmpty() || normRet.equals("*") || normRet.equalsIgnoreCase("auto");
+        if (!autoResolve) {
+            return factory.getMethodSignature(classType, entryMethod, normRet, paramTypes);
+        }
+
+        Optional<JavaSootClass> scOpt = safeGetClass(classType);
+        if (!scOpt.isPresent()) {
+            errOut.append("Error: Class ").append(classType.getFullyQualifiedName()).append(" not found in view.\n");
+            return null;
+        }
+        JavaSootClass sc = scOpt.get();
+        List<SootMethod> matches = new ArrayList<>(sc.getMethodsByName(entryMethod));
+        if (matches.isEmpty()) {
+            List<String> available = sc.getMethods().stream()
+                    .map(SootMethod::getName)
+                    .filter(m -> !m.startsWith("<"))
+                    .distinct()
+                    .sorted()
+                    .limit(20)
+                    .collect(java.util.stream.Collectors.toList());
+            errOut.append("Error: Method '").append(entryMethod).append("' not found in ").append(sc.getName()).append(".\n");
+            if (!available.isEmpty()) {
+                errOut.append("Available methods: ").append(available).append("\n");
+            }
+            return null;
+        }
+
+        final List<String> wantedParams = paramTypes;
+        matches.sort(Comparator
+                .comparing((SootMethod m) -> !wantedParams.isEmpty() && m.getParameterCount() != wantedParams.size())
+                .thenComparingInt(SootMethod::getParameterCount)
+                .thenComparing(m -> m.getSignature().toString()));
+
+        if (!wantedParams.isEmpty()) {
+            for (SootMethod m : matches) {
+                if (m.getParameterCount() == wantedParams.size()) {
+                    boolean allMatch = true;
+                    for (int i = 0; i < wantedParams.size(); i++) {
+                        String actual = m.getParameterType(i).toString();
+                        String expected = wantedParams.get(i).trim();
+                        if (!actual.equals(expected) && !actual.endsWith("." + expected)) {
+                            allMatch = false;
+                            break;
+                        }
+                    }
+                    if (allMatch) {
+                        return m.getSignature();
+                    }
+                }
+            }
+        }
+        return matches.get(0).getSignature();
+    }
+
+    private void appendCallGraphNeighbors(
+            StringBuilder sb,
+            CallGraph cg,
+            MethodSignature root,
+            boolean outgoing,
+            int maxDepth) {
+        sb.append(outgoing ? "\nCalls FROM target:\n" : "\nCalls TO target:\n");
+        String arrow = outgoing ? " -> " : " <- ";
+        LinkedHashMap<MethodSignature, Integer> visited = new LinkedHashMap<>();
+        ArrayDeque<MethodSignature> queue = new ArrayDeque<>();
+        visited.put(root, 0);
+        queue.add(root);
+
+        int emitted = 0;
+        int omitted = 0;
+        while (!queue.isEmpty()) {
+            MethodSignature cur = queue.poll();
+            int curDepth = visited.get(cur);
+            if (curDepth >= maxDepth) continue;
+
+            Iterable<MethodSignature> neighbors = outgoing ? cg.callTargetsFrom(cur) : cg.callSourcesTo(cur);
+            for (MethodSignature nb : neighbors) {
+                if (visited.containsKey(nb)) continue;
+                visited.put(nb, curDepth + 1);
+                if (emitted < MAX_CALLGRAPH_EDGES) {
+                    String indent = " ".repeat(curDepth + 1);
+                    sb.append(indent).append(arrow).append(nb).append("\n");
+                    emitted++;
+                } else {
+                    omitted++;
+                }
+                if (curDepth + 1 < maxDepth && queue.size() < MAX_CALLGRAPH_EDGES * 2) {
+                    queue.add(nb);
+                }
+            }
+        }
+        if (emitted == 0) {
+            sb.append(" (None)\n");
+        } else if (omitted > 0) {
+            sb.append(" ... (+").append(omitted).append(" more edges omitted)\n");
+        }
+    }
+
     private static boolean isProductionClass(String className) {
-        String lower = className.toLowerCase();
-        return !lower.contains(".metrics.") &&
-               !lower.contains(".examples.") &&
-               !lower.contains("benchmark") &&
-               !lower.contains("test");
+        if (className == null || className.isEmpty()) {
+            return false;
+        }
+        if (isJdkOrInternalRuntimeClass(className)) {
+            return false;
+        }
+        String outer = outerClassName(className);
+        String[] parts = outer.split("\\.");
+        int pkgEnd = Math.max(0, parts.length - 1);
+        for (int i = 0; i < pkgEnd; i++) {
+            String seg = parts[i].toLowerCase(Locale.ROOT);
+            if (seg.equals("test")
+                    || seg.equals("tests")
+                    || seg.equals("testing")
+                    || seg.equals("metrics")
+                    || seg.equals("example")
+                    || seg.equals("examples")
+                    || seg.equals("benchmark")
+                    || seg.equals("benchmarks")
+                    || seg.equals("jmh")) {
+                return false;
+            }
+        }
+        String simple = parts[parts.length - 1];
+        if (simple.matches("^Test[A-Z0-9_].*")
+                || simple.matches(".*Tests?$")
+                || simple.endsWith("TestCase")
+                || simple.contains("Benchmark")
+                || simple.matches("^Mock[A-Z0-9_].*")) {
+            return false;
+        }
+        return true;
     }
 
     private List<JavaSootClass> getClassesToScan(String scopeClass) {
@@ -997,7 +1265,7 @@ public class SootUpAnalyzer {
             if (summaryCount > 0) sb.append(",");
             sb.append(" ").append(entry.getKey()).append(" (").append(entry.getValue().size()).append(")");
             summaryCount++;
-            if (summaryCount >= 40) {
+            if (summaryCount >= MAX_CONTAINERS_SUMMARY) {
                 sb.append(", ... (+").append(matchesByOuter.size() - summaryCount).append(" more containers)");
                 break;
             }
@@ -1007,7 +1275,7 @@ public class SootUpAnalyzer {
         sb.append("Container sites overview:\n");
         int overviewCount = 0;
         for (Map.Entry<String, List<MatchRecord>> entry : matchesByOuter.entrySet()) {
-            if (overviewCount >= 24) {
+            if (overviewCount >= MAX_CONTAINER_OVERVIEW) {
                 sb.append(" - ... (+").append(matchesByOuter.size() - overviewCount).append(" more containers)\n");
                 break;
             }
@@ -1329,11 +1597,12 @@ public class SootUpAnalyzer {
                         cmdArgs.size() > 3 ? emptyToNull(cmdArgs.get(3)) : null
                 );
             case "callgraph":
-                if (cmdArgs.size() < 4) {
-                    throw new IllegalArgumentException("Usage: callgraph <cha|rta|spark> <entry-class> <entry-method> <return-type> [param-types...]");
+                if (cmdArgs.size() < 3) {
+                    throw new IllegalArgumentException("Usage: callgraph <cha|rta|spark> <entry-class> <entry-method> [return-type|auto] [param-types...]");
                 }
+                String retType = cmdArgs.size() > 3 ? cmdArgs.get(3) : "auto";
                 List<String> params = cmdArgs.size() > 4 ? cmdArgs.subList(4, cmdArgs.size()) : Collections.emptyList();
-                return getCallGraph(cmdArgs.get(0), cmdArgs.get(1), cmdArgs.get(2), cmdArgs.get(3), params);
+                return getCallGraph(cmdArgs.get(0), cmdArgs.get(1), cmdArgs.get(2), retType, params, 1);
             default:
                 throw new IllegalArgumentException("Unknown mode '" + mode + "'");
         }

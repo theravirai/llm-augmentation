@@ -12,7 +12,7 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <sootup.version>3.0.2-SNAPSHOT</sootup.version>
+        <sootup.version>4.0.0</sootup.version>
     </properties>
 
     <dependencies>

@@ -141,7 +141,7 @@ public class SootUpMcpServer {
         // 1. sootup_hierarchy
         tools.add(createTool(
                 "sootup_hierarchy",
-                "Retrieves transitive superclasses, direct/indirect subclasses (including anonymous inner classes grouped by declaring file), and implemented interfaces for a target Java class. Optionally highlights which subclasses declare/override target_method.",
+                "PREFER OVER search_source_code for inheritance: finds all superclasses, subclasses, implementers, and anonymous inner classes (with factory method names) grouped by outer file in ONE call. Pass optional target_method to focus on subclasses that declare or override it.",
                 new String[]{"target_class"},
                 new ParamDef("target_class", "string", "Java class name (FQCN or simple class name, e.g. com.example.BaseHandler or BaseHandler)"),
                 new ParamDef("target_method", "string", "Optional method name to highlight which subclasses declare or override it (e.g. process)")
@@ -150,7 +150,7 @@ public class SootUpMcpServer {
         // 2. sootup_inspect_method
         tools.add(createTool(
                 "sootup_inspect_method",
-                "Disassembles a Java method into Jimple 3-address IR with source line numbers, declaring class, and outer enclosing class. Set include_inner=true on an outer class to inspect all nested/anonymous inner class declarations of target_method in one call.",
+                "Shows a compiled method's exact resolved call targets, field accesses, and source line numbers (with outer enclosing class info, in Jimple IR). Set include_inner=true on an outer class to inspect all nested/anonymous inner-class declarations of target_method in ONE call.",
                 new String[]{"target_class", "target_method"},
                 new ParamDef("target_class", "string", "Java class name (FQCN or simple class name, e.g. com.example.Outer$1 or Outer)"),
                 new ParamDef("target_method", "string", "Method name to disassemble (e.g. execute)"),
@@ -160,7 +160,7 @@ public class SootUpMcpServer {
         // 3. sootup_find_allocations
         tools.add(createTool(
                 "sootup_find_allocations",
-                "Scans Jimple method bodies for JNewExpr to locate instantiation sites of a target class and its subtypes, grouped by declaring container. Pinpoints factory instantiation sites.",
+                "PREFER OVER search_source_code for 'new ...': finds every site across all modules where a class or any of its subclasses/anonymous subtypes is instantiated, grouped by outer file in ONE call.",
                 new String[]{"target_class"},
                 new ParamDef("target_class", "string", "Class name or base type being instantiated (FQCN or simple name, e.g. BaseHandler)"),
                 new ParamDef("scope_class", "string", "Optional outer class to restrict scan (FQCN or simple name; includes inner classes)")
@@ -169,7 +169,7 @@ public class SootUpMcpServer {
         // 4. sootup_find_invocations
         tools.add(createTool(
                 "sootup_find_invocations",
-                "Scans Jimple method bodies for InvokableStmt to find caller sites for a target method (including subtype receivers) grouped by outer container across files.",
+                "PREFER OVER search_source_code for callers and overloads: finds every call site of a method across all modules (resolving subtype/interface receivers and anonymous inner classes) grouped by outer file with Containers summary and Container sites overview.",
                 new String[]{"target_method"},
                 new ParamDef("target_class", "string", "Declaring class/interface of invoked method (FQCN, simple name, or '*' / omit for any class)"),
                 new ParamDef("target_method", "string", "Method name invoked"),
@@ -180,13 +180,14 @@ public class SootUpMcpServer {
         // 5. sootup_callgraph
         tools.add(createTool(
                 "sootup_callgraph",
-                "Constructs an interprocedural Call Graph using CHA, RTA, or SPARK starting from an entry point signature.",
-                new String[]{"algorithm", "entry_class", "entry_method", "return_type"},
+                "Maps direct callers and callees of a method using static call-graph analysis (CHA, RTA, or SPARK) without needing to grep manually. return_type is optional (auto-resolves matching method if omitted).",
+                new String[]{"algorithm", "entry_class", "entry_method"},
                 new ParamDef("algorithm", "string", "Call graph algorithm: cha, rta, or spark"),
                 new ParamDef("entry_class", "string", "Entry point class name (FQCN or simple name)"),
                 new ParamDef("entry_method", "string", "Entry point method name"),
-                new ParamDef("return_type", "string", "Method return type (e.g. void)"),
-                new ParamDef("param_types", "array", "Optional list of parameter types")
+                new ParamDef("return_type", "string", "Optional method return type (omit or pass 'auto' to resolve automatically)"),
+                new ParamDef("param_types", "array", "Optional list of parameter types"),
+                new ParamDef("max_depth", "integer", "Optional caller/callee traversal depth (1-3, default 1)")
         ));
 
         result.add("tools", tools);
@@ -276,7 +277,7 @@ public class SootUpMcpServer {
                     String algorithm = getArg(args, "algorithm", "cha");
                     String entryClass = getArg(args, "entry_class", "");
                     String entryMethod = getArg(args, "entry_method", "");
-                    String returnType = getArg(args, "return_type", "void");
+                    String returnType = getArg(args, "return_type", "auto");
                     if (entryClass.isEmpty() || entryMethod.isEmpty()) {
                         return makeToolError("entry_class and entry_method parameters are required");
                     }
@@ -286,7 +287,15 @@ public class SootUpMcpServer {
                             paramTypes.add(el.getAsString());
                         }
                     }
-                    outputText = analyzer.getCallGraph(algorithm, entryClass, entryMethod, returnType, paramTypes);
+                    int maxDepth = 1;
+                    if (args.has("max_depth") && !args.get("max_depth").isJsonNull()) {
+                        try {
+                            maxDepth = args.get("max_depth").getAsInt();
+                        } catch (Exception ignored) {
+                            maxDepth = 1;
+                        }
+                    }
+                    outputText = analyzer.getCallGraph(algorithm, entryClass, entryMethod, returnType, paramTypes, maxDepth);
                     break;
                 }
                 default:

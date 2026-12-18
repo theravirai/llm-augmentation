@@ -6,7 +6,7 @@ Formatted for function calling in LLMs (OpenAI / Anthropic / Gemini / MCP format
 SOOTUP_TOOLS = [
     {
         "name": "sootup_hierarchy",
-        "description": "Retrieves superclasses, subclasses (including compiler-generated anonymous inner classes grouped by declaring file), and implemented interfaces for a given Java class. Optionally highlights subclasses that declare or override target_method.",
+        "description": "PREFER OVER search_source_code for inheritance: finds all superclasses, subclasses, implementers, and anonymous inner classes (with factory method names) grouped by outer file in ONE call. Pass optional target_method to focus on subclasses that declare or override it. Example: sootup_hierarchy(target_class='BaseClass').",
         "parameters": {
             "type": "object",
             "properties": {
@@ -24,7 +24,7 @@ SOOTUP_TOOLS = [
     },
     {
         "name": "sootup_inspect_method",
-        "description": "Disassembles a Java method into Jimple 3-address IR with source line numbers, declaring class, and outer enclosing class. Set include_inner=true on an outer class to inspect all nested inner classes declaring target_method in one call.",
+        "description": "Shows a compiled method's exact resolved call targets, field accesses, and source line numbers (with outer enclosing class info, in Jimple IR). Set include_inner=true on an outer class to inspect all nested/anonymous inner-class declarations of target_method in ONE call instead of probing $1, $2 separately.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -38,7 +38,7 @@ SOOTUP_TOOLS = [
                 },
                 "include_inner": {
                     "type": "boolean",
-                    "description": "Optional: set true to also disassemble nested/anonymous ($*) inner classes declaring target_method in one batch"
+                    "description": "Optional: set true to also inspect nested/anonymous ($*) inner classes declaring target_method in one batch"
                 }
             },
             "required": ["target_class", "target_method"]
@@ -46,7 +46,7 @@ SOOTUP_TOOLS = [
     },
     {
         "name": "sootup_find_allocations",
-        "description": "Scans Jimple method bodies for JNewExpr to locate object instantiation sites of a class and its subtypes, grouped by outer declaring container. Essential for finding factory instantiation sites across files.",
+        "description": "PREFER OVER search_source_code for 'new ...': finds every site across all modules where a class or any of its subclasses/anonymous subtypes is instantiated, grouped by outer file in ONE call. Example: sootup_find_allocations(target_class='BaseType').",
         "parameters": {
             "type": "object",
             "properties": {
@@ -64,7 +64,7 @@ SOOTUP_TOOLS = [
     },
     {
         "name": "sootup_find_invocations",
-        "description": "Scans Jimple method bodies for InvokableStmt to find caller sites of a target method (including subtype receivers) grouped by outer container across all production files. Set scope_class to expand detailed matches for a specific container.",
+        "description": "PREFER OVER search_source_code for callers and overloads: finds every call site of a method across all modules (resolving subtype/interface receivers and anonymous inner classes) grouped by outer file with Containers summary and Container sites overview. Use signature_filter to isolate an overload (e.g. 'java.lang.Number'), target_class='*' for project-wide callers, or scope_class to expand one file.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -90,7 +90,7 @@ SOOTUP_TOOLS = [
     },
     {
         "name": "sootup_callgraph",
-        "description": "Constructs an interprocedural Call Graph using CHA, RTA, or SPARK starting from an entry point method.",
+        "description": "Maps direct callers and callees of a method using static call-graph analysis (CHA, RTA, or SPARK) without needing to grep manually. return_type is optional (auto-resolved); use max_depth (1-3) for neighborhood size. Example: sootup_callgraph(algorithm='cha', entry_class='MyClass', entry_method='run').",
         "parameters": {
             "type": "object",
             "properties": {
@@ -109,15 +109,19 @@ SOOTUP_TOOLS = [
                 },
                 "return_type": {
                     "type": "string",
-                    "description": "Method return type (e.g. 'void' or 'java.lang.String')"
+                    "description": "Optional method return type (omit or pass 'auto' to resolve automatically)"
                 },
                 "param_types": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "description": "List of fully-qualified parameter types (e.g. ['java.lang.String'])"
+                    "description": "Optional list of fully-qualified parameter types (e.g. ['java.lang.String'])"
+                },
+                "max_depth": {
+                    "type": "integer",
+                    "description": "Optional caller/callee traversal depth (1-3, default 1)"
                 }
             },
-            "required": ["algorithm", "entry_class", "entry_method", "return_type"]
+            "required": ["algorithm", "entry_class", "entry_method"]
         }
     }
 ]
