@@ -119,9 +119,16 @@ class LLMGateway:
         for attempt in range(1, max_retries + 1):
             try:
                 resp = requests.post(endpoint, headers=headers, json=payload, timeout=self.timeout)
-                if resp.status_code in [502, 503, 504] and attempt < max_retries:
-                    print(f"  -> [LLMGateway] HTTP {resp.status_code} proxy error. Retrying in {backoff:.1f}s (attempt {attempt}/{max_retries})...", flush=True)
-                    time.sleep(backoff)
+                if resp.status_code in [429, 502, 503, 504] and attempt < max_retries:
+                    retry_after = resp.headers.get("Retry-After") if getattr(resp, "headers", None) else None
+                    wait_seconds = backoff
+                    if retry_after:
+                        try:
+                            wait_seconds = min(max(float(retry_after), 1.0), 60.0)
+                        except ValueError:
+                            wait_seconds = backoff
+                    print(f"  -> [LLMGateway] HTTP {resp.status_code} rate-limit/proxy error. Retrying in {wait_seconds:.1f}s (attempt {attempt}/{max_retries})...", flush=True)
+                    time.sleep(wait_seconds)
                     backoff *= 1.8
                     continue
 
@@ -161,8 +168,8 @@ class LLMGateway:
 
             except requests.exceptions.RequestException as e:
                 status = getattr(getattr(e, "response", None), "status_code", None)
-                if (status in [502, 503, 504] or isinstance(e, (requests.exceptions.ConnectionError, requests.exceptions.Timeout))) and attempt < max_retries:
-                    print(f"  -> [LLMGateway] Transient network/proxy error ({e}). Retrying in {backoff:.1f}s (attempt {attempt}/{max_retries})...", flush=True)
+                if (status in [429, 502, 503, 504] or isinstance(e, (requests.exceptions.ConnectionError, requests.exceptions.Timeout))) and attempt < max_retries:
+                    print(f"  -> [LLMGateway] Transient network/proxy/rate-limit error ({e}). Retrying in {backoff:.1f}s (attempt {attempt}/{max_retries})...", flush=True)
                     time.sleep(backoff)
                     backoff *= 1.8
                     continue

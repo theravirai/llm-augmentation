@@ -28,15 +28,15 @@ You have access to two complementary tool suites:
 1. Repository Source Navigation Tools:
 - find_files: Finds files matching a glob pattern (e.g. '*Handler*.java', '*Adapter*.java').
 - list_directory: Lists directory layout and packages (e.g. 'src/main/java' or empty for repository root).
-- search_source_code: Searches the codebase for keywords, classes, method names, or regex patterns.
-- read_source_file: Reads exact line ranges from Java source files.
+- search_source_code: Searches for literal text (or regex when is_regex=true). Supports optional `path` prefix and `file_pattern`.
+- read_source_file: Reads exact line ranges from Java source files (up to 250 lines per call).
 
 2. SootUp Static Analysis Tools (Bytecode Analysis — accepts FQCN or simple class names, no target_dir needed):
-- sootup_hierarchy: Discovers superclasses, subclasses, implementers, and anonymous inner classes grouped by declaring outer files. Pass optional target_method to flag which subclasses across which files declare or override that method.
+- sootup_hierarchy: Discovers superclasses, subclasses, implementers, and anonymous inner classes grouped by declaring outer files. Pass optional target_method to focus on subclasses across declaring files that declare or override that method.
 - sootup_inspect_method: Disassembles method bodies into Jimple IR with line numbers and outer enclosing class info. Set include_inner=true on an outer class to inspect all nested/anonymous ($*) inner class declarations of target_method in ONE call.
 - sootup_find_allocations: Scans Jimple bodies for JNewExpr across all production files, grouped by outer container, to uncover factory instantiation sites of a class or its subtypes.
 - sootup_find_invocations: Traces caller sites across all production files, grouped by outer container (with `Containers summary` and `Container sites overview` showing each file's calling methods & lines). Pass optional signature_filter (e.g. 'java.lang.Number' or a parameter type) to isolate overloads, target_class='*' for project-wide callers, or scope_class to inspect all matches in one container.
-- sootup_callgraph: Builds interprocedural call graphs using CHA, RTA, or SPARK.
+- sootup_callgraph: Builds interprocedural call graphs using CHA, RTA, or SPARK (`return_type` optional/auto-resolved; supports `max_depth` 1-3).
 
 Systematic Multi-File Investigation Protocol:
 1. Early Discovery + Immediate SootUp Consultation: Use search_source_code or find_files to find the first relevant class/method (1-2 calls), then invoke SootUp tools early BEFORE reading exhaustively through long files.
@@ -69,22 +69,37 @@ Systematic Multi-File Investigation Protocol:
         model: str = "gpt-oss-120b",
         gateway: Optional[LLMGateway] = None,
         sootup_engine_dir: Optional[Path | str] = None,
-        max_iterations: int = 8
+        max_iterations: int = 8,
+        token_budget: Optional[int] = None,
     ):
         super().__init__(model=model)
         self.gateway = gateway or LLMGateway(default_model=model)
         self.sootup_engine_dir = Path(sootup_engine_dir) if sootup_engine_dir else Path(__file__).resolve().parent.parent.parent / "sootup_engine"
         self.max_iterations = max_iterations
+        self.token_budget = token_budget
         self.tools = SOOTUP_TOOLS + SOURCE_TOOLS
 
     def run(self, task: Task, repo_context: RepoContext) -> LocalizationResult:
         start_time = time.time()
         self._inv_audit_prompted = False
         self._companion_check_prompted = False
+        self._subclass_check_prompted = False
+        self._dead_end_hierarchy_prompted = False
+        self._forced_sootup_attempts = 0
+        self._cross_file_grace_pending = False
+        self._read_ranges: Dict[str, List[tuple]] = {}
+        cross_file_tools = [t for t in SOOTUP_TOOLS if t["name"] != "sootup_inspect_method"]
+        cross_file_names = {t["name"] for t in cross_file_tools}
         tool_traces: List[Dict[str, Any]] = []
-        inv_alloc_containers: List[str] = []
-        seen_inv_alloc: Set[str] = set()
+        hierarchy_subclasses: List[str] = []
+        seen_hierarchy_subclasses: Set[str] = set()
+        hierarchy_dead_end = False
+        typed_inv_alloc_containers: List[str] = []
+        wildcard_inv_alloc_containers: List[str] = []
+        seen_typed_inv_alloc: Set[str] = set()
+        seen_wildcard_inv_alloc: Set[str] = set()
         checked_stems: Set[str] = set()
+        source_checked_stems: Set[str] = set()
         total_tokens = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
 
         user_content = f"""### Target Repository: {task.repo}
@@ -117,12 +132,55 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
         with McpClient(sootup_engine_dir=self.sootup_engine_dir, repo_context=repo_context) as mcp_client:
             iteration = 0
             while iteration < self.max_iterations:
+                cross_file_called_yet = any(t["tool"] in cross_file_names for t in tool_traces)
+                source_used_yet = sum(1 for t in tool_traces if not t["tool"].startswith("sootup_"))
+                budget_hit = self.token_budget is not None and total_tokens.get("total_tokens", 0) >= self.token_budget
+                soft_budget_hit = (
+                    self.token_budget is not None
+                    and total_tokens.get("total_tokens", 0) >= int(0.65 * self.token_budget)
+                )
+
+                # Never let token_budget exit before a cross-file SootUp tool has been consulted at least once,
+                # nor immediately after a cross-file verification prompt instructed the model to inspect a file.
+                force_sootup_this_turn = (
+                    not cross_file_called_yet
+                    and self._forced_sootup_attempts < 2
+                    and ((iteration >= 3 and source_used_yet >= 4) or soft_budget_hit or budget_hit)
+                )
+                allow_grace_turn = self._cross_file_grace_pending
+                self._cross_file_grace_pending = False
+                if budget_hit and not force_sootup_this_turn and not allow_grace_turn:
+                    print(
+                        f"  -> [Condition C] Token budget ({self.token_budget}) reached at {total_tokens['total_tokens']} tokens; synthesizing final diagnosis.",
+                        flush=True,
+                    )
+                    break
+
                 iteration += 1
-                print(f"  -> [Condition C] Turn {iteration}/{self.max_iterations}: Consulting model...", flush=True)
+                active_tools = self.tools
+                if force_sootup_this_turn:
+                    self._forced_sootup_attempts += 1
+                    active_tools = cross_file_tools
+                    print(
+                        f"  -> [Condition C] Turn {iteration}/{self.max_iterations}: Restricting tools to cross-file SootUp MCP (attempt {self._forced_sootup_attempts}/2)...",
+                        flush=True,
+                    )
+                    messages.append({
+                        "role": "user",
+                        "content": (
+                            "REQUIRED CROSS-FILE STATIC ANALYSIS STEP: You have not invoked any cross-file SootUp MCP tool yet. "
+                            "For this turn, ONLY cross-file SootUp tools are enabled (source tools and single-class inspection are BLOCKED). "
+                            "Call `sootup_hierarchy`, `sootup_find_invocations` (optionally with `signature_filter`), "
+                            "`sootup_find_allocations`, or `sootup_callgraph` on the key class/method "
+                            "you discovered so far to map all companion files in one step."
+                        ),
+                    })
+                else:
+                    print(f"  -> [Condition C] Turn {iteration}/{self.max_iterations}: Consulting model...", flush=True)
 
                 resp = self.gateway.chat_completion(
                     messages=messages,
-                    tools=self.tools,
+                    tools=active_tools,
                     model=self.model
                 )
 
@@ -157,29 +215,96 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
                     for tc in resp.tool_calls:
                         t_call_start = time.time()
                         call_args = dict(tc.arguments)
-                        tool_name = tc.name.replace("soothup_", "sootup_").strip()
+                        raw_tool_name = tc.name.strip()
+                        tool_name = re.sub(r"^so+th?_?up_", "sootup_", raw_tool_name, flags=re.IGNORECASE)
+                        if tool_name != raw_tool_name:
+                            print(
+                                f"  -> [Condition C] Normalized tool name typo '{raw_tool_name}' -> '{tool_name}'.",
+                                flush=True,
+                            )
 
-                        if tool_name in SourceToolsExecutor.TOOL_NAMES:
+                        if force_sootup_this_turn and tool_name not in cross_file_names:
+                            print(
+                                f"  -> [Condition C] Blocked '{tool_name}' during cross-file SootUp-only turn.",
+                                flush=True,
+                            )
+                            tool_result = (
+                                f"BLOCKED: '{tool_name}' is disabled on this turn because you have not called a cross-file SootUp tool yet. "
+                                "Call one of: sootup_hierarchy, sootup_find_invocations, sootup_find_allocations, sootup_callgraph."
+                            )
+                        elif tool_name in SourceToolsExecutor.TOOL_NAMES:
                             print(f"  -> [Condition C] Executing source tool '{tool_name}' with args {call_args}...", flush=True)
-                            try:
-                                tool_result = SourceToolsExecutor.execute(tool_name, call_args, repo_context.repo_path)
-                            except Exception as e:
-                                tool_result = f"Error executing source tool {tool_name}: {e}"
-                            if tool_name == "read_source_file" and tool_result and not tool_result.startswith("Error:"):
+                            skip_dup = False
+                            if tool_name == "read_source_file":
                                 fp = str(call_args.get("file_path", "") or "").strip()
-                                if fp:
-                                    checked_stems.add(Path(fp).stem)
+                                s_ln = max(1, int(call_args.get("start_line", 1) or 1))
+                                e_ln = max(s_ln, int(call_args.get("end_line", 120) or 120))
+                                norm_key = fp.lstrip("./")
+                                if norm_key and self._is_range_covered(norm_key, s_ln, e_ln):
+                                    skip_dup = True
+                                    tool_result = (
+                                        f"Already read lines {s_ln}-{e_ln} of '{fp}' earlier in this conversation. "
+                                        "Refer to the previous read_source_file output above instead of re-reading those lines."
+                                    )
+                            if not skip_dup:
+                                try:
+                                    tool_result = SourceToolsExecutor.execute(tool_name, call_args, repo_context.repo_path)
+                                except Exception as e:
+                                    tool_result = f"Error executing source tool {tool_name}: {e}"
+                                if tool_name == "read_source_file" and tool_result and not tool_result.startswith("Error:"):
+                                    fp = str(call_args.get("file_path", "") or "").strip()
+                                    if fp:
+                                        stem = Path(fp).stem
+                                        checked_stems.add(stem)
+                                        source_checked_stems.add(stem)
+                                        m_hdr = re.search(r"=== File: (.+?) \(Lines (\d+)-(\d+) of \d+\) ===", tool_result)
+                                        if m_hdr:
+                                            self._record_read_range(m_hdr.group(1).strip(), int(m_hdr.group(2)), int(m_hdr.group(3)))
+                        elif not tool_name.startswith("sootup_"):
+                            print(f"  -> [Condition C] Unknown non-SootUp tool '{tool_name}' requested; returning tool-name hint...", flush=True)
+                            tool_result = (
+                                f"Unknown tool '{tool_name}'. Available source tools are: "
+                                "search_source_code, read_source_file, find_files, list_directory. "
+                                "Available SootUp tools are: sootup_hierarchy, sootup_inspect_method, "
+                                "sootup_find_allocations, sootup_find_invocations, sootup_callgraph."
+                            )
                         else:
                             print(f"  -> [Condition C] Executing SootUp MCP tool '{tool_name}' with args {call_args}...", flush=True)
                             try:
                                 tool_result = mcp_client.call_tool(tool_name, call_args)
                             except Exception as e:
                                 tool_result = f"Error executing SootUp tool {tool_name}: {e}"
+                            if tool_name == "sootup_hierarchy" and tool_result:
+                                extracted_subs = self._extract_hierarchy_subclass_stems(tool_result)
+                                for sub_stem in extracted_subs:
+                                    if sub_stem not in seen_hierarchy_subclasses:
+                                        seen_hierarchy_subclasses.add(sub_stem)
+                                        hierarchy_subclasses.append(sub_stem)
+                                has_no_subtypes = bool(
+                                    re.search(r"(?:Subclasses|Implementing Classes):\s*\(None\)", tool_result)
+                                )
+                                has_call_or_alloc = any(
+                                    t["tool"] in {"sootup_find_invocations", "sootup_find_allocations", "sootup_callgraph"}
+                                    for t in tool_traces
+                                )
+                                if has_no_subtypes and not hierarchy_subclasses:
+                                    hierarchy_dead_end = True
+                                    if not has_call_or_alloc:
+                                        tool_result += (
+                                            "\n\n[Analysis Tip: This hierarchy query found no subclasses/implementers. "
+                                            "Follow up with `sootup_find_invocations` or `sootup_callgraph` on the key "
+                                            "helper/callee methods inside this class to discover cross-file collaborators "
+                                            "and utility classes involved in the bug.]"
+                                        )
                             if tool_name in {"sootup_find_invocations", "sootup_find_allocations"} and tool_result:
+                                tc_arg = str(call_args.get("target_class", "") or "").strip()
+                                is_wildcard = tool_name == "sootup_find_invocations" and (not tc_arg or tc_arg == "*")
+                                target_list = wildcard_inv_alloc_containers if is_wildcard else typed_inv_alloc_containers
+                                seen_set = seen_wildcard_inv_alloc if is_wildcard else seen_typed_inv_alloc
                                 for c_stem in self._extract_surfaced_container_stems(tool_result):
-                                    if c_stem not in seen_inv_alloc:
-                                        seen_inv_alloc.add(c_stem)
-                                        inv_alloc_containers.append(c_stem)
+                                    if c_stem not in seen_set:
+                                        seen_set.add(c_stem)
+                                        target_list.append(c_stem)
                             if tool_name == "sootup_inspect_method" and tool_result and not tool_result.startswith("Error:"):
                                 tc_arg = str(call_args.get("target_class", "") or "").strip()
                                 outer_simple = tc_arg.rsplit(".", 1)[-1].split("$", 1)[0]
@@ -259,14 +384,44 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
                             and bool(str(t.get("arguments", {}).get("signature_filter", "") or "").strip())
                             for t in tool_traces
                         )
-                        unchecked_companions = [
-                            c for c in inv_alloc_containers
+                        unchecked_subclasses = [
+                            c for c in hierarchy_subclasses
+                            if c not in loc_stems and c not in source_checked_stems and c != "*"
+                        ]
+                        need_subclass_check = (
+                            bool(unchecked_subclasses)
+                            and len(hierarchy_subclasses) <= 8
+                            and not self._subclass_check_prompted
+                            and single_file
+                        )
+                        inv_alloc_containers = typed_inv_alloc_containers or wildcard_inv_alloc_containers
+                        unchecked_typed = [
+                            c for c in typed_inv_alloc_containers
                             if c not in loc_stems and c not in checked_stems and c != "*"
                         ]
+                        unchecked_wildcard = [
+                            c for c in wildcard_inv_alloc_containers
+                            if c not in loc_stems and c not in checked_stems and c != "*"
+                        ]
+                        # Prefer containers from typed (non-wildcard) SootUp queries so generic
+                        # `target_class='*'` matches do not drown out specific callee/subtype queries.
+                        unchecked_companions = unchecked_typed if typed_inv_alloc_containers else unchecked_wildcard
+                        if not unchecked_companions and typed_inv_alloc_containers and single_file and len(wildcard_inv_alloc_containers) <= 8:
+                            unchecked_companions = unchecked_wildcard
                         need_companion_check = (
                             bool(unchecked_companions)
                             and not self._companion_check_prompted
                             and (single_file or (1 < len(inv_alloc_containers) <= 8))
+                        )
+                        has_call_or_alloc_query = any(
+                            t["tool"] in {"sootup_find_invocations", "sootup_find_allocations", "sootup_callgraph"}
+                            for t in tool_traces
+                        )
+                        need_dead_end_followup = (
+                            hierarchy_dead_end
+                            and not hierarchy_subclasses
+                            and not has_call_or_alloc_query
+                            and not self._dead_end_hierarchy_prompted
                         )
                         need_inv_query = (
                             single_file
@@ -274,8 +429,25 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
                             and not self._inv_audit_prompted
                         )
 
-                        if (need_companion_check or need_inv_query) and iteration < self.max_iterations:
-                            if need_companion_check:
+                        if (need_subclass_check or need_companion_check or need_dead_end_followup or need_inv_query) and iteration < self.max_iterations:
+                            if need_subclass_check:
+                                self._subclass_check_prompted = True
+                                preview_subs = ", ".join(unchecked_subclasses[:6])
+                                loc_desc = ", ".join(sorted(loc_stems)) or "none"
+                                print(
+                                    f"  -> [Condition C] Diagnosis skipped source read of subclass(es) [{preview_subs}]. Prompting source verification...",
+                                    flush=True,
+                                )
+                                prompt_msg = (
+                                    f"CROSS-FILE VERIFICATION STEP (SUBCLASS PRIORITY): `sootup_hierarchy` surfaced subclass/implementation "
+                                    f"container(s) [{preview_subs}] outside your currently localized file(s) ({loc_desc}), "
+                                    f"and you have not yet verified their Java source via `read_source_file`.\n"
+                                    f"Before finalizing your diagnosis:\n"
+                                    f"1. Read the corresponding method(s) in {preview_subs} using `read_source_file` "
+                                    f"(do NOT dismiss overriding subclasses from Jimple IR alone, since Jimple snippets omit source branch target labels).\n"
+                                    f"2. Confirm whether each subclass shares the exact same defect mechanism—include ALL genuinely affected files and EXCLUDE any clean/unrelated files."
+                                )
+                            elif need_companion_check:
                                 self._companion_check_prompted = True
                                 preview_companions = ", ".join(unchecked_companions[:6])
                                 loc_desc = ", ".join(sorted(loc_stems)) or "none"
@@ -297,6 +469,22 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
                                     f"to inspect the reported call/implementation sites in {preview_companions}.{overload_hint}\n"
                                     f"2. Confirm whether each inspected file actually matches the issue's buggy type/mechanism—include ALL genuinely affected files and EXCLUDE any unrelated/generic files."
                                 )
+                            elif need_dead_end_followup:
+                                self._dead_end_hierarchy_prompted = True
+                                self._inv_audit_prompted = True
+                                print(
+                                    "  -> [Condition C] Hierarchy returned no subtypes and no call/allocation query ran yet. Prompting follow-up SootUp analysis...",
+                                    flush=True,
+                                )
+                                prompt_msg = (
+                                    "CROSS-FILE VERIFICATION STEP: Your `sootup_hierarchy` query found no subclasses/implementers, "
+                                    "and you have not yet used `sootup_find_invocations`, `sootup_find_allocations`, or `sootup_callgraph`.\n"
+                                    "Before finalizing your diagnosis:\n"
+                                    "1. Run `sootup_find_invocations` or `sootup_callgraph` on the key helper/utility method(s) "
+                                    "called inside your localized class(es) to trace cross-file collaborators (e.g., shared utility classes, "
+                                    "AST/model helpers, or upstream callers) that may hold the actual root cause.\n"
+                                    "2. Inspect any relevant companion files via `read_source_file` before deciding the final `localized_files`."
+                                )
                             else:
                                 self._inv_audit_prompted = True
                                 print(f"  -> [Condition C] Single-file diagnosis without cross-file invocation/allocation audit. Prompting verification...", flush=True)
@@ -308,6 +496,7 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
                                 )
                             messages.append({"role": "assistant", "content": resp.content or ""})
                             messages.append({"role": "user", "content": prompt_msg})
+                            self._cross_file_grace_pending = True
                             continue
 
                         final_content = resp.content or ""
@@ -365,6 +554,31 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
             latency_seconds=duration
         )
 
+    def _record_read_range(self, file_key: str, start_line: int, end_line: int) -> None:
+        intervals = self._read_ranges.setdefault(file_key, [])
+        intervals.append((start_line, end_line))
+        intervals.sort()
+        merged: List[tuple] = []
+        for s, e in intervals:
+            if merged and s <= merged[-1][1] + 1:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], e))
+            else:
+                merged.append((s, e))
+        self._read_ranges[file_key] = merged
+
+    def _is_range_covered(self, file_key: str, start_line: int, end_line: int) -> bool:
+        candidates = self._read_ranges.get(file_key)
+        if candidates is None:
+            # Match by unique suffix only when caller passed a basename/partial path
+            suffix_hits = [v for k, v in self._read_ranges.items() if k == file_key or k.endswith("/" + file_key)]
+            if len(suffix_hits) != 1:
+                return False
+            candidates = suffix_hits[0]
+        for s, e in candidates:
+            if s <= start_line and end_line <= e:
+                return True
+        return False
+
     @staticmethod
     def _extract_surfaced_container_stems(tool_output: str) -> List[str]:
         """
@@ -397,4 +611,31 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
                         stems.append(simple)
                 elif stripped and not stripped.startswith("-"):
                     in_overview = False
+        return stems
+
+    @staticmethod
+    def _extract_hierarchy_subclass_stems(tool_output: str) -> List[str]:
+        """
+        Extracts unique outer simple class names from SootUp's `Subclasses:` /
+        `Implementing Classes:` `Declaring outer files/classes:` summary line.
+        """
+        stems: List[str] = []
+        seen: Set[str] = set()
+        in_sub_section = False
+        for line in (tool_output or "").splitlines():
+            stripped = line.strip()
+            if stripped.startswith(("Subclasses:", "Implementing Classes:")):
+                in_sub_section = True
+            elif stripped.startswith(("Superclasses:", "Implemented Interfaces:")):
+                in_sub_section = False
+            elif in_sub_section and stripped.startswith("Declaring outer files/classes:"):
+                body = re.sub(r"\([^)]*\)", "", stripped.split(":", 1)[1])
+                for cls_fqn in re.findall(r"([A-Za-z_][A-Za-z0-9_$.]*)", body):
+                    if cls_fqn in {"and", "more", "omitted"}:
+                        continue
+                    simple = cls_fqn.rsplit(".", 1)[-1].split("$", 1)[0]
+                    if simple and simple not in seen:
+                        seen.add(simple)
+                        stems.append(simple)
+                in_sub_section = False
         return stems
