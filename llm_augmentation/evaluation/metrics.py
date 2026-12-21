@@ -188,8 +188,10 @@ class MetricsCalculator:
         method_hit = False
         gold_meth_lower = {m.lower(): m for m in gold.method_names}
         for pred_m in result.predicted_methods:
-            # Extract method name if qualified e.g. "com.google.gson.Gson.doubleAdapter"
-            short_m = pred_m.split(".")[-1].lower()
+            # Extract method name if qualified, e.g. "com.google.gson.Gson.doubleAdapter"
+            # or parameterized signatures like "pkg.Class.lookup(org.joda.time.Interval,pkg.P)"
+            head = pred_m.split("(", 1)[0].strip()
+            short_m = head.replace("#", ".").split(".")[-1].strip().lower()
             if short_m in gold_meth_lower:
                 method_hit = True
                 matched_methods.append(gold_meth_lower[short_m])

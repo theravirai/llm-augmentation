@@ -341,7 +341,7 @@ class SweBenchRunner:
 
     @staticmethod
     def _extract_failure_details(test_section: str, sanitized: bool, max_lines: int = 45) -> List[str]:
-        """Extracts concise failure lines and stack frames from post-Start Test Output logs."""
+        """Extracts concise failure, compilation, and Checkstyle lines from post-Start Test Output logs."""
         lines = test_section.splitlines()
         out: List[str] = []
         seen: set[str] = set()
@@ -353,8 +353,20 @@ class SweBenchRunner:
         noise_frame_re = re.compile(
             r"^\s*at\s+(?:org\.junit\.|junit\.|org\.apache\.maven\.surefire\.|java\.base/|jdk\.internal\.|sun\.reflect\.|\[\[Testing framework)"
         )
+        maven_boilerplate_re = re.compile(
+            r"^\[ERROR\]\s*(?:$|To see the full stack trace|Re-run Maven using|For more information about the errors|Please refer to |(?:->\s*)?\[Help \d+\])"
+        )
+        build_error_re = re.compile(
+            r"(COMPILATION ERROR|cannot find symbol|incompatible types|maven-checkstyle-plugin|"
+            r"Checkstyle violations?|\[ERROR\]\s+/\S+\.java:\d+|(?:\.java|\.kt):\d+(?::\d+)?:\s*error:|"
+            r"\d+\.\s+ERROR\s+in\s+|>\s*Compilation failed|>\s*Task\s+:\S+\s+FAILED)"
+        )
         interesting_start_re = re.compile(
-            r"(<<< FAILURE!|<<< ERROR!|^\[ERROR\]\s+(?:Failures:|Errors:)|^FAILURES!!!|^[a-zA-Z_$][\w.$]*(?:Error|Exception|Throwable)\b|^Caused by:)"
+            r"(<<< FAILURE!|<<< ERROR!|^\[ERROR\]\s+(?:Failures:|Errors:)|^FAILURES!!!|"
+            r"^[a-zA-Z_$][\w.$]*(?:Error|Exception|Throwable)\b|^Caused by:|"
+            r"COMPILATION ERROR|cannot find symbol|incompatible types|maven-checkstyle-plugin|"
+            r"Checkstyle violations?|\[ERROR\]\s+/\S+\.java:\d+|(?:\.java|\.kt):\d+(?::\d+)?:\s*error:|"
+            r"\d+\.\s+ERROR\s+in\s+|>\s*Compilation failed|>\s*Task\s+:\S+\s+FAILED)"
         )
 
         capture_window = 0
@@ -362,6 +374,8 @@ class SweBenchRunner:
             ln = raw_ln.rstrip()
             stripped = ln.strip()
             if not stripped:
+                continue
+            if maven_boilerplate_re.match(stripped):
                 continue
 
             if interesting_start_re.search(stripped):
@@ -374,7 +388,9 @@ class SweBenchRunner:
             if noise_frame_re.match(ln):
                 continue
 
-            if sanitized:
+            is_build_diag = bool(build_error_re.search(stripped)) or stripped.startswith(("symbol:", "location:"))
+
+            if sanitized and not is_build_diag:
                 if assertion_expect_re.match(stripped):
                     continue
                 if "<<< FAILURE!" in stripped or "<<< ERROR!" in stripped:

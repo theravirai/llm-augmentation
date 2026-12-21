@@ -106,6 +106,13 @@ class PatchSynthesizer:
         "apply the fix consistently across ALL affected localized files rather than patching only one file.\n"
         "Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a "
         "null-safe callee), numeric/type precision, and existing exception contracts.\n"
+        "When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, "
+        "long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, "
+        "`shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type "
+        "(e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different "
+        "call/formatting pattern than the reported defect.\n"
+        "Before emitting JSON, verify every localized file and line anchor listed above: patch every "
+        "anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.\n"
         "Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length "
         "inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.\n"
         "Use exact APIs, types, imports, and code style/formatting conventions already used in the repository.\n"
@@ -233,8 +240,13 @@ class PatchSynthesizer:
         round_tokens = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
 
         try:
-            max_attempts = 1 + self.max_compile_retries
-            for round_idx in range(1, max_attempts + 1):
+            max_compile_attempts = 1 + self.max_compile_retries
+            max_format_retries = 2
+            compile_attempts_used = 0
+            format_retries_used = 0
+            round_idx = 0
+            while True:
+                round_idx += 1
                 round_attempts = round_idx
                 global_attempt = len(session.attempts_history) + 1
                 attempt_t0 = time.time()
@@ -275,7 +287,8 @@ class PatchSynthesizer:
                         round_warnings.append(err_msg)
                         attempt_warnings.append(err_msg)
                         attempt_record["status"] = "invalid_json"
-                        if round_idx < max_attempts:
+                        if format_retries_used < max_format_retries:
+                            format_retries_used += 1
                             pending_user_prompt = f"{err_msg}. Return ONLY valid JSON with an `edits` list."
                             session.messages.append({"role": "user", "content": pending_user_prompt})
                             continue
@@ -288,9 +301,10 @@ class PatchSynthesizer:
                     attempt_warnings.extend(edit_warnings)
 
                     unmatched_warnings = [w for w in edit_warnings if "Search block not matched" in w]
-                    if not edited_map or (unmatched_warnings and round_idx < max_attempts):
+                    if not edited_map or (unmatched_warnings and format_retries_used < max_format_retries):
                         attempt_record["status"] = "no_search_match" if not edited_map else "partial_search_match"
-                        if round_idx < max_attempts:
+                        if format_retries_used < max_format_retries:
+                            format_retries_used += 1
                             warn_detail = (
                                 f" Unmatched edit warnings: {'; '.join(unmatched_warnings)}."
                                 if unmatched_warnings
@@ -315,6 +329,8 @@ class PatchSynthesizer:
                     if self.max_compile_retries <= 0:
                         attempt_record["status"] = "generated_no_compile_check"
                         break
+
+                    compile_attempts_used += 1
 
                     # Lazy start container (reused across Stage-3 verification rounds when keep_container_open=True)
                     if session.compile_container_name is None:
@@ -366,7 +382,7 @@ class PatchSynthesizer:
 
                     last_compile_err = build_err
                     attempt_record["status"] = "compile_failed"
-                    if round_idx < max_attempts:
+                    if compile_attempts_used < max_compile_attempts:
                         pending_user_prompt = (
                             "Your patch failed repository compilation / Checkstyle verification inside the target build environment.\n"
                             "Build error output:\n```text\n"
@@ -376,6 +392,8 @@ class PatchSynthesizer:
                             "and return a complete updated JSON `edits` list against the original unpatched file contents."
                         )
                         session.messages.append({"role": "user", "content": pending_user_prompt})
+                        continue
+                    break
                 finally:
                     attempt_record["latency_seconds"] = round(time.time() - attempt_t0, 2)
                     session.attempts_history.append(attempt_record)
@@ -825,9 +843,10 @@ class PatchSynthesizer:
         edited_paths: List[str],
     ) -> Tuple[bool, str]:
         """Applies candidate patch in container /testbed and executes build-system compile/existing baseline smoke tests."""
-        # Infer candidate top-level directories; bash verifies <dir>/pom.xml exists before passing -pl
+        # Infer candidate top-level directories for Maven (-pl) and Gradle subprojects (:a:b)
         cand_dirs = sorted({p.split("/")[0] for p in edited_paths if "/" in p})
         cand_dirs_str = " ".join(cand_dirs)
+        edited_paths_str = " ".join(shlex.quote(p) for p in edited_paths)
         edited_stems = sorted({Path(p).stem for p in edited_paths if p.endswith(".java") and re.fullmatch(r"[A-Za-z0-9_$]+", Path(p).stem)})
         stems_list_str = " ".join(edited_stems)
         per_stem_limit = 4 if len(edited_stems) <= 1 else 3
@@ -890,7 +909,92 @@ class PatchSynthesizer:
             "    mvn test-compile -B $PL_FLAG\n"
             "  fi\n"
             "elif [ -f gradlew ]; then\n"
-            "  chmod +x gradlew && ./gradlew testClasses --no-daemon\n"
+            "  chmod +x gradlew\n"
+            f"  GRADLE_EDITED=({edited_paths_str})\n"
+            f"  EDITED_STEMS={shlex.quote(stems_list_str)}\n"
+            f"  PER_STEM_LIMIT={per_stem_limit}\n"
+            "  GRADLE_SUBPROJ=\"\"\n"
+            "  GRADLE_SUBDIR=\"\"\n"
+            "  for gp in \"${GRADLE_EDITED[@]}\"; do\n"
+            "    d=$(dirname \"$gp\")\n"
+            "    while [ \"$d\" != \".\" ] && [ \"$d\" != \"/\" ]; do\n"
+            "      if [ -f \"$d/build.gradle\" ] || [ -f \"$d/build.gradle.kts\" ]; then\n"
+            "        GRADLE_SUBDIR=\"$d\"\n"
+            "        GRADLE_SUBPROJ=\":${d//\\//:}\"\n"
+            "        break 2\n"
+            "      fi\n"
+            "      d=$(dirname \"$d\")\n"
+            "    done\n"
+            "  done\n"
+            "  if [ -n \"$GRADLE_SUBPROJ\" ]; then\n"
+            "    ./gradlew \"${GRADLE_SUBPROJ}:testClasses\" --no-daemon\n"
+            "  else\n"
+            "    ./gradlew testClasses --no-daemon\n"
+            "  fi\n"
+            "  if [ -n \"$GRADLE_SUBPROJ\" ] && [ -n \"$EDITED_STEMS\" ]; then\n"
+            "    ALL_TESTS=$(find \"$GRADLE_SUBDIR\" -path '*/test/*' -not -path '*/build/*' -type f \\( -name '*Test.java' -o -name 'Test*.java' \\) 2>/dev/null || true)\n"
+            "    GRADLE_TEST_ARGS=\"\"\n"
+            "    TEST_KEY=\"\"\n"
+            "    if [ -n \"$ALL_TESTS\" ]; then\n"
+            "      SEEN_CLASSES=\",\"\n"
+            "      COUNT=0\n"
+            "      for STEM in $EDITED_STEMS; do\n"
+            "        MATCHED_FOR_STEM=$(printf '%s\\n' \"$ALL_TESTS\" | awk -v s=\"$STEM\" -F/ '{b=$NF; if (index(b, s) > 0) print length(b) \"\\t\" b \"\\t\" $0}' | sort -t$'\\t' -n -k1,1 -k2,2 | cut -f3- | head -n \"$PER_STEM_LIMIT\")\n"
+            "        for tf in $MATCHED_FOR_STEM; do\n"
+            "          cls=$(basename \"$tf\" .java)\n"
+            "          case \"$SEEN_CLASSES\" in\n"
+            "            *\",$cls,\"*) continue ;;\n"
+            "          esac\n"
+            "          SEEN_CLASSES=\"${SEEN_CLASSES}${cls},\"\n"
+            "          GRADLE_TEST_ARGS=\"${GRADLE_TEST_ARGS} --tests *${cls}\"\n"
+            "          TEST_KEY=\"${TEST_KEY:+$TEST_KEY,}$cls\"\n"
+            "          COUNT=$((COUNT + 1))\n"
+            "          [ \"$COUNT\" -ge 6 ] && break 2\n"
+            "        done\n"
+            "      done\n"
+            "    fi\n"
+            "    if [ -n \"$GRADLE_TEST_ARGS\" ]; then\n"
+            "      run_gradle_baseline() {\n"
+            "        local off_flag=\"$1\"\n"
+            "        timeout 180 ./gradlew \"${GRADLE_SUBPROJ}:test\" --no-daemon $off_flag $GRADLE_TEST_ARGS\n"
+            "      }\n"
+            "      set +e\n"
+            "      run_gradle_baseline \"--offline\" > /tmp/_baseline_test.log 2>&1\n"
+            "      RC=$?\n"
+            "      if [ $RC -ne 0 ] && grep -qiE \"offline|Could not resolve|cached version|not available\" /tmp/_baseline_test.log; then\n"
+            "        run_gradle_baseline \"\" > /tmp/_baseline_test.log 2>&1\n"
+            "        RC=$?\n"
+            "      fi\n"
+            "      cat /tmp/_baseline_test.log\n"
+            "      if [ $RC -ne 0 ] && [ $RC -ne 124 ]; then\n"
+            "        CACHE_KEY=\"gradle|${GRADLE_SUBPROJ}|${TEST_KEY}\"\n"
+            "        if [ ! -f /tmp/_unpatched_key ] || [ \"$(cat /tmp/_unpatched_key 2>/dev/null || true)\" != \"$CACHE_KEY\" ]; then\n"
+            f"          git checkout -f {base_commit} >/dev/null 2>&1\n"
+            "          git clean -fd >/dev/null 2>&1 || true\n"
+            "          if [ -s /tmp/_container_env.patch ]; then\n"
+            "            git apply /tmp/_container_env.patch >/dev/null 2>&1 || true\n"
+            "          fi\n"
+            "          run_gradle_baseline \"--offline\" > /tmp/_unpatched_baseline.log 2>&1\n"
+            "          UNPATCHED_RC=$?\n"
+            "          if [ $UNPATCHED_RC -ne 0 ] && grep -qiE \"offline|Could not resolve|cached version|not available\" /tmp/_unpatched_baseline.log; then\n"
+            "            run_gradle_baseline \"\" > /tmp/_unpatched_baseline.log 2>&1\n"
+            "            UNPATCHED_RC=$?\n"
+            "          fi\n"
+            "          printf '%s' \"$CACHE_KEY\" > /tmp/_unpatched_key\n"
+            "          printf '%s' \"$UNPATCHED_RC\" > /tmp/_unpatched_rc\n"
+            "        fi\n"
+            "        echo '=== PATCHED_BASELINE_START ==='\n"
+            "        cat /tmp/_baseline_test.log\n"
+            "        echo '=== PATCHED_BASELINE_END ==='\n"
+            "        echo \"=== UNPATCHED_BASELINE_RC=$(cat /tmp/_unpatched_rc 2>/dev/null || echo 1) ===\"\n"
+            "        echo '=== UNPATCHED_BASELINE_START ==='\n"
+            "        cat /tmp/_unpatched_baseline.log 2>/dev/null || true\n"
+            "        echo '=== UNPATCHED_BASELINE_END ==='\n"
+            "        exit 99\n"
+            "      fi\n"
+            "      set -e\n"
+            "    fi\n"
+            "  fi\n"
             "elif [ -f build.xml ]; then\n"
             "  ant compile\n"
             "else\n"
@@ -935,7 +1039,7 @@ class PatchSynthesizer:
             "    set +e\n"
             "    run_baseline_test \"$MVN_MODE\" > /tmp/_baseline_test.log 2>&1\n"
             "    RC=$?\n"
-            "    if [ $RC -ne 0 ] && [ \"$MVN_MODE\" = \"-o\" ] && grep -qE \"Missing:|offline|not been downloaded|Could not find artifact|Could not resolve\" /tmp/_baseline_test.log; then\n"
+            "    if [ $RC -ne 0 ] && [ \"$MVN_MODE\" = \"-o\" ] && grep -qE \"Missing:|offline|not been downloaded|Could not find artifact|Could not resolve|SurefireBooterForkException|org\\.apache\\.maven\\.surefire\" /tmp/_baseline_test.log; then\n"
             "      echo '[Info] Retrying baseline test online due to missing offline test-plugin artifact...'\n"
             "      run_baseline_test \"\" > /tmp/_baseline_test.log 2>&1\n"
             "      RC=$?\n"
@@ -951,7 +1055,7 @@ class PatchSynthesizer:
             "        fi\n"
             "        run_baseline_test \"$MVN_MODE\" > /tmp/_unpatched_baseline.log 2>&1\n"
             "        UNPATCHED_RC=$?\n"
-            "        if [ $UNPATCHED_RC -ne 0 ] && [ \"$MVN_MODE\" = \"-o\" ] && grep -qE \"Missing:|offline|not been downloaded|Could not find artifact|Could not resolve\" /tmp/_unpatched_baseline.log; then\n"
+            "        if [ $UNPATCHED_RC -ne 0 ] && [ \"$MVN_MODE\" = \"-o\" ] && grep -qE \"Missing:|offline|not been downloaded|Could not find artifact|Could not resolve|SurefireBooterForkException|org\\.apache\\.maven\\.surefire\" /tmp/_unpatched_baseline.log; then\n"
             "          run_baseline_test \"\" > /tmp/_unpatched_baseline.log 2>&1\n"
             "          UNPATCHED_RC=$?\n"
             "        fi\n"
@@ -1018,10 +1122,15 @@ class PatchSynthesizer:
         ecj_re = re.compile(r"^\s*(?:\[[^\]]+\]\s*)?\d+\.\s+ERROR\s+in\s+")
         javac_re = re.compile(r"(?:\.java|\.kt):\d+(?::\d+)?:\s*error:")
         gradle_re = re.compile(r"^\s*(?:>?\s*Task\s+:\S+\s+FAILED|>\s*Compilation failed)")
+        maven_boilerplate_re = re.compile(
+            r"^\s*\[ERROR\]\s*(?:$|To see the full stack trace|Re-run Maven using|For more information about the errors|Please refer to |\[Help \d+\]|-> \[Help \d+\])"
+        )
 
         selected_indices: Set[int] = set()
         for idx, ln in enumerate(lines):
             stripped = ln.strip()
+            if maven_boilerplate_re.match(ln):
+                continue
             is_compiler_header = (
                 stripped == "Compile errors:"
                 or bool(ecj_re.match(ln))
@@ -1030,7 +1139,8 @@ class PatchSynthesizer:
             )
             if is_compiler_header:
                 for j in range(max(0, idx - 1), min(len(lines), idx + 6)):
-                    selected_indices.add(j)
+                    if not maven_boilerplate_re.match(lines[j]):
+                        selected_indices.add(j)
             elif "[ERROR]" in ln or gradle_re.match(ln):
                 selected_indices.add(idx)
 
@@ -1056,14 +1166,21 @@ class PatchSynthesizer:
 
     @staticmethod
     def _extract_failing_test_ids(maven_log: str) -> Tuple[List[str], bool]:
-        """Extracts normalized `ClassName.methodName` failing test IDs and whether Surefire ran tests."""
-        tests_executed = "Tests run:" in maven_log
+        """Extracts normalized `ClassName.methodName` failing test IDs across Maven Surefire and Gradle."""
+        tests_executed = (
+            "Tests run:" in maven_log
+            or "tests completed" in maven_log
+            or bool(re.search(r">\s+\S+\s+FAILED\b", maven_log))
+        )
         failures: set[str] = set()
         summary_re = re.compile(
             r"^\[ERROR\]\s+(?:Run\s+\d+:\s+)?(?:[a-z_][a-z0-9_]*\.)*([A-Z][A-Za-z0-9_$]*\.[A-Za-z0-9_$]+)(?:\[[^\]]+\])?(?::\d+)?(?:\s|->|$|»)"
         )
         detail_re = re.compile(
             r"^\[ERROR\]\s+(?:[a-z_][a-z0-9_]*\.)*([A-Z][A-Za-z0-9_$]*\.[A-Za-z0-9_$]+)(?:\[[^\]]+\])?\s+Time elapsed:.*<<<\s*(?:FAILURE|ERROR)!"
+        )
+        gradle_re = re.compile(
+            r"^(?:[a-z_][a-z0-9_]*\.)*([A-Z][A-Za-z0-9_$]*)\s*>\s*([A-Za-z0-9_$]+)(?:\([^\)]*\)|\[[^\]]*\])?\s+FAILED$"
         )
         for raw_ln in maven_log.splitlines():
             ln = raw_ln.strip()
@@ -1074,6 +1191,10 @@ class PatchSynthesizer:
             sm = summary_re.match(ln)
             if sm:
                 failures.add(sm.group(1))
+                continue
+            gm = gradle_re.match(ln)
+            if gm:
+                failures.add(f"{gm.group(1)}.{gm.group(2)}")
         return sorted(failures), tests_executed
 
     @classmethod
@@ -1092,8 +1213,17 @@ class PatchSynthesizer:
             return True, patched_failures
 
         unpatched_failures, unpatched_ran = cls._extract_failing_test_ids(unpatched_log)
-        if not patched_ran and not unpatched_ran:
-            # Test runner itself (e.g. missing offline surefire plugin on base_commit) failed identically;
+        runner_crash_re = re.compile(
+            r"SurefireBooterForkException|ClassNotFoundException:\s+org\.apache\.maven\.surefire\."
+        )
+        both_runner_crashed = (
+            not patched_failures
+            and not unpatched_failures
+            and bool(runner_crash_re.search(patched_log))
+            and bool(runner_crash_re.search(unpatched_log))
+        )
+        if both_runner_crashed or (not patched_ran and not unpatched_ran):
+            # Test runner itself (e.g. missing offline surefire plugin/provider on base_commit) failed identically;
             # `test-compile` + Checkstyle already passed above.
             return False, []
         if patched_ran and not unpatched_ran:

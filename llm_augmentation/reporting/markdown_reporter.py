@@ -29,7 +29,7 @@ class MarkdownReporter:
             md.append(f"**Target Commit:** {commit_info} [Verified Faulty Base Commit]  ")
         md.append(f"**Compilation Status:** {report.compilation_status}  ")
         md.append(f"**Exact File Match:** {'✅ Yes' if report.exact_file_match else '❌ No'}  ")
-        md.append(f"**Fault Window Localized (≤25 lines):** {'✅ Yes' if report.fault_window_localized else '❌ No'}  \n")
+        md.append(f"**All Files + Fault Region (Method or ≤25L):** {'✅ Yes' if report.fault_window_localized else '❌ No'}  \n")
 
         md.append("## RQ1: Localization Accuracy")
         md.append("| Metric | Value |")
@@ -40,7 +40,7 @@ class MarkdownReporter:
         md.append(f"| Method Hit | {'✅ Yes' if report.method_hit else '❌ No'} ({', '.join(report.matched_methods) or 'None'}) |")
         line_dist_str = f"{report.min_line_distance:.1f} lines" if report.min_line_distance is not None else "N/A"
         md.append(f"| Min Line Proximity | {line_dist_str} |")
-        md.append(f"| Fault Window Localized | {'✅ Yes' if report.fault_window_localized else '❌ No'} |")
+        md.append(f"| All Files + Fault Region (Method or ≤25L) | {'✅ Yes' if report.fault_window_localized else '❌ No'} |")
         md.append("")
 
         md.append("### File Identification Details")
@@ -326,7 +326,7 @@ class MarkdownReporter:
         md.append(f"| **Exact Match** | {val(rA, 'exact_file_match', lambda x: '✅ Yes' if x else '❌ No')} | {val(rB, 'exact_file_match', lambda x: '✅ Yes' if x else '❌ No')} | {val(rC, 'exact_file_match', lambda x: '✅ Yes' if x else '❌ No')} |")
         md.append(f"| **Method Hit** | {val(rA, 'method_hit', lambda x: '✅ Yes' if x else '❌ No')} | {val(rB, 'method_hit', lambda x: '✅ Yes' if x else '❌ No')} | {val(rC, 'method_hit', lambda x: '✅ Yes' if x else '❌ No')} |")
         md.append(f"| **Min Line Distance** | {val(rA, 'min_line_distance', lambda x: f'{x:.1f} lines' if x is not None else 'N/A')} | {val(rB, 'min_line_distance', lambda x: f'{x:.1f} lines' if x is not None else 'N/A')} | {val(rC, 'min_line_distance', lambda x: f'{x:.1f} lines' if x is not None else 'N/A')} |")
-        md.append(f"| **Fault Window Localized (≤25 lines)** | {val(rA, 'fault_window_localized', lambda x: '✅ Yes' if x else '❌ No')} | {val(rB, 'fault_window_localized', lambda x: '✅ Yes' if x else '❌ No')} | {val(rC, 'fault_window_localized', lambda x: '✅ Yes' if x else '❌ No')} |")
+        md.append(f"| **All Files + Fault Region (Method or ≤25L)** | {val(rA, 'fault_window_localized', lambda x: '✅ Yes' if x else '❌ No')} | {val(rB, 'fault_window_localized', lambda x: '✅ Yes' if x else '❌ No')} | {val(rC, 'fault_window_localized', lambda x: '✅ Yes' if x else '❌ No')} |")
         md.append(f"| **Tool Calls Breakdown** | {tool_calls_fmt(rA)} | {tool_calls_fmt(rB)} | {tool_calls_fmt(rC)} |")
         md.append(f"| **Total Tokens** | {val(rA, 'total_tokens')} | {val(rB, 'total_tokens')} | {val(rC, 'total_tokens')} |")
         md.append(f"| **Latency** | {val(rA, 'latency_seconds', lambda x: f'{x:.1f}s')} | {val(rB, 'latency_seconds', lambda x: f'{x:.1f}s')} | {val(rC, 'latency_seconds', lambda x: f'{x:.1f}s')} |")

@@ -465,6 +465,16 @@ def test_stage2_baseline_regression_diffing(monkeypatch):
     has_new, new_list = PatchSynthesizer._has_new_baseline_regressions(runner_missing, runner_missing, 1)
     assert has_new is False
 
+    # Surefire forked provider ClassNotFoundException (e.g. JUnit4Provider) with Tests run: 0 on both -> does not fail Stage 2
+    surefire_crash = (
+        "[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0\n"
+        "[ERROR] org.apache.maven.surefire.booter.SurefireBooterForkException: There was an error in the forked process\n"
+        "[ERROR] java.lang.ClassNotFoundException: org.apache.maven.surefire.junit4.JUnit4Provider\n"
+    )
+    has_new, new_list = PatchSynthesizer._has_new_baseline_regressions(surefire_crash, surefire_crash, 1)
+    assert has_new is False
+    assert new_list == []
+
     # End-to-end _run_container_compile_check with sentinel exit code 99
     import subprocess
     calls = {"n": 0}
@@ -660,3 +670,65 @@ def test_format_compile_error_lines_preserves_ecj_and_javac_details():
     extracted_javac = "\n".join(PatchSynthesizer._format_compile_error_lines(javac_output))
     assert "src/Foo.java:14: error: cannot find symbol" in extracted_javac
     assert "symbol:   method missingMethod()" in extracted_javac
+
+
+def test_gradle_baseline_failure_parsing():
+    """Ensures Gradle JUnit failure lines are parsed and diffed identically to Maven Surefire."""
+    unpatched = (
+        "org.apache.lucene.queries.intervals.TestIntervalBuilder > testKnownIssue FAILED\n"
+        "10 tests completed, 1 failed\n"
+    )
+    patched = (
+        "org.apache.lucene.queries.intervals.TestIntervalBuilder > testKnownIssue FAILED\n"
+        "org.apache.lucene.queries.intervals.TestIntervalBuilder > testNewRegression FAILED\n"
+        "10 tests completed, 2 failed\n"
+    )
+    has_new, new_list = PatchSynthesizer._has_new_baseline_regressions(patched, unpatched, 1)
+    assert has_new is True
+    assert new_list == ["TestIntervalBuilder.testNewRegression"]
+
+    has_same, same_list = PatchSynthesizer._has_new_baseline_regressions(unpatched, unpatched, 1)
+    assert has_same is False
+    assert same_list == []
+
+
+def test_sanitized_feedback_preserves_checkstyle_and_compile_errors(tmp_path):
+    """Ensures Checkstyle and compiler errors (zero test_patch leakage) survive sanitized mode and Maven footers are stripped."""
+    log_file = tmp_path / "test_output.txt"
+    log_file.write_text(
+        "+ git apply <<'EOF_SECRET'\n+ assertEquals(\"HIDDEN\", x);\nEOF_SECRET\n"
+        "+ : '>>>>> Start Test Output'\n"
+        "[ERROR] /testbed/src/Foo.java:40: Wrong order for 'java.util.Collections' import. [ImportOrder]\n"
+        "[ERROR] COMPILATION ERROR :\n"
+        "[ERROR] /testbed/src/Foo.java:[100,12] cannot find symbol\n"
+        "[ERROR]   symbol:   method isEmpty()\n"
+        "[ERROR]   location: variable interval of type org.joda.time.Interval\n"
+        "[ERROR] To see the full stack trace of the errors, re-run Maven using the -e switch.\n"
+        "[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n"
+        "[ERROR] -> [Help 1]\n"
+        "+ : '>>>>> End Test Output'\n",
+        encoding="utf-8",
+    )
+    sb_res = SweBenchResult(
+        instance_id="org__proj-99",
+        model_name_or_path="m",
+        patch_generated=True,
+        patch_applied=True,
+        f2p_passed=0,
+        f2p_total=3,
+        resolved=False,
+        test_output_path=str(log_file),
+        failure_reason="Failed 3/3 FAIL_TO_PASS test(s)",
+    )
+    fb = SweBenchRunner.build_verification_feedback(sb_res, mode="sanitized")
+    assert "HIDDEN" not in fb
+    assert "ImportOrder" in fb
+    assert "cannot find symbol" in fb
+    assert "symbol:   method isEmpty()" in fb
+    assert "Re-run Maven" not in fb
+    assert "[Help 1]" not in fb
+
+    formatted = "\n".join(PatchSynthesizer._format_compile_error_lines(log_file.read_text().splitlines(), limit=10))
+    assert "cannot find symbol" in formatted
+    assert "Re-run Maven" not in formatted
+    assert "[Help 1]" not in formatted

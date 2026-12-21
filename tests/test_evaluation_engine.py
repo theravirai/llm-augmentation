@@ -71,5 +71,24 @@ def test_evaluation_condition_a_vs_c():
 
     print("All Evaluation Engine tests passed successfully!")
 
+
+def test_method_hit_with_parameterized_signatures():
+    task = TaskLoader().get_task("apache__druid-14136")
+    assert task is not None
+    res = LocalizationResult(
+        task_id=task.instance_id,
+        condition="C",
+        model="gpt-oss-120b",
+        predicted_files=["processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java"],
+        predicted_classes=["org.apache.druid.timeline.VersionedIntervalTimeline"],
+        predicted_methods=[
+            "org.apache.druid.timeline.VersionedIntervalTimeline.lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)"
+        ],
+    )
+    report = Evaluator.evaluate_task(res, task)
+    assert report.method_hit is True
+    assert "lookup" in report.matched_methods
+
+
 if __name__ == "__main__":
     test_evaluation_condition_a_vs_c()
