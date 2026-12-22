@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "task_id": "google__gson-2061",
+  "base_commit": "be0a1f4ff74bcd01580887cc9f3ec592d773f24c",
+  "verified_head_commit": "be0a1f4ff74bcd01580887cc9f3ec592d773f24c",
+  "manifest_sha256": "a8c01d91b3904f0fb9238a37ab6cbbca12650e6507d5453a2383adcfab2c0612",
+  "build_system": "mvnd",
+  "jdk_version": "openjdk version \"11.0.30\" 2026-01-20",
+  "sootup_docker_image": "eclipse-temurin:17-jdk",
+  "target_classes_arg": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/google__gson/google__gson-2061/be0a1f4ff74bcd01580887cc9f3ec592d773f24c/classes/codegen/target/classes,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/google__gson/google__gson-2061/be0a1f4ff74bcd01580887cc9f3ec592d773f24c/classes/extras/target/classes,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/google__gson/google__gson-2061/be0a1f4ff74bcd01580887cc9f3ec592d773f24c/classes/gson/target/classes,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/google__gson/google__gson-2061/be0a1f4ff74bcd01580887cc9f3ec592d773f24c/classes/metrics/target/classes,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/google__gson/google__gson-2061/be0a1f4ff74bcd01580887cc9f3ec592d773f24c/classes/proto/target/classes",
+  "facts_sha256": "9f6edaabdc2259b33964771774cb356a7a0efd177ca4f3b5224b99e551ea4cae",
+  "created_at_utc": "2026-12-08T19:51:29.833420+00:00"
+}

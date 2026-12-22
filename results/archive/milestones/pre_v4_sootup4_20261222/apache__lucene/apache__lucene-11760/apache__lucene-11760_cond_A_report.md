@@ -1,0 +1,661 @@
+# Fault Localization Report: `apache__lucene-11760`
+
+**Condition:** A  
+**Model:** gpt-oss-120b  
+**Target Commit:** `0ea8035612344e861bbdeaffca2255e5e1480a6a` (LUCENE-10592 Better estimate memory for HNSW graph (#11743)) [Verified Faulty Base Commit]  
+**Compilation Status:** OK  
+**Exact File Match:** ✅ Yes  
+**Fault Window Localized (≤25 lines):** ✅ Yes  
+
+## RQ1: Localization Accuracy
+| Metric | Value |
+| :--- | :--- |
+| File Recall | 100.0% |
+| File Precision | 100.0% |
+| File F1-Score | 100.0% |
+| Method Hit | ✅ Yes (docID) |
+| Min Line Proximity | 0.0 lines |
+| Fault Window Localized | ✅ Yes |
+
+### File Identification Details
+- **Gold Files (1):** `lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java`
+- **Predicted Files (1):** `lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java`
+- **Matched Files (1):** `lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java`
+
+## RQ2: Efficiency & Cost
+| Metric | Value |
+| :--- | :--- |
+| Tool Calls Count | 6 (6 Source, 0 SootUp MCP) |
+| Prompt Tokens | 35498 |
+| Completion Tokens | 1110 |
+| Total Tokens | 36608 |
+| Execution Latency | 20.94s |
+
+## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
+| Metric | Value |
+| :--- | :--- |
+| Patch Generated | ✅ Yes (2 attempt(s)) |
+| Container Compile / Style Check | ✅ Passed |
+| Verification Attempts | 2 (feedback: `sanitized`) |
+| Initial SWE-bench Resolved (Pass@1) | ❌ No (0/1 F2P) |
+| Patch Applied cleanly | ✅ Yes |
+| FAIL_TO_PASS | 1/1 |
+| PASS_TO_PASS | 11/11 |
+| SWE-bench Resolved | ✅ Yes |
+| Repair Tokens | 7318 |
+| Repair Latency | 409.74s |
+| Verification Latency | 669.91s |
+
+## Step-by-Step Tool Execution Trace
+| Step | Tool Type | Tool Name | Arguments | Output Preview |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Source Tool | `search_source_code` | `{"query": "class IntervalBuilder", "file_pattern": "*.java", "max_results": 20}` |  |
+| 2 | Source Tool | `read_source_file` | `{"file_path": "lucene/queries/src/java/org/apache/lucene/queries/intervals/In...` |  |
+| 3 | Source Tool | `search_source_code` | `{"query": "class DocIdSetIterator", "file_pattern": "*.java", "max_results": 20}` |  |
+| 4 | Source Tool | `read_source_file` | `{"file_path": "lucene/core/src/java/org/apache/lucene/search/DocIdSetIterator...` |  |
+| 5 | Source Tool | `search_source_code` | `{"query": "NO_INTERVALS", "file_pattern": "*.java", "max_results": 20}` |  |
+| 6 | Source Tool | `read_source_file` | `{"file_path": "lucene/queries/src/test/org/apache/lucene/queries/intervals/Te...` |  |
+
+## LLM Model Final Diagnosis
+```json
+Thus bug is in docID method.
+
+We need to output JSON with file path, class name, method name, line range.
+
+Method is inside anonymous class inside IntervalBuilder. The method signature is public int docID(). The file path: lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java. Class: org.apache.lucene.queries.intervals.IntervalBuilder (though it's final class). The method: org.apache.lucene.queries.intervals.IntervalBuilder$1.docID? But we can just give fully qualified class name and method name. Since it's an anonymous inner class, we can refer to IntervalBuilder (the static final IntervalsSource NO_INTERVALS). The method is docID inside that anonymous IntervalsSource implementation. We'll list method as org.apache.lucene.queries.intervals.IntervalBuilder.docID? Might be ambiguous. But we can specify the method within the anonymous class: org.apache.lucene.queries.intervals.IntervalBuilder$1.docID. However requirement: "fully.qualified.ClassName.methodName". For anonymous class, we can use $1. So "org.apache.lucene.queries.intervals.IntervalBuilder$1.docID". Provide line range: lines 270-274 (docID method). Let's verify exact lines. In file lines 270-274 show docID method. We'll capture lines 270-274.
+{
+  "localized_files": ["lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java"],
+  "localized_classes": ["org.apache.lucene.queries.intervals.IntervalBuilder"],
+  "localized_methods": ["org.apache.lucene.queries.intervals.IntervalBuilder$1.docID"],
+  "localized_lines": {
+    "lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java": [270, 274]
+  },
+  "root_cause_explanation": "The static NO_INTERVALS instance returns an IntervalIterator whose docID() method returns NO_MORE_DOCS (Integer.MAX_VALUE). According to DocIdSetIterator contract, an unpositioned iterator must return -1 for docID() until nextDoc/advance is called. Returning NO_MORE_DOCS makes the iterator appear exhausted, causing downstream code that expects -1 (e.g., when combining an empty interval query with other queries) to misbehave and throw exceptions. Changing docID() to return -1 fixes the contract violation."
+}
+```
+
+## Stage-2 Repair Attempts
+| Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | 1 | `compile_passed` | ✅ Passed | 2583 | 337.12s |
+| 2 | 2 | `compile_passed` | ✅ Passed | 4735 | 72.63s |
+
+<details>
+<summary><b>View Stage-2 System Prompt</b></summary>
+
+```text
+You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
+You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
+Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
+Use exact APIs, types, imports, and code style/formatting conventions already used in the repository.
+In each `search` field, copy existing lines VERBATIM with exact whitespace and indentation (do NOT include `// --- Lines ... ---` headers).
+Return STRICT JSON in this exact format:
+```json
+{
+  "edits": [
+    {
+      "file": "exact/relative/path.java",
+      "search": "exact verbatim existing code snippet from the file",
+      "replace": "exact replacement code snippet"
+    }
+  ]
+}
+```
+```
+</details>
+
+### Repair Attempt 1 (`compile_passed`)
+<details>
+<summary><b>Attempt 1: User Prompt</b></summary>
+
+```text
+### Target Repository: apache/lucene
+### Issue Description:
+IntervalBuilder.NO_INTERVALS returns wrong docId when unpositioned
+### Description
+
+DocIdSetIterators should return -1 when they are unpositioned, but 
+IntervalBuilder.NO_INTERVALS always returns NO_MORE_DOCS.  This
+can lead to exceptions when an empty interval query (for example, a
+text string made entirely of stopwords) is combined in a conjunction.
+
+### Version and environment details
+
+_No response_
+
+
+### Stage-1 Fault Localization (Condition A):
+- Localized files: ['lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java']
+- Localized methods: ['org.apache.lucene.queries.intervals.IntervalBuilder$1.docID']
+- Diagnosis summary: The static NO_INTERVALS instance returns an IntervalIterator whose docID() method returns NO_MORE_DOCS (Integer.MAX_VALUE). According to DocIdSetIterator contract, an unpositioned iterator must return -1 for docID() until nextDoc/advance is called. Returning NO_MORE_DOCS makes the iterator appear exhausted, causing downstream code that expects -1 (e.g., when combining an empty interval query with other queries) to misbehave and throw exceptions. Changing docID() to return -1 fixes the contract violation.
+
+### Source Code (strictly scoped to localized files):
+### File: `lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java` (localized lines: [270, 274])
+Localized line anchors:
+- Line 270: `@Override` [in `public float matchCost() {`]
+- Line 274: `` [in `public int docID() {`]
+```java
+// --- Lines 1-45 ---
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Code adopted from ASL-licensed Elasticsearch.
+ * https://github.com/elastic/elasticsearch/blob/7.10/server/src/main/java/org/elasticsearch/index/query/IntervalBuilder.java
+ *
+ * Licensed to Elasticsearch under one or more contributor
+ * license agreements. See the NOTICE file distributed with
+ * this work for additional information regarding copyright
+ * ownership. Elasticsearch licenses this file to you under
+ * the Apache License, Version 2.0 (the "License"); you may
+ * not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
+package org.apache.lucene.queries.intervals;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+
+// --- Lines 160-325 ---
+    }
+    ts.end();
+    return terms;
+  }
+
+  private static IntervalsSource extend(IntervalsSource source, int precedingSpaces) {
+    if (precedingSpaces == 0) {
+      return source;
+    }
+    return Intervals.extend(source, precedingSpaces, 0);
+  }
+
+  private static IntervalsSource analyzeSynonyms(TokenStream ts, int maxGaps, boolean ordered)
+      throws IOException {
+    List<IntervalsSource> terms = new ArrayList<>();
+    List<IntervalsSource> synonyms = new ArrayList<>();
+    TermToBytesRefAttribute bytesAtt = ts.addAttribute(TermToBytesRefAttribute.class);
+    PositionIncrementAttribute posAtt = ts.addAttribute(PositionIncrementAttribute.class);
+    ts.reset();
+    int spaces = 0;
+    while (ts.incrementToken()) {
+      int posInc = posAtt.getPositionIncrement();
+      if (posInc > 0) {
+        if (synonyms.size() == 1) {
+          terms.add(extend(synonyms.get(0), spaces));
+        } else if (synonyms.size() > 1) {
+          terms.add(extend(Intervals.or(synonyms.toArray(new IntervalsSource[0])), spaces));
+        }
+        synonyms.clear();
+        spaces = posInc - 1;
+      }
+      synonyms.add(Intervals.term(BytesRef.deepCopyOf(bytesAtt.getBytesRef())));
+    }
+    if (synonyms.size() == 1) {
+      terms.add(extend(synonyms.get(0), spaces));
+    } else {
+      terms.add(extend(Intervals.or(synonyms.toArray(new IntervalsSource[0])), spaces));
+    }
+    return combineSources(terms, maxGaps, ordered);
+  }
+
+  private static List<IntervalsSource> analyzeGraph(TokenStream source) throws IOException {
+    source.reset();
+    GraphTokenStreamFiniteStrings graph = new GraphTokenStreamFiniteStrings(source);
+
+    List<IntervalsSource> clauses = new ArrayList<>();
+    int[] articulationPoints = graph.articulationPoints();
+    int lastState = 0;
+    int maxClauseCount = BooleanQuery.getMaxClauseCount();
+    for (int i = 0; i <= articulationPoints.length; i++) {
+      int start = lastState;
+      int end = -1;
+      if (i < articulationPoints.length) {
+        end = articulationPoints[i];
+      }
+      lastState = end;
+      if (graph.hasSidePath(start)) {
+        List<IntervalsSource> paths = new ArrayList<>();
+        Iterator<TokenStream> it = graph.getFiniteStrings(start, end);
+        while (it.hasNext()) {
+          TokenStream ts = it.next();
+          IntervalsSource phrase = combineSources(analyzeTerms(ts), 0, true);
+          if (paths.size() >= maxClauseCount) {
+            throw new BooleanQuery.TooManyClauses();
+          }
+          paths.add(phrase);
+        }
+        if (paths.size() > 0) {
+          clauses.add(Intervals.or(paths.toArray(new IntervalsSource[0])));
+        }
+      } else {
+        Iterator<TokenStream> it = graph.getFiniteStrings(start, end);
+        TokenStream ts = it.next();
+        clauses.addAll(analyzeTerms(ts));
+        assert it.hasNext() == false;
+      }
+    }
+    return clauses;
+  }
+
+  static final IntervalsSource NO_INTERVALS =
+      new IntervalsSource() {
+        @Override
+        public IntervalIterator intervals(String field, LeafReaderContext ctx) {
+          return new IntervalIterator() {
+            @Override
+            public int start() {
+              return NO_MORE_INTERVALS;
+            }
+
+            @Override
+            public int end() {
+              return NO_MORE_INTERVALS;
+            }
+
+            @Override
+            public int gaps() {
+              throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public int nextInterval() {
+              return NO_MORE_INTERVALS;
+            }
+
+            @Override
+            public float matchCost() {
+              return 0;
+            }
+
+            @Override
+            public int docID() {
+              return NO_MORE_DOCS;
+            }
+
+            @Override
+            public int nextDoc() {
+              return NO_MORE_DOCS;
+            }
+
+            @Override
+            public int advance(int target) {
+              return NO_MORE_DOCS;
+            }
+
+            @Override
+            public long cost() {
+              return 0;
+            }
+          };
+        }
+
+        @Override
+        public IntervalMatchesIterator matches(String field, LeafReaderContext ctx, int doc) {
+          return null;
+        }
+
+        @Override
+        public void visit(String field, QueryVisitor visitor) {}
+
+        @Override
+        public int minExtent() {
+          return 0;
+        }
+
+        @Override
+        public Collection<IntervalsSource> pullUpDisjunctions() {
+          return Collections.emptyList();
+        }
+
+        @Override
+        public int hashCode() {
+          return 0;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+          return other == this;
+        }
+
+        @Override
+        public String toString() {
+          return "no_match";
+        }
+      };
+}
+```
+
+Generate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).
+```
+</details>
+
+<details>
+<summary><b>Attempt 1: Raw LLM Response</b></summary>
+
+```text
+{
+  "edits": [
+    {
+      "file": "lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java",
+      "search": "            @Override\n            public int docID() {\n              return NO_MORE_DOCS;\n            }",
+      "replace": "            @Override\n            public int docID() {\n              return -1;\n            }"
+    }
+  ]
+}
+```
+</details>
+
+<details>
+<summary><b>Attempt 1: Generated Patch</b></summary>
+
+```diff
+diff --git a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+index b6e1727..f5b0850 100644
+--- a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
++++ b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+@@ -269,7 +269,7 @@ final class IntervalBuilder {
+ 
+             @Override
+             public int docID() {
+-              return NO_MORE_DOCS;
++              return -1;
+             }
+ 
+             @Override
+```
+</details>
+
+### Repair Attempt 2 (`compile_passed`)
+<details>
+<summary><b>Attempt 2: User Prompt</b></summary>
+
+```text
+Your previous patch failed Stage-3 SWE-bench verification tests.
+Previous patch that was evaluated:
+```diff
+diff --git a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+index b6e1727..f5b0850 100644
+--- a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
++++ b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+@@ -269,7 +269,7 @@ final class IntervalBuilder {
+ 
+             @Override
+             public int docID() {
+-              return NO_MORE_DOCS;
++              return -1;
+             }
+ 
+             @Override
+```
+Verification feedback (sanitized):
+```text
+Stage-3 SWE-bench Verification Failed:
+- Patch applied cleanly: Yes
+- FAIL_TO_PASS: 0/1 passed
+- PASS_TO_PASS: 11/11 passed
+- Summary: Failed 1/1 FAIL_TO_PASS test(s)
+- Failing FAIL_TO_PASS entries: org.apache.lucene.queries.intervals.TestIntervalBuilder > testEmptyIntervals
+- Sanitized failure diagnostics:
+  net.rubygrapefruit.platform.NativeException: Couldn't poll for events, error = 4
+  	at net.rubygrapefruit.platform.internal.jni.AbstractFileEventFunctions$NativeFileWatcher.executeRunLoop0(Native Method)
+  	at net.rubygrapefruit.platform.internal.jni.AbstractFileEventFunctions$NativeFileWatcher.access$100(AbstractFileEventFunctions.java:159)
+  	at net.rubygrapefruit.platform.internal.jni.AbstractFileEventFunctions$NativeFileWatcher$1.run(AbstractFileEventFunctions.java:173)
+  java.lang.AssertionError (assertion expectation details redacted in sanitized mode)
+          at __randomizedtesting.SeedInfo.seed([A0742AA492A318A9:5E5FBAAE05B28487]:0)
+          at junit@4.13.1/org.junit.Assert.fail(Assert.java:89)
+          at junit@4.13.1/org.junit.Assert.failNotEquals(Assert.java:835)
+          at junit@4.13.1/org.junit.Assert.assertEquals(Assert.java:647)
+          at junit@4.13.1/org.junit.Assert.assertEquals(Assert.java:633)
+          at org.apache.lucene.queries.intervals.TestIntervalBuilder.testEmptyIntervals(TestIntervalBuilder.java:242)
+```
+Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
+Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
+```
+</details>
+
+<details>
+<summary><b>Attempt 2: Raw LLM Response</b></summary>
+
+```text
+{
+  "edits": [
+    {
+      "file": "lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java",
+      "search": "          return new IntervalIterator() {\n            @Override\n            public int start() {\n              return NO_MORE_INTERVALS;\n            }\n\n            @Override\n            public int end() {\n              return NO_MORE_INTERVALS;\n            }\n\n            @Override\n            public int gaps() {\n              throw new UnsupportedOperationException();\n            }\n\n            @Override\n            public int nextInterval() {\n              return NO_MORE_INTERVALS;\n            }\n\n            @Override\n            public float matchCost() {\n              return 0;\n            }\n\n            @Override\n            public int docID() {\n              return NO_MORE_DOCS;\n            }\n\n            @Override\n            public int nextDoc() {\n              return NO_MORE_DOCS;\n            }\n\n            @Override\n            public int advance(int target) {\n              return NO_MORE_DOCS;\n            }\n\n            @Override\n            public long cost() {\n              return 0;\n            }\n          };",
+      "replace": "          return new IntervalIterator() {\n            private int doc = -1;\n\n            @Override\n            public int start() {\n              return NO_MORE_INTERVALS;\n            }\n\n            @Override\n            public int end() {\n              return NO_MORE_INTERVALS;\n            }\n\n            @Override\n            public int gaps() {\n              throw new UnsupportedOperationException();\n            }\n\n            @Override\n            public int nextInterval() {\n              return NO_MORE_INTERVALS;\n            }\n\n            @Override\n            public float matchCost() {\n              return 0;\n            }\n\n            @Override\n            public int docID() {\n              return doc;\n            }\n\n            @Override\n            public int nextDoc() {\n              doc = NO_MORE_DOCS;\n              return doc;\n            }\n\n            @Override\n            public int advance(int target) {\n              doc = NO_MORE_DOCS;\n              return doc;\n            }\n\n            @Override\n            public long cost() {\n              return 0;\n            }\n          };"
+    }
+  ]
+}
+```
+</details>
+
+<details>
+<summary><b>Attempt 2: Generated Patch</b></summary>
+
+```diff
+diff --git a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+index b6e1727..0b07d32 100644
+--- a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
++++ b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+@@ -242,6 +242,8 @@ final class IntervalBuilder {
+         @Override
+         public IntervalIterator intervals(String field, LeafReaderContext ctx) {
+           return new IntervalIterator() {
++            private int doc = -1;
++
+             @Override
+             public int start() {
+               return NO_MORE_INTERVALS;
+@@ -269,17 +271,19 @@ final class IntervalBuilder {
+ 
+             @Override
+             public int docID() {
+-              return NO_MORE_DOCS;
++              return doc;
+             }
+ 
+             @Override
+             public int nextDoc() {
+-              return NO_MORE_DOCS;
++              doc = NO_MORE_DOCS;
++              return doc;
+             }
+ 
+             @Override
+             public int advance(int target) {
+-              return NO_MORE_DOCS;
++              doc = NO_MORE_DOCS;
++              return doc;
+             }
+ 
+             @Override
+```
+</details>
+
+## Stage-3 Verification Attempts
+| Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 11/11 | ❌ No | 323.29s |
+| 2 | `sanitized` | ✅ Yes | 1/1 | 11/11 | ✅ Yes | 346.62s |
+
+### Verification Attempt 1 (Failed)
+- **Failure Reason:** Failed 1/1 FAIL_TO_PASS test(s)
+<details>
+<summary><b>Verification Attempt 1: Evaluated Patch</b></summary>
+
+```diff
+diff --git a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+index b6e1727..f5b0850 100644
+--- a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
++++ b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+@@ -269,7 +269,7 @@ final class IntervalBuilder {
+ 
+             @Override
+             public int docID() {
+-              return NO_MORE_DOCS;
++              return -1;
+             }
+ 
+             @Override
+```
+</details>
+
+### Verification Attempt 2 (Resolved)
+<details>
+<summary><b>Verification Attempt 2: Feedback Sent to LLM</b></summary>
+
+```text
+Stage-3 SWE-bench Verification Failed:
+- Patch applied cleanly: Yes
+- FAIL_TO_PASS: 0/1 passed
+- PASS_TO_PASS: 11/11 passed
+- Summary: Failed 1/1 FAIL_TO_PASS test(s)
+- Failing FAIL_TO_PASS entries: org.apache.lucene.queries.intervals.TestIntervalBuilder > testEmptyIntervals
+- Sanitized failure diagnostics:
+  net.rubygrapefruit.platform.NativeException: Couldn't poll for events, error = 4
+  	at net.rubygrapefruit.platform.internal.jni.AbstractFileEventFunctions$NativeFileWatcher.executeRunLoop0(Native Method)
+  	at net.rubygrapefruit.platform.internal.jni.AbstractFileEventFunctions$NativeFileWatcher.access$100(AbstractFileEventFunctions.java:159)
+  	at net.rubygrapefruit.platform.internal.jni.AbstractFileEventFunctions$NativeFileWatcher$1.run(AbstractFileEventFunctions.java:173)
+  java.lang.AssertionError (assertion expectation details redacted in sanitized mode)
+          at __randomizedtesting.SeedInfo.seed([A0742AA492A318A9:5E5FBAAE05B28487]:0)
+          at junit@4.13.1/org.junit.Assert.fail(Assert.java:89)
+          at junit@4.13.1/org.junit.Assert.failNotEquals(Assert.java:835)
+          at junit@4.13.1/org.junit.Assert.assertEquals(Assert.java:647)
+          at junit@4.13.1/org.junit.Assert.assertEquals(Assert.java:633)
+          at org.apache.lucene.queries.intervals.TestIntervalBuilder.testEmptyIntervals(TestIntervalBuilder.java:242)
+```
+</details>
+
+<details>
+<summary><b>Verification Attempt 2: Evaluated Patch</b></summary>
+
+```diff
+diff --git a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+index b6e1727..0b07d32 100644
+--- a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
++++ b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+@@ -242,6 +242,8 @@ final class IntervalBuilder {
+         @Override
+         public IntervalIterator intervals(String field, LeafReaderContext ctx) {
+           return new IntervalIterator() {
++            private int doc = -1;
++
+             @Override
+             public int start() {
+               return NO_MORE_INTERVALS;
+@@ -269,17 +271,19 @@ final class IntervalBuilder {
+ 
+             @Override
+             public int docID() {
+-              return NO_MORE_DOCS;
++              return doc;
+             }
+ 
+             @Override
+             public int nextDoc() {
+-              return NO_MORE_DOCS;
++              doc = NO_MORE_DOCS;
++              return doc;
+             }
+ 
+             @Override
+             public int advance(int target) {
+-              return NO_MORE_DOCS;
++              doc = NO_MORE_DOCS;
++              return doc;
+             }
+ 
+             @Override
+```
+</details>
+
+## Turn 1: Initial Prompts Given to Subject LLM
+
+<details>
+<summary><b>View System Prompt</b></summary>
+
+```text
+You are an expert Java program analysis and defect localization system.
+You are tasked with identifying the exact root-cause files, classes, methods, and line ranges for the bug described below.
+
+You have access to repository source code inspection and navigation tools:
+- find_files: Finds files matching a glob pattern (e.g. '*TypeAdapter*.java', '*Gson*.java').
+- list_directory: Lists directory layout and packages (e.g. 'gson/src/main/java' or empty for repository root).
+- search_source_code: Searches the codebase for keywords, classes, method names, or regex patterns.
+- read_source_file: Reads line ranges from Java source files in the repository.
+
+You MUST rely strictly on the provided problem statement and repository source code.
+Do not guess or hallucinate files or classes not present in the project. Always inspect the relevant code first.
+
+Your final response MUST conclude with a JSON block in the following exact format:
+```json
+{
+  "localized_files": ["path/to/FaultyFile.java"],
+  "localized_classes": ["fully.qualified.ClassName"],
+  "localized_methods": ["fully.qualified.ClassName.methodName"],
+  "localized_lines": {
+    "path/to/FaultyFile.java": [123, 124]
+  },
+  "root_cause_explanation": "Detailed explanation of the technical failure mechanism"
+}
+```
+```
+</details>
+
+<details>
+<summary><b>View Initial User Prompt</b></summary>
+
+```text
+### Target Repository: apache/lucene
+### Base Commit: 0ea8035612344e861bbdeaffca2255e5e1480a6a
+
+### Problem Statement:
+IntervalBuilder.NO_INTERVALS returns wrong docId when unpositioned
+### Description
+
+DocIdSetIterators should return -1 when they are unpositioned, but 
+IntervalBuilder.NO_INTERVALS always returns NO_MORE_DOCS.  This
+can lead to exceptions when an empty interval query (for example, a
+text string made entirely of stopwords) is combined in a conjunction.
+
+### Version and environment details
+
+_No response_
+
+
+### Task Instructions:
+Analyze the Java source code for the reported issue above.
+Use the repository navigation and inspection tools (find_files, list_directory, search_source_code, read_source_file) to explore and inspect the relevant classes and methods.
+Determine the exact root-cause bug locations across the repository.
+Remember that bugs in object-oriented Java may span multiple files and classes.
+Produce your localization diagnosis in the required JSON format.
+```
+</details>

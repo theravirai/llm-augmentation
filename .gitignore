@@ -43,11 +43,15 @@ classpath.txt
 *~
 .DS_Store
 
-# Results & Logs (track comparisons directory including reports, evals, and traces across repositories)
+# Results & Logs (track canonical comparisons and curated archive milestones only)
 results/*
 !results/comparisons/
 !results/comparisons/**
 results/comparisons/**/*version*.md
+!results/archive/
+results/archive/*
+!results/archive/milestones/
+!results/archive/milestones/**
 .env
 
 # Benchmark Workspace (Target Java Repositories)

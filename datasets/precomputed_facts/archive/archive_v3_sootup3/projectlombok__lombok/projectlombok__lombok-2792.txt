@@ -1,0 +1,49 @@
+=== CLASS HIERARCHY FACT ===
+Target: lombok.Lombok
+Method Override Filter: doFinal
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== INVOCATION SITE FACT ===
+Target Method: *.init
+Total Matches: 23 across 13 declaring files/containers
+Containers summary: lombok.core.AnnotationProcessor (2), lombok.core.PostCompiler (1), lombok.core.debug.ProblemReporter (3), lombok.delombok.Delombok (2), lombok.eclipse.handlers.HandleBuilder (1), lombok.eclipse.handlers.HandleSuperBuilder (1), lombok.javac.apt.LombokProcessor (1), lombok.javac.apt.Processor (1), lombok.javac.handlers.HandleBuilder (1), lombok.javac.handlers.HandleSuperBuilder (1), lombok.javac.handlers.JavacHandlerUtil (5), lombok.launch.AnnotationProcessorHider (2), lombok.launch.PatchFixesHider (2)
+Container sites overview:
+ - lombok.core.AnnotationProcessor: init:211, want (via <init>):160 [AbstractProcessor.init, Processor.init]
+ - lombok.core.PostCompiler: applyTransformations:40 [PostCompiler.init]
+ - lombok.core.debug.ProblemReporter: error:55, info:35, warning:45 [ProblemReporter.init]
+ - lombok.delombok.Delombok: delombok:720, delombok:722 [Arguments.init]
+ - lombok.eclipse.handlers.HandleBuilder: handle:270 [HandleBuilder$BuilderJob.init]
+ - lombok.eclipse.handlers.HandleSuperBuilder: handle:161 [HandleSuperBuilder$SuperBuilderJob.init]
+ - lombok.javac.apt.LombokProcessor: init:87 [AbstractProcessor.init]
+ - lombok.javac.apt.Processor: init:68 [AbstractProcessor.init]
+ - lombok.javac.handlers.HandleBuilder: handle:208 [HandleBuilder$BuilderJob.init]
+ - lombok.javac.handlers.HandleSuperBuilder: handle:140 [HandleSuperBuilder$SuperBuilderJob.init]
+ - lombok.javac.handlers.JavacHandlerUtil: initByLoader:1094, setAnnotations:1125, getAnnotations:1116, getUnderlyingType:1132, is:1110 [JavacHandlerUtil$JCAnnotatedTypeReflect.init]
+ - lombok.launch.AnnotationProcessorHider: init:64, init:65 [AbstractProcessor.init]
+ - lombok.launch.PatchFixesHider: transform:207, transform_swapped:212 [PatchFixesHider$Transform.init]
+
+--- Container: lombok.core.AnnotationProcessor (2 matches) ---
+Match Found:
+ - Invokes: <javax.annotation.processing.AbstractProcessor: void init(javax.annotation.processing.ProcessingEnvironment)>
+ - Enclosing Method: <lombok.core.AnnotationProcessor: void init(javax.annotation.processing.ProcessingEnvironment)>
+ - Source Line: 211
+ - Jimple Stmt: specialinvoke this.<javax.annotation.processing.AbstractProcessor: void init(javax.annotation.processing.ProcessingEnvironment)>(procEnv)
+
+Match Found:
+ - Invokes: <javax.annotation.processing.Processor: void init(javax.annotation.processing.ProcessingEnvironment)>
+ - Enclosing Method: <lombok.core.AnnotationProcessor$JavacDescriptor: boolean want(javax.annotation.processing.ProcessingEnvironment,java.util.List)>
+ - Source Line: 160
+ - Jimple Stmt: interfaceinvoke $stack14.<javax.annotation.processing.Processor: void init(javax.annotation.processing.ProcessingEnvironment)>(procEnv)
+
+--- Container: lombok.core.PostCompiler (1 matches) ---
+Match Found:
+ - Invokes: <lombok.core.PostCompiler: void init(lombok.core.DiagnosticsReceiver)>
+ - Enclosing Method: <lombok.core.PostCompiler: byte[] applyTransformations(byte[],java.lang.String,lombok.core.DiagnosticsReceiver)>
+  ... (truncated for conciseness)

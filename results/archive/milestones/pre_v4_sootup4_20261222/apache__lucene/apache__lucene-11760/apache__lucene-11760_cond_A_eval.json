@@ -1,0 +1,63 @@
+{
+  "task_id": "apache__lucene-11760",
+  "condition": "A",
+  "model": "gpt-oss-120b",
+  "target_commit": "0ea8035612344e861bbdeaffca2255e5e1480a6a",
+  "target_commit_subject": "LUCENE-10592 Better estimate memory for HNSW graph (#11743)",
+  "system_prompt": "You are an expert Java program analysis and defect localization system.\nYou are tasked with identifying the exact root-cause files, classes, methods, and line ranges for the bug described below.\n\nYou have access to repository source code inspection and navigation tools:\n- find_files: Finds files matching a glob pattern (e.g. '*TypeAdapter*.java', '*Gson*.java').\n- list_directory: Lists directory layout and packages (e.g. 'gson/src/main/java' or empty for repository root).\n- search_source_code: Searches the codebase for keywords, classes, method names, or regex patterns.\n- read_source_file: Reads line ranges from Java source files in the repository.\n\nYou MUST rely strictly on the provided problem statement and repository source code.\nDo not guess or hallucinate files or classes not present in the project. Always inspect the relevant code first.\n\nYour final response MUST conclude with a JSON block in the following exact format:\n```json\n{\n  \"localized_files\": [\"path/to/FaultyFile.java\"],\n  \"localized_classes\": [\"fully.qualified.ClassName\"],\n  \"localized_methods\": [\"fully.qualified.ClassName.methodName\"],\n  \"localized_lines\": {\n    \"path/to/FaultyFile.java\": [123, 124]\n  },\n  \"root_cause_explanation\": \"Detailed explanation of the technical failure mechanism\"\n}\n```\n",
+  "initial_user_prompt": "### Target Repository: apache/lucene\n### Base Commit: 0ea8035612344e861bbdeaffca2255e5e1480a6a\n\n### Problem Statement:\nIntervalBuilder.NO_INTERVALS returns wrong docId when unpositioned\n### Description\n\nDocIdSetIterators should return -1 when they are unpositioned, but \r\nIntervalBuilder.NO_INTERVALS always returns NO_MORE_DOCS.  This\r\ncan lead to exceptions when an empty interval query (for example, a\r\ntext string made entirely of stopwords) is combined in a conjunction.\n\n### Version and environment details\n\n_No response_\n\n\n### Task Instructions:\nAnalyze the Java source code for the reported issue above.\nUse the repository navigation and inspection tools (find_files, list_directory, search_source_code, read_source_file) to explore and inspect the relevant classes and methods.\nDetermine the exact root-cause bug locations across the repository.\nRemember that bugs in object-oriented Java may span multiple files and classes.\nProduce your localization diagnosis in the required JSON format.\n",
+  "rq1_accuracy": {
+    "file_recall": 1.0,
+    "file_precision": 1.0,
+    "file_f1": 1.0,
+    "exact_file_match": true,
+    "method_hit": true,
+    "min_line_distance": 0.0,
+    "exact_line_hit": true,
+    "fault_window_localized": true,
+    "patch_resolved": true,
+    "matched_files": [
+      "lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java"
+    ],
+    "missed_files": [],
+    "spurious_files": [],
+    "matched_methods": [
+      "docID"
+    ]
+  },
+  "rq2_cost": {
+    "tool_calls_count": 6,
+    "source_tool_calls": 6,
+    "mcp_tool_calls": 0,
+    "prompt_tokens": 35498,
+    "completion_tokens": 1110,
+    "total_tokens": 36608,
+    "latency_seconds": 20.94,
+    "compilation_status": "OK"
+  },
+  "rq1b_repair": {
+    "repair_executed": true,
+    "patch_generated": true,
+    "patch_applied": true,
+    "compile_checked": true,
+    "compile_passed": true,
+    "repair_attempts": 2,
+    "repair_tokens": 7318,
+    "repair_latency_seconds": 409.74,
+    "swebench_evaluated": true,
+    "f2p_passed": 1,
+    "f2p_total": 1,
+    "p2p_passed": 11,
+    "p2p_total": 11,
+    "swebench_resolved": true,
+    "swebench_failure_reason": "",
+    "initial_swebench_resolved": false,
+    "initial_f2p_passed": 0,
+    "initial_f2p_total": 1,
+    "initial_p2p_passed": 11,
+    "initial_p2p_total": 11,
+    "verification_attempts": 2,
+    "verification_feedback_mode": "sanitized",
+    "verification_latency_seconds": 669.91
+  }
+}

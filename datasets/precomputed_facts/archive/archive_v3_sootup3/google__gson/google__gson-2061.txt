@@ -1,0 +1,202 @@
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.stream.JsonReader
+Method Override Filter: hasNext
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 1 subclasses across 1 declaring files/containers):
+ Declaring outer files/classes: com.google.gson.internal.bind.JsonTreeReader
+
+ [Declared in file/class: com.google.gson.internal.bind.JsonTreeReader] (1 subclasses, 1 declaring hasNext):
+   - com.google.gson.internal.bind.JsonTreeReader [declares hasNext]
+
+Implemented Interfaces:
+ - java.io.Closeable
+ - java.lang.AutoCloseable
+
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.stream.JsonToken
+Method Override Filter: hasNext
+
+Superclasses:
+ - java.lang.Enum
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+ - java.lang.Comparable
+ - java.io.Serializable
+
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.internal.bind.JsonTreeReader
+Method Override Filter: hasNext
+
+Superclasses:
+ - com.google.gson.stream.JsonReader
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+ - java.io.Closeable
+ - java.lang.AutoCloseable
+
+=== INVOCATION SITE FACT ===
+Target Method: com.google.gson.stream.JsonReader.hasNext
+Total Matches: 12 across 8 declaring files/containers
+Containers summary: com.google.gson.Gson (1), com.google.gson.graph.GraphAdapterBuilder (1), com.google.gson.internal.bind.ArrayTypeAdapter (1), com.google.gson.internal.bind.CollectionTypeAdapterFactory (1), com.google.gson.internal.bind.MapTypeAdapterFactory (2), com.google.gson.internal.bind.ObjectTypeAdapter (2), com.google.gson.internal.bind.ReflectiveTypeAdapterFactory (1), com.google.gson.internal.bind.TypeAdapters (3)
+
+--- Container: com.google.gson.Gson (1 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonReader: boolean hasNext()>
+ - Enclosing Method: <com.google.gson.Gson$5: java.util.concurrent.atomic.AtomicLongArray read(com.google.gson.stream.JsonReader)>
+ - Source Line: 451
+ - Jimple Stmt: $stack7 = virtualinvoke in.<com.google.gson.stream.JsonReader: boolean hasNext()>()
+
+--- Container: com.google.gson.graph.GraphAdapterBuilder (1 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonReader: boolean hasNext()>
+ - Enclosing Method: <com.google.gson.graph.GraphAdapterBuilder$Factory$1: java.lang.Object read(com.google.gson.stream.JsonReader)>
+ - Source Line: 173
+ - Jimple Stmt: $stack23 = virtualinvoke in.<com.google.gson.stream.JsonReader: boolean hasNext()>()
+
+--- Container: com.google.gson.internal.bind.ArrayTypeAdapter (1 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonReader: boolean hasNext()>
+ - Enclosing Method: <com.google.gson.internal.bind.ArrayTypeAdapter: java.lang.Object read(com.google.gson.stream.JsonReader)>
+ - Source Line: 71
+ - Jimple Stmt: $stack9 = virtualinvoke in.<com.google.gson.stream.JsonReader: boolean hasNext()>()
+
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.hasNext
+Total Matches: 39 across 18 declaring files/containers
+Containers summary: com.google.gson.Gson (3), com.google.gson.JsonArray (1), com.google.gson.JsonObject (1), com.google.gson.JsonStreamParser (1), com.google.gson.codegen.GeneratedTypeAdapterProcessor (1), com.google.gson.graph.GraphAdapterBuilder (2), com.google.gson.internal.Excluder (2), com.google.gson.internal.bind.ArrayTypeAdapter (1), com.google.gson.internal.bind.CollectionTypeAdapterFactory (2), com.google.gson.internal.bind.DateTypeAdapter (1), com.google.gson.internal.bind.DefaultDateTypeAdapter (1), com.google.gson.internal.bind.JsonTreeReader (1), com.google.gson.internal.bind.MapTypeAdapterFactory (4), com.google.gson.internal.bind.ObjectTypeAdapter (2), com.google.gson.internal.bind.ReflectiveTypeAdapterFactory (2), com.google.gson.internal.bind.TypeAdapters (5), com.google.gson.protobuf.ProtoTypeAdapter (7), com.google.gson.typeadapters.RuntimeTypeAdapterFactory (2)
+
+--- Container: com.google.gson.Gson (3 matches) ---
+Match Found:
+ - Invokes: <java.util.Iterator: boolean hasNext()>
+ - Enclosing Method: <com.google.gson.Gson: com.google.gson.TypeAdapter getAdapter(com.google.gson.reflect.TypeToken)>
+ - Source Line: 497
+ - Jimple Stmt: $stack19 = interfaceinvoke l7.<java.util.Iterator: boolean hasNext()>()
+
+Match Found:
+ - Invokes: <java.util.Iterator: boolean hasNext()>
+ - Enclosing Method: <com.google.gson.Gson: com.google.gson.TypeAdapter getDelegateAdapter(com.google.gson.TypeAdapterFactory,com.google.gson.reflect.TypeToken)>
+ - Source Line: 573
+ - Jimple Stmt: $stack10 = interfaceinvoke l4.<java.util.Iterator: boolean hasNext()>()
+
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonReader: boolean hasNext()>
+ - Enclosing Method: <com.google.gson.Gson$5: java.util.concurrent.atomic.AtomicLongArray read(com.google.gson.stream.JsonReader)>
+ - Source Line: 451
+ - Jimple Stmt: $stack7 = virtualinvoke in.<com.google.gson.stream.JsonReader: boolean hasNext()>()
+
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.peek
+Total Matches: 76 across 22 declaring files/containers
+Containers summary: com.google.gson.Gson (5), com.google.gson.JsonParser (1), com.google.gson.JsonStreamParser (1), com.google.gson.TypeAdapter (1), com.google.gson.graph.GraphAdapterBuilder (1), com.google.gson.internal.Streams (1), com.google.gson.internal.bind.ArrayTypeAdapter (1), com.google.gson.internal.bind.CollectionTypeAdapterFactory (1), com.google.gson.internal.bind.DateTypeAdapter (1), com.google.gson.internal.bind.DefaultDateTypeAdapter (1), com.google.gson.internal.bind.JsonTreeReader (10), com.google.gson.internal.bind.JsonTreeWriter (5), com.google.gson.internal.bind.MapTypeAdapterFactory (1), com.google.gson.internal.bind.NumberTypeAdapter (1), com.google.gson.internal.bind.ObjectTypeAdapter (1), com.google.gson.internal.bind.ReflectiveTypeAdapterFactory (1), com.google.gson.internal.bind.TypeAdapters (25), com.google.gson.internal.sql.SqlDateTypeAdapter (1), com.google.gson.internal.sql.SqlTimeTypeAdapter (1), com.google.gson.stream.JsonReader (12), com.google.gson.stream.JsonWriter (3), com.google.gson.typeadapters.UtcDateTypeAdapter (1)
+
+--- Container: com.google.gson.Gson (5 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>
+ - Enclosing Method: <com.google.gson.Gson: void assertFullConsumption(java.lang.Object,com.google.gson.stream.JsonReader)>
+ - Source Line: 960
+ - Jimple Stmt: $stack4 = virtualinvoke reader.<com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>()
+
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>
+ - Enclosing Method: <com.google.gson.Gson: java.lang.Object fromJson(com.google.gson.stream.JsonReader,java.lang.reflect.Type)>
+ - Source Line: 984
+ - Jimple Stmt: virtualinvoke reader.<com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>()
+
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>
+ - Enclosing Method: <com.google.gson.Gson$1: java.lang.Double read(com.google.gson.stream.JsonReader)>
+ - Source Line: 355
+ - Jimple Stmt: $stack3 = virtualinvoke in.<com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>()
+  (2 additional matches in com.google.gson.Gson omitted)
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.stream.JsonReader
+Total Matches: 6 across 4 declaring files/containers
+Containers summary: com.google.gson.Gson (2), com.google.gson.JsonParser (1), com.google.gson.JsonStreamParser (1), com.google.gson.TypeAdapter (2)
+
+--- Container: com.google.gson.Gson (2 matches) ---
+Match Found:
+ - Allocates: com.google.gson.internal.bind.JsonTreeReader
+ - Enclosing Method: <com.google.gson.Gson: java.lang.Object fromJson(com.google.gson.JsonElement,java.lang.reflect.Type)>
+ - Source Line: 1059
+ - Jimple Stmt: $stack3 = new com.google.gson.internal.bind.JsonTreeReader
+
+Match Found:
+ - Allocates: com.google.gson.stream.JsonReader
+ - Enclosing Method: <com.google.gson.Gson: com.google.gson.stream.JsonReader newJsonReader(java.io.Reader)>
+ - Source Line: 823
+ - Jimple Stmt: $stack3 = new com.google.gson.stream.JsonReader
+
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.stream.JsonToken
+Total Matches: 10 across 1 declaring files/containers
+Containers summary: com.google.gson.stream.JsonToken (10)
+
+--- Container: com.google.gson.stream.JsonToken (10 matches) ---
+Match Found:
+ - Allocates: com.google.gson.stream.JsonToken
+ - Enclosing Method: <com.google.gson.stream.JsonToken: void <clinit>()>
+ - Source Line: 31
+ - Jimple Stmt: $stack0 = new com.google.gson.stream.JsonToken
+
+Match Found:
+ - Allocates: com.google.gson.stream.JsonToken
+ - Enclosing Method: <com.google.gson.stream.JsonToken: void <clinit>()>
+ - Source Line: 37
+ - Jimple Stmt: $stack1 = new com.google.gson.stream.JsonToken
+
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.google.gson.stream.JsonReader: boolean hasNext()>
+Declaring Class: com.google.gson.stream.JsonReader
+Source File: /task_cache/classes/gson/target/classes/com/google/gson/stream/JsonReader.class
+
+Jimple Body:
+[Line 412] this := @this: com.google.gson.stream.JsonReader
+[Line 412] p = this.<com.google.gson.stream.JsonReader: int peeked>
+[Line 413] if p != 0
+[Line 414] p = virtualinvoke this.<com.google.gson.stream.JsonReader: int doPeek()>()
+[Line 416] if p == 2
+[Line 416] if p == 4
+[Line 416] $stack2 = 1
+[Line 416] goto
+[Line 416] $stack2 = 0
+[Line 416] return $stack2
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>
+Declaring Class: com.google.gson.stream.JsonReader
+Source File: /task_cache/classes/gson/target/classes/com/google/gson/stream/JsonReader.class
+
+Jimple Body:
+[Line 423] this := @this: com.google.gson.stream.JsonReader
+[Line 423] p = this.<com.google.gson.stream.JsonReader: int peeked>
+[Line 424] if p != 0
+[Line 425] p = virtualinvoke this.<com.google.gson.stream.JsonReader: int doPeek()>()
+[Line 428] switch(p) {     case 1:     case 2:     case 3:     case 4:     case 5:     case 6:     case 7:     case 8:     case 9:     case 10:     case 11:     case 12:     case 13:     case 14:     case 15:     case 16:     case 17:     default:  }
+[Line 457] $stack12 = new java.lang.AssertionError
+[Line 457] specialinvoke $stack12.<java.lang.AssertionError: void <init>()>()
+[Line 457] throw $stack12
+[Line 455] $stack2 = <com.google.gson.stream.JsonToken: com.google.gson.stream.JsonToken END_DOCUMENT>
+[Line 455] return $stack2
+  ... (truncated for conciseness)
