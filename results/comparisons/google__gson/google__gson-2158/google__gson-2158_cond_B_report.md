@@ -20,16 +20,16 @@
 ### File Identification Details
 - **Gold Files (2):** `gson/src/main/java/com/google/gson/Gson.java, gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java`
 - **Predicted Files (2):** `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java, gson/src/main/java/com/google/gson/Gson.java`
-- **Matched Files (2):** `gson/src/main/java/com/google/gson/Gson.java, gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java`
+- **Matched Files (2):** `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java, gson/src/main/java/com/google/gson/Gson.java`
 
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 14 (14 Source, 0 SootUp MCP) |
-| Prompt Tokens | 209425 |
-| Completion Tokens | 2959 |
-| Total Tokens | 212384 |
-| Execution Latency | 41.15s |
+| Tool Calls Count | 10 (10 Source, 0 SootUp MCP) |
+| Prompt Tokens | 125130 |
+| Completion Tokens | 2804 |
+| Total Tokens | 127934 |
+| Execution Latency | 42.21s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
@@ -42,83 +42,26 @@
 | FAIL_TO_PASS | 6/6 |
 | PASS_TO_PASS | 4/4 |
 | SWE-bench Resolved | ✅ Yes |
-| Repair Tokens | 23260 |
-| Repair Latency | 112.71s |
-| Verification Latency | 100.13s |
+| Repair Tokens | 22294 |
+| Repair Latency | 86.48s |
+| Verification Latency | 100.15s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Source Tool | `search_source_code` | `{"query": "doubleAdapter", "file_pattern": "*.java", "max_results": 20}` | === Search Results for 'doubleAdapter' (2 matches) === gson/src/main/java/com/google/gson/Gson.ja... |
-| 2 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 3...` | === File: gson/src/main/java/com/google/gson/Gson.java (Lines 350-460 of 1349) ===  350 \|   }  3... |
-| 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 4...` | === File: gson/src/main/java/com/google/gson/Gson.java (Lines 460-520 of 1349) ===  460 \|       ... |
-| 4 | Source Tool | `find_files` | `{"file_pattern": "TypeAdapters.java", "max_results": 20}` | === Found 1 files matching 'TypeAdapters.java' in src === - gson/src/main/java/com/google/gson/in... |
-| 5 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 1-400 of 994)... |
-| 6 | Source Tool | `search_source_code` | `{"query": "public void write(JsonWriter out, Number value)", "file_pattern": ...` | === Search Results for 'public void write(JsonWriter out, Number value)' (6 matches) === gson/src... |
-| 7 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 190-210 of 99... |
-| 8 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 220-240 of 99... |
-| 9 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 240-260 of 99... |
-| 10 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 320-340 of 99... |
-| 11 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 340-350 of 99... |
-| 12 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 350-360 of 99... |
-| 13 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 4...` | === File: gson/src/main/java/com/google/gson/Gson.java (Lines 400-420 of 1349) ===  400 \|       ... |
-| 14 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 4...` | === File: gson/src/main/java/com/google/gson/Gson.java (Lines 420-440 of 1349) ===  420 \|       ... |
+| 1 | Source Tool | `search_source_code` | `{"query": "class TypeAdapters", "path": "", "file_pattern": "*.java", "max_re...` | === Search Results for 'class TypeAdapters' (1 matches) === gson/src/main/java/com/google/gson/in... |
+| 2 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 1-250 of 994)... |
+| 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 250-499 of 99... |
+| 4 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/stream/JsonWriter.java", "s...` | === File: gson/src/main/java/com/google/gson/stream/JsonWriter.java (Lines 1-200 of 710) ===    1... |
+| 5 | Source Tool | `search_source_code` | `{"query": "value(Number", "path": "gson/src/main/java/com/google/gson/stream"...` | === Search Results for 'value(Number' (1 matches) === gson/src/main/java/com/google/gson/stream/J... |
+| 6 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/stream/JsonWriter.java", "s...` | === File: gson/src/main/java/com/google/gson/stream/JsonWriter.java (Lines 540-620 of 710) ===  5... |
+| 7 | Source Tool | `search_source_code` | `{"query": "doubleAdapter", "path": "gson/src/main/java/com/google/gson", "fil...` | === Search Results for 'doubleAdapter' (2 matches) === gson/src/main/java/com/google/gson/Gson.ja... |
+| 8 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 3...` | === File: gson/src/main/java/com/google/gson/Gson.java (Lines 350-440 of 1349) ===  350 \|   }  3... |
+| 9 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 318-340 of 99... |
+| 10 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 340-350 of 99... |
 
 ## LLM Model Final Diagnosis
 ```json
-Thus bug also in these adapters.
-
-Now we need to produce JSON with localized_files list: TypeAdapters.java and Gson.java.
-
-Classes: com.google.gson.internal.bind.TypeAdapters, com.google.gson.Gson (anonymous inner classes maybe but class is Gson). Methods: the write methods in those anonymous classes. Could list as com.google.gson.internal.bind.TypeAdapters$1.write etc. Need to identify which anonymous class corresponds to each. The order: BYTE is first anonymous class (index maybe 1). SHORT is second, INTEGER third, LONG fourth? Actually LONG is separate static final TypeAdapter<Number> LONG defined later (line 311). Its write uses out.value(value) as well (line 326). That's also bug. So include LONG write lines 324-327.
-
-Thus include methods for BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE, plus doubleAdapter and floatAdapter write methods in Gson.
-
-Thus list methods:
-
-- com.google.gson.internal.bind.TypeAdapters$1.write (BYTE)
-- com.google.gson.internal.bind.TypeAdapters$2.write (SHORT)
-- com.google.gson.internal.bind.TypeAdapters$3.write (INTEGER)
-- com.google.gson.internal.bind.TypeAdapters$4.write (LONG)
-- com.google.gson.internal.bind.TypeAdapters$5.write (FLOAT)
-- com.google.gson.internal.bind.TypeAdapters$6.write (DOUBLE)
-
-But actual anonymous class numbers may differ; but we can just reference the class TypeAdapters and method write (since they are distinct fields). For clarity, we can list as "com.google.gson.internal.bind.TypeAdapters.BYTE.write" but not actual method. The required format expects fully qualified class name and method name. Might accept "com.google.gson.internal.bind.TypeAdapters.write" ambiguous. Better to list each as the containing class (TypeAdapters) and method "write" but that repeats. However JSON expects list of strings; duplicates okay.
-
-We'll list:
-
-- com.google.gson.internal.bind.TypeAdapters$1.write
-- com.google.gson.internal.bind.TypeAdapters$2.write
-- com.google.gson.internal.bind.TypeAdapters$3.write
-- com.google.gson.internal.bind.TypeAdapters$4.write
-- com.google.gson.internal.bind.TypeAdapters$5.write
-- com.google.gson.internal.bind.TypeAdapters$6.write
-- com.google.gson.Gson$1.write (doubleAdapter)
-- com.google.gson.Gson$2.write (floatAdapter)
-
-Now line numbers: For TypeAdapters:
-
-BYTE write lines 196-198 (line numbers in file). We'll map: start 196, end 198.
-
-SHORT write 225-227.
-
-INTEGER write 247-249.
-
-LONG write 324-327? Actually lines 324-327 include write method lines 324-327 (write starts at 324). So start 324, end 327.
-
-FLOAT write 340-342 (start 340, end 342).
-
-DOUBLE write 355-357 (start 355, end 357).
-
-Gson doubleAdapter write lines 402-410? Write method starts at line 402? Actually method definition at line 402: "@Override public void write(JsonWriter out, Number value)". So start 402, end 410.
-
-floatAdapter write starts at line 426, ends 434.
-
-Thus localized_lines mapping.
-
-Now root cause explanation: Primitive type adapters use JsonWriter.value(Number) which writes the Number's string representation without converting to the target primitive type, leading to loss of conversion and incorrect serialization (e.g., double to byte). The fix is to convert the Number to the appropriate primitive (byteValue, shortValue, intValue, longValue, floatValue, doubleValue) before calling JsonWriter, or to use the primitive-specific JsonWriter.value overloads.
-
-Now produce JSON.
 {
   "localized_files": [
     "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
@@ -129,28 +72,28 @@ Now produce JSON.
     "com.google.gson.Gson"
   ],
   "localized_methods": [
-    "com.google.gson.internal.bind.TypeAdapters$1.write",
-    "com.google.gson.internal.bind.TypeAdapters$2.write",
-    "com.google.gson.internal.bind.TypeAdapters$3.write",
-    "com.google.gson.internal.bind.TypeAdapters$4.write",
-    "com.google.gson.internal.bind.TypeAdapters$5.write",
-    "com.google.gson.internal.bind.TypeAdapters$6.write",
+    "com.google.gson.internal.bind.TypeAdapters.BYTE.write",
+    "com.google.gson.internal.bind.TypeAdapters.SHORT.write",
+    "com.google.gson.internal.bind.TypeAdapters.INTEGER.write",
+    "com.google.gson.internal.bind.TypeAdapters.LONG.write",
+    "com.google.gson.internal.bind.TypeAdapters.FLOAT.write",
+    "com.google.gson.internal.bind.TypeAdapters.DOUBLE.write",
     "com.google.gson.Gson$1.write",
     "com.google.gson.Gson$2.write"
   ],
   "localized_lines": {
-    "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java": [196, 198, 225, 227, 247, 249, 324, 327, 340, 342, 355, 357],
-    "gson/src/main/java/com/google/gson/Gson.java": [402, 410, 426, 434]
+    "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java": [196, 197, 198, 225, 226, 227, 246, 247, 248, 324, 325, 326, 340, 341, 342, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356],
+    "gson/src/main/java/com/google/gson/Gson.java": [402, 403, 404, 405, 406, 407, 408, 409, 410, 426, 427, 428, 429, 430, 431, 432, 433, 434]
   },
-  "root_cause_explanation": "All primitive type adapters (byte, short, int, long, float, double) are implemented as anonymous TypeAdapter classes that serialize values by calling `JsonWriter.value(Number)` (or `JsonWriter.value(String)` for long). This method writes the Number's `toString()` representation directly, without performing the required narrowing or widening conversion to the target primitive type. Consequently, when a value of a different numeric type is supplied (e.g., a double value with a byte adapter via `Gson.toJson(Object, Type)`), the adapter emits the original number (\"1.5\") instead of converting it to a byte, short, etc., or throwing an error. The same issue exists in the non‑type‑safe adapters created in `Gson.doubleAdapter` and `Gson.floatAdapter`, which also delegate to `JsonWriter.value(Number)`. The bug is therefore located in the `write` methods of the anonymous adapters in `TypeAdapters.java` (lines 196‑198, 225‑227, 247‑249, 324‑327, 340‑342, 355‑357) and in the `write` methods of the anonymous adapters returned by `Gson.doubleAdapter` and `Gson.floatAdapter` (lines 402‑410 and 426‑434). The fix is to convert the supplied `Number` to the appropriate primitive (e.g., `out.value(value.byteValue())`) or to use the primitive‑specific `JsonWriter.value` overloads, ensuring correct numeric conversion or appropriate error handling."
+  "root_cause_explanation": "The primitive type adapters (byte, short, int, long, float, double) are implemented as TypeAdapter<Number> instances that serialize values by calling JsonWriter.value(Number). This overload writes the Number's toString() directly, so when a Number of a different runtime type (e.g., Double) is supplied, its original string representation is emitted without any narrowing or validation. The same pattern is used in Gson's internal anonymous adapters for double and float when special floating‑point handling is disabled. Consequently, calls such as new Gson().toJson(1.5, byte.class) use the BYTE adapter, which forwards the Double value to JsonWriter.value(Number) and produces \"1.5\" instead of performing a byte conversion or throwing an error. The bug resides in the write methods of the adapters listed above, where they should convert the Number to the appropriate primitive (e.g., out.value(value.byteValue()) or out.value(value.intValue())) or otherwise enforce type‑compatible conversion, rather than delegating to the generic Number overload."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_failed` | ❌ Failed | 9285 | 46.65s |
-| 2 | 1 | `compile_passed` | ✅ Passed | 13975 | 66.06s |
+| 1 | 1 | `compile_failed` | ❌ Failed | 10567 | 63.25s |
+| 2 | 1 | `compile_passed` | ✅ Passed | 11727 | 23.23s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -217,24 +160,37 @@ System.out.println(new Gson().toJson(1.5, byte.class));
 
 ### Stage-1 Fault Localization (Condition B):
 - Localized files: ['gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java', 'gson/src/main/java/com/google/gson/Gson.java']
-- Localized methods: ['com.google.gson.internal.bind.TypeAdapters$1.write', 'com.google.gson.internal.bind.TypeAdapters$2.write', 'com.google.gson.internal.bind.TypeAdapters$3.write', 'com.google.gson.internal.bind.TypeAdapters$4.write', 'com.google.gson.internal.bind.TypeAdapters$5.write', 'com.google.gson.internal.bind.TypeAdapters$6.write', 'com.google.gson.Gson$1.write', 'com.google.gson.Gson$2.write']
-- Diagnosis summary: All primitive type adapters (byte, short, int, long, float, double) are implemented as anonymous TypeAdapter classes that serialize values by calling `JsonWriter.value(Number)` (or `JsonWriter.value(String)` for long). This method writes the Number's `toString()` representation directly, without performing the required narrowing or widening conversion to the target primitive type. Consequently, when a value of a different numeric type is supplied (e.g., a double value with a byte adapter via `Gson.toJson(Object, Type)`), the adapter emits the original number ("1.5") instead of converting it to a byte, short, etc., or throwing an error. The same issue exists in the non‑type‑safe adapters created in `Gson.doubleAdapter` and `Gson.floatAdapter`, which also delegate to `JsonWriter.value(Number)`. The bug is therefore located in the `write` methods of the anonymous adapters in `TypeAdapters.java` (lines 196‑198, 225‑227, 247‑249, 324‑327, 340‑342, 355‑357) and in the `write` methods of the anonymous adapters returned by `Gson.doubleAdapter` and `Gson.floatAdapter` (lines 402‑410 and 426‑434). The fix is to convert the supplied `Number` to the appropriate primitive (e.g., `out.value(value.byteValue())`) or to use the primitive‑specific `JsonWriter.value` overloads, ensuring correct numeric conversion or appropriate error handling.
+- Localized methods: ['com.google.gson.internal.bind.TypeAdapters.BYTE.write', 'com.google.gson.internal.bind.TypeAdapters.SHORT.write', 'com.google.gson.internal.bind.TypeAdapters.INTEGER.write', 'com.google.gson.internal.bind.TypeAdapters.LONG.write', 'com.google.gson.internal.bind.TypeAdapters.FLOAT.write', 'com.google.gson.internal.bind.TypeAdapters.DOUBLE.write', 'com.google.gson.Gson$1.write', 'com.google.gson.Gson$2.write']
+- Diagnosis summary: The primitive type adapters (byte, short, int, long, float, double) are implemented as TypeAdapter<Number> instances that serialize values by calling JsonWriter.value(Number). This overload writes the Number's toString() directly, so when a Number of a different runtime type (e.g., Double) is supplied, its original string representation is emitted without any narrowing or validation. The same pattern is used in Gson's internal anonymous adapters for double and float when special floating‑point handling is disabled. Consequently, calls such as new Gson().toJson(1.5, byte.class) use the BYTE adapter, which forwards the Double value to JsonWriter.value(Number) and produces "1.5" instead of performing a byte conversion or throwing an error. The bug resides in the write methods of the adapters listed above, where they should convert the Number to the appropriate primitive (e.g., out.value(value.byteValue()) or out.value(value.intValue())) or otherwise enforce type‑compatible conversion, rather than delegating to the generic Number overload.
 
 ### Source Code (strictly scoped to localized files):
-### File: `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java` (localized lines: [196, 198, 225, 227, 247, 249, 324, 327, 340, 342, 355, 357])
+### File: `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java` (localized lines: [196, 197, 198, 225, 226, 227, 246, 247, 248, 324, 325, 326, 340, 341, 342, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356])
 Localized line anchors:
 - Line 196: `public void write(JsonWriter out, Number value) throws IOException {` [in `public Number read(JsonReader in) throws IOException {`]
+- Line 197: `out.value(value);` [in `public void write(JsonWriter out, Number value) throws IOException {`]
 - Line 198: `}` [in `public void write(JsonWriter out, Number value) throws IOException {`]
 - Line 225: `public void write(JsonWriter out, Number value) throws IOException {` [in `public Number read(JsonReader in) throws IOException {`]
+- Line 226: `out.value(value);` [in `public void write(JsonWriter out, Number value) throws IOException {`]
 - Line 227: `}` [in `public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 246: `@Override` [in `public Number read(JsonReader in) throws IOException {`]
 - Line 247: `public void write(JsonWriter out, Number value) throws IOException {` [in `public Number read(JsonReader in) throws IOException {`]
-- Line 249: `}` [in `public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 248: `out.value(value);` [in `public void write(JsonWriter out, Number value) throws IOException {`]
 - Line 324: `@Override` [in `public Number read(JsonReader in) throws IOException {`]
-- Line 327: `}` [in `public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 325: `public void write(JsonWriter out, Number value) throws IOException {` [in `public Number read(JsonReader in) throws IOException {`]
+- Line 326: `out.value(value);` [in `public void write(JsonWriter out, Number value) throws IOException {`]
 - Line 340: `public void write(JsonWriter out, Number value) throws IOException {` [in `public Number read(JsonReader in) throws IOException {`]
+- Line 341: `out.value(value);` [in `public void write(JsonWriter out, Number value) throws IOException {`]
 - Line 342: `}` [in `public void write(JsonWriter out, Number value) throws IOException {`]
-- Line 355: `public void write(JsonWriter out, Number value) throws IOException {` [in `public Number read(JsonReader in) throws IOException {`]
-- Line 357: `}` [in `public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 345: `public static final TypeAdapter<Number> DOUBLE = new TypeAdapter<Number>() {` [in `public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 346: `@Override` [in `public static final TypeAdapter<Number> DOUBLE = new TypeAdapter<Number>() {`]
+- Line 347: `public Number read(JsonReader in) throws IOException {` [in `public static final TypeAdapter<Number> DOUBLE = new TypeAdapter<Number>() {`]
+- Line 348: `if (in.peek() == JsonToken.NULL) {` [in `public Number read(JsonReader in) throws IOException {`]
+- Line 349: `in.nextNull();` [in `public Number read(JsonReader in) throws IOException {`]
+- Line 350: `return null;` [in `public Number read(JsonReader in) throws IOException {`]
+- Line 351: `}` [in `public Number read(JsonReader in) throws IOException {`]
+- Line 352: `return in.nextDouble();` [in `public Number read(JsonReader in) throws IOException {`]
+- Line 353: `}` [in `public Number read(JsonReader in) throws IOException {`]
+- Line 354: `@Override` [in `public Number read(JsonReader in) throws IOException {`]
 ```java
 // --- Lines 1-45 ---
 /*
@@ -283,7 +239,7 @@ import java.net.URL;
 import java.security.AccessController;
 import java.security.PrivilegedAction;
 
-// --- Lines 86-467 ---
+// --- Lines 86-466 ---
 
   public static final TypeAdapter<BitSet> BIT_SET = new TypeAdapter<BitSet>() {
     @Override public BitSet read(JsonReader in) throws IOException {
@@ -665,14 +621,27 @@ import java.security.PrivilegedAction;
         return null;
       }
       return new StringBuilder(in.nextString());
-    }
 ```
 
-### File: `gson/src/main/java/com/google/gson/Gson.java` (localized lines: [402, 410, 426, 434])
+### File: `gson/src/main/java/com/google/gson/Gson.java` (localized lines: [402, 403, 404, 405, 406, 407, 408, 409, 410, 426, 427, 428, 429, 430, 431, 432, 433, 434])
 Localized line anchors:
 - Line 402: `@Override public void write(JsonWriter out, Number value) throws IOException {` [in `@Override public Double read(JsonReader in) throws IOException {`]
+- Line 403: `if (value == null) {` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 404: `out.nullValue();` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 405: `return;` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 406: `}` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 407: `double doubleValue = value.doubleValue();` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 408: `checkValidFloatingPoint(doubleValue);` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 409: `out.value(value);` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
 - Line 410: `}` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
 - Line 426: `@Override public void write(JsonWriter out, Number value) throws IOException {` [in `@Override public Float read(JsonReader in) throws IOException {`]
+- Line 427: `if (value == null) {` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 428: `out.nullValue();` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 429: `return;` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 430: `}` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 431: `float floatValue = value.floatValue();` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 432: `checkValidFloatingPoint(floatValue);` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 433: `out.value(value);` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
 - Line 434: `}` [in `@Override public void write(JsonWriter out, Number value) throws IOException {`]
 ```java
 // --- Lines 1-45 ---
@@ -990,43 +959,43 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "      out.value(value);",
-      "replace": "      out.value(value.byteValue());"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value.byteValue());\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "      out.value(value);",
-      "replace": "      out.value(value.shortValue());"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value.shortValue());\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "      out.value(value);",
-      "replace": "      out.value(value.intValue());"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value.intValue());\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "      out.value(value);",
-      "replace": "      out.value(value.longValue());"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value.longValue());\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "      out.value(value);",
-      "replace": "      out.value(value.floatValue());"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value.floatValue());\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "      out.value(value);",
-      "replace": "      out.value(value.doubleValue());"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value.doubleValue());\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/Gson.java",
-      "search": "        out.value(value);",
-      "replace": "        out.value(doubleValue);"
+      "search": "@Override public void write(JsonWriter out, Number value) throws IOException {\n        if (value == null) {\n          out.nullValue();\n          return;\n        }\n        double doubleValue = value.doubleValue();\n        checkValidFloatingPoint(doubleValue);\n        out.value(value);\n      }",
+      "replace": "@Override public void write(JsonWriter out, Number value) throws IOException {\n        if (value == null) {\n          out.nullValue();\n          return;\n        }\n        double doubleValue = value.doubleValue();\n        checkValidFloatingPoint(doubleValue);\n        out.value(doubleValue);\n      }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/Gson.java",
-      "search": "        out.value(value);",
-      "replace": "        out.value(floatValue);"
+      "search": "@Override public void write(JsonWriter out, Number value) throws IOException {\n        if (value == null) {\n          out.nullValue();\n          return;\n        }\n        float floatValue = value.floatValue();\n        checkValidFloatingPoint(floatValue);\n        out.value(value);\n      }",
+      "replace": "@Override public void write(JsonWriter out, Number value) throws IOException {\n        if (value == null) {\n          out.nullValue();\n          return;\n        }\n        float floatValue = value.floatValue();\n        checkValidFloatingPoint(floatValue);\n        out.value(floatValue);\n      }"
     }
   ]
 }
@@ -1060,33 +1029,15 @@ index afdfc31..3968a2c 100644
      };
    }
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-index 84723b1..9588b08 100644
+index 84723b1..34a0bc2 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-@@ -124,7 +124,7 @@ public final class TypeAdapters {
-       out.beginArray();
-       for (int i = 0, length = src.length(); i < length; i++) {
-         int value = (src.get(i)) ? 1 : 0;
--        out.value(value);
-+        out.value(value.byteValue());
-       }
-       out.endArray();
-     }
-@@ -147,7 +147,7 @@ public final class TypeAdapters {
-     }
-     @Override
-     public void write(JsonWriter out, Boolean value) throws IOException {
--      out.value(value);
-+      out.value(value.shortValue());
-     }
-   };
- 
 @@ -194,7 +194,7 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
-+      out.value(value.intValue());
++      out.value(value.byteValue());
      }
    };
  
@@ -1095,7 +1046,7 @@ index 84723b1..9588b08 100644
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
-+      out.value(value.longValue());
++      out.value(value.shortValue());
      }
    };
  
@@ -1104,11 +1055,29 @@ index 84723b1..9588b08 100644
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
-+      out.value(value.floatValue());
++      out.value(value.intValue());
      }
    };
    public static final TypeAdapterFactory INTEGER_FACTORY
 @@ -323,7 +323,7 @@ public final class TypeAdapters {
+     }
+     @Override
+     public void write(JsonWriter out, Number value) throws IOException {
+-      out.value(value);
++      out.value(value.longValue());
+     }
+   };
+ 
+@@ -338,7 +338,7 @@ public final class TypeAdapters {
+     }
+     @Override
+     public void write(JsonWriter out, Number value) throws IOException {
+-      out.value(value);
++      out.value(value.floatValue());
+     }
+   };
+ 
+@@ -353,7 +353,7 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
@@ -1123,39 +1092,16 @@ index 84723b1..9588b08 100644
 <summary><b>Attempt 1: Compile / Test Error</b></summary>
 
 ```text
-[ERROR] -> [Help 1]
+Newly introduced baseline test failure(s): DefaultTypeAdaptersTest.testNullSerialization
+[ERROR] Tests run: 57, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.158 s <<< FAILURE! - in com.google.gson.functional.DefaultTypeAdaptersTest
+[ERROR] com.google.gson.functional.DefaultTypeAdaptersTest.testNullSerialization  Time elapsed: 0.016 s  <<< ERROR!
+[ERROR] Errors: 
+[ERROR]   DefaultTypeAdaptersTest.testNullSerialization:156->testNullSerializationAndDeserialization:186->testNullSerializationAndDeserialization:190 » NullPointer
+[ERROR] Tests run: 97, Failures: 0, Errors: 1, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M7:test (default-test) on project gson: 
 [ERROR] 
-[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
-[ERROR] Re-run Maven using the -X switch to enable full debug logging.
-[ERROR] 
-[ERROR] For more information about the errors and possible solutions, please read the following articles:
-[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
-[ERROR] COMPILATION ERROR : 
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[127,24] int cannot be dereferenced
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[150,22] cannot find symbol
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.10.1:compile (default-compile) on project gson: Compilation failure: Compilation failure: 
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[127,24] int cannot be dereferenced
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[150,22] cannot find symbol
-[ERROR]   symbol:   method shortValue()
-[ERROR]   location: variable value of type java.lang.Boolean
-[ERROR] -> [Help 1]
-[ERROR] 
-[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
-[ERROR] Re-run Maven using the -X switch to enable full debug logging.
-[ERROR] 
-[ERROR] For more information about the errors and possible solutions, please read the following articles:
-[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
-[ERROR] 
-[ERROR] After correcting the problems, you can resume the build with the command
-[ERROR]   mvn <args> -r
-[ERROR] COMPILATION ERROR : 
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[127,24] int cannot be dereferenced
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[150,22] cannot find symbol
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.10.1:compile (default-compile) on project gson: Compilation failure: Compilation failure: 
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[127,24] int cannot be dereferenced
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[150,22] cannot find symbol
-[ERROR]   symbol:   method shortValue()
-[ERROR]   location: variable value of type java.lang.Boolean
+[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
 [ERROR] -> [Help 1]
 [ERROR] 
 [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
@@ -1174,39 +1120,16 @@ index 84723b1..9588b08 100644
 Your patch failed repository compilation / Checkstyle verification inside the target build environment.
 Build error output:
 ```text
-[ERROR] -> [Help 1]
+Newly introduced baseline test failure(s): DefaultTypeAdaptersTest.testNullSerialization
+[ERROR] Tests run: 57, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.158 s <<< FAILURE! - in com.google.gson.functional.DefaultTypeAdaptersTest
+[ERROR] com.google.gson.functional.DefaultTypeAdaptersTest.testNullSerialization  Time elapsed: 0.016 s  <<< ERROR!
+[ERROR] Errors: 
+[ERROR]   DefaultTypeAdaptersTest.testNullSerialization:156->testNullSerializationAndDeserialization:186->testNullSerializationAndDeserialization:190 » NullPointer
+[ERROR] Tests run: 97, Failures: 0, Errors: 1, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M7:test (default-test) on project gson: 
 [ERROR] 
-[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
-[ERROR] Re-run Maven using the -X switch to enable full debug logging.
-[ERROR] 
-[ERROR] For more information about the errors and possible solutions, please read the following articles:
-[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
-[ERROR] COMPILATION ERROR : 
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[127,24] int cannot be dereferenced
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[150,22] cannot find symbol
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.10.1:compile (default-compile) on project gson: Compilation failure: Compilation failure: 
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[127,24] int cannot be dereferenced
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[150,22] cannot find symbol
-[ERROR]   symbol:   method shortValue()
-[ERROR]   location: variable value of type java.lang.Boolean
-[ERROR] -> [Help 1]
-[ERROR] 
-[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
-[ERROR] Re-run Maven using the -X switch to enable full debug logging.
-[ERROR] 
-[ERROR] For more information about the errors and possible solutions, please read the following articles:
-[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
-[ERROR] 
-[ERROR] After correcting the problems, you can resume the build with the command
-[ERROR]   mvn <args> -r
-[ERROR] COMPILATION ERROR : 
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[127,24] int cannot be dereferenced
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[150,22] cannot find symbol
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.10.1:compile (default-compile) on project gson: Compilation failure: Compilation failure: 
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[127,24] int cannot be dereferenced
-[ERROR] /testbed/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java:[150,22] cannot find symbol
-[ERROR]   symbol:   method shortValue()
-[ERROR]   location: variable value of type java.lang.Boolean
+[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
 [ERROR] -> [Help 1]
 [ERROR] 
 [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
@@ -1227,43 +1150,43 @@ Fix all compiler, API, and Checkstyle issues while editing ONLY the localized fi
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "public static final TypeAdapter<Number> BYTE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 255 to support unsigned values\n      if (intValue > 255 || intValue < Byte.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to byte; at path \" + in.getPreviousPath());\n      }\n      return (byte) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "public static final TypeAdapter<Number> BYTE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 255 to support unsigned values\n      if (intValue > 255 || intValue < Byte.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to byte; at path \" + in.getPreviousPath());\n      }\n      return (byte) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.byteValue());\n    }\n  };"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.byteValue());\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "public static final TypeAdapter<Number> SHORT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 65535 to support unsigned values\n      if (intValue > 65535 || intValue < Short.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to short; at path \" + in.getPreviousPath());\n      }\n      return (short) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "public static final TypeAdapter<Number> SHORT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 65535 to support unsigned values\n      if (intValue > 65535 || intValue < Short.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to short; at path \" + in.getPreviousPath());\n      }\n      return (short) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.shortValue());\n    }\n  };"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.shortValue());\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "public static final TypeAdapter<Number> INTEGER = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "public static final TypeAdapter<Number> INTEGER = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.intValue());\n    }\n  };"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.intValue());\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "public static final TypeAdapter<Number> LONG = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextLong();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "public static final TypeAdapter<Number> LONG = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextLong();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.longValue());\n    }\n  };"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.longValue());\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "public static final TypeAdapter<Number> FLOAT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return (float) in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "public static final TypeAdapter<Number> FLOAT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return (float) in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.floatValue());\n    }\n  };"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.floatValue());\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "public static final TypeAdapter<Number> DOUBLE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "public static final TypeAdapter<Number> DOUBLE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.doubleValue());\n    }\n  };"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.doubleValue());\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/Gson.java",
-      "search": "      @Override public void write(JsonWriter out, Number value) throws IOException {\n        if (value == null) {\n          out.nullValue();\n          return;\n        }\n        double doubleValue = value.doubleValue();\n        checkValidFloatingPoint(doubleValue);\n        out.value(value);\n      }",
-      "replace": "      @Override public void write(JsonWriter out, Number value) throws IOException {\n        if (value == null) {\n          out.nullValue();\n          return;\n        }\n        double doubleValue = value.doubleValue();\n        checkValidFloatingPoint(doubleValue);\n        out.value(doubleValue);\n      }"
+      "search": "@Override public void write(JsonWriter out, Number value) throws IOException {\n        if (value == null) {\n          out.nullValue();\n          return;\n        }\n        double doubleValue = value.doubleValue();\n        checkValidFloatingPoint(doubleValue);\n        out.value(value);\n      }",
+      "replace": "@Override public void write(JsonWriter out, Number value) throws IOException {\n        if (value == null) {\n          out.nullValue();\n          return;\n        }\n        double doubleValue = value.doubleValue();\n        checkValidFloatingPoint(doubleValue);\n        out.value(doubleValue);\n      }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/Gson.java",
-      "search": "      @Override public void write(JsonWriter out, Number value) throws IOException {\n        if (value == null) {\n          out.nullValue();\n          return;\n        }\n        float floatValue = value.floatValue();\n        checkValidFloatingPoint(floatValue);\n        out.value(value);\n      }",
-      "replace": "      @Override public void write(JsonWriter out, Number value) throws IOException {\n        if (value == null) {\n          out.nullValue();\n          return;\n        }\n        float floatValue = value.floatValue();\n        checkValidFloatingPoint(floatValue);\n        out.value(floatValue);\n      }"
+      "search": "@Override public void write(JsonWriter out, Number value) throws IOException {\n        if (value == null) {\n          out.nullValue();\n          return;\n        }\n        float floatValue = value.floatValue();\n        checkValidFloatingPoint(floatValue);\n        out.value(value);\n      }",
+      "replace": "@Override public void write(JsonWriter out, Number value) throws IOException {\n        if (value == null) {\n          out.nullValue();\n          return;\n        }\n        float floatValue = value.floatValue();\n        checkValidFloatingPoint(floatValue);\n        out.value(floatValue);\n      }"
     }
   ]
 }
@@ -1383,7 +1306,7 @@ index 84723b1..7149885 100644
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 6/6 | 4/4 | ✅ Yes | 100.13s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 6/6 | 4/4 | ✅ Yes | 100.15s |
 
 ### Verification Attempt 1 (Resolved)
 <details>
@@ -1516,8 +1439,7 @@ Do not ignore static evidence. Use the source code inspection tools to verify th
 
 CRITICAL MULTI-FILE INSTRUCTION:
 Real-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).
-When the static bytecode facts indicate subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`), you MUST inspect ALL relevant companion files, helper/utility files, and upstream callers shown in those summaries using read_source_file.
-Pay special attention when the issue notes other places may share the same faulty API call (check all containers matching that callee in `Container sites overview:`—including anonymous/inner helpers annotated `(via ...)`—plus their callers). Do not assume single-file defects when inheritance links, parallel implementations, or utility/caller pipelines exist in other files.
+When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Do NOT stop after finding a defect in the first file when companion containers in those summaries share the same callee/API pattern; conversely, exclude unrelated files once verified.
 
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
@@ -1613,10 +1535,10 @@ Superclasses:
  - java.lang.Object
 
 Subclasses:
- (Found 56 subclasses across 22 declaring files/containers):
- Declaring outer files/classes: com.google.gson.Gson, com.google.gson.TypeAdapter, com.google.gson.graph.GraphAdapterBuilder, com.google.gson.interceptors.InterceptorFactory, com.google.gson.internal.Excluder, com.google.gson.internal.bind.ArrayTypeAdapter, com.google.gson.internal.bind.CollectionTypeAdapterFactory, com.google.gson.internal.bind.DateTypeAdapter, com.google.gson.internal.bind.DefaultDateTypeAdapter, com.google.gson.internal.bind.MapTypeAdapterFactory, com.google.gson.internal.bind.NumberTypeAdapter, com.google.gson.internal.bind.ObjectTypeAdapter, com.google.gson.internal.bind.ReflectiveTypeAdapterFactory, com.google.gson.internal.bind.TreeTypeAdapter, com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper, com.google.gson.internal.bind.TypeAdapters, com.google.gson.internal.sql.SqlDateTypeAdapter, com.google.gson.internal.sql.SqlTimeTypeAdapter, com.google.gson.internal.sql.SqlTimestampTypeAdapter, com.google.gson.typeadapters.PostConstructAdapterFactory, com.google.gson.typeadapters.RuntimeTypeAdapterFactory, com.google.gson.typeadapters.UtcDateTypeAdapter
+ (Found 56 subclasses across 22 declaring files/containers; 0 declaring toJson):
+ Declaring outer files/classes: com.google.gson.Gson, com.google.gson.TypeAdapter, com.google.gson.graph.GraphAdapterBuilder, com.google.gson.interceptors.InterceptorFactory, com.google.gson.internal.Excluder, com.google.gson.internal.bind.ArrayTypeAdapter, com.google.gson.internal.bind.CollectionTypeAdapterFactory, com.google.gson.internal.bind.DateTypeAdapter, com.google.gson.internal.bind.DefaultDateTypeAdapter, com.google.gson.internal.bind.MapTypeAdapterFactory, com.google.gson.internal.bind.NumberTypeAdapter, com.google.gson.internal.bind.ObjectTypeAdapter, com.google.gson.internal.bind.ReflectiveTypeAdapterFactory, com.google.gson.internal.bind.TreeTypeAdapter, com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper, ... (+7 more)
 
- [Declared in file/class: com.google.gson.Gson] (6 subclasses, 0 declaring toJson):
+ [Declared in file/class: com.google.gson.Gson] (6 subclasses):
    - com.google.gson.Gson$1 (instantiated in method: doubleAdapter)
    - com.google.gson.Gson$2 (instantiated in method: floatAdapter)
    - com.google.gson.Gson$3 (instantiated in method: longAdapter)
@@ -1624,80 +1546,9 @@ Subclasses:
    - com.google.gson.Gson$5 (instantiated in method: atomicLongArrayAdapter)
    - com.google.gson.Gson$FutureTypeAdapter (instantiated in method: getAdapter)
 
- [Declared in file/class: com.google.gson.TypeAdapter] (1 subclasses, 0 declaring toJson):
+ [Declared in file/class: com.google.gson.TypeAdapter] (1 subclasses):
    - com.google.gson.TypeAdapter$1 (instantiated in method: nullSafe)
 
- [Declared in file/class: com.google.gson.graph.GraphAdapterBuilder] (1 subclasses, 0 declaring toJson):
-   - com.google.gson.graph.GraphAdapterBuilder$Factory$1
-
- [Declared in file/class: com.google.gson.interceptors.InterceptorFactory] (1 subclasses, 0 declaring toJson):
-   - com.google.gson.interceptors.InterceptorFactory$InterceptorAdapter (instantiated in method: create)
-
-  ... (truncated for conciseness)
-
-=== INVOCATION SITE FACT ===
-Target Method: com.google.gson.Gson.toJson
-Total Matches: 9 across 1 declaring files/containers
-Containers summary: com.google.gson.Gson (9)
-Container sites overview:
- - com.google.gson.Gson: toJson:738, toJsonTree:691, toJson:713, toJson:715, toJson:859, toJson:844, ... [Gson.toJson]
-
---- Container: com.google.gson.Gson (9 matches) ---
-Match Found:
- - Invokes: <com.google.gson.Gson: void toJson(java.lang.Object,java.lang.reflect.Type,java.lang.Appendable)>
- - Enclosing Method: <com.google.gson.Gson: java.lang.String toJson(java.lang.Object,java.lang.reflect.Type)>
- - Source Line: 738
- - Jimple Stmt: virtualinvoke this.<com.google.gson.Gson: void toJson(java.lang.Object,java.lang.reflect.Type,java.lang.Appendable)>(src, typeOfSrc, writer)
-
-Match Found:
- - Invokes: <com.google.gson.Gson: void toJson(java.lang.Object,java.lang.reflect.Type,com.google.gson.stream.JsonWriter)>
- - Enclosing Method: <com.google.gson.Gson: com.google.gson.JsonElement toJsonTree(java.lang.Object,java.lang.reflect.Type)>
- - Source Line: 691
- - Jimple Stmt: virtualinvoke this.<com.google.gson.Gson: void toJson(java.lang.Object,java.lang.reflect.Type,com.google.gson.stream.JsonWriter)>(src, typeOfSrc, writer)
-
-Match Found:
- - Invokes: <com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>
- - Enclosing Method: <com.google.gson.Gson: java.lang.String toJson(java.lang.Object)>
- - Source Line: 713
- - Jimple Stmt: $stack5 = virtualinvoke this.<com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>($stack4)
-  (6 additional matches in com.google.gson.Gson omitted)
-
-=== INVOCATION SITE FACT ===
-Target Method: com.google.gson.stream.JsonWriter.value
-Total Matches: 45 across 9 declaring files/containers
-Containers summary: com.google.gson.Gson (3), com.google.gson.graph.GraphAdapterBuilder (1), com.google.gson.internal.bind.DateTypeAdapter (1), com.google.gson.internal.bind.DefaultDateTypeAdapter (1), com.google.gson.internal.bind.NumberTypeAdapter (1), com.google.gson.internal.bind.TypeAdapters (35), com.google.gson.internal.sql.SqlDateTypeAdapter (1), com.google.gson.internal.sql.SqlTimeTypeAdapter (1), com.google.gson.typeadapters.UtcDateTypeAdapter (1)
-Container sites overview:
- - com.google.gson.Gson: write (via doubleAdapter):409, write (via floatAdapter):433, write (via longAdapter):463 [JsonWriter.value]
- - com.google.gson.graph.GraphAdapterBuilder: write:142 [JsonWriter.value]
- - com.google.gson.internal.bind.DateTypeAdapter: write:105 [JsonWriter.value]
- - com.google.gson.internal.bind.DefaultDateTypeAdapter: write:138 [JsonWriter.value]
- - com.google.gson.internal.bind.NumberTypeAdapter: write:80 [JsonWriter.value]
- - com.google.gson.internal.bind.TypeAdapters: write (via <clinit>):303, write (via <clinit>):326, write (via <clinit>):341, write (via <clinit>):356, write (via <clinit>):375, write (via <clinit>):398, ... [JsonWriter.value]
- - com.google.gson.internal.sql.SqlDateTypeAdapter: write:81 [JsonWriter.value]
- - com.google.gson.internal.sql.SqlTimeTypeAdapter: write:78 [JsonWriter.value]
- - com.google.gson.typeadapters.UtcDateTypeAdapter: write:42 [JsonWriter.value]
-
---- Container: com.google.gson.Gson (3 matches) ---
-Match Found:
- - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>
- - Enclosing Method: <com.google.gson.Gson$1: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
- - Source Line: 409
- - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(value)
-
-Match Found:
- - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>
- - Enclosing Method: <com.google.gson.Gson$2: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
- - Source Line: 433
- - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(value)
-
-Match Found:
- - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.String)>
- - Enclosing Method: <com.google.gson.Gson$3: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
- - Source Line: 463
- - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.String)>($stack3)
-
---- Container: com.google.gson.graph.GraphAdapterBuilder (1 matches) ---
-Match Found:
   ... (truncated for conciseness)
 
 === INVOCATION SITE FACT ===
@@ -1726,67 +1577,19 @@ Match Found:
 --- Container: com.google.gson.internal.bind.NumberTypeAdapter (1 matches) ---
 Match Found:
  - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>
- - Enclosing Method: <com.google.gson.internal.bind.NumberTypeAdapter: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
- - Source Line: 80
- - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(value)
-
---- Container: com.google.gson.internal.bind.TypeAdapters (10 matches) ---
-Match Found:
- - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>
- - Enclosing Method: <com.google.gson.internal.bind.TypeAdapters$11: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
- - Source Line: 326
- - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(value)
   ... (truncated for conciseness)
 
 === INVOCATION SITE FACT ===
-Target Method: *.toJson
-Total Matches: 10 across 2 declaring files/containers
-Containers summary: com.google.gson.Gson (9), com.google.gson.TypeAdapter (1)
-Container sites overview:
- - com.google.gson.Gson: toJson:738, toJsonTree:691, toJson:713, toJson:715, toJson:859, toJson:844, ... [Gson.toJson]
- - com.google.gson.TypeAdapter: toJson:219 [TypeAdapter.toJson]
-
---- Container: com.google.gson.Gson (9 matches) ---
-Match Found:
- - Invokes: <com.google.gson.Gson: void toJson(java.lang.Object,java.lang.reflect.Type,java.lang.Appendable)>
- - Enclosing Method: <com.google.gson.Gson: java.lang.String toJson(java.lang.Object,java.lang.reflect.Type)>
- - Source Line: 738
- - Jimple Stmt: virtualinvoke this.<com.google.gson.Gson: void toJson(java.lang.Object,java.lang.reflect.Type,java.lang.Appendable)>(src, typeOfSrc, writer)
-
-Match Found:
- - Invokes: <com.google.gson.Gson: void toJson(java.lang.Object,java.lang.reflect.Type,com.google.gson.stream.JsonWriter)>
- - Enclosing Method: <com.google.gson.Gson: com.google.gson.JsonElement toJsonTree(java.lang.Object,java.lang.reflect.Type)>
- - Source Line: 691
- - Jimple Stmt: virtualinvoke this.<com.google.gson.Gson: void toJson(java.lang.Object,java.lang.reflect.Type,com.google.gson.stream.JsonWriter)>(src, typeOfSrc, writer)
-
-Match Found:
- - Invokes: <com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>
- - Enclosing Method: <com.google.gson.Gson: java.lang.String toJson(java.lang.Object)>
- - Source Line: 713
- - Jimple Stmt: $stack5 = virtualinvoke this.<com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>($stack4)
-  (6 additional matches in com.google.gson.Gson omitted)
-
---- Container: com.google.gson.TypeAdapter (1 matches) ---
-Match Found:
- - Invokes: <com.google.gson.TypeAdapter: void toJson(java.io.Writer,java.lang.Object)>
- - Enclosing Method: <com.google.gson.TypeAdapter: java.lang.String toJson(java.lang.Object)>
- - Source Line: 219
- - Jimple Stmt: virtualinvoke this.<com.google.gson.TypeAdapter: void toJson(java.io.Writer,java.lang.Object)>(stringWriter, value)
-
-=== INVOCATION SITE FACT ===
-Target Method: *.value
-Total Matches: 50 across 12 declaring files/containers
-Containers summary: com.google.gson.Gson (3), com.google.gson.graph.GraphAdapterBuilder (1), com.google.gson.internal.Excluder (2), com.google.gson.internal.bind.DateTypeAdapter (1), com.google.gson.internal.bind.DefaultDateTypeAdapter (1), com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory (1), com.google.gson.internal.bind.NumberTypeAdapter (1), com.google.gson.internal.bind.ReflectiveTypeAdapterFactory (1), com.google.gson.internal.bind.TypeAdapters (36), com.google.gson.internal.sql.SqlDateTypeAdapter (1), com.google.gson.internal.sql.SqlTimeTypeAdapter (1), com.google.gson.typeadapters.UtcDateTypeAdapter (1)
+Target Method: com.google.gson.stream.JsonWriter.value
+Total Matches: 45 across 9 declaring files/containers
+Containers summary: com.google.gson.Gson (3), com.google.gson.graph.GraphAdapterBuilder (1), com.google.gson.internal.bind.DateTypeAdapter (1), com.google.gson.internal.bind.DefaultDateTypeAdapter (1), com.google.gson.internal.bind.NumberTypeAdapter (1), com.google.gson.internal.bind.TypeAdapters (35), com.google.gson.internal.sql.SqlDateTypeAdapter (1), com.google.gson.internal.sql.SqlTimeTypeAdapter (1), com.google.gson.typeadapters.UtcDateTypeAdapter (1)
 Container sites overview:
  - com.google.gson.Gson: write (via doubleAdapter):409, write (via floatAdapter):433, write (via longAdapter):463 [JsonWriter.value]
  - com.google.gson.graph.GraphAdapterBuilder: write:142 [JsonWriter.value]
- - com.google.gson.internal.Excluder: isValidSince:242, isValidUntil:250 [Since.value, Until.value]
  - com.google.gson.internal.bind.DateTypeAdapter: write:105 [JsonWriter.value]
  - com.google.gson.internal.bind.DefaultDateTypeAdapter: write:138 [JsonWriter.value]
- - com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory: getTypeAdapter:54 [JsonAdapter.value]
  - com.google.gson.internal.bind.NumberTypeAdapter: write:80 [JsonWriter.value]
- - com.google.gson.internal.bind.ReflectiveTypeAdapterFactory: getFieldNames:83 [SerializedName.value]
- - com.google.gson.internal.bind.TypeAdapters: write (via <clinit>):303, write (via <clinit>):326, write (via <clinit>):341, write (via <clinit>):356, write (via <clinit>):375, write (via <clinit>):398, ... [JsonWriter.value, SerializedName.value]
+ - com.google.gson.internal.bind.TypeAdapters: write (via <clinit>):303, write (via <clinit>):326, write (via <clinit>):341, write (via <clinit>):356, write (via <clinit>):375, write (via <clinit>):398, ... [JsonWriter.value]
  - com.google.gson.internal.sql.SqlDateTypeAdapter: write:81 [JsonWriter.value]
  - com.google.gson.internal.sql.SqlTimeTypeAdapter: write:78 [JsonWriter.value]
  - com.google.gson.typeadapters.UtcDateTypeAdapter: write:42 [JsonWriter.value]
@@ -1800,68 +1603,20 @@ Match Found:
 
 Match Found:
  - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>
- - Enclosing Method: <com.google.gson.Gson$2: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
- - Source Line: 433
- - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(value)
-
-Match Found:
- - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.String)>
- - Enclosing Method: <com.google.gson.Gson$3: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
- - Source Line: 463
- - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.String)>($stack3)
   ... (truncated for conciseness)
 
 === INVOCATION SITE FACT ===
-Target Method: *.toString
-Total Matches: 190 across 38 declaring files/containers
-Containers summary: com.google.gson.FieldAttributes (1), com.google.gson.FieldNamingPolicy (3), com.google.gson.Gson (10), com.google.gson.GsonBuilder (1), com.google.gson.JsonArray (1), com.google.gson.JsonElement (5), com.google.gson.JsonParser (2), com.google.gson.JsonPrimitive (4), com.google.gson.LongSerializationPolicy (1), com.google.gson.ToNumberPolicy (3), com.google.gson.TypeAdapter (1), com.google.gson.graph.GraphAdapterBuilder (4), com.google.gson.internal. (6), com.google.gson.internal.ConstructorConstructor (17), com.google.gson.internal.JavaVersion (1), com.google.gson.internal.LinkedTreeMap (2), com.google.gson.internal.PreJava9DateFormatProvider (4), com.google.gson.internal.UnsafeAllocator (2), com.google.gson.internal.bind.DateTypeAdapter (1), com.google.gson.internal.bind.DefaultDateTypeAdapter (3), com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory (2), com.google.gson.internal.bind.JsonTreeReader (11), com.google.gson.internal.bind.JsonTreeWriter (4), com.google.gson.internal.bind.MapTypeAdapterFactory (3), com.google.gson.internal.bind.NumberTypeAdapter (1), com.google.gson.internal.bind.ObjectTypeAdapter (1), com.google.gson.internal.bind.ReflectiveTypeAdapterFactory (4), com.google.gson.internal.bind.TypeAdapters (24), com.google.gson.internal.bind.util.ISO8601Utils (11), com.google.gson.internal.reflect.ReflectionHelper (3), com.google.gson.internal.sql.SqlDateTypeAdapter (1), com.google.gson.internal.sql.SqlTimeTypeAdapter (1), com.google.gson.protobuf.ProtoTypeAdapter (1), com.google.gson.reflect.TypeToken (5), com.google.gson.stream.JsonReader (25), com.google.gson.stream.JsonWriter (9), com.google.gson.typeadapters.RuntimeTypeAdapterFactory (4), com.google.gson.typeadapters.UtcDateTypeAdapter (8)
+Target Method: *.toJson
+Total Matches: 10 across 2 declaring files/containers
+Containers summary: com.google.gson.Gson (9), com.google.gson.TypeAdapter (1)
 Container sites overview:
- - com.google.gson.FieldAttributes: toString:139 [Field.toString]
- - com.google.gson.FieldNamingPolicy: separateCamelCase:177, upperCaseFirstLetter:195, upperCaseFirstLetter:197 [StringBuilder.toString]
- - com.google.gson.Gson: toJson:739, fromJson:1224, toString:1347, toJson:930, getAdapter:555, toJson:845, ... [StringWriter.toString, StringBuilder.toString]
- - com.google.gson.GsonBuilder: setVersion:164 [StringBuilder.toString]
- - com.google.gson.JsonArray: getAsSingleElement:232 [StringBuilder.toString]
- - com.google.gson.JsonElement: getAsJsonArray:117, getAsJsonNull:150, toString:324, getAsJsonObject:101, getAsJsonPrimitive:133 [StringBuilder.toString, StringWriter.toString]
- - com.google.gson.JsonParser: parseReader:104, parseReader:106 [StringBuilder.toString]
- - com.google.gson.JsonPrimitive: getAsString:155, getAsString:157, getAsString:159, <init>:76 [Object.toString, Boolean.toString]
- - com.google.gson.LongSerializationPolicy: serialize (via <clinit>):57 [Long.toString]
- - com.google.gson.ToNumberPolicy: readNumber (via <clinit>):74, readNumber (via <clinit>):78, readNumber (via <clinit>):94 [StringBuilder.toString]
- - com.google.gson.TypeAdapter: toJson:223 [StringWriter.toString]
- - com.google.gson.graph.GraphAdapterBuilder: read:303, read:308, createInstance (via registerOn):221, nextName:260 [StringBuilder.toString]
- - com.google.gson.internal.: getRawType:164, typeToString:232, toString:574, toString:546, toString:630, toString:634 [StringBuilder.toString, Object.toString]
- - com.google.gson.internal.ConstructorConstructor: newDefaultConstructor:222, checkInstantiable:74, checkInstantiable:78, get:147, newUnsafeAllocator:377, toString:389, ... [StringBuilder.toString, Object.toString]
- - com.google.gson.internal.JavaVersion: extractBeginningInt:71 [StringBuilder.toString]
- - com.google.gson.internal.LinkedTreeMap: find:186, toString (via find):523 [StringBuilder.toString]
- - com.google.gson.internal.PreJava9DateFormatProvider: getTimePartOfDateTimePattern:83, getDateFormatPattern:54, getUSDateTimeFormat:39, getDatePartOfDateTimePattern:69 [StringBuilder.toString]
- - com.google.gson.internal.UnsafeAllocator: assertInstantiable:41, newInstance (via create):117 [StringBuilder.toString]
- - com.google.gson.internal.bind.DateTypeAdapter: deserializeToDate:90 [StringBuilder.toString]
- - com.google.gson.internal.bind.DefaultDateTypeAdapter: toString:172, toString:174, deserializeToDate:164 [StringBuilder.toString]
- - com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory: getTypeAdapter:77 [TypeToken.toString, StringBuilder.toString]
- - com.google.gson.internal.bind.JsonTreeReader: toString:287, nextJsonElement:259, locationString:343, getPath:331, nextLong:229, peek:147, ... [StringBuilder.toString]
- - com.google.gson.internal.bind.JsonTreeWriter: value:205, get:67, value:178, value:186 [StringBuilder.toString]
- - com.google.gson.internal.bind.MapTypeAdapterFactory: read (via create):176, read (via create):189, keyToString (via create):250 [StringBuilder.toString, Boolean.toString]
- - ... (+14 more containers)
+ - com.google.gson.Gson: toJson:844, toJsonTree:691, toJson:762, toJson:764, toJson:713, toJson:715, ... [Gson.toJson]
+ - com.google.gson.TypeAdapter: toJson:219 [TypeAdapter.toJson]
 
---- Container: com.google.gson.FieldAttributes (1 matches) ---
+--- Container: com.google.gson.Gson (9 matches) ---
 Match Found:
- - Invokes: <java.lang.reflect.Field: java.lang.String toString()>
- - Enclosing Method: <com.google.gson.FieldAttributes: java.lang.String toString()>
- - Source Line: 139
-  ... (truncated for conciseness)
-
-=== INVOCATION SITE FACT ===
-Target Method: com.google.gson.internal.UnsafeAllocator.create
-Total Matches: 1 across 1 declaring files/containers
-Containers summary: com.google.gson.internal.UnsafeAllocator (1)
-Container sites overview:
- - com.google.gson.internal.UnsafeAllocator: <clinit>:45 [UnsafeAllocator.create]
-
---- Container: com.google.gson.internal.UnsafeAllocator (1 matches) ---
-Match Found:
- - Invokes: <com.google.gson.internal.UnsafeAllocator: com.google.gson.internal.UnsafeAllocator create()>
- - Enclosing Method: <com.google.gson.internal.UnsafeAllocator: void <clinit>()>
- - Source Line: 45
- - Jimple Stmt: $stack0 = staticinvoke <com.google.gson.internal.UnsafeAllocator: com.google.gson.internal.UnsafeAllocator create()>()
+ - Invokes: <com.google.gson.Gson: void toJson(com.google.gson.JsonElement,java.lang.Appendable)>
+  ... (truncated for budget)
 
 === ALLOCATION SITE FACT ===
 Target Class: com.google.gson.Gson
@@ -1882,92 +1637,37 @@ Target Class: com.google.gson.stream.JsonWriter
 Total Matches: 5 across 3 declaring files/containers
 Containers summary: com.google.gson.Gson (2), com.google.gson.JsonElement (1), com.google.gson.TypeAdapter (2)
 Container sites overview:
- - com.google.gson.Gson: toJsonTree:690, newJsonWriter:881 [new JsonTreeWriter, new JsonWriter]
+ - com.google.gson.Gson: newJsonWriter:881, toJsonTree:690 [new JsonWriter, new JsonTreeWriter]
  - com.google.gson.JsonElement: toString:321 [new JsonWriter]
- - com.google.gson.TypeAdapter: toJson:143, toJsonTree:236 [new JsonWriter, new JsonTreeWriter]
-
---- Container: com.google.gson.Gson (2 matches) ---
-Match Found:
- - Allocates: com.google.gson.internal.bind.JsonTreeWriter
- - Enclosing Method: <com.google.gson.Gson: com.google.gson.JsonElement toJsonTree(java.lang.Object,java.lang.reflect.Type)>
- - Source Line: 690
- - Jimple Stmt: $stack4 = new com.google.gson.internal.bind.JsonTreeWriter
-
-Match Found:
- - Allocates: com.google.gson.stream.JsonWriter
-  ... (truncated for conciseness)
+  ... (truncated for budget)
 
 === METHOD INSPECTION FACT ===
-Signature: <com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>
+Signature: <com.google.gson.Gson: java.lang.String toJson(java.lang.Object)>
 Declaring Class: com.google.gson.Gson
 Source File: /task_cache/classes/gson/target/classes/com/google/gson/Gson.class
 
 Jimple Body:
-[Line 843] this := @this: com.google.gson.Gson
-[Line 843] jsonElement := @parameter0: com.google.gson.JsonElement
-[Line 843] $stack3 = new java.io.StringWriter
-[Line 843] specialinvoke $stack3.<java.io.StringWriter: void <init>()>()
-[Line 843] writer = $stack3
-[Line 844] virtualinvoke this.<com.google.gson.Gson: void toJson(com.google.gson.JsonElement,java.lang.Appendable)>(jsonElement, writer)
-[Line 845] $stack4 = virtualinvoke writer.<java.io.StringWriter: java.lang.String toString()>()
-[Line 845] return $stack4
-
-=== METHOD INSPECTION FACT ===
+[Line 712] this := @this: com.google.gson.Gson
+[Line 712] src := @parameter0: java.lang.Object
+[Line 712] if src != null
+[Line 713] $stack4 = <com.google.gson.JsonNull: com.google.gson.JsonNull INSTANCE>
+[Line 713] $stack5 = virtualinvoke this.<com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>($stack4)
+[Line 713] return $stack5
   ... (truncated for conciseness)
 
 === METHOD INSPECTION FACT ===
-Signature: <com.google.gson.Gson: java.lang.String toString()>
-Declaring Class: com.google.gson.Gson
-Source File: /task_cache/classes/gson/target/classes/com/google/gson/Gson.class
-
-Jimple Body:
-[Line 1342] this := @this: com.google.gson.Gson
-[Line 1342] $stack1 = new java.lang.StringBuilder
-[Line 1342] specialinvoke $stack1.<java.lang.StringBuilder: void <init>(java.lang.String)>("{serializeNulls:")
-[Line 1342] $stack2 = this.<com.google.gson.Gson: boolean serializeNulls>
-[Line 1343] $stack3 = virtualinvoke $stack1.<java.lang.StringBuilder: java.lang.StringBuilder append(boolean)>($stack2)
-[Line 1344] $stack5 = virtualinvoke $stack3.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(",factories:")
-[Line 1344] $stack4 = this.<com.google.gson.Gson: java.util.List factories>
-[Line 1344] $stack6 = virtualinvoke $stack5.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($stack4)
-[Line 1345] $stack8 = virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(",instanceCreators:")
-[Line 1345] $stack7 = this.<com.google.gson.Gson: com.google.gson.internal.ConstructorConstructor constructorConstructor>
-  ... (truncated for conciseness)
-
-=== METHOD INSPECTION FACT ===
-Signature: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.String)>
+Signature: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(double)>
 Declaring Class: com.google.gson.stream.JsonWriter
 Source File: /task_cache/classes/gson/target/classes/com/google/gson/stream/JsonWriter.class
 
 Jimple Body:
-[Line 414] this := @this: com.google.gson.stream.JsonWriter
-[Line 414] value := @parameter0: java.lang.String
-[Line 414] if value != null
-[Line 415] $stack2 = virtualinvoke this.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter nullValue()>()
-[Line 415] return $stack2
-[Line 417] specialinvoke this.<com.google.gson.stream.JsonWriter: void writeDeferredName()>()
-[Line 418] specialinvoke this.<com.google.gson.stream.JsonWriter: void beforeValue()>()
-[Line 419] specialinvoke this.<com.google.gson.stream.JsonWriter: void string(java.lang.String)>(value)
-[Line 420] return this
-
-  ... (truncated for conciseness)
-
-=== METHOD INSPECTION FACT ===
-Signature: <com.google.gson.TypeAdapter: void toJson(java.io.Writer,java.lang.Object)>
-Declaring Class: com.google.gson.TypeAdapter
-Source File: /task_cache/classes/gson/target/classes/com/google/gson/TypeAdapter.class
-
-Jimple Body:
-[Line 143] this := @this: com.google.gson.TypeAdapter
-[Line 143] out := @parameter0: java.io.Writer
-[Line 143] value := @parameter1: java.lang.Object
-[Line 143] $stack4 = new com.google.gson.stream.JsonWriter
-[Line 143] specialinvoke $stack4.<com.google.gson.stream.JsonWriter: void <init>(java.io.Writer)>(out)
-[Line 143] writer = $stack4
-[Line 144] virtualinvoke this.<com.google.gson.TypeAdapter: void write(com.google.gson.stream.JsonWriter,java.lang.Object)>(writer, value)
-[Line 145] return
-
-=== METHOD INSPECTION FACT ===
-  ... (truncated for conciseness)
+[Line 522] this := @this: com.google.gson.stream.JsonWriter
+[Line 522] value := @parameter0: double
+[Line 522] specialinvoke this.<com.google.gson.stream.JsonWriter: void writeDeferredName()>()
+[Line 523] $stack3 = this.<com.google.gson.stream.JsonWriter: boolean lenient>
+[Line 523] if $stack3 != 0
+[Line 523] $stack6 = staticinvoke <java.lang.Double: boolean isNaN(double)>(value)
+  ... (truncated for budget)
 
 ### Task Instructions:
 Analyze the Java source code and the deterministic SootUp static analysis facts above.

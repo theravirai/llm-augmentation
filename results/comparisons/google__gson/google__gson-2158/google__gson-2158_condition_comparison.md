@@ -10,9 +10,9 @@
 | **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **Fault Window Localized (≤25 lines)** | ❌ No | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 15 (15 Source, 0 SootUp MCP) | 14 (14 Source, 0 SootUp MCP) | 18 (16 Source, 2 SootUp MCP) |
-| **Total Tokens** | 81750 | 212384 | 210242 |
-| **Latency** | 25.9s | 41.1s | 48.3s |
+| **Tool Calls Breakdown** | 6 (6 Source, 0 SootUp MCP) | 10 (10 Source, 0 SootUp MCP) | 16 (11 Source, 5 SootUp MCP) |
+| **Total Tokens** | 20594 | 127934 | 204421 |
+| **Latency** | 12.7s | 42.2s | 48.2s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **FAIL_TO_PASS** | 4/6 | 6/6 | 6/6 |

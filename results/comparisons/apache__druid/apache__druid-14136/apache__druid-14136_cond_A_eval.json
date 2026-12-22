@@ -29,13 +29,13 @@
     ]
   },
   "rq2_cost": {
-    "tool_calls_count": 9,
-    "source_tool_calls": 9,
+    "tool_calls_count": 7,
+    "source_tool_calls": 7,
     "mcp_tool_calls": 0,
-    "prompt_tokens": 71942,
-    "completion_tokens": 1382,
-    "total_tokens": 73324,
-    "latency_seconds": 24.34,
+    "prompt_tokens": 49529,
+    "completion_tokens": 3376,
+    "total_tokens": 52905,
+    "latency_seconds": 52.55,
     "compilation_status": "OK"
   },
   "rq1b_repair": {
@@ -44,23 +44,23 @@
     "patch_applied": true,
     "compile_checked": true,
     "compile_passed": true,
-    "repair_attempts": 4,
-    "repair_tokens": 32855,
-    "repair_latency_seconds": 633.1,
+    "repair_attempts": 6,
+    "repair_tokens": 53377,
+    "repair_latency_seconds": 555.02,
     "swebench_evaluated": true,
-    "f2p_passed": 1,
+    "f2p_passed": 0,
     "f2p_total": 3,
     "p2p_passed": 0,
     "p2p_total": 2,
     "swebench_resolved": false,
-    "swebench_failure_reason": "Failed 2/3 FAIL_TO_PASS test(s)",
+    "swebench_failure_reason": "Failed 3/3 FAIL_TO_PASS test(s)",
     "initial_swebench_resolved": false,
-    "initial_f2p_passed": 1,
+    "initial_f2p_passed": 0,
     "initial_f2p_total": 3,
     "initial_p2p_passed": 0,
     "initial_p2p_total": 2,
     "verification_attempts": 3,
     "verification_feedback_mode": "sanitized",
-    "verification_latency_seconds": 761.16
+    "verification_latency_seconds": 496.56
   }
 }
