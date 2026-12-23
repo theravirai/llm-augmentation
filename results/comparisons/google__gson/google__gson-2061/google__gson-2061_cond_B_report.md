@@ -18,51 +18,57 @@
 | Fault Window Localized | ✅ Yes |
 
 ### File Identification Details
-- **Gold Files (2):** `gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java, gson/src/main/java/com/google/gson/stream/JsonReader.java`
+- **Gold Files (2):** `gson/src/main/java/com/google/gson/stream/JsonReader.java, gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java`
 - **Predicted Files (2):** `gson/src/main/java/com/google/gson/stream/JsonReader.java, gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java`
-- **Matched Files (2):** `gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java, gson/src/main/java/com/google/gson/stream/JsonReader.java`
+- **Matched Files (2):** `gson/src/main/java/com/google/gson/stream/JsonReader.java, gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java`
 
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 5 (5 Source, 0 SootUp MCP) |
-| Prompt Tokens | 31875 |
-| Completion Tokens | 977 |
-| Total Tokens | 32852 |
-| Execution Latency | 24.04s |
+| Tool Calls Count | 4 (4 Source, 0 SootUp MCP) |
+| Prompt Tokens | 25744 |
+| Completion Tokens | 865 |
+| Total Tokens | 26609 |
+| Execution Latency | 16.97s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
 | Patch Generated | ✅ Yes (1 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Verification Attempts | 1 (feedback: `sanitized`) |
+| Initial SWE-bench Resolved (Pass@1) | ✅ Yes (2/2 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 2/2 |
 | PASS_TO_PASS | 4/4 |
 | SWE-bench Resolved | ✅ Yes |
-| Repair Tokens | 5323 |
-| Repair Latency | 44.39s |
+| Repair Tokens | 5652 |
+| Repair Latency | 46.83s |
+| Verification Latency | 89.88s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Source Tool | `search_source_code` | `{"query": "class JsonReader", "file_pattern": "*JsonReader*.java", "max_resul...` |  |
-| 2 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/stream/JsonReader.java", "s...` |  |
-| 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReade...` |  |
-| 4 | Source Tool | `search_source_code` | `{"query": "class JsonTreeReader", "file_pattern": "*JsonTreeReader*.java", "m...` |  |
-| 5 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReade...` |  |
+| 1 | Source Tool | `search_source_code` | `{"query": "class JsonReader", "path": "", "file_pattern": "*JsonReader*.java"...` | === Search Results for 'class JsonReader' (4 matches) === gson/src/main/java/com/google/gson/stre... |
+| 2 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/stream/JsonReader.java", "s...` | === File: gson/src/main/java/com/google/gson/stream/JsonReader.java (Lines 350-460 of 1646) ===  ... |
+| 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReade...` | === File: gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java (Lines 350-344 of ... |
+| 4 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReade...` | === File: gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java (Lines 1-200 of 34... |
 
 ## LLM Model Final Diagnosis
 ```json
-JsonTreeReader overrides hasNext same logic as JsonReader, also missing END_DOCUMENT check. So bug also in JsonTreeReader.hasNext.
+JsonTreeReader.hasNext also returns token != END_OBJECT && token != END_ARRAY, same bug. So need to fix both JsonReader.hasNext and JsonTreeReader.hasNext to also exclude END_DOCUMENT.
 
-Thus root cause: hasNext should also return false when token is END_DOCUMENT. So need to modify both methods.
+Thus root cause: hasNext incorrectly returns true at END_DOCUMENT.
 
-Now produce JSON with localized files: JsonReader.java and JsonTreeReader.java. Classes: com.google.gson.stream.JsonReader, com.google.gson.internal.bind.JsonTreeReader. Methods: ...hasNext. Lines: In JsonReader lines 411-417 (actual line numbers). In source we saw hasNext at line 411-417. Provide lines 411-417. For JsonTreeReader lines 102-105. Provide lines 102-105.
+We need to provide localization files and lines.
 
-Let's verify line numbers for JsonTreeReader: we saw hasNext at lines 102-105. Good.
+Find line numbers for JsonReader.hasNext: lines 411-417. Provide file path: gson/src/main/java/com/google/gson/stream/JsonReader.java lines 411-417.
 
-Now craft JSON.
+JsonTreeReader.hasNext lines 102-105. Provide file path: gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java lines 102-105.
+
+Now produce JSON.
+
+
 {
   "localized_files": [
     "gson/src/main/java/com/google/gson/stream/JsonReader.java",
@@ -80,9 +86,662 @@ Now craft JSON.
     "gson/src/main/java/com/google/gson/stream/JsonReader.java": [411, 417],
     "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java": [102, 105]
   },
-  "root_cause_explanation": "The `hasNext()` implementation in both `JsonReader` and its subclass `JsonTreeReader` only checks for `END_OBJECT` and `END_ARRAY` tokens. When the underlying stream reaches the end of the document, `peek()` returns `JsonToken.END_DOCUMENT`, but `hasNext()` does not treat this as a termination condition and therefore returns `true`. This causes callers that rely on `hasNext()` (e.g., Gson's array/object readers) to incorrectly think more elements are available, leading to errors such as infinite loops or unexpected token handling. The fix is to extend the condition to also return `false` when the token is `END_DOCUMENT` (i.e., `return token != END_OBJECT && token != END_ARRAY && token != END_DOCUMENT`)."
+  "root_cause_explanation": "The `hasNext()` implementation in both `JsonReader` and its subclass `JsonTreeReader` only checks for END_OBJECT and END_ARRAY tokens. When the JSON stream reaches the end of the document, `peek()` returns `JsonToken.END_DOCUMENT` (or the internal `PEEKED_EOF`), which is not excluded, causing `hasNext()` to incorrectly return true at END_DOCUMENT. This leads callers to believe more elements are available, resulting in errors. The fix is to also treat END_DOCUMENT as a terminating condition, e.g., `return token != END_OBJECT && token != END_ARRAY && token != END_DOCUMENT;` (or check the internal `PEEKED_EOF` similarly)."
 }
 ```
+
+## Stage-2 Repair Attempts
+| Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | 1 | `compile_passed` | ✅ Passed | 5652 | 46.83s |
+
+<details>
+<summary><b>View Stage-2 System Prompt</b></summary>
+
+```text
+You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
+You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
+Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
+Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
+Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
+Use exact APIs, types, imports, and code style/formatting conventions already used in the repository.
+In each `search` field, copy existing lines VERBATIM with exact whitespace and indentation (do NOT include `// --- Lines ... ---` headers).
+Return STRICT JSON in this exact format:
+```json
+{
+  "edits": [
+    {
+      "file": "exact/relative/path.java",
+      "search": "exact verbatim existing code snippet from the file",
+      "replace": "exact replacement code snippet"
+    }
+  ]
+}
+```
+```
+</details>
+
+### Repair Attempt 1 (`compile_passed`)
+<details>
+<summary><b>Attempt 1: User Prompt</b></summary>
+
+```text
+### Target Repository: google/gson
+### Issue Description:
+JsonReader.hasNext() returns true at END_DOCUMENT
+JsonReader.hasNext() will return true if we are at the end of the document 
+(reader.peek() == JsonToken.END_DOCUMENT)
+
+
+### Stage-1 Fault Localization (Condition B):
+- Localized files: ['gson/src/main/java/com/google/gson/stream/JsonReader.java', 'gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java']
+- Localized methods: ['com.google.gson.stream.JsonReader.hasNext', 'com.google.gson.internal.bind.JsonTreeReader.hasNext']
+- Diagnosis summary: The `hasNext()` implementation in both `JsonReader` and its subclass `JsonTreeReader` only checks for END_OBJECT and END_ARRAY tokens. When the JSON stream reaches the end of the document, `peek()` returns `JsonToken.END_DOCUMENT` (or the internal `PEEKED_EOF`), which is not excluded, causing `hasNext()` to incorrectly return true at END_DOCUMENT. This leads callers to believe more elements are available, resulting in errors. The fix is to also treat END_DOCUMENT as a terminating condition, e.g., `return token != END_OBJECT && token != END_ARRAY && token != END_DOCUMENT;` (or check the internal `PEEKED_EOF` similarly).
+
+### Source Code (strictly scoped to localized files):
+### File: `gson/src/main/java/com/google/gson/stream/JsonReader.java` (localized lines: [411, 417])
+Localized line anchors:
+- Line 411: `public boolean hasNext() throws IOException {` [in `public void endObject() throws IOException {`]
+- Line 417: `}` [in `public boolean hasNext() throws IOException {`]
+```java
+// --- Lines 1-45 ---
+/*
+ * Copyright (C) 2010 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.google.gson.stream;
+
+import com.google.gson.internal.JsonReaderInternalAccess;
+import com.google.gson.internal.bind.JsonTreeReader;
+import java.io.Closeable;
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.Reader;
+import java.util.Arrays;
+
+/**
+ * Reads a JSON (<a href="http://www.ietf.org/rfc/rfc7159.txt">RFC 7159</a>)
+ * encoded value as a stream of tokens. This stream includes both literal
+ * values (strings, numbers, booleans, and nulls) as well as the begin and
+ * end delimiters of objects and arrays. The tokens are traversed in
+ * depth-first order, the same order that they appear in the JSON document.
+ * Within JSON objects, name/value pairs are represented by a single token.
+ *
+ * <h3>Parsing JSON</h3>
+ * To create a recursive descent parser for your own JSON streams, first create
+ * an entry point method that creates a {@code JsonReader}.
+ *
+ * <p>Next, create handler methods for each structure in your JSON text. You'll
+ * need a method for each object type and for each array type.
+ * <ul>
+ *   <li>Within <strong>array handling</strong> methods, first call {@link
+ *       #beginArray} to consume the array's opening bracket. Then create a
+ *       while loop that accumulates values, terminating when {@link #hasNext}
+ *       is false. Finally, read the array's closing bracket by calling {@link
+
+// --- Lines 301-527 ---
+   *
+   * <ul>
+   *   <li>Streams that start with the <a href="#nonexecuteprefix">non-execute
+   *       prefix</a>, <code>")]}'\n"</code>.
+   *   <li>Streams that include multiple top-level values. With strict parsing,
+   *       each stream must contain exactly one top-level value.
+   *   <li>Top-level values of any type. With strict parsing, the top-level
+   *       value must be an object or an array.
+   *   <li>Numbers may be {@link Double#isNaN() NaNs} or {@link
+   *       Double#isInfinite() infinities}.
+   *   <li>End of line comments starting with {@code //} or {@code #} and
+   *       ending with a newline character.
+   *   <li>C-style comments starting with {@code /*} and ending with
+   *       {@code *}{@code /}. Such comments may not be nested.
+   *   <li>Names that are unquoted or {@code 'single quoted'}.
+   *   <li>Strings that are unquoted or {@code 'single quoted'}.
+   *   <li>Array elements separated by {@code ;} instead of {@code ,}.
+   *   <li>Unnecessary array separators. These are interpreted as if null
+   *       was the omitted value.
+   *   <li>Names and values separated by {@code =} or {@code =>} instead of
+   *       {@code :}.
+   *   <li>Name/value pairs separated by {@code ;} instead of {@code ,}.
+   * </ul>
+   */
+  public final void setLenient(boolean lenient) {
+    this.lenient = lenient;
+  }
+
+  /**
+   * Returns true if this parser is liberal in what it accepts.
+   */
+  public final boolean isLenient() {
+    return lenient;
+  }
+
+  /**
+   * Consumes the next token from the JSON stream and asserts that it is the
+   * beginning of a new array.
+   */
+  public void beginArray() throws IOException {
+    int p = peeked;
+    if (p == PEEKED_NONE) {
+      p = doPeek();
+    }
+    if (p == PEEKED_BEGIN_ARRAY) {
+      push(JsonScope.EMPTY_ARRAY);
+      pathIndices[stackSize - 1] = 0;
+      peeked = PEEKED_NONE;
+    } else {
+      throw new IllegalStateException("Expected BEGIN_ARRAY but was " + peek() + locationString());
+    }
+  }
+
+  /**
+   * Consumes the next token from the JSON stream and asserts that it is the
+   * end of the current array.
+   */
+  public void endArray() throws IOException {
+    int p = peeked;
+    if (p == PEEKED_NONE) {
+      p = doPeek();
+    }
+    if (p == PEEKED_END_ARRAY) {
+      stackSize--;
+      pathIndices[stackSize - 1]++;
+      peeked = PEEKED_NONE;
+    } else {
+      throw new IllegalStateException("Expected END_ARRAY but was " + peek() + locationString());
+    }
+  }
+
+  /**
+   * Consumes the next token from the JSON stream and asserts that it is the
+   * beginning of a new object.
+   */
+  public void beginObject() throws IOException {
+    int p = peeked;
+    if (p == PEEKED_NONE) {
+      p = doPeek();
+    }
+    if (p == PEEKED_BEGIN_OBJECT) {
+      push(JsonScope.EMPTY_OBJECT);
+      peeked = PEEKED_NONE;
+    } else {
+      throw new IllegalStateException("Expected BEGIN_OBJECT but was " + peek() + locationString());
+    }
+  }
+
+  /**
+   * Consumes the next token from the JSON stream and asserts that it is the
+   * end of the current object.
+   */
+  public void endObject() throws IOException {
+    int p = peeked;
+    if (p == PEEKED_NONE) {
+      p = doPeek();
+    }
+    if (p == PEEKED_END_OBJECT) {
+      stackSize--;
+      pathNames[stackSize] = null; // Free the last path name so that it can be garbage collected!
+      pathIndices[stackSize - 1]++;
+      peeked = PEEKED_NONE;
+    } else {
+      throw new IllegalStateException("Expected END_OBJECT but was " + peek() + locationString());
+    }
+  }
+
+  /**
+   * Returns true if the current array or object has another element.
+   */
+  public boolean hasNext() throws IOException {
+    int p = peeked;
+    if (p == PEEKED_NONE) {
+      p = doPeek();
+    }
+    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;
+  }
+
+  /**
+   * Returns the type of the next token without consuming it.
+   */
+  public JsonToken peek() throws IOException {
+    int p = peeked;
+    if (p == PEEKED_NONE) {
+      p = doPeek();
+    }
+
+    switch (p) {
+    case PEEKED_BEGIN_OBJECT:
+      return JsonToken.BEGIN_OBJECT;
+    case PEEKED_END_OBJECT:
+      return JsonToken.END_OBJECT;
+    case PEEKED_BEGIN_ARRAY:
+      return JsonToken.BEGIN_ARRAY;
+    case PEEKED_END_ARRAY:
+      return JsonToken.END_ARRAY;
+    case PEEKED_SINGLE_QUOTED_NAME:
+    case PEEKED_DOUBLE_QUOTED_NAME:
+    case PEEKED_UNQUOTED_NAME:
+      return JsonToken.NAME;
+    case PEEKED_TRUE:
+    case PEEKED_FALSE:
+      return JsonToken.BOOLEAN;
+    case PEEKED_NULL:
+      return JsonToken.NULL;
+    case PEEKED_SINGLE_QUOTED:
+    case PEEKED_DOUBLE_QUOTED:
+    case PEEKED_UNQUOTED:
+    case PEEKED_BUFFERED:
+      return JsonToken.STRING;
+    case PEEKED_LONG:
+    case PEEKED_NUMBER:
+      return JsonToken.NUMBER;
+    case PEEKED_EOF:
+      return JsonToken.END_DOCUMENT;
+    default:
+      throw new AssertionError();
+    }
+  }
+
+  int doPeek() throws IOException {
+    int peekStack = stack[stackSize - 1];
+    if (peekStack == JsonScope.EMPTY_ARRAY) {
+      stack[stackSize - 1] = JsonScope.NONEMPTY_ARRAY;
+    } else if (peekStack == JsonScope.NONEMPTY_ARRAY) {
+      // Look for a comma before the next element.
+      int c = nextNonWhitespace(true);
+      switch (c) {
+      case ']':
+        return peeked = PEEKED_END_ARRAY;
+      case ';':
+        checkLenient(); // fall-through
+      case ',':
+        break;
+      default:
+        throw syntaxError("Unterminated array");
+      }
+    } else if (peekStack == JsonScope.EMPTY_OBJECT || peekStack == JsonScope.NONEMPTY_OBJECT) {
+      stack[stackSize - 1] = JsonScope.DANGLING_NAME;
+      // Look for a comma before the next element.
+      if (peekStack == JsonScope.NONEMPTY_OBJECT) {
+        int c = nextNonWhitespace(true);
+        switch (c) {
+        case '}':
+          return peeked = PEEKED_END_OBJECT;
+        case ';':
+          checkLenient(); // fall-through
+        case ',':
+          break;
+        default:
+          throw syntaxError("Unterminated object");
+        }
+      }
+      int c = nextNonWhitespace(true);
+      switch (c) {
+      case '"':
+        return peeked = PEEKED_DOUBLE_QUOTED_NAME;
+      case '\'':
+        checkLenient();
+        return peeked = PEEKED_SINGLE_QUOTED_NAME;
+      case '}':
+        if (peekStack != JsonScope.NONEMPTY_OBJECT) {
+          return peeked = PEEKED_END_OBJECT;
+        } else {
+          throw syntaxError("Expected name");
+        }
+      default:
+        checkLenient();
+        pos--; // Don't consume the first character in an unquoted string.
+        if (isLiteral((char) c)) {
+          return peeked = PEEKED_UNQUOTED_NAME;
+        } else {
+          throw syntaxError("Expected name");
+        }
+      }
+    } else if (peekStack == JsonScope.DANGLING_NAME) {
+      stack[stackSize - 1] = JsonScope.NONEMPTY_OBJECT;
+      // Look for a colon before the value.
+      int c = nextNonWhitespace(true);
+      switch (c) {
+      case ':':
+        break;
+      case '=':
+        checkLenient();
+        if ((pos < limit || fillBuffer(1)) && buffer[pos] == '>') {
+          pos++;
+        }
+```
+
+### File: `gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java` (localized lines: [102, 105])
+Localized line anchors:
+- Line 102: `@Override public boolean hasNext() throws IOException {` [in `@Override public void endObject() throws IOException {`]
+- Line 105: `}` [in `@Override public boolean hasNext() throws IOException {`]
+```java
+// --- Lines 1-215 ---
+/*
+ * Copyright (C) 2011 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.google.gson.internal.bind;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import java.io.IOException;
+import java.io.Reader;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Arrays;
+
+/**
+ * This reader walks the elements of a JsonElement as if it was coming from a
+ * character stream.
+ *
+ * @author Jesse Wilson
+ */
+public final class JsonTreeReader extends JsonReader {
+  private static final Reader UNREADABLE_READER = new Reader() {
+    @Override public int read(char[] buffer, int offset, int count) throws IOException {
+      throw new AssertionError();
+    }
+    @Override public void close() throws IOException {
+      throw new AssertionError();
+    }
+  };
+  private static final Object SENTINEL_CLOSED = new Object();
+
+  /*
+   * The nesting stack. Using a manual array rather than an ArrayList saves 20%.
+   */
+  private Object[] stack = new Object[32];
+  private int stackSize = 0;
+
+  /*
+   * The path members. It corresponds directly to stack: At indices where the
+   * stack contains an object (EMPTY_OBJECT, DANGLING_NAME or NONEMPTY_OBJECT),
+   * pathNames contains the name at this scope. Where it contains an array
+   * (EMPTY_ARRAY, NONEMPTY_ARRAY) pathIndices contains the current index in
+   * that array. Otherwise the value is undefined, and we take advantage of that
+   * by incrementing pathIndices when doing so isn't useful.
+   */
+  private String[] pathNames = new String[32];
+  private int[] pathIndices = new int[32];
+
+  public JsonTreeReader(JsonElement element) {
+    super(UNREADABLE_READER);
+    push(element);
+  }
+
+  @Override public void beginArray() throws IOException {
+    expect(JsonToken.BEGIN_ARRAY);
+    JsonArray array = (JsonArray) peekStack();
+    push(array.iterator());
+    pathIndices[stackSize - 1] = 0;
+  }
+
+  @Override public void endArray() throws IOException {
+    expect(JsonToken.END_ARRAY);
+    popStack(); // empty iterator
+    popStack(); // array
+    if (stackSize > 0) {
+      pathIndices[stackSize - 1]++;
+    }
+  }
+
+  @Override public void beginObject() throws IOException {
+    expect(JsonToken.BEGIN_OBJECT);
+    JsonObject object = (JsonObject) peekStack();
+    push(object.entrySet().iterator());
+  }
+
+  @Override public void endObject() throws IOException {
+    expect(JsonToken.END_OBJECT);
+    popStack(); // empty iterator
+    popStack(); // object
+    if (stackSize > 0) {
+      pathIndices[stackSize - 1]++;
+    }
+  }
+
+  @Override public boolean hasNext() throws IOException {
+    JsonToken token = peek();
+    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;
+  }
+
+  @Override public JsonToken peek() throws IOException {
+    if (stackSize == 0) {
+      return JsonToken.END_DOCUMENT;
+    }
+
+    Object o = peekStack();
+    if (o instanceof Iterator) {
+      boolean isObject = stack[stackSize - 2] instanceof JsonObject;
+      Iterator<?> iterator = (Iterator<?>) o;
+      if (iterator.hasNext()) {
+        if (isObject) {
+          return JsonToken.NAME;
+        } else {
+          push(iterator.next());
+          return peek();
+        }
+      } else {
+        return isObject ? JsonToken.END_OBJECT : JsonToken.END_ARRAY;
+      }
+    } else if (o instanceof JsonObject) {
+      return JsonToken.BEGIN_OBJECT;
+    } else if (o instanceof JsonArray) {
+      return JsonToken.BEGIN_ARRAY;
+    } else if (o instanceof JsonPrimitive) {
+      JsonPrimitive primitive = (JsonPrimitive) o;
+      if (primitive.isString()) {
+        return JsonToken.STRING;
+      } else if (primitive.isBoolean()) {
+        return JsonToken.BOOLEAN;
+      } else if (primitive.isNumber()) {
+        return JsonToken.NUMBER;
+      } else {
+        throw new AssertionError();
+      }
+    } else if (o instanceof JsonNull) {
+      return JsonToken.NULL;
+    } else if (o == SENTINEL_CLOSED) {
+      throw new IllegalStateException("JsonReader is closed");
+    } else {
+      throw new AssertionError();
+    }
+  }
+
+  private Object peekStack() {
+    return stack[stackSize - 1];
+  }
+
+  private Object popStack() {
+    Object result = stack[--stackSize];
+    stack[stackSize] = null;
+    return result;
+  }
+
+  private void expect(JsonToken expected) throws IOException {
+    if (peek() != expected) {
+      throw new IllegalStateException(
+          "Expected " + expected + " but was " + peek() + locationString());
+    }
+  }
+
+  @Override public String nextName() throws IOException {
+    expect(JsonToken.NAME);
+    Iterator<?> i = (Iterator<?>) peekStack();
+    Map.Entry<?, ?> entry = (Map.Entry<?, ?>) i.next();
+    String result = (String) entry.getKey();
+    pathNames[stackSize - 1] = result;
+    push(entry.getValue());
+    return result;
+  }
+
+  @Override public String nextString() throws IOException {
+    JsonToken token = peek();
+    if (token != JsonToken.STRING && token != JsonToken.NUMBER) {
+      throw new IllegalStateException(
+          "Expected " + JsonToken.STRING + " but was " + token + locationString());
+    }
+    String result = ((JsonPrimitive) popStack()).getAsString();
+    if (stackSize > 0) {
+      pathIndices[stackSize - 1]++;
+    }
+    return result;
+  }
+
+  @Override public boolean nextBoolean() throws IOException {
+    expect(JsonToken.BOOLEAN);
+    boolean result = ((JsonPrimitive) popStack()).getAsBoolean();
+    if (stackSize > 0) {
+      pathIndices[stackSize - 1]++;
+    }
+    return result;
+  }
+
+  @Override public void nextNull() throws IOException {
+    expect(JsonToken.NULL);
+    popStack();
+    if (stackSize > 0) {
+      pathIndices[stackSize - 1]++;
+    }
+  }
+
+  @Override public double nextDouble() throws IOException {
+    JsonToken token = peek();
+    if (token != JsonToken.NUMBER && token != JsonToken.STRING) {
+      throw new IllegalStateException(
+          "Expected " + JsonToken.NUMBER + " but was " + token + locationString());
+    }
+    double result = ((JsonPrimitive) peekStack()).getAsDouble();
+    if (!isLenient() && (Double.isNaN(result) || Double.isInfinite(result))) {
+      throw new NumberFormatException("JSON forbids NaN and infinities: " + result);
+```
+
+Generate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).
+```
+</details>
+
+<details>
+<summary><b>Attempt 1: Raw LLM Response</b></summary>
+
+```text
+{
+  "edits": [
+    {
+      "file": "gson/src/main/java/com/google/gson/stream/JsonReader.java",
+      "search": "  public boolean hasNext() throws IOException {\n    int p = peeked;\n    if (p == PEEKED_NONE) {\n      p = doPeek();\n    }\n    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;\n  }",
+      "replace": "  public boolean hasNext() throws IOException {\n    int p = peeked;\n    if (p == PEEKED_NONE) {\n      p = doPeek();\n    }\n    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;\n  }"
+    },
+    {
+      "file": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java",
+      "search": "  @Override public boolean hasNext() throws IOException {\n    JsonToken token = peek();\n    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;\n  }",
+      "replace": "  @Override public boolean hasNext() throws IOException {\n    JsonToken token = peek();\n    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;\n  }"
+    }
+  ]
+}
+```
+</details>
+
+<details>
+<summary><b>Attempt 1: Generated Patch</b></summary>
+
+```diff
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
+index f8238bc..a753402 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
+@@ -101,7 +101,7 @@ public final class JsonTreeReader extends JsonReader {
+ 
+   @Override public boolean hasNext() throws IOException {
+     JsonToken token = peek();
+-    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;
++    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;
+   }
+ 
+   @Override public JsonToken peek() throws IOException {
+diff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java
+index a8cb22a..3eb38b7 100644
+--- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
++++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java
+@@ -413,7 +413,7 @@ public class JsonReader implements Closeable {
+     if (p == PEEKED_NONE) {
+       p = doPeek();
+     }
+-    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;
++    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;
+   }
+ 
+   /**
+```
+</details>
+
+## Stage-3 Verification Attempts
+| Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | `none (zero-oracle)` | ✅ Yes | 2/2 | 4/4 | ✅ Yes | 89.88s |
+
+### Verification Attempt 1 (Resolved)
+<details>
+<summary><b>Verification Attempt 1: Evaluated Patch</b></summary>
+
+```diff
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
+index f8238bc..a753402 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
+@@ -101,7 +101,7 @@ public final class JsonTreeReader extends JsonReader {
+ 
+   @Override public boolean hasNext() throws IOException {
+     JsonToken token = peek();
+-    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;
++    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;
+   }
+ 
+   @Override public JsonToken peek() throws IOException {
+diff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java
+index a8cb22a..3eb38b7 100644
+--- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
++++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java
+@@ -413,7 +413,7 @@ public class JsonReader implements Closeable {
+     if (p == PEEKED_NONE) {
+       p = doPeek();
+     }
+-    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;
++    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;
+   }
+ 
+   /**
+```
+</details>
 
 ## Turn 1: Initial Prompts Given to Subject LLM
 
@@ -103,9 +762,8 @@ Pay close attention to the bytecode static analysis facts (e.g., class hierarchi
 Do not ignore static evidence. Use the source code inspection tools to verify the exact faulty lines and methods.
 
 CRITICAL MULTI-FILE INSTRUCTION:
-Real-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, or factory methods instantiating inner/anonymous classes in separate outer classes).
-When the static bytecode facts indicate subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:` or `Containers summary:`), you MUST inspect ALL relevant companion files using read_source_file.
-Do not assume single-file defects when inheritance links, parallel implementations, or shared API callers exist in other files.
+Real-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).
+When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Do NOT stop after finding a defect in the first file when companion containers in those summaries share the same callee/API pattern; conversely, exclude unrelated files once verified.
 
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
@@ -175,7 +833,7 @@ Target: com.google.gson.internal.bind.JsonTreeReader
 Method Override Filter: hasNext
 
 Superclasses:
- - com.google.gson.stream.JsonReader
+ - com.google.gson.stream.JsonReader [declares hasNext]
  - java.lang.Object
 
 Subclasses:
@@ -189,6 +847,15 @@ Implemented Interfaces:
 Target Method: com.google.gson.stream.JsonReader.hasNext
 Total Matches: 12 across 8 declaring files/containers
 Containers summary: com.google.gson.Gson (1), com.google.gson.graph.GraphAdapterBuilder (1), com.google.gson.internal.bind.ArrayTypeAdapter (1), com.google.gson.internal.bind.CollectionTypeAdapterFactory (1), com.google.gson.internal.bind.MapTypeAdapterFactory (2), com.google.gson.internal.bind.ObjectTypeAdapter (2), com.google.gson.internal.bind.ReflectiveTypeAdapterFactory (1), com.google.gson.internal.bind.TypeAdapters (3)
+Container sites overview:
+ - com.google.gson.Gson: read (via atomicLongArrayAdapter):451 [JsonReader.hasNext]
+ - com.google.gson.graph.GraphAdapterBuilder: read:173 [JsonReader.hasNext]
+ - com.google.gson.internal.bind.ArrayTypeAdapter: read:71 [JsonReader.hasNext]
+ - com.google.gson.internal.bind.CollectionTypeAdapterFactory: read (via create):81 [JsonReader.hasNext]
+ - com.google.gson.internal.bind.MapTypeAdapterFactory: read (via create):171, read (via create):184 [JsonReader.hasNext]
+ - com.google.gson.internal.bind.ObjectTypeAdapter: read:79, read:88 [JsonReader.hasNext]
+ - com.google.gson.internal.bind.ReflectiveTypeAdapterFactory: read (via create):215 [JsonReader.hasNext]
+ - com.google.gson.internal.bind.TypeAdapters: read (via <clinit>):283, read (via <clinit>):700, read (via <clinit>):708 [JsonReader.hasNext]
 
 --- Container: com.google.gson.Gson (1 matches) ---
 Match Found:
@@ -202,107 +869,84 @@ Match Found:
  - Invokes: <com.google.gson.stream.JsonReader: boolean hasNext()>
  - Enclosing Method: <com.google.gson.graph.GraphAdapterBuilder$Factory$1: java.lang.Object read(com.google.gson.stream.JsonReader)>
  - Source Line: 173
- - Jimple Stmt: $stack23 = virtualinvoke in.<com.google.gson.stream.JsonReader: boolean hasNext()>()
-
---- Container: com.google.gson.internal.bind.ArrayTypeAdapter (1 matches) ---
-Match Found:
- - Invokes: <com.google.gson.stream.JsonReader: boolean hasNext()>
- - Enclosing Method: <com.google.gson.internal.bind.ArrayTypeAdapter: java.lang.Object read(com.google.gson.stream.JsonReader)>
- - Source Line: 71
- - Jimple Stmt: $stack9 = virtualinvoke in.<com.google.gson.stream.JsonReader: boolean hasNext()>()
-
   ... (truncated for conciseness)
 
 === INVOCATION SITE FACT ===
-Target Method: *.hasNext
-Total Matches: 39 across 18 declaring files/containers
-Containers summary: com.google.gson.Gson (3), com.google.gson.JsonArray (1), com.google.gson.JsonObject (1), com.google.gson.JsonStreamParser (1), com.google.gson.codegen.GeneratedTypeAdapterProcessor (1), com.google.gson.graph.GraphAdapterBuilder (2), com.google.gson.internal.Excluder (2), com.google.gson.internal.bind.ArrayTypeAdapter (1), com.google.gson.internal.bind.CollectionTypeAdapterFactory (2), com.google.gson.internal.bind.DateTypeAdapter (1), com.google.gson.internal.bind.DefaultDateTypeAdapter (1), com.google.gson.internal.bind.JsonTreeReader (1), com.google.gson.internal.bind.MapTypeAdapterFactory (4), com.google.gson.internal.bind.ObjectTypeAdapter (2), com.google.gson.internal.bind.ReflectiveTypeAdapterFactory (2), com.google.gson.internal.bind.TypeAdapters (5), com.google.gson.protobuf.ProtoTypeAdapter (7), com.google.gson.typeadapters.RuntimeTypeAdapterFactory (2)
+Target Method: com.google.gson.internal.bind.CollectionTypeAdapterFactory.create
+Total Matches: 3 across 2 declaring files/containers
+Containers summary: com.google.gson.Gson (2), com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory (1)
+Container sites overview:
+ - com.google.gson.Gson: getDelegateAdapter:581, getAdapter:498 [TypeAdapterFactory.create]
+ - com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory: getTypeAdapter:61 [TypeAdapterFactory.create]
 
---- Container: com.google.gson.Gson (3 matches) ---
+--- Container: com.google.gson.Gson (2 matches) ---
 Match Found:
- - Invokes: <java.util.Iterator: boolean hasNext()>
- - Enclosing Method: <com.google.gson.Gson: com.google.gson.TypeAdapter getAdapter(com.google.gson.reflect.TypeToken)>
- - Source Line: 497
- - Jimple Stmt: $stack19 = interfaceinvoke l7.<java.util.Iterator: boolean hasNext()>()
-
-Match Found:
- - Invokes: <java.util.Iterator: boolean hasNext()>
+ - Invokes: <com.google.gson.TypeAdapterFactory: com.google.gson.TypeAdapter create(com.google.gson.Gson,com.google.gson.reflect.TypeToken)>
  - Enclosing Method: <com.google.gson.Gson: com.google.gson.TypeAdapter getDelegateAdapter(com.google.gson.TypeAdapterFactory,com.google.gson.reflect.TypeToken)>
- - Source Line: 573
- - Jimple Stmt: $stack10 = interfaceinvoke l4.<java.util.Iterator: boolean hasNext()>()
+ - Source Line: 581
+ - Jimple Stmt: candidate = interfaceinvoke factory.<com.google.gson.TypeAdapterFactory: com.google.gson.TypeAdapter create(com.google.gson.Gson,com.google.gson.reflect.TypeToken)>(this, type)
 
 Match Found:
- - Invokes: <com.google.gson.stream.JsonReader: boolean hasNext()>
- - Enclosing Method: <com.google.gson.Gson$5: java.util.concurrent.atomic.AtomicLongArray read(com.google.gson.stream.JsonReader)>
- - Source Line: 451
- - Jimple Stmt: $stack7 = virtualinvoke in.<com.google.gson.stream.JsonReader: boolean hasNext()>()
-
+ - Invokes: <com.google.gson.TypeAdapterFactory: com.google.gson.TypeAdapter create(com.google.gson.Gson,com.google.gson.reflect.TypeToken)>
+ - Enclosing Method: <com.google.gson.Gson: com.google.gson.TypeAdapter getAdapter(com.google.gson.reflect.TypeToken)>
+ - Source Line: 498
+ - Jimple Stmt: candidate = interfaceinvoke factory.<com.google.gson.TypeAdapterFactory: com.google.gson.TypeAdapter create(com.google.gson.Gson,com.google.gson.reflect.TypeToken)>(this, type)
   ... (truncated for conciseness)
 
 === INVOCATION SITE FACT ===
-Target Method: *.peek
-Total Matches: 76 across 22 declaring files/containers
-Containers summary: com.google.gson.Gson (5), com.google.gson.JsonParser (1), com.google.gson.JsonStreamParser (1), com.google.gson.TypeAdapter (1), com.google.gson.graph.GraphAdapterBuilder (1), com.google.gson.internal.Streams (1), com.google.gson.internal.bind.ArrayTypeAdapter (1), com.google.gson.internal.bind.CollectionTypeAdapterFactory (1), com.google.gson.internal.bind.DateTypeAdapter (1), com.google.gson.internal.bind.DefaultDateTypeAdapter (1), com.google.gson.internal.bind.JsonTreeReader (10), com.google.gson.internal.bind.JsonTreeWriter (5), com.google.gson.internal.bind.MapTypeAdapterFactory (1), com.google.gson.internal.bind.NumberTypeAdapter (1), com.google.gson.internal.bind.ObjectTypeAdapter (1), com.google.gson.internal.bind.ReflectiveTypeAdapterFactory (1), com.google.gson.internal.bind.TypeAdapters (25), com.google.gson.internal.sql.SqlDateTypeAdapter (1), com.google.gson.internal.sql.SqlTimeTypeAdapter (1), com.google.gson.stream.JsonReader (12), com.google.gson.stream.JsonWriter (3), com.google.gson.typeadapters.UtcDateTypeAdapter (1)
+Target Method: com.google.gson.internal.bind.MapTypeAdapterFactory.create
+Total Matches: 3 across 2 declaring files/containers
+Containers summary: com.google.gson.Gson (2), com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory (1)
+Container sites overview:
+ - com.google.gson.Gson: getDelegateAdapter:581, getAdapter:498 [TypeAdapterFactory.create]
+ - com.google.gson.internal.bind.JsonAdapterAnnotationTypeAdapterFactory: getTypeAdapter:61 [TypeAdapterFactory.create]
 
---- Container: com.google.gson.Gson (5 matches) ---
+--- Container: com.google.gson.Gson (2 matches) ---
 Match Found:
- - Invokes: <com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>
- - Enclosing Method: <com.google.gson.Gson: void assertFullConsumption(java.lang.Object,com.google.gson.stream.JsonReader)>
- - Source Line: 960
- - Jimple Stmt: $stack4 = virtualinvoke reader.<com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>()
-
-Match Found:
- - Invokes: <com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>
- - Enclosing Method: <com.google.gson.Gson: java.lang.Object fromJson(com.google.gson.stream.JsonReader,java.lang.reflect.Type)>
- - Source Line: 984
- - Jimple Stmt: virtualinvoke reader.<com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>()
+ - Invokes: <com.google.gson.TypeAdapterFactory: com.google.gson.TypeAdapter create(com.google.gson.Gson,com.google.gson.reflect.TypeToken)>
+ - Enclosing Method: <com.google.gson.Gson: com.google.gson.TypeAdapter getDelegateAdapter(com.google.gson.TypeAdapterFactory,com.google.gson.reflect.TypeToken)>
+ - Source Line: 581
+ - Jimple Stmt: candidate = interfaceinvoke factory.<com.google.gson.TypeAdapterFactory: com.google.gson.TypeAdapter create(com.google.gson.Gson,com.google.gson.reflect.TypeToken)>(this, type)
 
 Match Found:
- - Invokes: <com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>
- - Enclosing Method: <com.google.gson.Gson$1: java.lang.Double read(com.google.gson.stream.JsonReader)>
- - Source Line: 355
- - Jimple Stmt: $stack3 = virtualinvoke in.<com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>()
-  (2 additional matches in com.google.gson.Gson omitted)
+ - Invokes: <com.google.gson.TypeAdapterFactory: com.google.gson.TypeAdapter create(com.google.gson.Gson,com.google.gson.reflect.TypeToken)>
+ - Enclosing Method: <com.google.gson.Gson: com.google.gson.TypeAdapter getAdapter(com.google.gson.reflect.TypeToken)>
+ - Source Line: 498
+ - Jimple Stmt: candidate = interfaceinvoke factory.<com.google.gson.TypeAdapterFactory: com.google.gson.TypeAdapter create(com.google.gson.Gson,com.google.gson.reflect.TypeToken)>(this, type)
   ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: com.google.gson.Gson.atomicLongArrayAdapter
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: com.google.gson.Gson (1)
+Container sites overview:
+ - com.google.gson.Gson: <init>:263 [Gson.atomicLongArrayAdapter]
+
+--- Container: com.google.gson.Gson (1 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.Gson: com.google.gson.TypeAdapter atomicLongArrayAdapter(com.google.gson.TypeAdapter)>
+ - Enclosing Method: <com.google.gson.Gson: void <init>(com.google.gson.internal.Excluder,com.google.gson.FieldNamingStrategy,java.util.Map,boolean,boolean,boolean,boolean,boolean,boolean,boolean,boolean,com.google.gson.LongSerializationPolicy,java.lang.String,int,int,java.util.List,java.util.List,java.util.List,com.google.gson.ToNumberStrategy,com.google.gson.ToNumberStrategy)>
+ - Source Line: 263
+ - Jimple Stmt: $stack47 = staticinvoke <com.google.gson.Gson: com.google.gson.TypeAdapter atomicLongArrayAdapter(com.google.gson.TypeAdapter)>(longAdapter)
+
+[Omitted overly broad wildcard '*.peek': 76 matches across 22 containers (exceeds compact threshold 60/20)]
 
 === ALLOCATION SITE FACT ===
 Target Class: com.google.gson.stream.JsonReader
 Total Matches: 6 across 4 declaring files/containers
 Containers summary: com.google.gson.Gson (2), com.google.gson.JsonParser (1), com.google.gson.JsonStreamParser (1), com.google.gson.TypeAdapter (2)
+Container sites overview:
+ - com.google.gson.Gson: newJsonReader:823, fromJson:1059 [new JsonReader, new JsonTreeReader]
+ - com.google.gson.JsonParser: parseReader:59 [new JsonReader]
+ - com.google.gson.JsonStreamParser: <init>:70 [new JsonReader]
+ - com.google.gson.TypeAdapter: fromJson:259, fromJsonTree:284 [new JsonReader, new JsonTreeReader]
 
 --- Container: com.google.gson.Gson (2 matches) ---
-Match Found:
- - Allocates: com.google.gson.internal.bind.JsonTreeReader
- - Enclosing Method: <com.google.gson.Gson: java.lang.Object fromJson(com.google.gson.JsonElement,java.lang.reflect.Type)>
- - Source Line: 1059
- - Jimple Stmt: $stack3 = new com.google.gson.internal.bind.JsonTreeReader
-
 Match Found:
  - Allocates: com.google.gson.stream.JsonReader
  - Enclosing Method: <com.google.gson.Gson: com.google.gson.stream.JsonReader newJsonReader(java.io.Reader)>
  - Source Line: 823
  - Jimple Stmt: $stack3 = new com.google.gson.stream.JsonReader
-
-  ... (truncated for conciseness)
-
-=== ALLOCATION SITE FACT ===
-Target Class: com.google.gson.stream.JsonToken
-Total Matches: 10 across 1 declaring files/containers
-Containers summary: com.google.gson.stream.JsonToken (10)
-
---- Container: com.google.gson.stream.JsonToken (10 matches) ---
-Match Found:
- - Allocates: com.google.gson.stream.JsonToken
- - Enclosing Method: <com.google.gson.stream.JsonToken: void <clinit>()>
- - Source Line: 31
- - Jimple Stmt: $stack0 = new com.google.gson.stream.JsonToken
-
-Match Found:
- - Allocates: com.google.gson.stream.JsonToken
- - Enclosing Method: <com.google.gson.stream.JsonToken: void <clinit>()>
- - Source Line: 37
- - Jimple Stmt: $stack1 = new com.google.gson.stream.JsonToken
-
   ... (truncated for conciseness)
 
 === METHOD INSPECTION FACT ===
@@ -317,10 +961,7 @@ Jimple Body:
 [Line 414] p = virtualinvoke this.<com.google.gson.stream.JsonReader: int doPeek()>()
 [Line 416] if p == 2
 [Line 416] if p == 4
-[Line 416] $stack2 = 1
-[Line 416] goto
-[Line 416] $stack2 = 0
-[Line 416] return $stack2
+  ... (truncated for conciseness)
 
 === METHOD INSPECTION FACT ===
 Signature: <com.google.gson.stream.JsonReader: com.google.gson.stream.JsonToken peek()>
@@ -332,12 +973,24 @@ Jimple Body:
 [Line 423] p = this.<com.google.gson.stream.JsonReader: int peeked>
 [Line 424] if p != 0
 [Line 425] p = virtualinvoke this.<com.google.gson.stream.JsonReader: int doPeek()>()
-[Line 428] switch(p) {     case 1:     case 2:     case 3:     case 4:     case 5:     case 6:     case 7:     case 8:     case 9:     case 10:     case 11:     case 12:     case 13:     case 14:     case 15:     case 16:     case 17:     default:  }
-[Line 457] $stack12 = new java.lang.AssertionError
-[Line 457] specialinvoke $stack12.<java.lang.AssertionError: void <init>()>()
-[Line 457] throw $stack12
-[Line 455] $stack2 = <com.google.gson.stream.JsonToken: com.google.gson.stream.JsonToken END_DOCUMENT>
-[Line 455] return $stack2
+  ... (truncated for budget)
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.stream.JsonToken
+Total Matches: 10 across 1 declaring files/containers
+Containers summary: com.google.gson.stream.JsonToken (10)
+Container sites overview:
+ - com.google.gson.stream.JsonToken: <clinit>:31, <clinit>:37, <clinit>:43, <clinit>:49, <clinit>:56, <clinit>:61, ... [new JsonToken]
+
+--- Container: com.google.gson.stream.JsonToken (10 matches) ---
+Match Found:
+ - Allocates: com.google.gson.stream.JsonToken
+ - Enclosing Method: <com.google.gson.stream.JsonToken: void <clinit>()>
+ - Source Line: 31
+ - Jimple Stmt: $stack0 = new com.google.gson.stream.JsonToken
+
+Match Found:
+ - Allocates: com.google.gson.stream.JsonToken
   ... (truncated for conciseness)
 
 ### Task Instructions:

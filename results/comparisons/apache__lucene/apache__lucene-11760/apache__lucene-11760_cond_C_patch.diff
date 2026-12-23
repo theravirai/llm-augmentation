@@ -1,18 +1,21 @@
 diff --git a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
-index b6e1727..0b07d32 100644
+index b6e1727..62ad9ab 100644
 --- a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
 +++ b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
-@@ -242,6 +242,8 @@ final class IntervalBuilder {
-         @Override
-         public IntervalIterator intervals(String field, LeafReaderContext ctx) {
-           return new IntervalIterator() {
+@@ -43,6 +43,7 @@ import java.io.IOException;
+ import java.util.ArrayList;
+ import java.util.Collection;
+ import java.util.Collections;
++import org.apache.lucene.search.DocIdSetIterator;
+ import java.util.Iterator;
+ import java.util.List;
+ import org.apache.lucene.analysis.CachingTokenFilter;
+@@ -267,19 +268,23 @@ final class IntervalBuilder {
+               return 0;
+             }
+ 
 +            private int doc = -1;
 +
-             @Override
-             public int start() {
-               return NO_MORE_INTERVALS;
-@@ -269,17 +271,19 @@ final class IntervalBuilder {
- 
              @Override
              public int docID() {
 -              return NO_MORE_DOCS;
@@ -22,14 +25,14 @@ index b6e1727..0b07d32 100644
              @Override
              public int nextDoc() {
 -              return NO_MORE_DOCS;
-+              doc = NO_MORE_DOCS;
++              doc = DocIdSetIterator.NO_MORE_DOCS;
 +              return doc;
              }
  
              @Override
              public int advance(int target) {
 -              return NO_MORE_DOCS;
-+              doc = NO_MORE_DOCS;
++              doc = DocIdSetIterator.NO_MORE_DOCS;
 +              return doc;
              }
  

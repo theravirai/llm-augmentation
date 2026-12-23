@@ -26,13 +26,13 @@
     ]
   },
   "rq2_cost": {
-    "tool_calls_count": 6,
-    "source_tool_calls": 6,
+    "tool_calls_count": 8,
+    "source_tool_calls": 8,
     "mcp_tool_calls": 0,
-    "prompt_tokens": 35498,
-    "completion_tokens": 1110,
-    "total_tokens": 36608,
-    "latency_seconds": 20.94,
+    "prompt_tokens": 45500,
+    "completion_tokens": 1009,
+    "total_tokens": 46509,
+    "latency_seconds": 15.65,
     "compilation_status": "OK"
   },
   "rq1b_repair": {
@@ -42,8 +42,8 @@
     "compile_checked": true,
     "compile_passed": true,
     "repair_attempts": 2,
-    "repair_tokens": 7318,
-    "repair_latency_seconds": 409.74,
+    "repair_tokens": 7993,
+    "repair_latency_seconds": 372.11,
     "swebench_evaluated": true,
     "f2p_passed": 1,
     "f2p_total": 1,
@@ -58,6 +58,6 @@
     "initial_p2p_total": 11,
     "verification_attempts": 2,
     "verification_feedback_mode": "sanitized",
-    "verification_latency_seconds": 669.91
+    "verification_latency_seconds": 685.44
   }
 }
