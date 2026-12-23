@@ -43,12 +43,12 @@ def _make_task_and_ctx(tmp_path: Path, commit: str = "commit_aaa") -> tuple[Task
 
 def test_old_precomputed_facts_archived():
     facts_dir = PROJECT_ROOT / "datasets" / "precomputed_facts"
-    archive_dir = facts_dir / "archive_v2_pre_docker"
+    archive_dir = facts_dir / "archive" / "archive_v2_pre_docker"
     assert archive_dir.is_dir()
     assert (archive_dir / "google__gson-2158.txt").is_file()
     # Every active .txt in datasets/precomputed_facts/{repo_slug}/ must have a matching .meta.json
     for txt_file in facts_dir.rglob("*.txt"):
-        if any(part.startswith("archive_") for part in txt_file.relative_to(facts_dir).parts):
+        if any(part == "archive" or part.startswith("archive_") for part in txt_file.relative_to(facts_dir).parts):
             continue
         assert txt_file.parent != facts_dir, f"Expected repo subdirectory for {txt_file.name}"
         meta_file = txt_file.with_suffix(".meta.json")

@@ -367,3 +367,143 @@ def test_sootup_multifile_grouping_and_filters_on_synthetic_java(tmp_path: Path)
         poly_inv = client.call_tool("sootup_find_invocations", {"target_class": "AlphaRegistry$1", "target_method": "process"})
         assert "com.acme.BetaService" in poly_inv
         assert "dispatch:" in poly_inv
+
+        # 8. sootup_callgraph supports optional return_type (auto-resolution) and max_depth
+        cg = client.call_tool(
+            "sootup_callgraph",
+            {"algorithm": "cha", "entry_class": "BetaService", "entry_method": "dispatch", "max_depth": 1},
+        )
+        assert "=== CALL GRAPH FACT ===" in cg
+        assert "Max Depth: 1" in cg
+        assert "process" in cg
+
+
+def test_condition_b_filters_reserved_and_high_fanout(tmp_path: Path):
+    repo_dir = tmp_path / "src_repo"
+    pkg_dir = repo_dir / "src" / "main" / "java" / "com" / "acme"
+    pkg_dir.mkdir(parents=True)
+    (pkg_dir / "Widget.java").write_text("package com.acme;\npublic class Widget {}\n")
+
+    task = Task(
+        instance_id="acme__widget-505",
+        repo="acme/widget",
+        base_commit="deadbeef",
+        problem_statement=(
+            "Calling Widget.toString() or Widget.equals() fails inside Widget.reconcile()."
+        ),
+        patch="",
+        test_patch="",
+    )
+    repo_ctx = RepoContext(repo_path=repo_dir, task_id=task.instance_id, base_commit=task.base_commit)
+    agent = ConditionBAgent()
+    assert agent.FACTS_CACHE_SCHEMA_VERSION == 4
+
+    _, methods, call_specs = agent._identify_target_elements(task, repo_ctx)
+    assert "toString" not in methods
+    assert "equals" not in methods
+    assert "reconcile" in methods
+    assert all(m not in {"toString", "equals"} for _, m, _ in call_specs)
+
+    # File extensions (Repro.java) and reserved method tokens (x.toString()) must not pollute targets/handlers
+    (pkg_dir / "Demo.java").write_text("package com.acme;\npublic @interface Demo {}\n")
+    (pkg_dir / "HandleDemo.java").write_text("package com.acme;\npublic class HandleDemo {}\n")
+    (pkg_dir / "ToString.java").write_text("package com.acme;\npublic @interface ToString {}\n")
+    ann_task = Task(
+        instance_id="acme__widget-507",
+        repo="acme/widget",
+        base_commit="deadbeef",
+        problem_statement=(
+            "See Repro.java:\n"
+            "import com.acme.Demo;\n"
+            "@Demo public class Repro { String s = a.b.toString(); }\n"
+        ),
+        patch="",
+        test_patch="",
+    )
+    ann_cands, ann_methods, _ = agent._identify_target_elements(ann_task, repo_ctx)
+    assert "java" not in ann_methods
+    assert "com.acme.HandleDemo" in ann_cands
+    assert ann_cands.index("com.acme.HandleDemo") < ann_cands.index("com.acme.Demo")
+    assert "com.acme.ToString" not in ann_cands
+
+    # Explicitly qualified accessor-prefixed methods (e.g. Widget.hasNext()) must NOT be demoted below incidental calls
+    explicit_accessor_task = Task(
+        instance_id="acme__widget-506",
+        repo="acme/widget",
+        base_commit="deadbeef",
+        problem_statement=(
+            "Widget.hasNext() returns true at end of stream.\n"
+            "Widget.hasNext() should return false when reader.peek() is END."
+        ),
+        patch="",
+        test_patch="",
+    )
+    _, acc_methods, _ = agent._identify_target_elements(explicit_accessor_task, repo_ctx)
+    assert acc_methods[0] == "hasNext"
+
+    noisy_block = (
+        "=== INVOCATION SITE FACT ===\n"
+        "Target Method: *.onNext\n"
+        "Total Matches: 461 across 272 declaring files/containers\n"
+        "Containers summary: com.a.Foo (1)\n"
+    )
+    is_noisy, summary = ConditionBAgent._check_high_fanout(noisy_block, "wildcard '*.onNext'", 20, 60)
+    assert is_noisy is True
+    assert "461 matches across 272 containers" in summary
+    assert ConditionBAgent._is_jdk_class("java.util.Stack") is True
+    assert ConditionBAgent._is_jdk_class("com.acme.Stack") is False
+
+
+def test_sootup_production_filter_and_large_hierarchy_cap(tmp_path: Path):
+    engine_dir = PROJECT_ROOT / "sootup_engine"
+    src_dir = tmp_path / "src"
+    cls_dir = tmp_path / "classes"
+    pkg_dir = src_dir / "com" / "acme"
+    test_pkg = src_dir / "com" / "acme" / "test"
+    pkg_dir.mkdir(parents=True)
+    test_pkg.mkdir(parents=True)
+
+    (pkg_dir / "BaseNode.java").write_text("package com.acme;\npublic class BaseNode { public void run() {} }\n")
+    (pkg_dir / "LatestContestEntry.java").write_text("package com.acme;\npublic class LatestContestEntry extends BaseNode {}\n")
+    (pkg_dir / "ShortestPathNode.java").write_text("package com.acme;\npublic class ShortestPathNode extends BaseNode {}\n")
+    (pkg_dir / "CustomOverride.java").write_text("package com.acme;\npublic class CustomOverride extends BaseNode { @Override public void run() {} }\n")
+    (pkg_dir / "BaseNodeTest.java").write_text("package com.acme;\npublic class BaseNodeTest extends BaseNode {}\n")
+    (test_pkg / "Helper.java").write_text("package com.acme.test;\npublic class Helper extends com.acme.BaseNode {}\n")
+    for i in range(18):
+        (pkg_dir / f"PlainNode{i}.java").write_text(f"package com.acme;\npublic class PlainNode{i} extends BaseNode {{}}\n")
+
+    runner = SootUpContainerRunner(engine_dir)
+    runner.ensure_ready()
+    subprocess.run(
+        [
+            "docker", "run", "--rm", "-v", f"{tmp_path}:/work", runner.docker_image,
+            "sh", "-c", "javac -g -d /work/classes /work/src/com/acme/*.java /work/src/com/acme/test/*.java",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    with McpClient(sootup_engine_dir=engine_dir, default_target_dir=cls_dir, cache_dir=cls_dir) as client:
+        # Unfiltered hierarchy caps inline Declaring outer files/classes line at 15
+        h_all = client.call_tool("sootup_hierarchy", {"target_class": "com.acme.BaseNode"})
+        assert "LatestContestEntry" in h_all or "+6 more" in h_all
+        assert "BaseNodeTest" not in h_all
+        assert "com.acme.test.Helper" not in h_all
+        decl_line = next(ln for ln in h_all.splitlines() if ln.strip().startswith("Declaring outer files/classes:"))
+        assert "... (+" in decl_line
+
+        # Filtered hierarchy shows ONLY CustomOverride when byOuter > 12
+        h_filt = client.call_tool("sootup_hierarchy", {"target_class": "com.acme.BaseNode", "target_method": "run"})
+        assert "com.acme.CustomOverride" in h_filt
+        assert "PlainNode0" not in h_filt
+        assert "Omitted" in h_filt
+
+        # Direct lookup confirms LatestContestEntry and ShortestPathNode are NOT filtered as tests
+        h_latest = client.call_tool("sootup_hierarchy", {"target_class": "com.acme.LatestContestEntry"})
+        assert "com.acme.BaseNode" in h_latest
+        h_short = client.call_tool("sootup_hierarchy", {"target_class": "com.acme.ShortestPathNode"})
+        assert "com.acme.BaseNode" in h_short
+        # Ensure unfiltered BaseNode hierarchy explicitly counts LatestContestEntry and ShortestPathNode (21 of 23)
+        assert "across 21 declaring files/containers" in h_all
+        assert "com.acme.LatestContestEntry" in h_all

@@ -34,8 +34,7 @@ Do not ignore static evidence. Use the source code inspection tools to verify th
 
 CRITICAL MULTI-FILE INSTRUCTION:
 Real-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).
-When the static bytecode facts indicate subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`), you MUST inspect ALL relevant companion files, helper/utility files, and upstream callers shown in those summaries using read_source_file.
-Pay special attention when the issue notes other places may share the same faulty API call (check all containers matching that callee in `Container sites overview:`—including anonymous/inner helpers annotated `(via ...)`—plus their callers). Do not assume single-file defects when inheritance links, parallel implementations, or utility/caller pipelines exist in other files.
+When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern; conversely, exclude unrelated files once verified.
 
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
@@ -52,7 +51,33 @@ Your final response MUST conclude with a JSON block in the following exact forma
 ```
 """
 
-    FACTS_CACHE_SCHEMA_VERSION = 3
+    FACTS_CACHE_SCHEMA_VERSION = 4
+    MAX_FACTS_CHARS = 13000
+    MAX_WILDCARD_CONTAINERS = 20
+    MAX_WILDCARD_MATCHES = 60
+    MAX_ALLOC_CONTAINERS = 20
+    MAX_ALLOC_MATCHES = 60
+
+    RESERVED_METHODS = frozenset({
+        "if", "while", "for", "switch", "catch", "println", "print",
+        "assert", "assertEquals", "assertTrue", "assertFalse", "assertNull",
+        "assertNotNull", "assertThrows", "fail", "try", "new", "return",
+        "throw", "throws", "equals", "hashCode", "toString", "getClass",
+        "clone", "finalize", "notify", "notifyAll", "wait",
+        # File extensions that frequently match Class.ext in issue text (e.g. Repro.java)
+        "java", "class", "xml", "json", "yaml", "yml", "md", "txt",
+        "gradle", "properties", "kt", "groovy", "scala",
+    })
+
+    NOISY_WILDCARD_METHODS = frozenset({
+        "init", "next", "hasNext", "get", "set", "put", "add", "remove",
+        "size", "length", "isEmpty", "clear", "reset", "close", "flush",
+        "run", "call", "apply", "accept", "test", "compareTo", "value",
+        "subscribe", "onNext", "onError", "onComplete", "onSubscribe",
+        "iterator", "stream", "of", "create", "build", "parse", "read",
+        "write", "format", "check", "validate", "handle", "process",
+        "execute", "update", "load", "save",
+    })
 
     def __init__(
         self,
@@ -62,12 +87,14 @@ Your final response MUST conclude with a JSON block in the following exact forma
         max_iterations: int = 5,
         refresh_facts: bool = False,
         precomputed_facts_dir: Optional[Path | str] = None,
+        token_budget: Optional[int] = None,
     ):
         super().__init__(model=model)
         self.gateway = gateway or LLMGateway(default_model=model)
         self.sootup_engine_dir = Path(sootup_engine_dir) if sootup_engine_dir else Path(__file__).resolve().parent.parent.parent / "sootup_engine"
         self.max_iterations = max_iterations
         self.refresh_facts = refresh_facts
+        self.token_budget = token_budget
         default_facts_dir = Path(__file__).resolve().parent.parent.parent / "datasets" / "precomputed_facts"
         self.precomputed_facts_dir = Path(precomputed_facts_dir) if precomputed_facts_dir else default_facts_dir
 
@@ -105,6 +132,12 @@ Produce your localization diagnosis in the required JSON format.
         iteration = 0
 
         while iteration < self.max_iterations:
+            if self.token_budget is not None and total_tokens.get("total_tokens", 0) >= self.token_budget:
+                print(
+                    f"  -> [Condition B] Token budget ({self.token_budget}) reached at {total_tokens['total_tokens']} tokens; synthesizing final diagnosis.",
+                    flush=True,
+                )
+                break
             iteration += 1
             print(f"  -> [Condition B] Turn {iteration}/{self.max_iterations}: Consulting model...", flush=True)
 
@@ -385,7 +418,7 @@ Produce your localization diagnosis in the required JSON format.
                 mapped_runtime_paths=mapped_runtime,
             ) as session:
                 def _query_hierarchy_and_collect(target_cls: str) -> None:
-                    if target_cls in seen_hierarchy_targets:
+                    if target_cls in seen_hierarchy_targets or self._is_jdk_class(target_cls):
                         return
                     seen_hierarchy_targets.add(target_cls)
                     clean_h = session.query("hierarchy", target_cls, primary_method)
@@ -399,9 +432,11 @@ Produce your localization diagnosis in the required JSON format.
                         ):
                             pass
                         else:
-                            hierarchy_facts.append(self._cap_block_lines(clean_h, max_lines=28))
+                            hierarchy_facts.append(self._cap_block(clean_h, max_lines=22, max_chars=1800))
 
                         for sc in re.findall(r"^\s+-\s+([a-zA-Z0-9_$.]+)", clean_h, flags=re.MULTILINE):
+                            if self._is_jdk_class(sc):
+                                continue
                             if "$" in sc and not sc.endswith("$*") and sc not in discovered_inner_subclasses:
                                 discovered_inner_subclasses.append(sc)
                             elif (
@@ -414,7 +449,7 @@ Produce your localization diagnosis in the required JSON format.
                                 if "Superclasses:" in clean_h or "Implemented Interfaces:" in clean_h:
                                     extra_base_classes.append(sc)
 
-                # 1. Hierarchies for primary candidates
+                # 1. Hierarchies for primary candidates (skip JDK/runtime classes)
                 for cls in classes_to_query:
                     _query_hierarchy_and_collect(cls)
 
@@ -424,38 +459,67 @@ Produce your localization diagnosis in the required JSON format.
 
                 # 2. Explicit Class.method[(ArgType)] invocations mentioned in the problem statement
                 for call_cls, call_meth, sig_filter in explicit_call_specs:
+                    if call_meth in self.RESERVED_METHODS:
+                        continue
                     key = (call_cls, call_meth, sig_filter)
                     if key in seen_inv_queries:
                         continue
                     seen_inv_queries.add(key)
                     clean_inv = session.query("find-invocations", call_cls, call_meth, "", sig_filter)
                     if "Match Found:" in clean_inv and "No invocation sites" not in clean_inv:
-                        invocation_facts.append(self._cap_block_lines(clean_inv, max_lines=36))
+                        invocation_facts.append(self._summarize_if_high_fanout(
+                            clean_inv,
+                            label=f"invocations of {call_cls}.{call_meth}",
+                            max_containers=30,
+                            max_matches=90,
+                            max_lines=26,
+                            max_chars=2200,
+                        ))
 
-                # Global invocations for candidate methods across the repository
+                # Global invocations for non-generic candidate methods across the repository
                 for meth in methods_to_query:
+                    if meth in self.RESERVED_METHODS or meth in self.NOISY_WILDCARD_METHODS:
+                        continue
                     key = ("*", meth, "")
                     if key in seen_inv_queries:
                         continue
                     seen_inv_queries.add(key)
                     clean_inv = session.query("find-invocations", "*", meth)
                     if "Match Found:" in clean_inv and "No invocation sites" not in clean_inv:
-                        invocation_facts.append(self._cap_block_lines(clean_inv, max_lines=36))
+                        is_noisy, summary = self._check_high_fanout(
+                            clean_inv,
+                            label=f"wildcard '*.{meth}'",
+                            max_containers=self.MAX_WILDCARD_CONTAINERS,
+                            max_matches=self.MAX_WILDCARD_MATCHES,
+                        )
+                        if is_noisy:
+                            invocation_facts.append(summary)
+                        else:
+                            invocation_facts.append(self._cap_block(clean_inv, max_lines=24, max_chars=2000))
 
                 # 2b. 1-hop (+ intra-class wrapper) caller expansion on helper/utility classes discovered in Container sites overview
                 hop_targets = self._extract_followup_caller_targets(
                     invocation_facts, classes_to_query=classes_to_query, max_targets=3
                 )
                 for idx_hop, (hop_cls, hop_meth) in enumerate(hop_targets):
+                    if self._is_jdk_class(hop_cls) or hop_meth in self.RESERVED_METHODS:
+                        continue
                     key = (hop_cls, hop_meth, "")
                     if key not in seen_inv_queries:
                         seen_inv_queries.add(key)
                         clean_hop = session.query("find-invocations", hop_cls, hop_meth)
                         if "Match Found:" in clean_hop and "No invocation sites" not in clean_hop:
-                            invocation_facts.append(self._cap_block_lines(clean_hop, max_lines=30))
+                            invocation_facts.append(self._summarize_if_high_fanout(
+                                clean_hop,
+                                label=f"callers of {hop_cls}.{hop_meth}",
+                                max_containers=self.MAX_WILDCARD_CONTAINERS,
+                                max_matches=self.MAX_WILDCARD_MATCHES,
+                                max_lines=20,
+                                max_chars=1600,
+                            ))
 
                     # If a helper's callers are purely internal wrapper methods in the same outer class
-                    # (e.g. fooIterator called by foo), follow 1 intra-class step immediately to surface external callers.
+                    # follow 1 intra-class step immediately to surface external callers.
                     if idx_hop < 2:
                         wrapper_targets = self._extract_intraclass_wrappers(invocation_facts, hop_cls, hop_meth)
                         for wrap_cls, wrap_meth in wrapper_targets[:2]:
@@ -465,51 +529,116 @@ Produce your localization diagnosis in the required JSON format.
                             seen_inv_queries.add(wkey)
                             clean_wrap = session.query("find-invocations", wrap_cls, wrap_meth)
                             if "Match Found:" in clean_wrap and "No invocation sites" not in clean_wrap:
-                                invocation_facts.append(self._cap_block_lines(clean_wrap, max_lines=30))
+                                invocation_facts.append(self._summarize_if_high_fanout(
+                                    clean_wrap,
+                                    label=f"callers of {wrap_cls}.{wrap_meth}",
+                                    max_containers=self.MAX_WILDCARD_CONTAINERS,
+                                    max_matches=self.MAX_WILDCARD_MATCHES,
+                                    max_lines=20,
+                                    max_chars=1600,
+                                ))
 
-                # 3. Allocations for top classes + discovered base abstractions
-                alloc_targets = list(dict.fromkeys(classes_to_query + extra_base_classes[:2]))
+                # 3. Allocations for top non-JDK classes + discovered base abstractions
+                alloc_targets = [
+                    c for c in dict.fromkeys(classes_to_query + extra_base_classes[:2])
+                    if not self._is_jdk_class(c)
+                ]
                 for cls in alloc_targets[:3]:
                     clean_a = session.query("find-allocations", cls)
                     if "Match Found:" in clean_a:
-                        allocation_facts.append(self._cap_block_lines(clean_a, max_lines=18))
+                        is_noisy, summary = self._check_high_fanout(
+                            clean_a,
+                            label=f"allocations of '{cls}'",
+                            max_containers=self.MAX_ALLOC_CONTAINERS,
+                            max_matches=self.MAX_ALLOC_MATCHES,
+                        )
+                        if is_noisy:
+                            allocation_facts.append(summary)
+                        else:
+                            allocation_facts.append(self._cap_block(clean_a, max_lines=16, max_chars=1300))
 
-                # 4. Targeted method inspection (keep concise Jimple slices)
+                # 4. Targeted method inspection (concise, project-local non-boilerplate methods only)
                 inspected_count = 0
                 for cls in classes_to_query:
+                    if self._is_jdk_class(cls):
+                        continue
                     for meth in methods_to_query:
-                        if inspected_count >= 4:
+                        if inspected_count >= 2:
                             break
+                        if meth in self.RESERVED_METHODS:
+                            continue
                         clean_m = session.query("inspect-method", cls, meth)
                         if "Jimple Body:" in clean_m:
-                            method_facts.append(self._cap_block_lines(clean_m, max_lines=16))
+                            method_facts.append(self._cap_block(clean_m, max_lines=12, max_chars=1100))
                             inspected_count += 1
 
-                for sub in discovered_inner_subclasses[:4]:
+                for sub in discovered_inner_subclasses[:3]:
+                    if self._is_jdk_class(sub):
+                        continue
                     for meth in methods_to_query[:2]:
-                        if inspected_count >= 7:
+                        if inspected_count >= 4:
                             break
+                        if meth in self.RESERVED_METHODS:
+                            continue
                         clean_sub_m = session.query("inspect-method", sub, meth)
                         if "Jimple Body:" in clean_sub_m:
-                            method_facts.append(self._cap_block_lines(clean_sub_m, max_lines=16))
+                            method_facts.append(self._cap_block(clean_sub_m, max_lines=12, max_chars=1100))
                             inspected_count += 1
 
-            # Compose final fact sheet with reserved quotas per tier so hierarchy,
-            # cross-file invocations, allocations, and Jimple method bodies are all preserved
+            # Prioritize cross-file invocation blocks (signature-filtered and multi-container first)
+            # ahead of single-container self-invocations so companion files are never truncated out.
+            def _inv_priority(block: str) -> Tuple[int, int]:
+                has_sig_filter = 0 if "Signature Filter:" in block else 1
+                m_cnt = re.search(r"across\s+(\d+)\s+declaring files/containers", block)
+                containers = int(m_cnt.group(1)) if m_cnt else 0
+                is_multi = 0 if containers > 1 else (1 if containers == 1 else 2)
+                return (is_multi, has_sig_filter)
+
+            invocation_facts.sort(key=_inv_priority)
+
+            # Compose final fact sheet with reserved per-tier character budgets so
+            # verbose invocation blocks never starve allocations or method IR facts,
+            # while guaranteeing total precomputed context stays <= MAX_FACTS_CHARS.
+            tiers: List[Tuple[List[str], int]] = [
+                (hierarchy_facts[:3], 2600),
+                (invocation_facts[:6], 7200),
+                (allocation_facts[:2], 1200),
+                (method_facts[:3], 1200),
+            ]
             sections: List[str] = []
-            for block in hierarchy_facts[:3]:
-                sections.append(block)
-            for block in invocation_facts[:8]:
-                sections.append(block)
-            for block in allocation_facts[:2]:
-                sections.append(block)
-            for block in method_facts[:4]:
-                sections.append(block)
+            total_chars = 0
+            overflow_blocks: List[str] = []
+            for tier_blocks, tier_budget in tiers:
+                tier_used = 0
+                for block in tier_blocks:
+                    block = block.strip()
+                    if not block:
+                        continue
+                    sep_len = 2 if sections else 0
+                    if tier_used + len(block) <= tier_budget and total_chars + sep_len + len(block) <= self.MAX_FACTS_CHARS:
+                        sections.append(block)
+                        total_chars += sep_len + len(block)
+                        tier_used += len(block) + 2
+                    elif tier_used < tier_budget and (tier_budget - tier_used) >= 600 and (self.MAX_FACTS_CHARS - total_chars - sep_len) >= 600:
+                        allow = min(tier_budget - tier_used, self.MAX_FACTS_CHARS - total_chars - sep_len)
+                        trimmed = block[:allow].rsplit("\n", 1)[0].strip()
+                        if trimmed and trimmed.count("\n") >= 2:
+                            sections.append(trimmed + "\n  ... (truncated for budget)")
+                            total_chars += sep_len + len(trimmed) + 31
+                            tier_used += len(trimmed) + 33
+                        else:
+                            overflow_blocks.append(block)
+                    else:
+                        overflow_blocks.append(block)
+
+            # Reuse any leftover global budget for high-priority overflow blocks
+            for block in overflow_blocks:
+                sep_len = 2 if sections else 0
+                if total_chars + sep_len + len(block) <= self.MAX_FACTS_CHARS:
+                    sections.append(block)
+                    total_chars += sep_len + len(block)
 
             combined = "\n\n".join(sections)
-            lines = combined.splitlines()
-            if len(lines) > 400:
-                combined = "\n".join(lines[:400])
             return combined
         except Exception as e:
             return f"[Error extracting static facts via Dockerized SootUp: {e}]"
@@ -629,11 +758,59 @@ Produce your localization diagnosis in the required JSON format.
         return wrappers
 
     @staticmethod
+    def _is_jdk_class(fqcn: str) -> bool:
+        return fqcn.startswith(("java.", "javax.", "jdk.", "sun.", "com.sun."))
+
+    @staticmethod
+    def _check_high_fanout(
+        block: str,
+        label: str,
+        max_containers: int,
+        max_matches: int,
+    ) -> Tuple[bool, str]:
+        m = re.search(r"Total Matches:\s*(\d+)\s+across\s+(\d+)\s+declaring files/containers", block)
+        if not m:
+            return False, ""
+        matches = int(m.group(1))
+        containers = int(m.group(2))
+        if containers > max_containers or matches > max_matches:
+            return True, (
+                f"[Omitted overly broad {label}: {matches} matches across {containers} containers "
+                f"(exceeds compact threshold {max_matches}/{max_containers})]"
+            )
+        return False, ""
+
+    @classmethod
+    def _summarize_if_high_fanout(
+        cls,
+        block: str,
+        label: str,
+        max_containers: int,
+        max_matches: int,
+        max_lines: int,
+        max_chars: int,
+    ) -> str:
+        is_noisy, summary = cls._check_high_fanout(block, label, max_containers, max_matches)
+        if is_noisy:
+            return summary
+        return cls._cap_block(block, max_lines=max_lines, max_chars=max_chars)
+
+    @staticmethod
     def _cap_block_lines(text: str, max_lines: int) -> str:
         lines = text.splitlines()
         if len(lines) <= max_lines:
             return text
         return "\n".join(lines[:max_lines]) + "\n  ... (truncated for conciseness)"
+
+    @classmethod
+    def _cap_block(cls, text: str, max_lines: int, max_chars: int) -> str:
+        capped = cls._cap_block_lines(text, max_lines=max_lines)
+        if len(capped) <= max_chars:
+            return capped
+        cut = capped[:max_chars].rsplit("\n", 1)[0].rstrip()
+        if not cut:
+            cut = capped[:max_chars].rstrip()
+        return cut + "\n  ... (truncated for conciseness)"
 
     def _identify_target_elements(
         self,
@@ -647,6 +824,8 @@ Produce your localization diagnosis in the required JSON format.
         """
         candidate_scores: Dict[str, int] = {}
         method_scores: Dict[str, int] = {}
+        explicit_methods: Set[str] = set()
+        handler_priority_fqcns: Set[str] = set()
         explicit_call_specs: List[Tuple[str, str, str]] = []
 
         if prod_classes is None and repo_context.repo_path and repo_context.repo_path.exists():
@@ -673,21 +852,29 @@ Produce your localization diagnosis in the required JSON format.
             fq = f"{pkg}.{cls_name}"
             _add_candidate(fq, 20)
 
-        handler_tokens: Set[str] = set()
+        handler_tokens: List[str] = []
         for tok in re.findall(r"@([A-Za-z_][A-Za-z0-9_]{1,})", ps):
-            handler_tokens.add(tok)
+            if tok not in self.RESERVED_METHODS:
+                handler_tokens.append(tok)
         for _, sym in re.findall(r"\b([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)+)\.([a-z][A-Za-z0-9_]{1,})\b", ps):
-            handler_tokens.add(sym)
+            if sym not in self.RESERVED_METHODS:
+                handler_tokens.append(sym)
         for raw_tok in handler_tokens:
             cap = raw_tok[0].upper() + raw_tok[1:]
-            for stem in (cap, f"Handle{cap}", f"{cap}Handler"):
+            # Prefer handler/processor implementation classes over bare annotation interfaces
+            for stem in (f"Handle{cap}", f"{cap}Handler"):
                 for fq in _resolve_stem_fqcns(stem):
-                    _add_candidate(fq, 22)
+                    _add_candidate(fq, 32)
+                    handler_priority_fqcns.add(fq)
+            for fq in _resolve_stem_fqcns(cap):
+                _add_candidate(fq, 10)
 
         # 2. Explicit ClassName.methodName[(Param)] or ClassName#methodName patterns
         call_pattern = r"\b([A-Z][A-Za-z0-9_$]{1,})\s*(?:\.|#)\s*([a-z][A-Za-z0-9_]{1,})(?:\s*\(([^()\n]{0,60})\))?"
         for cls_tok, meth_tok, arg_hint in re.findall(call_pattern, ps):
-            method_scores[meth_tok] = method_scores.get(meth_tok, 0) + 15
+            if meth_tok not in self.RESERVED_METHODS:
+                method_scores[meth_tok] = method_scores.get(meth_tok, 0) + 15
+                explicit_methods.add(meth_tok)
             resolved = _resolve_stem_fqcns(cls_tok)
             for fq in resolved[:2]:
                 _add_candidate(fq, 18)
@@ -697,7 +884,8 @@ Produce your localization diagnosis in the required JSON format.
                     type_tokens = re.findall(r"\b([A-Za-z_][A-Za-z0-9_$.]*)\b", arg_hint)
                     if len(type_tokens) == 1 and type_tokens[0] not in {"null", "true", "false", "this"}:
                         sig_filter = type_tokens[0]
-                explicit_call_specs.append((fq, meth_tok, sig_filter))
+                if meth_tok not in self.RESERVED_METHODS:
+                    explicit_call_specs.append((fq, meth_tok, sig_filter))
 
         # 3. Direct CamelCase class-token matches & CamelCase space-separated phrase matches
         text_words = re.findall(r"\b[A-Z][A-Za-z0-9_$]{2,}\b", ps)
@@ -722,11 +910,6 @@ Produce your localization diagnosis in the required JSON format.
                         _add_candidate(fq, 5)
 
         # 4. General Java method token extraction (backticks, method(), .method, CamelCase verbs)
-        reserved = {
-            "if", "while", "for", "switch", "catch", "println", "print",
-            "assert", "assertEquals", "assertTrue", "assertFalse", "fail",
-            "try", "new", "return", "throw", "throws", "equals", "hashCode", "toString",
-        }
         m_patterns = [
             r"\.([a-z][A-Za-z0-9_]{2,})\s*\(",
             r"#([a-z][A-Za-z0-9_]{2,})",
@@ -736,21 +919,32 @@ Produce your localization diagnosis in the required JSON format.
         for idx, pat in enumerate(m_patterns):
             weight = 8 - idx
             for m in re.findall(pat, ps):
-                if m not in reserved and len(m) >= 3:
+                if m not in self.RESERVED_METHODS and len(m) >= 3:
                     method_scores[m] = method_scores.get(m, 0) + max(weight, 2)
 
         # Sort candidates preferring repository-local production classes over external JDK classes, then score descending
         ordered_candidates = [
             fq for fq, _ in sorted(
                 candidate_scores.items(),
-                key=lambda kv: (0 if (not all_prod_fqdns or kv[0] in all_prod_fqdns) else 1, -kv[1], kv[0].count("."), len(kv[0]), kv[0]),
+                key=lambda kv: (
+                    0 if (not all_prod_fqdns or kv[0] in all_prod_fqdns) else 1,
+                    0 if kv[0] in handler_priority_fqcns else 1,
+                    -kv[1],
+                    kv[0].count("."),
+                    len(kv[0]),
+                    kv[0],
+                ),
             )
         ]
         trivial_accessors = re.compile(r"^(?:get|set|is|has)[A-Z]")
         ordered_methods = [
             m for m, _ in sorted(
                 method_scores.items(),
-                key=lambda kv: (1 if trivial_accessors.match(kv[0]) else 0, -kv[1], kv[0]),
+                key=lambda kv: (
+                    0 if kv[0] in explicit_methods else (1 if trivial_accessors.match(kv[0]) else 0),
+                    -kv[1],
+                    kv[0],
+                ),
             )
         ]
 
