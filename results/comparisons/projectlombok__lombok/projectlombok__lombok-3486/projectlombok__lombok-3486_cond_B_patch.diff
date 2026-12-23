@@ -1,0 +1,16 @@
+diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+index 1ebbccc..85e829d 100644
+--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+@@ -965,8 +965,9 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 		List<JCAnnotation> methodAnns = JavacHandlerUtil.findCopyableToSetterAnnotations(originalFieldNode);
+ 		returnType = addCheckerFrameworkReturnsReceiver(returnType, maker, job.builderType, job.checkerFramework);
+ 
+-		JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);
+-		injectMethod(job.builderType, newMethod);
++	JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);
++	copyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.FROM_FIELD_JAVADOC);
++	injectMethod(job.builderType, newMethod);
+ 	}
+ 	
+ 	private void addObtainVia(BuilderFieldData bfd, JavacNode node) {

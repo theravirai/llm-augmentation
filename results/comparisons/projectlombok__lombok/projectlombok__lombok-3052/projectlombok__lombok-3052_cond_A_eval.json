@@ -1,0 +1,65 @@
+{
+  "task_id": "projectlombok__lombok-3052",
+  "condition": "A",
+  "model": "gpt-oss-120b",
+  "target_commit": "ff7b1fbb438dbb378f9e0f725ed5f80fa7b82f55",
+  "target_commit_subject": "Patch getMethodDeclarationNode method instead of individual calls",
+  "system_prompt": "You are an expert Java program analysis and defect localization system.\nYou are tasked with identifying the exact root-cause files, classes, methods, and line ranges for the bug described below.\n\nYou have access to repository source code inspection and navigation tools:\n- find_files: Finds files matching a glob pattern (e.g. '*TypeAdapter*.java', '*Gson*.java').\n- list_directory: Lists directory layout and packages (e.g. 'gson/src/main/java' or empty for repository root).\n- search_source_code: Searches the codebase for keywords, classes, method names, or regex patterns.\n- read_source_file: Reads line ranges from Java source files in the repository.\n\nYou MUST rely strictly on the provided problem statement and repository source code.\nDo not guess or hallucinate files or classes not present in the project. Always inspect the relevant code first.\n\nYour final response MUST conclude with a JSON block in the following exact format:\n```json\n{\n  \"localized_files\": [\"path/to/FaultyFile.java\"],\n  \"localized_classes\": [\"fully.qualified.ClassName\"],\n  \"localized_methods\": [\"fully.qualified.ClassName.methodName\"],\n  \"localized_lines\": {\n    \"path/to/FaultyFile.java\": [123, 124]\n  },\n  \"root_cause_explanation\": \"Detailed explanation of the technical failure mechanism\"\n}\n```\n",
+  "initial_user_prompt": "### Target Repository: projectlombok/lombok\n### Base Commit: ff7b1fbb438dbb378f9e0f725ed5f80fa7b82f55\n\n### Problem Statement:\n[BUG] Using @Builder.Default with Java 11 may lead to wrong generic type\n**Describe the bug**\r\nWhen trying to compile a class annotated with `@Builder` and a `@Builder.Default` value, its types cannot be determined correctly which causes an error for the compiler.\r\n\r\nThis issue occurs within Java 11 but not Java 8.\r\n\r\n**To Reproduce**\r\nThe following code cannot be compiled.\r\n```MyTest.java\r\nimport lombok.Builder;\r\nimport lombok.Value;\r\n\r\n@Builder\r\npublic class MyTest {\r\n\r\n    @Builder.Default\r\n    String foo = doSth(MyClass.myInt(), MyClass.myChar());\r\n\r\n    @Value\r\n    static class MyClass<T> {\r\n        T value;\r\n        static MyClass<Integer> myInt() {\r\n            return new MyClass<>(42);\r\n        }\r\n        static MyClass<Character> myChar() {\r\n            return new MyClass<>('A');\r\n        }\r\n    }\r\n\r\n    static String doSth(MyClass<Integer> i, MyClass<Character> c) {\r\n        return i.value.toString() + c.value.toString();\r\n    }\r\n\r\n    public static void main(String... args) {\r\n        MyTest test = MyTest.builder().build();\r\n        System.out.println(test.foo);\r\n    }\r\n\r\n}\r\n```\r\n\r\nTrying to do so using `javac -cp lombok-1.18.22.jar MyTest.java` will fail with\r\n```\r\nMyTest.java:4: error: incompatible types: MyClass<Integer> cannot be converted to MyClass<Character>\r\n@Builder\r\n^\r\n```\r\n\r\n**Expected behavior**\r\nI would expect that the above code compiles\r\n\r\n**Version info**\r\n - Lombok version 1.18.22\r\n - javac 11.0.13\n\n\n### Task Instructions:\nAnalyze the Java source code for the reported issue above.\nUse the repository navigation and inspection tools (find_files, list_directory, search_source_code, read_source_file) to explore and inspect the relevant classes and methods.\nDetermine the exact root-cause bug locations across the repository.\nRemember that bugs in object-oriented Java may span multiple files and classes.\nProduce your localization diagnosis in the required JSON format.\n",
+  "rq1_accuracy": {
+    "file_recall": 0.5,
+    "file_precision": 1.0,
+    "file_f1": 0.6667,
+    "exact_file_match": false,
+    "method_hit": true,
+    "min_line_distance": 0.0,
+    "exact_line_hit": true,
+    "fault_window_localized": false,
+    "patch_resolved": false,
+    "matched_files": [
+      "src/core/lombok/javac/handlers/HandleBuilder.java"
+    ],
+    "missed_files": [
+      "src/core/lombok/javac/handlers/HandleSuperBuilder.java"
+    ],
+    "spurious_files": [],
+    "matched_methods": [
+      "generateDefaultProvider"
+    ]
+  },
+  "rq2_cost": {
+    "tool_calls_count": 12,
+    "source_tool_calls": 12,
+    "mcp_tool_calls": 0,
+    "prompt_tokens": 97211,
+    "completion_tokens": 2869,
+    "total_tokens": 100080,
+    "latency_seconds": 78.98,
+    "compilation_status": "OK"
+  },
+  "rq1b_repair": {
+    "repair_executed": true,
+    "patch_generated": true,
+    "patch_applied": true,
+    "compile_checked": true,
+    "compile_passed": true,
+    "repair_attempts": 8,
+    "repair_tokens": 64779,
+    "repair_latency_seconds": 341.75,
+    "swebench_evaluated": true,
+    "f2p_passed": 0,
+    "f2p_total": 2,
+    "p2p_passed": 302,
+    "p2p_total": 302,
+    "swebench_resolved": false,
+    "swebench_failure_reason": "Failed 2/2 FAIL_TO_PASS test(s)",
+    "initial_swebench_resolved": false,
+    "initial_f2p_passed": 0,
+    "initial_f2p_total": 2,
+    "initial_p2p_passed": 302,
+    "initial_p2p_total": 302,
+    "verification_attempts": 3,
+    "verification_feedback_mode": "sanitized",
+    "verification_latency_seconds": 179.52
+  }
+}

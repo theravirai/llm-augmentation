@@ -1,0 +1,38 @@
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.handlers.HandleBuilder
+Method Override Filter: myChar
+
+Superclasses:
+ - lombok.javac.JavacAnnotationHandler
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.eclipse.handlers.HandleBuilder
+Method Override Filter: myChar
+
+Superclasses:
+ - lombok.eclipse.EclipseAnnotationHandler
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.handlers.HandleValue
+Method Override Filter: myChar
+
+Superclasses:
+ - lombok.javac.JavacAnnotationHandler
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:

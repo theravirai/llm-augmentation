@@ -1,0 +1,37 @@
+=== CLASS HIERARCHY FACT ===
+Target: lombok.Builder
+
+Type: Interface
+
+Extended Interfaces:
+ - java.lang.annotation.Annotation
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (None)
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.handlers.HandleBuilder
+
+Superclasses:
+ - lombok.javac.JavacAnnotationHandler
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.eclipse.handlers.HandleBuilder
+
+Superclasses:
+ - lombok.eclipse.EclipseAnnotationHandler
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:

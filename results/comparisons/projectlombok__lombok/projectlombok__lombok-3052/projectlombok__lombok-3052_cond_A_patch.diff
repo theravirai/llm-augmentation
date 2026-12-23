@@ -1,0 +1,15 @@
+diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
+index d8fdfb1..e06c048 100644
+--- a/src/core/lombok/javac/handlers/HandleBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleBuilder.java
+@@ -808,7 +808,9 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		JavacTreeMaker maker = fieldNode.getTreeMaker();
+ 		JCVariableDecl field = (JCVariableDecl) fieldNode.get();
+ 		
+-		JCStatement statement = maker.Return(field.init);
++		JCExpression clonedInit = field.init == null ? null : (JCExpression) field.init.clone();
++if (clonedInit != null) clonedInit.pos = fieldNode.get().pos;
++JCStatement statement = maker.Return(clonedInit);
+ 		field.init = null;
+ 		
+ 		JCBlock body = maker.Block(0, List.<JCStatement>of(statement));

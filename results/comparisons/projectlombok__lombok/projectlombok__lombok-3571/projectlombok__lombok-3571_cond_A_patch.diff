@@ -1,0 +1,39 @@
+diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
+index d814c05..4e762f3 100644
+--- a/src/core/lombok/javac/handlers/HandleBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleBuilder.java
+@@ -295,18 +295,22 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 				allFields.append(fieldNode);
+ 			}
+ 			
+-			if (!isRecord(parent)) {
+-				// Records ship with a canonical constructor that acts as @AllArgsConstructor - just use that one.
+-				
+-				handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, List.<JCAnnotation>nil(), allFields.toList(), false, null, SkipIfConstructorExists.I_AM_BUILDER, annotationNode);
+-			}
+-			
+-			buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
+-			job.typeParams = job.builderTypeParams = td.typarams;
+-			buildMethodThrownExceptions = List.nil();
+-			nameOfBuilderMethod = null;
+-			job.builderClassName = job.replaceBuilderClassName(td.name);
+-			if (!checkName("builderClassName", job.builderClassName, annotationNode)) return;
++if (!isRecord(parent)) {
++    // Records ship with a canonical constructor that acts as @AllArgsConstructor - just use that one.
++    
++    handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, List.<JCAnnotation>nil(), allFields.toList(), false, null, SkipIfConstructorExists.I_AM_BUILDER, annotationNode);
++    // For regular (non‑record) classes, keep the enclosing type parameters.
++    buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
++    job.typeParams = job.builderTypeParams = td.typarams;
++} else {
++    // For records, the builder should not inherit any type parameters from the enclosing generic class.
++    buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.<JCTypeParameter>nil());
++    job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
++}
++buildMethodThrownExceptions = List.nil();
++nameOfBuilderMethod = null;
++job.builderClassName = job.replaceBuilderClassName(td.name);
++if (!checkName("builderClassName", job.builderClassName, annotationNode)) return;
+ 		} else if (fillParametersFrom != null && fillParametersFrom.getName().toString().equals("<init>")) {
+ 			JCMethodDecl jmd = (JCMethodDecl) fillParametersFrom.get();
+ 			if (!jmd.typarams.isEmpty()) {

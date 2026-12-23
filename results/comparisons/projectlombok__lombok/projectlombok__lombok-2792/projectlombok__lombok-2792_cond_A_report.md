@@ -14,7 +14,7 @@
 | File Precision | 100.0% |
 | File F1-Score | 100.0% |
 | Method Hit | ✅ Yes (visitLocal) |
-| Min Line Proximity | 54.0 lines |
+| Min Line Proximity | 60.0 lines |
 | Fault Window Localized | ✅ Yes |
 
 ### File Identification Details
@@ -26,10 +26,10 @@
 | Metric | Value |
 | :--- | :--- |
 | Tool Calls Count | 10 (10 Source, 0 SootUp MCP) |
-| Prompt Tokens | 46566 |
-| Completion Tokens | 1281 |
-| Total Tokens | 47847 |
-| Execution Latency | 19.91s |
+| Prompt Tokens | 68859 |
+| Completion Tokens | 1954 |
+| Total Tokens | 70813 |
+| Execution Latency | 68.41s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
@@ -40,32 +40,38 @@
 | Initial SWE-bench Resolved (Pass@1) | ❌ No (0/1 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 0/1 |
-| PASS_TO_PASS | 282/300 |
+| PASS_TO_PASS | 300/300 |
 | SWE-bench Resolved | ❌ No |
 | Resolution Notes | Failed 1/1 FAIL_TO_PASS test(s) |
-| Repair Tokens | 16179 |
-| Repair Latency | 75.29s |
-| Verification Latency | 209.13s |
+| Repair Tokens | 23285 |
+| Repair Latency | 110.48s |
+| Verification Latency | 213.87s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Source Tool | `search_source_code` | `{"query": "val", "file_pattern": "*.java", "max_results": 20}` | === Search Results for 'val' (20 matches) === src/spiProcessor/lombok/spi/Provides.java:32: Class... |
-| 2 | Source Tool | `search_source_code` | `{"query": "class Val", "file_pattern": "*.java", "max_results": 20}` | === Search Results for 'class Val' (20 matches) === src/eclipseAgent/lombok/launch/PatchFixesHide... |
-| 3 | Source Tool | `search_source_code` | `{"query": "HandlerVal", "file_pattern": "*.java", "max_results": 20}` | No matches found for query 'HandlerVal' across *.java files in src. |
-| 4 | Source Tool | `search_source_code` | `{"query": "val ", "file_pattern": "src/**/*.java", "max_results": 20}` | === Search Results for 'val ' (20 matches) === src/eclipseAgent/lombok/launch/PatchFixesHider.jav... |
-| 5 | Source Tool | `list_directory` | `{"path": "src", "max_depth": 2}` | === Directory Listing: src (max depth: 2) === [DIR]  src/ant/   [DIR]  src/ant/lombok/ [DIR]  src... |
-| 6 | Source Tool | `search_source_code` | `{"query": "class Val", "file_pattern": "src/core/**/*.java", "max_results": 20}` | No matches found for query 'class Val' across src/core/**/*.java files in src. |
-| 7 | Source Tool | `search_source_code` | `{"query": "@val", "file_pattern": "*.java", "max_results": 20}` | === Search Results for '@val' (20 matches) === src/eclipseAgent/lombok/eclipse/agent/PatchValEcli... |
-| 8 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/val.java", "start_line": 1, "end_line": 200}` | === File: src/core/lombok/val.java (Lines 1-34 of 34) ===    1 \| /*    2 \|  * Copyright (C) 201... |
-| 9 | Source Tool | `search_source_code` | `{"query": "HandleVal", "file_pattern": "*.java", "max_results": 20}` | === Search Results for 'HandleVal' (18 matches) === src/eclipseAgent/lombok/launch/PatchFixesHide... |
-| 10 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleVal.java", "start_line": ...` | === File: src/core/lombok/javac/handlers/HandleVal.java (Lines 1-188 of 188) ===    1 \| /*    2 ... |
+| 1 | Source Tool | `list_directory` | `{"path": "", "max_depth": 3}` | === Directory Listing: / (max depth: 3) === [DIR]  buildScripts/   [DIR]  buildScripts/ivy-repo/ ... |
+| 2 | Source Tool | `search_source_code` | `{"query": "class Val", "path": "src", "file_pattern": "*.java", "max_results"...` | === Search Results for 'class Val' (2 matches) === src/eclipseAgent/lombok/launch/PatchFixesHider... |
+| 3 | Source Tool | `search_source_code` | `{"query": "val ", "path": "src/core", "file_pattern": "*.java", "max_results"...` | === Search Results for 'val ' (20 matches) === src/core/lombok/val.java:26: * For example: {@code... |
+| 4 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleVal.java", "start_line": ...` | === File: src/core/lombok/javac/handlers/HandleVal.java (Lines 1-188 of 188) ===    1 \| /*    2 ... |
+| 5 | Source Tool | `search_source_code` | `{"query": "resolveMethodMember", "path": "src", "file_pattern": "*.java", "ma...` | === Search Results for 'resolveMethodMember' (6 matches) === src/core/lombok/javac/JavacResolutio... |
+| 6 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/JavacResolution.java", "start_line": 120...` | === File: src/core/lombok/javac/JavacResolution.java (Lines 120-200 of 542) ===  120 \| 			if (tr... |
+| 7 | Source Tool | `search_source_code` | `{"query": "target typing", "path": "src/core/lombok/javac", "max_results": 20}` | No matches found for query 'target typing' under 'src/core/lombok/javac' across *.java files in src. |
+| 8 | Source Tool | `search_source_code` | `{"query": "platformHasTargetTyping", "path": "src", "max_results": 20}` | === Search Results for 'platformHasTargetTyping' (2 matches) === src/core/lombok/javac/JavacResol... |
+| 9 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/JavacResolution.java", "start_line": 520...` | === File: src/core/lombok/javac/JavacResolution.java (Lines 520-542 of 542) ===  520 \| 			return... |
+| 10 | Source Tool | `search_source_code` | `{"query": "HandleLambda", "path": "src/core/lombok/javac/handlers", "max_resu...` | No matches found for query 'HandleLambda' under 'src/core/lombok/javac/handlers' across *.java fi... |
 
 ## LLM Model Final Diagnosis
 ```json
-The bug occurs when initializer is a method call that returns generic type, maybe type inference fails due to generic method with type parameters and lambda? In our case: assumeNoThrow returns T, but type inference for val cipher = assumeNoThrow(...). The method is generic, returns T, but the lambda returns Cipher. The type of the call is inferred as Object? Actually generic method with type inference should deduce Cipher. However, the code uses lambda expression returning Cipher, but the generic method's type parameter is not bound by any explicit type, so inference uses target type? In Java 8, generic method inference can use expected type from assignment context. But val's handling may replace the variable type with placeholder ___Lombok_VAL_Attrib__ before type inference, causing loss of target type for generic method inference. Indeed in code: if platformHasTargetTyping, they set vartype to placeholder identifier before resolution. This placeholder may break inference for generic method calls where target typing is needed. The bug likely that they set placeholder before resolving RHS, causing generic method inference to not see target type, leading to type cannot be resolved. The fix: should resolve RHS first, then set vartype based on inferred type, not placeholder. The placeholder is used for target typing support but maybe should be after resolution? The code sets placeholder before resolution (line 118-122). Then later they compute type and replacement, and set vartype to replacement. That seems okay. However, the placeholder may affect resolution of method call because resolver.resolveMethodMember uses the current AST where vartype is placeholder, but target typing may be needed for generic method inference. The placeholder may be considered as unknown, causing failure. The bug is that they set placeholder before calling resolver.resolveMethodMember, which uses target typing to infer generic method return type based on expected type. Since placeholder is not the actual type, inference fails. So root cause is lines 118-122: setting local.vartype to placeholder before resolution, causing loss of target typing for generic method calls. The fix would be to delay placeholder assignment until after resolution, or use a different mechanism.
+Maybe lambda handling is in HandleDelegate? Not sure.
 
-Thus bug location: HandleVal.java lines 118-122. Provide line range. Also maybe related to platformHasTargetTyping condition. So answer.
+But the bug is likely in HandleVal's handling of generic method calls with lambda arguments where the lambda contains val. The fix may be to call resolver.resolveMethodMember after processing inner val, maybe by using a second pass.
+
+Thus root cause file: HandleVal.java lines where they resolve method member (lines 124-150). The bug is that they resolve before inner val is processed, causing type inference failure.
+
+Thus we will output localization to that file and method visitLocal, lines 124-150 (or 124-158). Provide explanation.
+
+Let's capture line numbers for the problematic block: lines 124-150 include the try block. We'll include lines 124-150.
 
 
 {
@@ -73,18 +79,18 @@ Thus bug location: HandleVal.java lines 118-122. Provide line range. Also maybe 
   "localized_classes": ["lombok.javac.handlers.HandleVal"],
   "localized_methods": ["lombok.javac.handlers.HandleVal.visitLocal"],
   "localized_lines": {
-    "src/core/lombok/javac/handlers/HandleVal.java": [118, 122]
+    "src/core/lombok/javac/handlers/HandleVal.java": [124, 150]
   },
-  "root_cause_explanation": "In `HandleVal.visitLocal`, Lombok replaces the variable's type with a placeholder identifier (`___Lombok_VAL_Attrib__`) before it attempts to resolve the initializer expression (lines 118‑122). When the initializer is a generic method call (e.g., `assumeNoThrow(...)` returning a type inferred from the assignment context), Java's target‑typing inference relies on the expected type of the left‑hand side. The placeholder breaks this target‑typing, causing the resolver to be unable to determine a representable type and emitting the error \"Type cannot be resolved\". The premature assignment of the placeholder therefore loses the necessary type information for generic inference, leading to the compilation failure."
+  "root_cause_explanation": "The `HandleVal` handler tries to infer the type of a `val` variable by immediately resolving the initializer expression (via `JavacResolution.resolveMethodMember`) before any other Lombok handlers have processed nested `val` declarations that may appear inside lambda arguments. In the test case the initializer is a generic method call (`assumeNoThrow`) whose return type is inferred from the lambda body, which itself contains a `val` declaration. Because `HandleVal` resolves the method call first, the lambda’s `val` has not yet been transformed, so the generic type inference fails and the resolver returns an erroneous type. This triggers the \"Type cannot be resolved\" error. The bug is located in `HandleVal.visitLocal` where the resolver is invoked (lines 124‑150), causing premature type resolution for generic method calls with Lombok‑generated code inside lambda arguments."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 4806 | 28.50s |
-| 2 | 2 | `compile_passed` | ✅ Passed | 5163 | 22.61s |
-| 3 | 3 | `compile_passed` | ✅ Passed | 6210 | 24.04s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 5920 | 39.08s |
+| 2 | 2 | `compile_passed` | ✅ Passed | 7915 | 32.19s |
+| 3 | 3 | `compile_passed` | ✅ Passed | 9450 | 39.06s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -94,6 +100,8 @@ You are an expert Java developer generating a minimal, clean, compilable bug-fix
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
 Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
+Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
 Use exact APIs, types, imports, and code style/formatting conventions already used in the repository.
 In each `search` field, copy existing lines VERBATIM with exact whitespace and indentation (do NOT include `// --- Lines ... ---` headers).
@@ -213,13 +221,13 @@ The Eclipse plugin (same Lombok version) does not mark errors at the commented l
 ### Stage-1 Fault Localization (Condition A):
 - Localized files: ['src/core/lombok/javac/handlers/HandleVal.java']
 - Localized methods: ['lombok.javac.handlers.HandleVal.visitLocal']
-- Diagnosis summary: In `HandleVal.visitLocal`, Lombok replaces the variable's type with a placeholder identifier (`___Lombok_VAL_Attrib__`) before it attempts to resolve the initializer expression (lines 118‑122). When the initializer is a generic method call (e.g., `assumeNoThrow(...)` returning a type inferred from the assignment context), Java's target‑typing inference relies on the expected type of the left‑hand side. The placeholder breaks this target‑typing, causing the resolver to be unable to determine a representable type and emitting the error "Type cannot be resolved". The premature assignment of the placeholder therefore loses the necessary type information for generic inference, leading to the compilation failure.
+- Diagnosis summary: The `HandleVal` handler tries to infer the type of a `val` variable by immediately resolving the initializer expression (via `JavacResolution.resolveMethodMember`) before any other Lombok handlers have processed nested `val` declarations that may appear inside lambda arguments. In the test case the initializer is a generic method call (`assumeNoThrow`) whose return type is inferred from the lambda body, which itself contains a `val` declaration. Because `HandleVal` resolves the method call first, the lambda’s `val` has not yet been transformed, so the generic type inference fails and the resolver returns an erroneous type. This triggers the "Type cannot be resolved" error. The bug is located in `HandleVal.visitLocal` where the resolver is invoked (lines 124‑150), causing premature type resolution for generic method calls with Lombok‑generated code inside lambda arguments.
 
 ### Source Code (strictly scoped to localized files):
-### File: `src/core/lombok/javac/handlers/HandleVal.java` (localized lines: [118, 122])
+### File: `src/core/lombok/javac/handlers/HandleVal.java` (localized lines: [124, 150])
 Localized line anchors:
-- Line 118: `if (JavacResolution.platformHasTargetTyping()) {`
-- Line 122: `}`
+- Line 124: `Type type;`
+- Line 150: `}`
 ```java
 // --- Lines 1-188 ---
 /*
@@ -424,8 +432,18 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
   "edits": [
     {
       "file": "src/core/lombok/javac/handlers/HandleVal.java",
-      "search": "\t\tif (JavacResolution.platformHasTargetTyping()) {\n\t\t\tlocal.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName(\"___Lombok_VAL_Attrib__\"));\n\t\t} else {\n\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t}",
-      "replace": "\t\t// Do not assign a placeholder type here; let type inference determine the correct type."
+      "search": "JavacResolution resolver = new JavacResolution(localNode.getContext());\n\t\t\t\t\ttry {\n\t\t\t\t\t\ttype = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;\n\t\t\t\t\t} catch (RuntimeException e) {\n\t\t\t\t\t\tSystem.err.println(\"Exception while resolving: \" + localNode + \"(\" + localNode.getFileName() + \")\");\n\t\t\t\t\t\tthrow e;\n\t\t\t\t\t}",
+      "replace": "JavacResolution resolver = new JavacResolution(localNode.getContext());\n\t\t\t\t\ttry {\n\t\t\t\t\t\tJavacNode initNode = localNode.getNodeFor(local.init);\n\t\t\t\t\t\ttype = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;\n\t\t\t\t\t} catch (RuntimeException e) {\n\t\t\t\t\t\tSystem.err.println(\"Exception while resolving: \" + localNode + \"(\" + localNode.getFileName() + \")\");\n\t\t\t\t\t\tthrow e;\n\t\t\t\t\t}"
+    },
+    {
+      "file": "src/core/lombok/javac/handlers/HandleVal.java",
+      "search": "JavacResolution resolver = new JavacResolution(localNode.getContext());\n\t\t\t\t\t\tlocal.type = Symtab.instance(localNode.getContext()).unknownType;\n\t\t\t\t\t\ttype = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;",
+      "replace": "JavacResolution resolver = new JavacResolution(localNode.getContext());\n\t\t\t\t\t\tlocal.type = Symtab.instance(localNode.getContext()).unknownType;\n\t\t\t\t\t\tJavacNode initNode = localNode.getNodeFor(local.init);\n\t\t\t\t\t\ttype = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;"
+    },
+    {
+      "file": "src/core/lombok/javac/handlers/HandleVal.java",
+      "search": "JavacResolution resolver = new JavacResolution(localNode.getContext());\n\t\t\t\t\t\ttype = ((JCExpression) resolver.resolveMethodMember(localNode.directUp()).get(rhsOfEnhancedForLoop)).type;",
+      "replace": "JavacResolution resolver = new JavacResolution(localNode.getContext());\n\t\t\t\t\t\tJavacNode rhsNode = localNode.getNodeFor(rhsOfEnhancedForLoop);\n\t\t\t\t\t\ttype = ((JCExpression) resolver.resolveMethodMember(rhsNode).get(rhsOfEnhancedForLoop)).type;"
     }
   ]
 }
@@ -437,22 +455,45 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..3d9917d 100644
+index 7a524ca..9ebd550 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -115,11 +115,7 @@ public class HandleVal extends JavacASTAdapter {
- 			local.mods.annotations = local.mods.annotations == null ? List.of(valAnnotation) : local.mods.annotations.append(valAnnotation);
- 		}
- 		
--		if (JavacResolution.platformHasTargetTyping()) {
--			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
--		} else {
--			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
--		}
-+		// Do not assign a placeholder type here; let type inference determine the correct type.
- 		
- 		Type type;
- 		try {
+@@ -130,7 +130,8 @@ public class HandleVal extends JavacASTAdapter {
+ 					}
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 					try {
+-						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++						JavacNode initNode = localNode.getNodeFor(local.init);
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
+ 					} catch (RuntimeException e) {
+ 						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 						throw e;
+@@ -139,9 +140,10 @@ public class HandleVal extends JavacASTAdapter {
+ 					type = local.init.type;
+ 					if (type.isErroneous()) {
+ 						try {
+-							JavacResolution resolver = new JavacResolution(localNode.getContext());
+-							local.type = Symtab.instance(localNode.getContext()).unknownType;
+-							type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++JavacResolution resolver = new JavacResolution(localNode.getContext());
++						local.type = Symtab.instance(localNode.getContext()).unknownType;
++						JavacNode initNode = localNode.getNodeFor(local.init);
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
+ 						} catch (RuntimeException e) {
+ 							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 							throw e;
+@@ -150,8 +152,9 @@ public class HandleVal extends JavacASTAdapter {
+ 				}
+ 			} else {
+ 				if (rhsOfEnhancedForLoop.type == null) {
+-					JavacResolution resolver = new JavacResolution(localNode.getContext());
+-					type = ((JCExpression) resolver.resolveMethodMember(localNode.directUp()).get(rhsOfEnhancedForLoop)).type;
++JavacResolution resolver = new JavacResolution(localNode.getContext());
++						JavacNode rhsNode = localNode.getNodeFor(rhsOfEnhancedForLoop);
++						type = ((JCExpression) resolver.resolveMethodMember(rhsNode).get(rhsOfEnhancedForLoop)).type;
+ 				} else {
+ 					type = rhsOfEnhancedForLoop.type;
+ 				}
 ```
 </details>
 
@@ -465,32 +506,54 @@ Your previous patch failed Stage-3 SWE-bench verification tests.
 Previous patch that was evaluated:
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..3d9917d 100644
+index 7a524ca..9ebd550 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -115,11 +115,7 @@ public class HandleVal extends JavacASTAdapter {
- 			local.mods.annotations = local.mods.annotations == null ? List.of(valAnnotation) : local.mods.annotations.append(valAnnotation);
- 		}
- 		
--		if (JavacResolution.platformHasTargetTyping()) {
--			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
--		} else {
--			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
--		}
-+		// Do not assign a placeholder type here; let type inference determine the correct type.
- 		
- 		Type type;
- 		try {
+@@ -130,7 +130,8 @@ public class HandleVal extends JavacASTAdapter {
+ 					}
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 					try {
+-						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++						JavacNode initNode = localNode.getNodeFor(local.init);
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
+ 					} catch (RuntimeException e) {
+ 						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 						throw e;
+@@ -139,9 +140,10 @@ public class HandleVal extends JavacASTAdapter {
+ 					type = local.init.type;
+ 					if (type.isErroneous()) {
+ 						try {
+-							JavacResolution resolver = new JavacResolution(localNode.getContext());
+-							local.type = Symtab.instance(localNode.getContext()).unknownType;
+-							type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++JavacResolution resolver = new JavacResolution(localNode.getContext());
++						local.type = Symtab.instance(localNode.getContext()).unknownType;
++						JavacNode initNode = localNode.getNodeFor(local.init);
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
+ 						} catch (RuntimeException e) {
+ 							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 							throw e;
+@@ -150,8 +152,9 @@ public class HandleVal extends JavacASTAdapter {
+ 				}
+ 			} else {
+ 				if (rhsOfEnhancedForLoop.type == null) {
+-					JavacResolution resolver = new JavacResolution(localNode.getContext());
+-					type = ((JCExpression) resolver.resolveMethodMember(localNode.directUp()).get(rhsOfEnhancedForLoop)).type;
++JavacResolution resolver = new JavacResolution(localNode.getContext());
++						JavacNode rhsNode = localNode.getNodeFor(rhsOfEnhancedForLoop);
++						type = ((JCExpression) resolver.resolveMethodMember(rhsNode).get(rhsOfEnhancedForLoop)).type;
+ 				} else {
+ 					type = rhsOfEnhancedForLoop.type;
+ 				}
 ```
 Verification feedback (sanitized):
 ```text
 Stage-3 SWE-bench Verification Failed:
 - Patch applied cleanly: Yes
 - FAIL_TO_PASS: 0/1 passed
-- PASS_TO_PASS: 282/300 passed
+- PASS_TO_PASS: 300/300 passed
 - Summary: Failed 1/1 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: javac-ValInLambda.java(lombok.transform.TestWithDelombok)
-- Failing PASS_TO_PASS entries: javac-MixGetterVal.java(lombok.transform.TestWithDelombok), javac-ValAnonymousSubclassWithGenerics.java(lombok.transform.TestWithDelombok), javac-ValComplex.java(lombok.transform.TestWithDelombok), javac-ValDefault.java(lombok.transform.TestWithDelombok), javac-ValDelegateMethodReference.java(lombok.transform.TestWithDelombok), javac-ValFinal.java(lombok.transform.TestWithDelombok), javac-ValInFor.java(lombok.transform.TestWithDelombok), javac-ValInMultiDeclaration.java(lombok.transform.TestWithDelombok), javac-ValInTryWithResources.java(lombok.transform.TestWithDelombok), javac-ValLambda.java(lombok.transform.TestWithDelombok) (+8 more)
 ```
 Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
 Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
@@ -505,8 +568,18 @@ Keep any edits from your previous patch that are still required, add/revise edit
   "edits": [
     {
       "file": "src/core/lombok/javac/handlers/HandleVal.java",
-      "search": "\t\tif (JavacResolution.platformHasTargetTyping()) {\n\t\t\tlocal.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName(\"___Lombok_VAL_Attrib__\"));\n\t\t} else {\n\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t}",
-      "replace": "\t\tif (!JavacResolution.platformHasTargetTyping()) {\n\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t}"
+      "search": "type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;",
+      "replace": "JavacNode initNode = localNode.getNodeFor(local.init);\n\t\t\t\t\t\ttype = ((JCExpression) resolver.resolveMethodMember(initNode).get(initNode)).type;"
+    },
+    {
+      "file": "src/core/lombok/javac/handlers/HandleVal.java",
+      "search": "type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;",
+      "replace": "JavacNode initNode = localNode.getNodeFor(local.init);\n\t\t\t\t\t\tlocal.type = Symtab.instance(localNode.getContext()).unknownType;\n\t\t\t\t\t\ttype = ((JCExpression) resolver.resolveMethodMember(initNode).get(initNode)).type;"
+    },
+    {
+      "file": "src/core/lombok/javac/handlers/HandleVal.java",
+      "search": "type = ((JCExpression) resolver.resolveMethodMember(localNode.directUp()).get(rhsOfEnhancedForLoop)).type;",
+      "replace": "JavacNode rhsNode = localNode.getNodeFor(rhsOfEnhancedForLoop);\n\t\t\t\t\t\ttype = ((JCExpression) resolver.resolveMethodMember(rhsNode).get(rhsNode)).type;"
     }
   ]
 }
@@ -518,19 +591,40 @@ Keep any edits from your previous patch that are still required, add/revise edit
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..066da1f 100644
+index 7a524ca..b2beedb 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -115,9 +115,7 @@ public class HandleVal extends JavacASTAdapter {
- 			local.mods.annotations = local.mods.annotations == null ? List.of(valAnnotation) : local.mods.annotations.append(valAnnotation);
- 		}
- 		
--		if (JavacResolution.platformHasTargetTyping()) {
--			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
--		} else {
-+		if (!JavacResolution.platformHasTargetTyping()) {
- 			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
- 		}
+@@ -130,7 +130,8 @@ public class HandleVal extends JavacASTAdapter {
+ 					}
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 					try {
+-						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++						JavacNode initNode = localNode.getNodeFor(local.init);
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(initNode)).type;
+ 					} catch (RuntimeException e) {
+ 						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 						throw e;
+@@ -141,7 +142,9 @@ public class HandleVal extends JavacASTAdapter {
+ 						try {
+ 							JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 							local.type = Symtab.instance(localNode.getContext()).unknownType;
+-							type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++							JavacNode initNode = localNode.getNodeFor(local.init);
++						local.type = Symtab.instance(localNode.getContext()).unknownType;
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(initNode)).type;
+ 						} catch (RuntimeException e) {
+ 							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 							throw e;
+@@ -151,7 +154,8 @@ public class HandleVal extends JavacASTAdapter {
+ 			} else {
+ 				if (rhsOfEnhancedForLoop.type == null) {
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+-					type = ((JCExpression) resolver.resolveMethodMember(localNode.directUp()).get(rhsOfEnhancedForLoop)).type;
++					JavacNode rhsNode = localNode.getNodeFor(rhsOfEnhancedForLoop);
++						type = ((JCExpression) resolver.resolveMethodMember(rhsNode).get(rhsNode)).type;
+ 				} else {
+ 					type = rhsOfEnhancedForLoop.type;
+ 				}
 ```
 </details>
 
@@ -543,29 +637,50 @@ Your previous patch failed Stage-3 SWE-bench verification tests.
 Previous patch that was evaluated:
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..066da1f 100644
+index 7a524ca..b2beedb 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -115,9 +115,7 @@ public class HandleVal extends JavacASTAdapter {
- 			local.mods.annotations = local.mods.annotations == null ? List.of(valAnnotation) : local.mods.annotations.append(valAnnotation);
- 		}
- 		
--		if (JavacResolution.platformHasTargetTyping()) {
--			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
--		} else {
-+		if (!JavacResolution.platformHasTargetTyping()) {
- 			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
- 		}
+@@ -130,7 +130,8 @@ public class HandleVal extends JavacASTAdapter {
+ 					}
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 					try {
+-						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++						JavacNode initNode = localNode.getNodeFor(local.init);
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(initNode)).type;
+ 					} catch (RuntimeException e) {
+ 						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 						throw e;
+@@ -141,7 +142,9 @@ public class HandleVal extends JavacASTAdapter {
+ 						try {
+ 							JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 							local.type = Symtab.instance(localNode.getContext()).unknownType;
+-							type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++							JavacNode initNode = localNode.getNodeFor(local.init);
++						local.type = Symtab.instance(localNode.getContext()).unknownType;
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(initNode)).type;
+ 						} catch (RuntimeException e) {
+ 							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 							throw e;
+@@ -151,7 +154,8 @@ public class HandleVal extends JavacASTAdapter {
+ 			} else {
+ 				if (rhsOfEnhancedForLoop.type == null) {
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+-					type = ((JCExpression) resolver.resolveMethodMember(localNode.directUp()).get(rhsOfEnhancedForLoop)).type;
++					JavacNode rhsNode = localNode.getNodeFor(rhsOfEnhancedForLoop);
++						type = ((JCExpression) resolver.resolveMethodMember(rhsNode).get(rhsNode)).type;
+ 				} else {
+ 					type = rhsOfEnhancedForLoop.type;
+ 				}
 ```
 Verification feedback (sanitized):
 ```text
 Stage-3 SWE-bench Verification Failed:
 - Patch applied cleanly: Yes
 - FAIL_TO_PASS: 0/1 passed
-- PASS_TO_PASS: 282/300 passed
+- PASS_TO_PASS: 278/300 passed
 - Summary: Failed 1/1 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: javac-ValInLambda.java(lombok.transform.TestWithDelombok)
-- Failing PASS_TO_PASS entries: javac-MixGetterVal.java(lombok.transform.TestWithDelombok), javac-ValAnonymousSubclassWithGenerics.java(lombok.transform.TestWithDelombok), javac-ValComplex.java(lombok.transform.TestWithDelombok), javac-ValDefault.java(lombok.transform.TestWithDelombok), javac-ValDelegateMethodReference.java(lombok.transform.TestWithDelombok), javac-ValFinal.java(lombok.transform.TestWithDelombok), javac-ValInFor.java(lombok.transform.TestWithDelombok), javac-ValInMultiDeclaration.java(lombok.transform.TestWithDelombok), javac-ValInTryWithResources.java(lombok.transform.TestWithDelombok), javac-ValLambda.java(lombok.transform.TestWithDelombok) (+8 more)
+- Failing PASS_TO_PASS entries: javac-MixGetterVal.java(lombok.transform.TestWithDelombok), javac-TrickyTypeResolution.java(lombok.transform.TestWithDelombok), javac-ValAnonymousSubclassWithGenerics.java(lombok.transform.TestWithDelombok), javac-ValComplex.java(lombok.transform.TestWithDelombok), javac-ValDefault.java(lombok.transform.TestWithDelombok), javac-ValDelegateMethodReference.java(lombok.transform.TestWithDelombok), javac-ValErrors.java(lombok.transform.TestWithDelombok), javac-ValFinal.java(lombok.transform.TestWithDelombok), javac-ValInFor.java(lombok.transform.TestWithDelombok), javac-ValInMultiDeclaration.java(lombok.transform.TestWithDelombok) (+12 more)
 ```
 Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
 Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
@@ -580,8 +695,18 @@ Keep any edits from your previous patch that are still required, add/revise edit
   "edits": [
     {
       "file": "src/core/lombok/javac/handlers/HandleVal.java",
-      "search": "\t\tif (JavacResolution.platformHasTargetTyping()) {\n\t\t\tlocal.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName(\"___Lombok_VAL_Attrib__\"));\n\t\t} else {\n\t\t\tlocal.vartype = JavacResolution.createJavaLangObject(localNode.getAst());\n\t\t}",
-      "replace": ""
+      "search": "type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;",
+      "replace": "JavacNode initNode = localNode.getNodeFor(local.init);\n\t\t\t\t\t\ttype = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;"
+    },
+    {
+      "file": "src/core/lombok/javac/handlers/HandleVal.java",
+      "search": "type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;",
+      "replace": "JavacNode initNode = localNode.getNodeFor(local.init);\n\t\t\t\t\t\tlocal.type = Symtab.instance(localNode.getContext()).unknownType;\n\t\t\t\t\t\ttype = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;"
+    },
+    {
+      "file": "src/core/lombok/javac/handlers/HandleVal.java",
+      "search": "type = ((JCExpression) resolver.resolveMethodMember(localNode.directUp()).get(rhsOfEnhancedForLoop)).type;",
+      "replace": "JavacNode rhsNode = localNode.getNodeFor(rhsOfEnhancedForLoop);\n\t\t\t\t\t\ttype = ((JCExpression) resolver.resolveMethodMember(rhsNode).get(rhsOfEnhancedForLoop)).type;"
     }
   ]
 }
@@ -593,31 +718,49 @@ Keep any edits from your previous patch that are still required, add/revise edit
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..e1cedc6 100644
+index 7a524ca..b56faa4 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -115,11 +115,7 @@ public class HandleVal extends JavacASTAdapter {
- 			local.mods.annotations = local.mods.annotations == null ? List.of(valAnnotation) : local.mods.annotations.append(valAnnotation);
- 		}
- 		
--		if (JavacResolution.platformHasTargetTyping()) {
--			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
--		} else {
--			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
--		}
-+
- 		
- 		Type type;
- 		try {
+@@ -130,7 +130,8 @@ public class HandleVal extends JavacASTAdapter {
+ 					}
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 					try {
+-						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++						JavacNode initNode = localNode.getNodeFor(local.init);
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
+ 					} catch (RuntimeException e) {
+ 						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 						throw e;
+@@ -141,7 +142,9 @@ public class HandleVal extends JavacASTAdapter {
+ 						try {
+ 							JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 							local.type = Symtab.instance(localNode.getContext()).unknownType;
+-							type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++							JavacNode initNode = localNode.getNodeFor(local.init);
++						local.type = Symtab.instance(localNode.getContext()).unknownType;
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
+ 						} catch (RuntimeException e) {
+ 							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 							throw e;
+@@ -151,7 +154,8 @@ public class HandleVal extends JavacASTAdapter {
+ 			} else {
+ 				if (rhsOfEnhancedForLoop.type == null) {
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+-					type = ((JCExpression) resolver.resolveMethodMember(localNode.directUp()).get(rhsOfEnhancedForLoop)).type;
++					JavacNode rhsNode = localNode.getNodeFor(rhsOfEnhancedForLoop);
++						type = ((JCExpression) resolver.resolveMethodMember(rhsNode).get(rhsOfEnhancedForLoop)).type;
+ 				} else {
+ 					type = rhsOfEnhancedForLoop.type;
+ 				}
 ```
 </details>
 
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 282/300 | ❌ No | 69.75s |
-| 2 | `sanitized` | ✅ Yes | 0/1 | 282/300 | ❌ No | 68.74s |
-| 3 | `sanitized` | ✅ Yes | 0/1 | 282/300 | ❌ No | 70.64s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 300/300 | ❌ No | 71.77s |
+| 2 | `sanitized` | ✅ Yes | 0/1 | 278/300 | ❌ No | 69.95s |
+| 3 | `sanitized` | ✅ Yes | 0/1 | 300/300 | ❌ No | 72.15s |
 
 ### Verification Attempt 1 (Failed)
 - **Failure Reason:** Failed 1/1 FAIL_TO_PASS test(s)
@@ -626,22 +769,45 @@ index 7a524ca..e1cedc6 100644
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..3d9917d 100644
+index 7a524ca..9ebd550 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -115,11 +115,7 @@ public class HandleVal extends JavacASTAdapter {
- 			local.mods.annotations = local.mods.annotations == null ? List.of(valAnnotation) : local.mods.annotations.append(valAnnotation);
- 		}
- 		
--		if (JavacResolution.platformHasTargetTyping()) {
--			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
--		} else {
--			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
--		}
-+		// Do not assign a placeholder type here; let type inference determine the correct type.
- 		
- 		Type type;
- 		try {
+@@ -130,7 +130,8 @@ public class HandleVal extends JavacASTAdapter {
+ 					}
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 					try {
+-						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++						JavacNode initNode = localNode.getNodeFor(local.init);
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
+ 					} catch (RuntimeException e) {
+ 						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 						throw e;
+@@ -139,9 +140,10 @@ public class HandleVal extends JavacASTAdapter {
+ 					type = local.init.type;
+ 					if (type.isErroneous()) {
+ 						try {
+-							JavacResolution resolver = new JavacResolution(localNode.getContext());
+-							local.type = Symtab.instance(localNode.getContext()).unknownType;
+-							type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++JavacResolution resolver = new JavacResolution(localNode.getContext());
++						local.type = Symtab.instance(localNode.getContext()).unknownType;
++						JavacNode initNode = localNode.getNodeFor(local.init);
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
+ 						} catch (RuntimeException e) {
+ 							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 							throw e;
+@@ -150,8 +152,9 @@ public class HandleVal extends JavacASTAdapter {
+ 				}
+ 			} else {
+ 				if (rhsOfEnhancedForLoop.type == null) {
+-					JavacResolution resolver = new JavacResolution(localNode.getContext());
+-					type = ((JCExpression) resolver.resolveMethodMember(localNode.directUp()).get(rhsOfEnhancedForLoop)).type;
++JavacResolution resolver = new JavacResolution(localNode.getContext());
++						JavacNode rhsNode = localNode.getNodeFor(rhsOfEnhancedForLoop);
++						type = ((JCExpression) resolver.resolveMethodMember(rhsNode).get(rhsOfEnhancedForLoop)).type;
+ 				} else {
+ 					type = rhsOfEnhancedForLoop.type;
+ 				}
 ```
 </details>
 
@@ -654,10 +820,9 @@ index 7a524ca..3d9917d 100644
 Stage-3 SWE-bench Verification Failed:
 - Patch applied cleanly: Yes
 - FAIL_TO_PASS: 0/1 passed
-- PASS_TO_PASS: 282/300 passed
+- PASS_TO_PASS: 300/300 passed
 - Summary: Failed 1/1 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: javac-ValInLambda.java(lombok.transform.TestWithDelombok)
-- Failing PASS_TO_PASS entries: javac-MixGetterVal.java(lombok.transform.TestWithDelombok), javac-ValAnonymousSubclassWithGenerics.java(lombok.transform.TestWithDelombok), javac-ValComplex.java(lombok.transform.TestWithDelombok), javac-ValDefault.java(lombok.transform.TestWithDelombok), javac-ValDelegateMethodReference.java(lombok.transform.TestWithDelombok), javac-ValFinal.java(lombok.transform.TestWithDelombok), javac-ValInFor.java(lombok.transform.TestWithDelombok), javac-ValInMultiDeclaration.java(lombok.transform.TestWithDelombok), javac-ValInTryWithResources.java(lombok.transform.TestWithDelombok), javac-ValLambda.java(lombok.transform.TestWithDelombok) (+8 more)
 ```
 </details>
 
@@ -666,19 +831,40 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..066da1f 100644
+index 7a524ca..b2beedb 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -115,9 +115,7 @@ public class HandleVal extends JavacASTAdapter {
- 			local.mods.annotations = local.mods.annotations == null ? List.of(valAnnotation) : local.mods.annotations.append(valAnnotation);
- 		}
- 		
--		if (JavacResolution.platformHasTargetTyping()) {
--			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
--		} else {
-+		if (!JavacResolution.platformHasTargetTyping()) {
- 			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
- 		}
+@@ -130,7 +130,8 @@ public class HandleVal extends JavacASTAdapter {
+ 					}
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 					try {
+-						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++						JavacNode initNode = localNode.getNodeFor(local.init);
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(initNode)).type;
+ 					} catch (RuntimeException e) {
+ 						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 						throw e;
+@@ -141,7 +142,9 @@ public class HandleVal extends JavacASTAdapter {
+ 						try {
+ 							JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 							local.type = Symtab.instance(localNode.getContext()).unknownType;
+-							type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++							JavacNode initNode = localNode.getNodeFor(local.init);
++						local.type = Symtab.instance(localNode.getContext()).unknownType;
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(initNode)).type;
+ 						} catch (RuntimeException e) {
+ 							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 							throw e;
+@@ -151,7 +154,8 @@ public class HandleVal extends JavacASTAdapter {
+ 			} else {
+ 				if (rhsOfEnhancedForLoop.type == null) {
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+-					type = ((JCExpression) resolver.resolveMethodMember(localNode.directUp()).get(rhsOfEnhancedForLoop)).type;
++					JavacNode rhsNode = localNode.getNodeFor(rhsOfEnhancedForLoop);
++						type = ((JCExpression) resolver.resolveMethodMember(rhsNode).get(rhsNode)).type;
+ 				} else {
+ 					type = rhsOfEnhancedForLoop.type;
+ 				}
 ```
 </details>
 
@@ -691,10 +877,10 @@ index 7a524ca..066da1f 100644
 Stage-3 SWE-bench Verification Failed:
 - Patch applied cleanly: Yes
 - FAIL_TO_PASS: 0/1 passed
-- PASS_TO_PASS: 282/300 passed
+- PASS_TO_PASS: 278/300 passed
 - Summary: Failed 1/1 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: javac-ValInLambda.java(lombok.transform.TestWithDelombok)
-- Failing PASS_TO_PASS entries: javac-MixGetterVal.java(lombok.transform.TestWithDelombok), javac-ValAnonymousSubclassWithGenerics.java(lombok.transform.TestWithDelombok), javac-ValComplex.java(lombok.transform.TestWithDelombok), javac-ValDefault.java(lombok.transform.TestWithDelombok), javac-ValDelegateMethodReference.java(lombok.transform.TestWithDelombok), javac-ValFinal.java(lombok.transform.TestWithDelombok), javac-ValInFor.java(lombok.transform.TestWithDelombok), javac-ValInMultiDeclaration.java(lombok.transform.TestWithDelombok), javac-ValInTryWithResources.java(lombok.transform.TestWithDelombok), javac-ValLambda.java(lombok.transform.TestWithDelombok) (+8 more)
+- Failing PASS_TO_PASS entries: javac-MixGetterVal.java(lombok.transform.TestWithDelombok), javac-TrickyTypeResolution.java(lombok.transform.TestWithDelombok), javac-ValAnonymousSubclassWithGenerics.java(lombok.transform.TestWithDelombok), javac-ValComplex.java(lombok.transform.TestWithDelombok), javac-ValDefault.java(lombok.transform.TestWithDelombok), javac-ValDelegateMethodReference.java(lombok.transform.TestWithDelombok), javac-ValErrors.java(lombok.transform.TestWithDelombok), javac-ValFinal.java(lombok.transform.TestWithDelombok), javac-ValInFor.java(lombok.transform.TestWithDelombok), javac-ValInMultiDeclaration.java(lombok.transform.TestWithDelombok) (+12 more)
 ```
 </details>
 
@@ -703,22 +889,40 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..e1cedc6 100644
+index 7a524ca..b56faa4 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -115,11 +115,7 @@ public class HandleVal extends JavacASTAdapter {
- 			local.mods.annotations = local.mods.annotations == null ? List.of(valAnnotation) : local.mods.annotations.append(valAnnotation);
- 		}
- 		
--		if (JavacResolution.platformHasTargetTyping()) {
--			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
--		} else {
--			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
--		}
-+
- 		
- 		Type type;
- 		try {
+@@ -130,7 +130,8 @@ public class HandleVal extends JavacASTAdapter {
+ 					}
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 					try {
+-						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++						JavacNode initNode = localNode.getNodeFor(local.init);
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
+ 					} catch (RuntimeException e) {
+ 						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 						throw e;
+@@ -141,7 +142,9 @@ public class HandleVal extends JavacASTAdapter {
+ 						try {
+ 							JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 							local.type = Symtab.instance(localNode.getContext()).unknownType;
+-							type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++							JavacNode initNode = localNode.getNodeFor(local.init);
++						local.type = Symtab.instance(localNode.getContext()).unknownType;
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
+ 						} catch (RuntimeException e) {
+ 							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 							throw e;
+@@ -151,7 +154,8 @@ public class HandleVal extends JavacASTAdapter {
+ 			} else {
+ 				if (rhsOfEnhancedForLoop.type == null) {
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+-					type = ((JCExpression) resolver.resolveMethodMember(localNode.directUp()).get(rhsOfEnhancedForLoop)).type;
++					JavacNode rhsNode = localNode.getNodeFor(rhsOfEnhancedForLoop);
++						type = ((JCExpression) resolver.resolveMethodMember(rhsNode).get(rhsOfEnhancedForLoop)).type;
+ 				} else {
+ 					type = rhsOfEnhancedForLoop.type;
+ 				}
 ```
 </details>
 

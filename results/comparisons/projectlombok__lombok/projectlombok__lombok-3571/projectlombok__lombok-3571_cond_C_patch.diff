@@ -1,0 +1,64 @@
+diff --git a/src/core/lombok/eclipse/handlers/HandleBuilder.java b/src/core/lombok/eclipse/handlers/HandleBuilder.java
+index 0a6b344..a4fb55e 100644
+--- a/src/core/lombok/eclipse/handlers/HandleBuilder.java
++++ b/src/core/lombok/eclipse/handlers/HandleBuilder.java
+@@ -360,7 +360,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
+ 					Collections.<Annotation>emptyList(), annotationNode);
+ 			}
+ 			
+-			job.typeParams = job.builderTypeParams = td.typeParameters;
++			if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof TypeDeclaration) {
++				job.typeParams = job.builderTypeParams = new TypeParameter[0];
++			} else {
++				job.typeParams = job.builderTypeParams = td.typeParameters;
++			}
+ 			buildMethodReturnType = job.createBuilderParentTypeReference();
+ 			buildMethodThrownExceptions = null;
+ 			nameOfBuilderMethod = null;
+@@ -375,7 +379,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
+ 			
+ 			job.parentType = parent.up();
+ 			TypeDeclaration td = (TypeDeclaration) job.parentType.get();
+-			job.typeParams = job.builderTypeParams = td.typeParameters;
++			if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof TypeDeclaration) {
++				job.typeParams = job.builderTypeParams = new TypeParameter[0];
++			} else {
++				job.typeParams = job.builderTypeParams = td.typeParameters;
++			}
+ 			buildMethodReturnType = job.createBuilderParentTypeReference();
+ 			buildMethodThrownExceptions = cd.thrownExceptions;
+ 			nameOfBuilderMethod = null;
+diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
+index d814c05..99e41de 100644
+--- a/src/core/lombok/javac/handlers/HandleBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleBuilder.java
+@@ -301,8 +301,14 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 				handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, List.<JCAnnotation>nil(), allFields.toList(), false, null, SkipIfConstructorExists.I_AM_BUILDER, annotationNode);
+ 			}
+ 			
+-			buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
+-			job.typeParams = job.builderTypeParams = td.typarams;
++			if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof JCClassDecl) {
++				// Nested record: do not inherit enclosing type parameters.
++				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.<JCTypeParameter>nil());
++				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
++			} else {
++				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
++				job.typeParams = job.builderTypeParams = td.typarams;
++			}
+ 			buildMethodThrownExceptions = List.nil();
+ 			nameOfBuilderMethod = null;
+ 			job.builderClassName = job.replaceBuilderClassName(td.name);
+@@ -316,7 +322,11 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 			
+ 			job.parentType = parent.up();
+ 			JCClassDecl td = (JCClassDecl) job.parentType.get();
+-			job.typeParams = job.builderTypeParams = td.typarams;
++			if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof JCClassDecl) {
++				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
++			} else {
++				job.typeParams = job.builderTypeParams = td.typarams;
++			}
+ 			buildMethodReturnType = job.createBuilderParentTypeReference();
+ 			buildMethodThrownExceptions = jmd.thrown;
+ 			nameOfBuilderMethod = null;

@@ -1,22 +1,24 @@
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..d184f6d 100644
+index 7a524ca..4c23c5c 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -130,7 +130,7 @@ public class HandleVal extends JavacASTAdapter {
+@@ -130,7 +130,8 @@ public class HandleVal extends JavacASTAdapter {
  					}
  					JavacResolution resolver = new JavacResolution(localNode.getContext());
  					try {
 -						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
-+						type = resolver.resolveMethodMember(localNode).get(local).type;
++						JavacNode initNode = localNode.getNodeFor(local.init);
++                type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
  					} catch (RuntimeException e) {
  						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
  						throw e;
-@@ -141,7 +141,7 @@ public class HandleVal extends JavacASTAdapter {
+@@ -141,7 +142,8 @@ public class HandleVal extends JavacASTAdapter {
  						try {
  							JavacResolution resolver = new JavacResolution(localNode.getContext());
  							local.type = Symtab.instance(localNode.getContext()).unknownType;
 -							type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
-+							type = resolver.resolveMethodMember(localNode).get(local).type;
++							JavacNode initNode = localNode.getNodeFor(local.init);
++                type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
  						} catch (RuntimeException e) {
  							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
  							throw e;

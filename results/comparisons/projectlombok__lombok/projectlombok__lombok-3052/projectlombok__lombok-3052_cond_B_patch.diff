@@ -1,0 +1,13 @@
+diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
+index d8fdfb1..4552268 100644
+--- a/src/core/lombok/javac/handlers/HandleBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleBuilder.java
+@@ -813,7 +813,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		
+ 		JCBlock body = maker.Block(0, List.<JCStatement>of(statement));
+ 		int modifiers = Flags.PRIVATE | Flags.STATIC;
+-		return maker.MethodDef(maker.Modifiers(modifiers), methodName, cloneType(maker, field.vartype, fieldNode), copyTypeParams(fieldNode, params), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);
++		return maker.MethodDef(maker.Modifiers(modifiers), methodName, cloneType(maker, field.vartype, fieldNode), List.<JCTypeParameter>nil(), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);
+ 	}
+ 	
+ 	public JCMethodDecl generateBuilderMethod(BuilderJob job) {

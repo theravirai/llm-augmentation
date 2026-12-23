@@ -1,17 +1,35 @@
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..e1cedc6 100644
+index 7a524ca..b56faa4 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -115,11 +115,7 @@ public class HandleVal extends JavacASTAdapter {
- 			local.mods.annotations = local.mods.annotations == null ? List.of(valAnnotation) : local.mods.annotations.append(valAnnotation);
- 		}
- 		
--		if (JavacResolution.platformHasTargetTyping()) {
--			local.vartype = localNode.getAst().getTreeMaker().Ident(localNode.getAst().toName("___Lombok_VAL_Attrib__"));
--		} else {
--			local.vartype = JavacResolution.createJavaLangObject(localNode.getAst());
--		}
-+
- 		
- 		Type type;
- 		try {
+@@ -130,7 +130,8 @@ public class HandleVal extends JavacASTAdapter {
+ 					}
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 					try {
+-						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++						JavacNode initNode = localNode.getNodeFor(local.init);
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
+ 					} catch (RuntimeException e) {
+ 						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 						throw e;
+@@ -141,7 +142,9 @@ public class HandleVal extends JavacASTAdapter {
+ 						try {
+ 							JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 							local.type = Symtab.instance(localNode.getContext()).unknownType;
+-							type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++							JavacNode initNode = localNode.getNodeFor(local.init);
++						local.type = Symtab.instance(localNode.getContext()).unknownType;
++						type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
+ 						} catch (RuntimeException e) {
+ 							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 							throw e;
+@@ -151,7 +154,8 @@ public class HandleVal extends JavacASTAdapter {
+ 			} else {
+ 				if (rhsOfEnhancedForLoop.type == null) {
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+-					type = ((JCExpression) resolver.resolveMethodMember(localNode.directUp()).get(rhsOfEnhancedForLoop)).type;
++					JavacNode rhsNode = localNode.getNodeFor(rhsOfEnhancedForLoop);
++						type = ((JCExpression) resolver.resolveMethodMember(rhsNode).get(rhsOfEnhancedForLoop)).type;
+ 				} else {
+ 					type = rhsOfEnhancedForLoop.type;
+ 				}
