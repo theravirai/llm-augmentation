@@ -1,0 +1,30 @@
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
+index 99ec679..f631834 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
+@@ -139,6 +139,25 @@ public class ISO8601Utils
+ 
+             // extract day
+             int day = parseInt(date, offset, offset += 2);
++            // validate month and day
++            if (month < 1 || month > 12) {
++                throw new IllegalArgumentException("Invalid month: " + month);
++            }
++            int maxDay;
++            switch (month) {
++                case 2:
++                    boolean leap = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
++                    maxDay = leap ? 29 : 28;
++                    break;
++                case 4: case 6: case 9: case 11:
++                    maxDay = 30;
++                    break;
++                default:
++                    maxDay = 31;
++            }
++            if (day < 1 || day > maxDay) {
++                throw new IllegalArgumentException("Invalid day: " + day);
++            }
+             // default time value
+             int hour = 0;
+             int minutes = 0;

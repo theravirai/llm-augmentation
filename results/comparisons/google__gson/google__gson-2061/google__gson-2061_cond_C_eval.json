@@ -17,8 +17,8 @@
     "fault_window_localized": true,
     "patch_resolved": true,
     "matched_files": [
-      "gson/src/main/java/com/google/gson/stream/JsonReader.java",
-      "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java"
+      "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java",
+      "gson/src/main/java/com/google/gson/stream/JsonReader.java"
     ],
     "missed_files": [],
     "spurious_files": [],
@@ -28,13 +28,13 @@
     ]
   },
   "rq2_cost": {
-    "tool_calls_count": 6,
-    "source_tool_calls": 4,
+    "tool_calls_count": 9,
+    "source_tool_calls": 7,
     "mcp_tool_calls": 2,
-    "prompt_tokens": 59170,
-    "completion_tokens": 1638,
-    "total_tokens": 60808,
-    "latency_seconds": 25.46,
+    "prompt_tokens": 68585,
+    "completion_tokens": 1244,
+    "total_tokens": 69829,
+    "latency_seconds": 15.91,
     "compilation_status": "OK"
   },
   "rq1b_repair": {
@@ -44,8 +44,8 @@
     "compile_checked": true,
     "compile_passed": true,
     "repair_attempts": 1,
-    "repair_tokens": 5480,
-    "repair_latency_seconds": 52.28,
+    "repair_tokens": 5642,
+    "repair_latency_seconds": 46.91,
     "swebench_evaluated": true,
     "f2p_passed": 2,
     "f2p_total": 2,
@@ -60,6 +60,6 @@
     "initial_p2p_total": 4,
     "verification_attempts": 1,
     "verification_feedback_mode": "sanitized",
-    "verification_latency_seconds": 90.48
+    "verification_latency_seconds": 88.86
   }
 }

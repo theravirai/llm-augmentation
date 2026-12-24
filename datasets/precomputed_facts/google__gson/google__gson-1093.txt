@@ -1,0 +1,210 @@
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.stream.JsonWriter
+Method Override Filter: value
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 1 subclasses across 1 declaring files/containers):
+ Declaring outer files/classes: com.google.gson.internal.bind.JsonTreeWriter
+
+ [Declared in file/class: com.google.gson.internal.bind.JsonTreeWriter] (1 subclasses, 1 declaring value):
+   - com.google.gson.internal.bind.JsonTreeWriter [declares value]
+
+Implemented Interfaces:
+ - java.io.Flushable
+ - java.io.Closeable
+ - java.lang.AutoCloseable
+
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.internal.bind.JsonTreeWriter
+Method Override Filter: value
+
+Superclasses:
+ - com.google.gson.stream.JsonWriter [declares value]
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+ - java.io.Flushable
+ - java.io.Closeable
+ - java.lang.AutoCloseable
+
+=== INVOCATION SITE FACT ===
+Target Method: com.google.gson.stream.JsonWriter.value
+Signature Filter: java.lang.Number
+Total Matches: 12 across 2 declaring files/containers
+Containers summary: com.google.gson.Gson (2), com.google.gson.internal.bind.TypeAdapters (10)
+Container sites overview:
+ - com.google.gson.Gson: write (via doubleAdapter):293, write (via floatAdapter):317 [JsonWriter.value]
+ - com.google.gson.internal.bind.TypeAdapters: write (via <clinit>):310, write (via <clinit>):325, write (via <clinit>):340, write (via <clinit>):361, write (via <clinit>):423, write (via <clinit>):441, ... [JsonWriter.value]
+
+--- Container: com.google.gson.Gson (2 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>
+ - Enclosing Method: <com.google.gson.Gson$1: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
+ - Source Line: 293
+ - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(value)
+
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>
+ - Enclosing Method: <com.google.gson.Gson$2: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
+ - Source Line: 317
+ - Jimple Stmt: virtualinvoke out.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>(value)
+
+--- Container: com.google.gson.internal.bind.TypeAdapters (10 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>
+ - Enclosing Method: <com.google.gson.internal.bind.TypeAdapters$11: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.isInfinite
+Total Matches: 6 across 5 declaring files/containers
+Containers summary: com.google.gson.Gson (1), com.google.gson.internal.bind.JsonTreeReader (1), com.google.gson.internal.bind.JsonTreeWriter (2), com.google.gson.stream.JsonReader (1), com.google.gson.stream.JsonWriter (1)
+Container sites overview:
+ - com.google.gson.Gson: checkValidFloatingPoint:323 [Double.isInfinite]
+ - com.google.gson.internal.bind.JsonTreeReader: nextDouble:213 [Double.isInfinite]
+ - com.google.gson.internal.bind.JsonTreeWriter: value:190, value:171 [Double.isInfinite]
+ - com.google.gson.stream.JsonReader: nextDouble:910 [Double.isInfinite]
+ - com.google.gson.stream.JsonWriter: value:494 [Double.isInfinite]
+
+--- Container: com.google.gson.Gson (1 matches) ---
+Match Found:
+ - Invokes: <java.lang.Double: boolean isInfinite(double)>
+ - Enclosing Method: <com.google.gson.Gson: void checkValidFloatingPoint(double)>
+ - Source Line: 323
+ - Jimple Stmt: $stack8 = staticinvoke <java.lang.Double: boolean isInfinite(double)>(value)
+
+--- Container: com.google.gson.internal.bind.JsonTreeReader (1 matches) ---
+Match Found:
+ - Invokes: <java.lang.Double: boolean isInfinite(double)>
+ - Enclosing Method: <com.google.gson.internal.bind.JsonTreeReader: double nextDouble()>
+ - Source Line: 213
+ - Jimple Stmt: $stack20 = staticinvoke <java.lang.Double: boolean isInfinite(double)>(result)
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.isNaN
+Total Matches: 8 across 6 declaring files/containers
+Containers summary: com.google.gson.Gson (1), com.google.gson.JsonPrimitive (2), com.google.gson.internal.bind.JsonTreeReader (1), com.google.gson.internal.bind.JsonTreeWriter (2), com.google.gson.stream.JsonReader (1), com.google.gson.stream.JsonWriter (1)
+Container sites overview:
+ - com.google.gson.Gson: checkValidFloatingPoint:323 [Double.isNaN]
+ - com.google.gson.JsonPrimitive: equals:324 [Double.isNaN]
+ - com.google.gson.internal.bind.JsonTreeReader: nextDouble:213 [Double.isNaN]
+ - com.google.gson.internal.bind.JsonTreeWriter: value:190, value:171 [Double.isNaN]
+ - com.google.gson.stream.JsonReader: nextDouble:910 [Double.isNaN]
+ - com.google.gson.stream.JsonWriter: value:494 [Double.isNaN]
+
+--- Container: com.google.gson.Gson (1 matches) ---
+Match Found:
+ - Invokes: <java.lang.Double: boolean isNaN(double)>
+ - Enclosing Method: <com.google.gson.Gson: void checkValidFloatingPoint(double)>
+ - Source Line: 323
+ - Jimple Stmt: $stack2 = staticinvoke <java.lang.Double: boolean isNaN(double)>(value)
+
+--- Container: com.google.gson.JsonPrimitive (2 matches) ---
+Match Found:
+ - Invokes: <java.lang.Double: boolean isNaN(double)>
+ - Enclosing Method: <com.google.gson.JsonPrimitive: boolean equals(java.lang.Object)>
+ - Source Line: 324
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.valueOf
+Total Matches: 34 across 11 declaring files/containers
+Containers summary: com.google.gson.FieldNamingPolicy (2), com.google.gson.Gson (6), com.google.gson.JsonPrimitive (1), com.google.gson.LongSerializationPolicy (2), com.google.gson.internal.UnsafeAllocator (1), com.google.gson.internal.bind.JsonTreeWriter (3), com.google.gson.internal.bind.MapTypeAdapterFactory (2), com.google.gson.internal.bind.ObjectTypeAdapter (2), com.google.gson.internal.bind.TypeAdapters (13), com.google.gson.stream.JsonToken (1), com.google.gson.stream.JsonWriter (1)
+Container sites overview:
+ - com.google.gson.FieldNamingPolicy: valueOf:31, modifyString:164 [Enum.valueOf, String.valueOf]
+ - com.google.gson.Gson: read (via doubleAdapter):284, read (via floatAdapter):308, read (via longAdapter):340, write (via atomicLongAdapter):355, write (via atomicLongArrayAdapter):369, read (via atomicLongArrayAdapter):378 [Double.valueOf, Float.valueOf]
+ - com.google.gson.JsonPrimitive: setValue:98 [String.valueOf]
+ - com.google.gson.LongSerializationPolicy: valueOf:27, serialize (via <clinit>):47 [Enum.valueOf, String.valueOf]
+ - com.google.gson.internal.UnsafeAllocator: newInstance (via create):74 [Integer.valueOf]
+ - com.google.gson.internal.bind.JsonTreeWriter: value:179, value:158, value:174 [Long.valueOf, Boolean.valueOf]
+ - com.google.gson.internal.bind.MapTypeAdapterFactory: write (via create):207, keyToString (via create):249 [String.valueOf]
+ - com.google.gson.internal.bind.ObjectTypeAdapter: read:82, read:79 [Boolean.valueOf, Double.valueOf]
+ - com.google.gson.internal.bind.TypeAdapters: read (via <clinit>):271, read (via <clinit>):303, read (via <clinit>):321, read (via <clinit>):336, read (via <clinit>):378, write (via <clinit>):382, ... [Integer.valueOf, Long.valueOf]
+ - com.google.gson.stream.JsonToken: valueOf:25 [Enum.valueOf]
+ - com.google.gson.stream.JsonWriter: <clinit>:147 [Integer.valueOf]
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.stream.JsonWriter
+Total Matches: 5 across 3 declaring files/containers
+Containers summary: com.google.gson.Gson (2), com.google.gson.JsonElement (1), com.google.gson.TypeAdapter (2)
+Container sites overview:
+ - com.google.gson.Gson: toJsonTree:561, newJsonWriter:716 [new JsonTreeWriter, new JsonWriter]
+ - com.google.gson.JsonElement: toString:322 [new JsonWriter]
+ - com.google.gson.TypeAdapter: toJson:141, toJsonTree:233 [new JsonWriter, new JsonTreeWriter]
+
+--- Container: com.google.gson.Gson (2 matches) ---
+Match Found:
+ - Allocates: com.google.gson.internal.bind.JsonTreeWriter
+ - Enclosing Method: <com.google.gson.Gson: com.google.gson.JsonElement toJsonTree(java.lang.Object,java.lang.reflect.Type)>
+ - Source Line: 561
+ - Jimple Stmt: $stack4 = new com.google.gson.internal.bind.JsonTreeWriter
+
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(long)>
+Declaring Class: com.google.gson.stream.JsonWriter
+
+Jimple Body:
+[Line 509] this := @this: com.google.gson.stream.JsonWriter
+[Line 509] value := @parameter0: long
+[Line 509] specialinvoke this.<com.google.gson.stream.JsonWriter: void writeDeferredName()>()
+[Line 510] specialinvoke this.<com.google.gson.stream.JsonWriter: void beforeValue()>()
+[Line 511] $stack3 = this.<com.google.gson.stream.JsonWriter: java.io.Writer out>
+[Line 511] $stack4 = staticinvoke <java.lang.Long: java.lang.String toString(long)>(value)
+[Line 511] virtualinvoke $stack3.<java.io.Writer: void write(java.lang.String)>($stack4)
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: com.google.gson.Gson.doubleAdapter
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: com.google.gson.Gson (1)
+Container sites overview:
+ - com.google.gson.Gson: <init>:217 [Gson.doubleAdapter]
+
+--- Container: com.google.gson.Gson (1 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.Gson: com.google.gson.TypeAdapter doubleAdapter(boolean)>
+ - Enclosing Method: <com.google.gson.Gson: void <init>(com.google.gson.internal.Excluder,com.google.gson.FieldNamingStrategy,java.util.Map,boolean,boolean,boolean,boolean,boolean,boolean,boolean,com.google.gson.LongSerializationPolicy,java.util.List)>
+ - Source Line: 217
+ - Jimple Stmt: $stack29 = specialinvoke this.<com.google.gson.Gson: com.google.gson.TypeAdapter doubleAdapter(boolean)>(serializeSpecialFloatingPointValues)
+
+=== INVOCATION SITE FACT ===
+Target Method: com.google.gson.Gson.floatAdapter
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: com.google.gson.Gson (1)
+Container sites overview:
+ - com.google.gson.Gson: <init>:219 [Gson.floatAdapter]
+
+--- Container: com.google.gson.Gson (1 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.Gson: com.google.gson.TypeAdapter floatAdapter(boolean)>
+ - Enclosing Method: <com.google.gson.Gson: void <init>(com.google.gson.internal.Excluder,com.google.gson.FieldNamingStrategy,java.util.Map,boolean,boolean,boolean,boolean,boolean,boolean,boolean,com.google.gson.LongSerializationPolicy,java.util.List)>
+ - Source Line: 219
+ - Jimple Stmt: $stack32 = specialinvoke this.<com.google.gson.Gson: com.google.gson.TypeAdapter floatAdapter(boolean)>(serializeSpecialFloatingPointValues)
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.internal.bind.JsonTreeWriter
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: com.google.gson.Gson (1), com.google.gson.TypeAdapter (1)
+Container sites overview:
+ - com.google.gson.Gson: toJsonTree:561 [new JsonTreeWriter]
+ - com.google.gson.TypeAdapter: toJsonTree:233 [new JsonTreeWriter]
+
+--- Container: com.google.gson.Gson (1 matches) ---
+Match Found:
+ - Allocates: com.google.gson.internal.bind.JsonTreeWriter
+ - Enclosing Method: <com.google.gson.Gson: com.google.gson.JsonElement toJsonTree(java.lang.Object,java.lang.reflect.Type)>
+ - Source Line: 561
+ - Jimple Stmt: $stack4 = new com.google.gson.internal.bind.JsonTreeWriter
+
+--- Container: com.google.gson.TypeAdapter (1 matches) ---
+  ... (truncated for conciseness)

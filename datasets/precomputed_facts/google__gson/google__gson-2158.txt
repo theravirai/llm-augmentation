@@ -118,7 +118,31 @@ Container sites overview:
 --- Container: com.google.gson.Gson (9 matches) ---
 Match Found:
  - Invokes: <com.google.gson.Gson: void toJson(com.google.gson.JsonElement,java.lang.Appendable)>
-  ... (truncated for budget)
+ - Enclosing Method: <com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>
+ - Source Line: 844
+ - Jimple Stmt: virtualinvoke this.<com.google.gson.Gson: void toJson(com.google.gson.JsonElement,java.lang.Appendable)>(jsonElement, writer)
+
+Match Found:
+ - Invokes: <com.google.gson.Gson: void toJson(java.lang.Object,java.lang.reflect.Type,com.google.gson.stream.JsonWriter)>
+ - Enclosing Method: <com.google.gson.Gson: com.google.gson.JsonElement toJsonTree(java.lang.Object,java.lang.reflect.Type)>
+ - Source Line: 691
+ - Jimple Stmt: virtualinvoke this.<com.google.gson.Gson: void toJson(java.lang.Object,java.lang.reflect.Type,com.google.gson.stream.JsonWriter)>(src, typeOfSrc, writer)
+
+Match Found:
+ - Invokes: <com.google.gson.Gson: void toJson(java.lang.Object,java.lang.reflect.Type,java.lang.Appendable)>
+ - Enclosing Method: <com.google.gson.Gson: void toJson(java.lang.Object,java.lang.Appendable)>
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: com.google.gson.internal.bind.DateTypeAdapter.write
+Total Matches: 26 across 18 declaring files/containers
+Containers summary: com.google.gson.Gson (4), com.google.gson.TypeAdapter (3), com.google.gson.graph.GraphAdapterBuilder (1), com.google.gson.interceptors.InterceptorFactory (1), com.google.gson.internal.Excluder (1), com.google.gson.internal.Streams (1), com.google.gson.internal.bind.ArrayTypeAdapter (1), com.google.gson.internal.bind.CollectionTypeAdapterFactory (1), com.google.gson.internal.bind.DateTypeAdapter (1), com.google.gson.internal.bind.MapTypeAdapterFactory (3), com.google.gson.internal.bind.ObjectTypeAdapter (1), com.google.gson.internal.bind.ReflectiveTypeAdapterFactory (1), com.google.gson.internal.bind.TreeTypeAdapter (1), com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper (1), com.google.gson.internal.bind.TypeAdapters (1), com.google.gson.internal.sql.SqlTimestampTypeAdapter (1), com.google.gson.typeadapters.PostConstructAdapterFactory (1), com.google.gson.typeadapters.RuntimeTypeAdapterFactory (2)
+Container sites overview:
+ - com.google.gson.Gson: toJson:821, write (via atomicLongAdapter):471, write (via atomicLongArrayAdapter):485, write (via getAdapter):1336 [TypeAdapter.write]
+ - com.google.gson.TypeAdapter: toJsonTree:237, toJson:144, write (via nullSafe):193 [TypeAdapter.write]
+ - com.google.gson.graph.GraphAdapterBuilder: write:297 [TypeAdapter.write]
+ - com.google.gson.interceptors.InterceptorFactory: write (via create):40 [TypeAdapter.write]
+  ... (truncated for conciseness)
 
 === ALLOCATION SITE FACT ===
 Target Class: com.google.gson.Gson
@@ -141,12 +165,16 @@ Containers summary: com.google.gson.Gson (2), com.google.gson.JsonElement (1), c
 Container sites overview:
  - com.google.gson.Gson: newJsonWriter:881, toJsonTree:690 [new JsonWriter, new JsonTreeWriter]
  - com.google.gson.JsonElement: toString:321 [new JsonWriter]
+ - com.google.gson.TypeAdapter: toJsonTree:236, toJson:143 [new JsonTreeWriter, new JsonWriter]
+
+--- Container: com.google.gson.Gson (2 matches) ---
+Match Found:
+ - Allocates: com.google.gson.stream.JsonWriter
   ... (truncated for budget)
 
 === METHOD INSPECTION FACT ===
 Signature: <com.google.gson.Gson: java.lang.String toJson(java.lang.Object)>
 Declaring Class: com.google.gson.Gson
-Source File: /task_cache/classes/gson/target/classes/com/google/gson/Gson.class
 
 Jimple Body:
 [Line 712] this := @this: com.google.gson.Gson
@@ -155,18 +183,16 @@ Jimple Body:
 [Line 713] $stack4 = <com.google.gson.JsonNull: com.google.gson.JsonNull INSTANCE>
 [Line 713] $stack5 = virtualinvoke this.<com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>($stack4)
 [Line 713] return $stack5
+[Line 715] $stack2 = virtualinvoke src.<java.lang.Object: java.lang.Class getClass()>()
   ... (truncated for conciseness)
 
-=== METHOD INSPECTION FACT ===
-Signature: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(double)>
-Declaring Class: com.google.gson.stream.JsonWriter
-Source File: /task_cache/classes/gson/target/classes/com/google/gson/stream/JsonWriter.class
-
-Jimple Body:
-[Line 522] this := @this: com.google.gson.stream.JsonWriter
-[Line 522] value := @parameter0: double
-[Line 522] specialinvoke this.<com.google.gson.stream.JsonWriter: void writeDeferredName()>()
-[Line 523] $stack3 = this.<com.google.gson.stream.JsonWriter: boolean lenient>
-[Line 523] if $stack3 != 0
-[Line 523] $stack6 = staticinvoke <java.lang.Double: boolean isNaN(double)>(value)
-  ... (truncated for budget)
+=== INVOCATION SITE FACT ===
+Target Method: com.google.gson.internal.bind.DefaultDateTypeAdapter.write
+Total Matches: 26 across 18 declaring files/containers
+Containers summary: com.google.gson.Gson (4), com.google.gson.TypeAdapter (3), com.google.gson.graph.GraphAdapterBuilder (1), com.google.gson.interceptors.InterceptorFactory (1), com.google.gson.internal.Excluder (1), com.google.gson.internal.Streams (1), com.google.gson.internal.bind.ArrayTypeAdapter (1), com.google.gson.internal.bind.CollectionTypeAdapterFactory (1), com.google.gson.internal.bind.DefaultDateTypeAdapter (1), com.google.gson.internal.bind.MapTypeAdapterFactory (3), com.google.gson.internal.bind.ObjectTypeAdapter (1), com.google.gson.internal.bind.ReflectiveTypeAdapterFactory (1), com.google.gson.internal.bind.TreeTypeAdapter (1), com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper (1), com.google.gson.internal.bind.TypeAdapters (1), com.google.gson.internal.sql.SqlTimestampTypeAdapter (1), com.google.gson.typeadapters.PostConstructAdapterFactory (1), com.google.gson.typeadapters.RuntimeTypeAdapterFactory (2)
+Container sites overview:
+ - com.google.gson.Gson: toJson:821, write (via atomicLongAdapter):471, write (via atomicLongArrayAdapter):485, write (via getAdapter):1336 [TypeAdapter.write]
+ - com.google.gson.TypeAdapter: toJsonTree:237, toJson:144, write (via nullSafe):193 [TypeAdapter.write]
+ - com.google.gson.graph.GraphAdapterBuilder: write:297 [TypeAdapter.write]
+ - com.google.gson.interceptors.InterceptorFactory: write (via create):40 [TypeAdapter.write]
+  ... (truncated for conciseness)

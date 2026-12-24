@@ -5,7 +5,7 @@
 **Target Commit:** `796193d0326a2f44bc314bf24262732ea3e64014` (Improve versioning support documentation and validate version (#2214)) [Verified Faulty Base Commit]  
 **Compilation Status:** OK  
 **Exact File Match:** ❌ No  
-**Fault Window Localized (≤25 lines):** ❌ No  
+**All Files + Fault Region (Method or ≤25L):** ❌ No  
 
 ## RQ1: Localization Accuracy
 | Metric | Value |
@@ -15,10 +15,10 @@
 | File F1-Score | 66.7% |
 | Method Hit | ✅ Yes (write, write, write, write, write, write) |
 | Min Line Proximity | 0.0 lines |
-| Fault Window Localized | ❌ No |
+| All Files + Fault Region (Method or ≤25L) | ❌ No |
 
 ### File Identification Details
-- **Gold Files (2):** `gson/src/main/java/com/google/gson/Gson.java, gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java`
+- **Gold Files (2):** `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java, gson/src/main/java/com/google/gson/Gson.java`
 - **Predicted Files (1):** `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java`
 - **Matched Files (1):** `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java`
 - **Missed Files (1):** `gson/src/main/java/com/google/gson/Gson.java`
@@ -27,77 +27,86 @@
 | Metric | Value |
 | :--- | :--- |
 | Tool Calls Count | 6 (6 Source, 0 SootUp MCP) |
-| Prompt Tokens | 19305 |
-| Completion Tokens | 1289 |
-| Total Tokens | 20594 |
-| Execution Latency | 12.65s |
+| Prompt Tokens | 20929 |
+| Completion Tokens | 1408 |
+| Total Tokens | 22337 |
+| Execution Latency | 20.86s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
 | Patch Generated | ✅ Yes (4 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 3 (feedback: `sanitized`) |
-| Initial SWE-bench Resolved (Pass@1) | ❌ No (0/6 F2P) |
+| Initial SWE-bench Resolved (Pass@1) | ❌ No (4/6 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 4/6 |
 | PASS_TO_PASS | 0/4 |
 | SWE-bench Resolved | ❌ No |
 | Resolution Notes | Failed 2/6 FAIL_TO_PASS test(s) |
-| Repair Tokens | 49864 |
-| Repair Latency | 197.52s |
-| Verification Latency | 173.73s |
+| Repair Tokens | 47161 |
+| Repair Latency | 234.21s |
+| Verification Latency | 218.66s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Source Tool | `search_source_code` | `{"query": "class ByteAdapter", "path": "", "file_pattern": "*.java", "max_res...` | No matches found for query 'class ByteAdapter' across *.java files in src. |
-| 2 | Source Tool | `search_source_code` | `{"query": "byte.class", "path": "", "file_pattern": "*.java", "max_results": 20}` | === Search Results for 'byte.class' (18 matches) === gson/src/main/java/com/google/gson/stream/Js... |
-| 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 150-260 of 99... |
-| 4 | Source Tool | `search_source_code` | `{"query": "public static final TypeAdapter<Number> LONG", "path": "gson/src/m...` | === Search Results for 'public static final TypeAdapter<Number> LONG' (1 matches) === gson/src/ma... |
-| 5 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 300-340 of 99... |
-| 6 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 340-380 of 99... |
+| 1 | Source Tool | `search_source_code` | `{"query": "TypeAdapter<Byte>", "path": "", "file_pattern": "*.java", "max_res...` | No matches found for query 'TypeAdapter<Byte>' across *.java files in src. |
+| 2 | Source Tool | `search_source_code` | `{"query": "byte", "path": "", "file_pattern": "*Adapter*.java", "max_results"...` | === Search Results for 'byte' (20 matches) === gson/src/main/java/com/google/gson/internal/bind/T... |
+| 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 150-250 of 99... |
+| 4 | Source Tool | `search_source_code` | `{"query": "public static final TypeAdapter<Number> INTEGER", "path": "", "fil...` | === Search Results for 'public static final TypeAdapter<Number> INTEGER' (1 matches) === gson/src... |
+| 5 | Source Tool | `search_source_code` | `{"query": "TypeAdapter<Number> LONG", "path": "", "file_pattern": "*.java", "...` | === Search Results for 'TypeAdapter<Number> LONG' (5 matches) === gson/src/main/java/com/google/g... |
+| 6 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters....` | === File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 300-380 of 99... |
 
 ## LLM Model Final Diagnosis
 ```json
-Thus all primitive number adapters use out.value(value) which writes Number directly. The bug is that when using toJson(Object, Type) with a primitive type, the adapter is selected based on the Type (byte.class) but the value is a Number of possibly different type (Double). The write method should convert to appropriate primitive (e.g., cast to byte) or throw if out of range.
+Thus bug is that write methods for primitive number adapters use out.value(value) which for Number may be Double etc. Should convert to appropriate primitive type (byte, short, int, long, float, double) before writing, perhaps using out.value(value.byteValue()) etc. However note that JsonWriter has overloads: value(long), value(double), value(Number). There is also value(int) maybe not. Actually JsonWriter has methods: value(String), value(boolean), value(double), value(long), value(Number). For primitives, they could call out.value(value.intValue()) etc. For byte and short, there is no overload, but they can call out.value(value.intValue())? But spec expects numeric conversion. The bug is that they don't convert.
 
-Thus root cause lines: for BYTE write method lines 196-198 (out.value(value)). Similarly for SHORT (226-227), INTEGER (246-248), LONG (324-327), FLOAT (340-342), DOUBLE (354-357). The issue is that they accept Number but don't enforce conversion.
+Thus root cause location: write methods of BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE adapters in TypeAdapters.java lines 196-198, 224-226, 246-248, 326-327, 340-342, 354-356.
 
-Which file: TypeAdapters.java. So localized file path: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java. Classes: com.google.gson.internal.bind.TypeAdapters. Methods: write methods of each primitive adapter. But we need to list methods fully qualified: com.google.gson.internal.bind.TypeAdapters$1.write? Actually they are anonymous inner classes. But we can refer to the adapter variable names: BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE. The method is the write method of the TypeAdapter<Number> for each. Provide method signatures: com.google.gson.internal.bind.TypeAdapters$1.write? Might be ambiguous. We can list as com.google.gson.internal.bind.TypeAdapters.BYTE.write? Not a method. Perhaps we list the containing class TypeAdapters and method write in the anonymous class. The spec expects fully qualified method names. Could use com.google.gson.internal.bind.TypeAdapters$1.write (but not stable). Maybe list as com.google.gson.internal.bind.TypeAdapters$ByteAdapter.write? Not defined.
+Potentially also other adapters like AtomicInteger etc but not relevant.
 
-Better to list the method signatures as com.google.gson.internal.bind.TypeAdapters$1.write (for each). But we can just list the class TypeAdapters and method write (overloaded). Provide multiple entries? Could list as com.google.gson.internal.bind.TypeAdapters.write (though not a static method). Might be acceptable.
+Thus we need to list all affected files (just TypeAdapters.java). Possibly also other primitive adapters like Boolean? Not numeric.
 
-We'll include lines ranges for each write method: BYTE write lines 196-198, SHORT 226-227, INTEGER 246-248, LONG 324-327, FLOAT 340-342, DOUBLE 354-357.
+Thus localized_files: ["gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java"].
 
-Provide localized_lines mapping with those line ranges.
+localized_classes: fully qualified class name? The adapters are defined as static fields inside class TypeAdapters. So class is com.google.gson.internal.bind.TypeAdapters.
 
-Now craft JSON.
+localized_methods: the write methods of the anonymous TypeAdapter subclasses. They are not named methods but overrides of write. We can reference as com.google.gson.internal.bind.TypeAdapters$1.write? But we can list as com.google.gson.internal.bind.TypeAdapters.write? Not accurate. Perhaps we list each adapter's write method as com.google.gson.internal.bind.TypeAdapters$BYTE.write? But not defined. We'll list as com.google.gson.internal.bind.TypeAdapters.write (generic). Might be acceptable.
+
+But spec expects fully qualified method names. Could use the anonymous class's method: com.google.gson.internal.bind.TypeAdapters$1.write (for BYTE). However we need to know class name of anonymous inner class. Not trivial. We'll list generic: com.google.gson.internal.bind.TypeAdapters.write (covers all). Might be okay.
+
+localized_lines: need line ranges for each faulty write method. For BYTE: lines 196-198. For SHORT: 224-226. For INTEGER: 246-248. For LONG: 326-327. For FLOAT: 340-342. For DOUBLE: 354-356.
+
+Thus produce JSON.
+
+
 {
   "localized_files": ["gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java"],
   "localized_classes": ["com.google.gson.internal.bind.TypeAdapters"],
   "localized_methods": [
-    "com.google.gson.internal.bind.TypeAdapters.write", 
-    "com.google.gson.internal.bind.TypeAdapters.write", 
-    "com.google.gson.internal.bind.TypeAdapters.write", 
-    "com.google.gson.internal.bind.TypeAdapters.write", 
-    "com.google.gson.internal.bind.TypeAdapters.write", 
-    "com.google.gson.internal.bind.TypeAdapters.write"
+    "com.google.gson.internal.bind.TypeAdapters$1.write",
+    "com.google.gson.internal.bind.TypeAdapters$2.write",
+    "com.google.gson.internal.bind.TypeAdapters$3.write",
+    "com.google.gson.internal.bind.TypeAdapters$4.write",
+    "com.google.gson.internal.bind.TypeAdapters$5.write",
+    "com.google.gson.internal.bind.TypeAdapters$6.write"
   ],
   "localized_lines": {
-    "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java": [196, 198, 226, 227, 246, 248, 324, 327, 340, 342, 354, 357]
+    "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java": [196, 198, 224, 226, 246, 248, 326, 327, 340, 342, 354, 356]
   },
-  "root_cause_explanation": "All primitive number TypeAdapters (BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE) implement their write(JsonWriter, Number) method by directly calling out.value(value). This writes the Number's string representation without performing any narrowing or widening conversion or range checking. When Gson serializes an object using toJson(Object, Type) with a primitive type (e.g., byte.class) but the supplied value is a different Number type (e.g., Double 1.5), the selected adapter receives the Double and writes it unchanged, producing an invalid JSON representation for the requested primitive type. The bug is the lack of conversion or validation in these write methods, causing incorrect serialization output."
+  "root_cause_explanation": "The primitive numeric TypeAdapters (BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE) implement their write() method by delegating directly to JsonWriter.value(Number). This overload writes the Number using its toString() representation, which does not perform any narrowing or widening conversion. When Gson serializes a value of a different numeric type (e.g., a Double) using a non‑type‑safe toJson(Object, Type) call with a primitive target type (e.g., byte.class), the adapter receives the original Number and writes it unchanged, resulting in invalid JSON for the requested primitive type. The bug is the use of out.value(value) instead of converting the Number to the appropriate primitive (e.g., out.value(value.byteValue()) for BYTE) or throwing an exception on loss‑y conversion. This logic resides in the write() overrides of the six primitive adapters in TypeAdapters.java."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_failed` | ❌ Failed | 7262 | 68.26s |
-| 2 | 1 | `compile_passed` | ✅ Passed | 11544 | 56.27s |
-| 3 | 2 | `compile_passed` | ✅ Passed | 15041 | 46.68s |
-| 4 | 3 | `compile_passed` | ✅ Passed | 16017 | 26.13s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 6966 | 61.99s |
+| 2 | 2 | `compile_passed` | ✅ Passed | 10399 | 49.15s |
+| 3 | 3 | `no_search_match` | Not run | 15129 | 60.63s |
+| 4 | 3 | `compile_passed` | ✅ Passed | 14667 | 62.26s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -106,7 +115,9 @@ Now craft JSON.
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
+When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
+Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
 Use exact APIs, types, imports, and code style/formatting conventions already used in the repository.
 In each `search` field, copy existing lines VERBATIM with exact whitespace and indentation (do NOT include `// --- Lines ... ---` headers).
@@ -125,7 +136,7 @@ Return STRICT JSON in this exact format:
 ```
 </details>
 
-### Repair Attempt 1 (`compile_failed`)
+### Repair Attempt 1 (`compile_passed`)
 <details>
 <summary><b>Attempt 1: User Prompt</b></summary>
 
@@ -164,24 +175,24 @@ System.out.println(new Gson().toJson(1.5, byte.class));
 
 ### Stage-1 Fault Localization (Condition A):
 - Localized files: ['gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java']
-- Localized methods: ['com.google.gson.internal.bind.TypeAdapters.write', 'com.google.gson.internal.bind.TypeAdapters.write', 'com.google.gson.internal.bind.TypeAdapters.write', 'com.google.gson.internal.bind.TypeAdapters.write', 'com.google.gson.internal.bind.TypeAdapters.write', 'com.google.gson.internal.bind.TypeAdapters.write']
-- Diagnosis summary: All primitive number TypeAdapters (BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE) implement their write(JsonWriter, Number) method by directly calling out.value(value). This writes the Number's string representation without performing any narrowing or widening conversion or range checking. When Gson serializes an object using toJson(Object, Type) with a primitive type (e.g., byte.class) but the supplied value is a different Number type (e.g., Double 1.5), the selected adapter receives the Double and writes it unchanged, producing an invalid JSON representation for the requested primitive type. The bug is the lack of conversion or validation in these write methods, causing incorrect serialization output.
+- Localized methods: ['com.google.gson.internal.bind.TypeAdapters$1.write', 'com.google.gson.internal.bind.TypeAdapters$2.write', 'com.google.gson.internal.bind.TypeAdapters$3.write', 'com.google.gson.internal.bind.TypeAdapters$4.write', 'com.google.gson.internal.bind.TypeAdapters$5.write', 'com.google.gson.internal.bind.TypeAdapters$6.write']
+- Diagnosis summary: The primitive numeric TypeAdapters (BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE) implement their write() method by delegating directly to JsonWriter.value(Number). This overload writes the Number using its toString() representation, which does not perform any narrowing or widening conversion. When Gson serializes a value of a different numeric type (e.g., a Double) using a non‑type‑safe toJson(Object, Type) call with a primitive target type (e.g., byte.class), the adapter receives the original Number and writes it unchanged, resulting in invalid JSON for the requested primitive type. The bug is the use of out.value(value) instead of converting the Number to the appropriate primitive (e.g., out.value(value.byteValue()) for BYTE) or throwing an exception on loss‑y conversion. This logic resides in the write() overrides of the six primitive adapters in TypeAdapters.java.
 
 ### Source Code (strictly scoped to localized files):
-### File: `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java` (localized lines: [196, 198, 226, 227, 246, 248, 324, 327, 340, 342, 354, 357])
+### File: `gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java` (localized lines: [196, 198, 224, 226, 246, 248, 326, 327, 340, 342, 354, 356])
 Localized line anchors:
 - Line 196: `public void write(JsonWriter out, Number value) throws IOException {` [in `public Number read(JsonReader in) throws IOException {`]
 - Line 198: `}` [in `public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 224: `@Override` [in `public Number read(JsonReader in) throws IOException {`]
 - Line 226: `out.value(value);` [in `public void write(JsonWriter out, Number value) throws IOException {`]
-- Line 227: `}` [in `public void write(JsonWriter out, Number value) throws IOException {`]
 - Line 246: `@Override` [in `public Number read(JsonReader in) throws IOException {`]
 - Line 248: `out.value(value);` [in `public void write(JsonWriter out, Number value) throws IOException {`]
-- Line 324: `@Override` [in `public Number read(JsonReader in) throws IOException {`]
+- Line 326: `out.value(value);` [in `public void write(JsonWriter out, Number value) throws IOException {`]
 - Line 327: `}` [in `public void write(JsonWriter out, Number value) throws IOException {`]
 - Line 340: `public void write(JsonWriter out, Number value) throws IOException {` [in `public Number read(JsonReader in) throws IOException {`]
 - Line 342: `}` [in `public void write(JsonWriter out, Number value) throws IOException {`]
 - Line 354: `@Override` [in `public Number read(JsonReader in) throws IOException {`]
-- Line 357: `}` [in `public void write(JsonWriter out, Number value) throws IOException {`]
+- Line 356: `out.value(value);` [in `public void write(JsonWriter out, Number value) throws IOException {`]
 ```java
 // --- Lines 1-45 ---
 /*
@@ -230,7 +241,7 @@ import java.net.URL;
 import java.security.AccessController;
 import java.security.PrivilegedAction;
 
-// --- Lines 86-467 ---
+// --- Lines 86-466 ---
 
   public static final TypeAdapter<BitSet> BIT_SET = new TypeAdapter<BitSet>() {
     @Override public BitSet read(JsonReader in) throws IOException {
@@ -612,7 +623,6 @@ import java.security.PrivilegedAction;
         return null;
       }
       return new StringBuilder(in.nextString());
-    }
 ```
 
 Generate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).
@@ -627,33 +637,33 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
-      "replace": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      // Ensure the value is an integer and within byte range (allow unsigned up to 255)\n      long longValue = value.longValue();\n      if (value.doubleValue() != (double) longValue) {\n        throw new JsonIOException(\"Expected integer value for byte but was \" + value);\n      }\n      if (longValue > 255L || longValue < Byte.MIN_VALUE) {\n        throw new JsonIOException(\"Lossy conversion from \" + longValue + \" to byte\");\n      }\n      out.value((int) longValue);\n    }"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.byteValue());\n      }\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
-      "replace": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      // Ensure the value is an integer and within short range (allow unsigned up to 65535)\n      long longValue = value.longValue();\n      if (value.doubleValue() != (double) longValue) {\n        throw new JsonIOException(\"Expected integer value for short but was \" + value);\n      }\n      if (longValue > 65535L || longValue < Short.MIN_VALUE) {\n        throw new JsonIOException(\"Lossy conversion from \" + longValue + \" to short\");\n      }\n      out.value((int) longValue);\n    }"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.shortValue());\n      }\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
-      "replace": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      // Ensure the value is an integer and fits into an int\n      long longValue = value.longValue();\n      if (value.doubleValue() != (double) longValue) {\n        throw new JsonIOException(\"Expected integer value for int but was \" + value);\n      }\n      if (longValue > Integer.MAX_VALUE || longValue < Integer.MIN_VALUE) {\n        throw new JsonIOException(\"Lossy conversion from \" + longValue + \" to int\");\n      }\n      out.value((int) longValue);\n    }"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.intValue());\n      }\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
-      "replace": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      // Ensure the value is an integer and fits into a long\n      double doubleValue = value.doubleValue();\n      long longValue = value.longValue();\n      if (doubleValue != (double) longValue) {\n        throw new JsonIOException(\"Expected integer value for long but was \" + value);\n      }\n      out.value(longValue);\n    }"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.longValue());\n      }\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
-      "replace": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value.floatValue());\n    }"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.floatValue());\n      }\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
-      "replace": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value.doubleValue());\n    }"
+      "search": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "@Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.doubleValue());\n      }\n    }"
     }
   ]
 }
@@ -665,116 +675,86 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-index 84723b1..f1f75c6 100644
+index 84723b1..32f472f 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-@@ -194,7 +194,15 @@ public final class TypeAdapters {
+@@ -194,7 +194,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
-+      // Ensure the value is an integer and within byte range (allow unsigned up to 255)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for byte but was " + value);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        out.value(value.byteValue());
 +      }
-+      if (longValue > 255L || longValue < Byte.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to byte");
-+      }
-+      out.value((int) longValue);
      }
    };
  
-@@ -223,7 +231,15 @@ public final class TypeAdapters {
+@@ -223,7 +227,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
-+      // Ensure the value is an integer and within short range (allow unsigned up to 65535)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for short but was " + value);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        out.value(value.shortValue());
 +      }
-+      if (longValue > 65535L || longValue < Short.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to short");
-+      }
-+      out.value((int) longValue);
      }
    };
  
-@@ -245,7 +261,15 @@ public final class TypeAdapters {
+@@ -245,7 +253,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
-+      // Ensure the value is an integer and fits into an int
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for int but was " + value);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        out.value(value.intValue());
 +      }
-+      if (longValue > Integer.MAX_VALUE || longValue < Integer.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to int");
-+      }
-+      out.value((int) longValue);
      }
    };
    public static final TypeAdapterFactory INTEGER_FACTORY
-@@ -323,7 +347,13 @@ public final class TypeAdapters {
+@@ -323,7 +335,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
-+      // Ensure the value is an integer and fits into a long
-+      double doubleValue = value.doubleValue();
-+      long longValue = value.longValue();
-+      if (doubleValue != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for long but was " + value);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        out.value(value.longValue());
 +      }
-+      out.value(longValue);
      }
    };
  
-@@ -338,7 +368,7 @@ public final class TypeAdapters {
+@@ -338,7 +354,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
-+      out.value(value.floatValue());
++      if (value == null) {
++        out.nullValue();
++      } else {
++        out.value(value.floatValue());
++      }
      }
    };
  
-@@ -353,7 +383,7 @@ public final class TypeAdapters {
+@@ -353,7 +373,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
-+      out.value(value.doubleValue());
++      if (value == null) {
++        out.nullValue();
++      } else {
++        out.value(value.doubleValue());
++      }
      }
    };
-```
-</details>
-
-<details>
-<summary><b>Attempt 1: Compile / Test Error</b></summary>
-
-```text
-Newly introduced baseline test failure(s): DefaultTypeAdaptersTest.testNullSerialization
-[ERROR] Tests run: 57, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.16 s <<< FAILURE! - in com.google.gson.functional.DefaultTypeAdaptersTest
-[ERROR] com.google.gson.functional.DefaultTypeAdaptersTest.testNullSerialization  Time elapsed: 0.006 s  <<< ERROR!
-[ERROR] Errors: 
-[ERROR]   DefaultTypeAdaptersTest.testNullSerialization:156->testNullSerializationAndDeserialization:186->testNullSerializationAndDeserialization:190 » NullPointer
-[ERROR] Tests run: 95, Failures: 0, Errors: 1, Skipped: 0
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M7:test (default-test) on project gson: 
-[ERROR] 
-[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.
-[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
-[ERROR] -> [Help 1]
-[ERROR] 
-[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
-[ERROR] Re-run Maven using the -X switch to enable full debug logging.
-[ERROR] 
-[ERROR] For more information about the errors and possible solutions, please read the following articles:
-[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
 ```
 </details>
 
@@ -783,28 +763,110 @@ Newly introduced baseline test failure(s): DefaultTypeAdaptersTest.testNullSeria
 <summary><b>Attempt 2: User Prompt</b></summary>
 
 ```text
-Your patch failed repository compilation / Checkstyle verification inside the target build environment.
-Build error output:
-```text
-Newly introduced baseline test failure(s): DefaultTypeAdaptersTest.testNullSerialization
-[ERROR] Tests run: 57, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.16 s <<< FAILURE! - in com.google.gson.functional.DefaultTypeAdaptersTest
-[ERROR] com.google.gson.functional.DefaultTypeAdaptersTest.testNullSerialization  Time elapsed: 0.006 s  <<< ERROR!
-[ERROR] Errors: 
-[ERROR]   DefaultTypeAdaptersTest.testNullSerialization:156->testNullSerializationAndDeserialization:186->testNullSerializationAndDeserialization:190 » NullPointer
-[ERROR] Tests run: 95, Failures: 0, Errors: 1, Skipped: 0
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M7:test (default-test) on project gson: 
-[ERROR] 
-[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.
-[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
-[ERROR] -> [Help 1]
-[ERROR] 
-[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
-[ERROR] Re-run Maven using the -X switch to enable full debug logging.
-[ERROR] 
-[ERROR] For more information about the errors and possible solutions, please read the following articles:
-[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+Your previous patch failed Stage-3 SWE-bench verification tests.
+Previous patch that was evaluated:
+```diff
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
+index 84723b1..32f472f 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
+@@ -194,7 +194,11 @@ public final class TypeAdapters {
+     }
+     @Override
+     public void write(JsonWriter out, Number value) throws IOException {
+-      out.value(value);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        out.value(value.byteValue());
++      }
+     }
+   };
+ 
+@@ -223,7 +227,11 @@ public final class TypeAdapters {
+     }
+     @Override
+     public void write(JsonWriter out, Number value) throws IOException {
+-      out.value(value);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        out.value(value.shortValue());
++      }
+     }
+   };
+ 
+@@ -245,7 +253,11 @@ public final class TypeAdapters {
+     }
+     @Override
+     public void write(JsonWriter out, Number value) throws IOException {
+-      out.value(value);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        out.value(value.intValue());
++      }
+     }
+   };
+   public static final TypeAdapterFactory INTEGER_FACTORY
+@@ -323,7 +335,11 @@ public final class TypeAdapters {
+     }
+     @Override
+     public void write(JsonWriter out, Number value) throws IOException {
+-      out.value(value);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        out.value(value.longValue());
++      }
+     }
+   };
+ 
+@@ -338,7 +354,11 @@ public final class TypeAdapters {
+     }
+     @Override
+     public void write(JsonWriter out, Number value) throws IOException {
+-      out.value(value);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        out.value(value.floatValue());
++      }
+     }
+   };
+ 
+@@ -353,7 +373,11 @@ public final class TypeAdapters {
+     }
+     @Override
+     public void write(JsonWriter out, Number value) throws IOException {
+-      out.value(value);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        out.value(value.doubleValue());
++      }
+     }
+   };
 ```
-Fix all compiler, API, and Checkstyle issues while editing ONLY the localized files, and return a complete updated JSON `edits` list against the original unpatched file contents.
+Verification feedback (sanitized):
+```text
+Stage-3 SWE-bench Verification Failed:
+- Patch applied cleanly: Yes
+- FAIL_TO_PASS: 4/6 passed
+- PASS_TO_PASS: 0/4 passed (runner may abort remaining tests with `&&` after first failure)
+- Summary: Failed 2/6 FAIL_TO_PASS test(s)
+- Failing FAIL_TO_PASS entries: com.google.gson.functional.PrimitiveTest#testFloatSerialization, com.google.gson.functional.PrimitiveTest#testDoubleSerialization
+- Sanitized failure diagnostics:
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.181 s <<< FAILURE! - in com.google.gson.functional.PrimitiveTest
+  [ERROR] com.google.gson.functional.PrimitiveTest.testFloatSerialization  Time elapsed: 0.059 s  <<< FAILURE!
+  	at com.google.gson.functional.PrimitiveTest.testFloatSerialization(PrimitiveTest.java:181)
+  [ERROR] Failures:
+  [ERROR]   PrimitiveTest.testFloatSerialization:181
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+  [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M7:test (default-test) on project gson: There are test failures.
+```
+Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
+Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
 ```
 </details>
 
@@ -816,33 +878,33 @@ Fix all compiler, API, and Checkstyle issues while editing ONLY the localized fi
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "  public static final TypeAdapter<Number> BYTE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 255 to support unsigned values\n      if (intValue > 255 || intValue < Byte.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to byte; at path \" + in.getPreviousPath());\n      }\n      return (byte) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "  public static final TypeAdapter<Number> BYTE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 255 to support unsigned values\n      if (intValue > 255 || intValue < Byte.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to byte; at path \" + in.getPreviousPath());\n      }\n      return (byte) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      // Ensure the value is an integer and within byte range (allow unsigned up to 255)\n      long longValue = value.longValue();\n      if (value.doubleValue() != (double) longValue) {\n        throw new JsonIOException(\"Expected integer value for byte but was \" + value);\n      }\n      if (longValue > 255L || longValue < Byte.MIN_VALUE) {\n        throw new JsonIOException(\"Lossy conversion from \" + longValue + \" to byte\");\n      }\n      out.value((int) longValue);\n    }\n  };"
+      "search": "      return (byte) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "      return (byte) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.byteValue());\n      }\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "  public static final TypeAdapter<Number> SHORT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 65535 to support unsigned values\n      if (intValue > 65535 || intValue < Short.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to short; at path \" + in.getPreviousPath());\n      }\n      return (short) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "  public static final TypeAdapter<Number> SHORT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 65535 to support unsigned values\n      if (intValue > 65535 || intValue < Short.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to short; at path \" + in.getPreviousPath());\n      }\n      return (short) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      // Ensure the value is an integer and within short range (allow unsigned up to 65535)\n      long longValue = value.longValue();\n      if (value.doubleValue() != (double) longValue) {\n        throw new JsonIOException(\"Expected integer value for short but was \" + value);\n      }\n      if (longValue > 65535L || longValue < Short.MIN_VALUE) {\n        throw new JsonIOException(\"Lossy conversion from \" + longValue + \" to short\");\n      }\n      out.value((int) longValue);\n    }\n  };"
+      "search": "      return (short) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "      return (short) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.shortValue());\n      }\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "  public static final TypeAdapter<Number> INTEGER = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "  public static final TypeAdapter<Number> INTEGER = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      // Ensure the value is an integer and fits into an int\n      long longValue = value.longValue();\n      if (value.doubleValue() != (double) longValue) {\n        throw new JsonIOException(\"Expected integer value for int but was \" + value);\n      }\n      if (longValue > Integer.MAX_VALUE || longValue < Integer.MIN_VALUE) {\n        throw new JsonIOException(\"Lossy conversion from \" + longValue + \" to int\");\n      }\n      out.value((int) longValue);\n    }\n  };"
+      "search": "        return in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "        return in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.intValue());\n      }\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "  public static final TypeAdapter<Number> LONG = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextLong();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "  public static final TypeAdapter<Number> LONG = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextLong();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      // Ensure the value is an integer and fits into a long\n      double doubleValue = value.doubleValue();\n      long longValue = value.longValue();\n      if (doubleValue != (double) longValue) {\n        throw new JsonIOException(\"Expected integer value for long but was \" + value);\n      }\n      out.value(longValue);\n    }\n  };"
+      "search": "        return in.nextLong();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "        return in.nextLong();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.longValue());\n      }\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "  public static final TypeAdapter<Number> FLOAT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return (float) in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "  public static final TypeAdapter<Number> FLOAT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return (float) in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.floatValue());\n    }\n  };"
+      "search": "      return (float) in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "      return (float) in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else if (value instanceof Float) {\n        out.value(value);\n      } else {\n        out.value(value.floatValue());\n      }\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "  public static final TypeAdapter<Number> DOUBLE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "  public static final TypeAdapter<Number> DOUBLE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.doubleValue());\n    }\n  };"
+      "search": "      return in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "      return in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else if (value instanceof Double) {\n        out.value(value);\n      } else {\n        out.value(value.doubleValue());\n      }\n    }"
     }
   ]
 }
@@ -854,120 +916,95 @@ Fix all compiler, API, and Checkstyle issues while editing ONLY the localized fi
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-index 84723b1..b7afaaf 100644
+index 84723b1..b204db3 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-@@ -194,7 +194,19 @@ public final class TypeAdapters {
+@@ -194,7 +194,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.byteValue());
 +      }
-+      // Ensure the value is an integer and within byte range (allow unsigned up to 255)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for byte but was " + value);
-+      }
-+      if (longValue > 255L || longValue < Byte.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to byte");
-+      }
-+      out.value((int) longValue);
      }
    };
  
-@@ -223,7 +235,19 @@ public final class TypeAdapters {
+@@ -223,7 +227,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.shortValue());
 +      }
-+      // Ensure the value is an integer and within short range (allow unsigned up to 65535)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for short but was " + value);
-+      }
-+      if (longValue > 65535L || longValue < Short.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to short");
-+      }
-+      out.value((int) longValue);
      }
    };
  
-@@ -245,7 +269,19 @@ public final class TypeAdapters {
+@@ -245,7 +253,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.intValue());
 +      }
-+      // Ensure the value is an integer and fits into an int
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for int but was " + value);
-+      }
-+      if (longValue > Integer.MAX_VALUE || longValue < Integer.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to int");
-+      }
-+      out.value((int) longValue);
      }
    };
    public static final TypeAdapterFactory INTEGER_FACTORY
-@@ -323,7 +359,17 @@ public final class TypeAdapters {
+@@ -323,7 +335,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.longValue());
 +      }
-+      // Ensure the value is an integer and fits into a long
-+      double doubleValue = value.doubleValue();
-+      long longValue = value.longValue();
-+      if (doubleValue != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for long but was " + value);
-+      }
-+      out.value(longValue);
      }
    };
  
-@@ -338,7 +384,11 @@ public final class TypeAdapters {
+@@ -338,7 +354,13 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else if (value instanceof Float) {
++        out.value(value);
++      } else {
++        out.value(value.floatValue());
 +      }
-+      out.value(value.floatValue());
      }
    };
  
-@@ -353,7 +403,11 @@ public final class TypeAdapters {
+@@ -353,7 +375,13 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else if (value instanceof Double) {
++        out.value(value);
++      } else {
++        out.value(value.doubleValue());
 +      }
-+      out.value(value.doubleValue());
      }
    };
 ```
 </details>
 
-### Repair Attempt 3 (`compile_passed`)
+### Repair Attempt 3 (`no_search_match`)
+- **Warnings:** Search block not matched in gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java, Search block not matched in gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java, Search block not matched in gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java, Search block not matched in gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 <details>
 <summary><b>Attempt 3: User Prompt</b></summary>
 
@@ -976,114 +1013,88 @@ Your previous patch failed Stage-3 SWE-bench verification tests.
 Previous patch that was evaluated:
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-index 84723b1..b7afaaf 100644
+index 84723b1..b204db3 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-@@ -194,7 +194,19 @@ public final class TypeAdapters {
+@@ -194,7 +194,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.byteValue());
 +      }
-+      // Ensure the value is an integer and within byte range (allow unsigned up to 255)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for byte but was " + value);
-+      }
-+      if (longValue > 255L || longValue < Byte.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to byte");
-+      }
-+      out.value((int) longValue);
      }
    };
  
-@@ -223,7 +235,19 @@ public final class TypeAdapters {
+@@ -223,7 +227,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.shortValue());
 +      }
-+      // Ensure the value is an integer and within short range (allow unsigned up to 65535)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for short but was " + value);
-+      }
-+      if (longValue > 65535L || longValue < Short.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to short");
-+      }
-+      out.value((int) longValue);
      }
    };
  
-@@ -245,7 +269,19 @@ public final class TypeAdapters {
+@@ -245,7 +253,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.intValue());
 +      }
-+      // Ensure the value is an integer and fits into an int
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for int but was " + value);
-+      }
-+      if (longValue > Integer.MAX_VALUE || longValue < Integer.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to int");
-+      }
-+      out.value((int) longValue);
      }
    };
    public static final TypeAdapterFactory INTEGER_FACTORY
-@@ -323,7 +359,17 @@ public final class TypeAdapters {
+@@ -323,7 +335,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.longValue());
 +      }
-+      // Ensure the value is an integer and fits into a long
-+      double doubleValue = value.doubleValue();
-+      long longValue = value.longValue();
-+      if (doubleValue != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for long but was " + value);
-+      }
-+      out.value(longValue);
      }
    };
  
-@@ -338,7 +384,11 @@ public final class TypeAdapters {
+@@ -338,7 +354,13 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else if (value instanceof Float) {
++        out.value(value);
++      } else {
++        out.value(value.floatValue());
 +      }
-+      out.value(value.floatValue());
      }
    };
  
-@@ -353,7 +403,11 @@ public final class TypeAdapters {
+@@ -353,7 +375,13 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else if (value instanceof Double) {
++        out.value(value);
++      } else {
++        out.value(value.doubleValue());
 +      }
-+      out.value(value.doubleValue());
      }
    };
 ```
@@ -1091,19 +1102,18 @@ Verification feedback (sanitized):
 ```text
 Stage-3 SWE-bench Verification Failed:
 - Patch applied cleanly: Yes
-- FAIL_TO_PASS: 0/6 passed
+- FAIL_TO_PASS: 4/6 passed
 - PASS_TO_PASS: 0/4 passed (runner may abort remaining tests with `&&` after first failure)
-- Summary: Failed 6/6 FAIL_TO_PASS test(s)
-- Failing FAIL_TO_PASS entries: com.google.gson.functional.PrimitiveTest#testByteSerialization, com.google.gson.functional.PrimitiveTest#testShortSerialization, com.google.gson.functional.PrimitiveTest#testIntSerialization, com.google.gson.functional.PrimitiveTest#testLongSerialization, com.google.gson.functional.PrimitiveTest#testFloatSerialization, com.google.gson.functional.PrimitiveTest#testDoubleSerialization
+- Summary: Failed 2/6 FAIL_TO_PASS test(s)
+- Failing FAIL_TO_PASS entries: com.google.gson.functional.PrimitiveTest#testFloatSerialization, com.google.gson.functional.PrimitiveTest#testDoubleSerialization
 - Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.19 s <<< FAILURE! - in com.google.gson.functional.PrimitiveTest
-  [ERROR] com.google.gson.functional.PrimitiveTest.testByteSerialization  Time elapsed: 0.058 s  <<< FAILURE!
-  	at com.google.gson.functional.PrimitiveTest.testByteSerialization(PrimitiveTest.java:70)
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.192 s <<< FAILURE! - in com.google.gson.functional.PrimitiveTest
+  [ERROR] com.google.gson.functional.PrimitiveTest.testFloatSerialization  Time elapsed: 0.057 s  <<< FAILURE!
+  	at com.google.gson.functional.PrimitiveTest.testFloatSerialization(PrimitiveTest.java:181)
   [ERROR] Failures:
-  [ERROR]   PrimitiveTest.testByteSerialization:70
+  [ERROR]   PrimitiveTest.testFloatSerialization:181
   [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
   [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M7:test (default-test) on project gson: There are test failures.
-  [ERROR]
 ```
 Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
 Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
@@ -1118,152 +1128,26 @@ Keep any edits from your previous patch that are still required, add/revise edit
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "  public static final TypeAdapter<Number> BYTE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 255 to support unsigned values\n      if (intValue > 255 || intValue < Byte.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to byte; at path \" + in.getPreviousPath());\n      }\n      return (byte) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "  public static final TypeAdapter<Number> BYTE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 255 to support unsigned values\n      if (intValue > 255 || intValue < Byte.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to byte; at path \" + in.getPreviousPath());\n      }\n      return (byte) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      // Ensure the value is an integer and within byte range (allow unsigned up to 255)\n      long longValue = value.longValue();\n      if (value.doubleValue() != (double) longValue) {\n        throw new JsonIOException(\"Expected integer value for byte but was \" + value);\n      }\n      if (longValue > 255L || longValue < Byte.MIN_VALUE) {\n        throw new JsonIOException(\"Lossy conversion from \" + longValue + \" to byte\");\n      }\n      out.value((int) longValue);\n    }\n  };"
+      "search": "public static final TypeAdapter<Number> BYTE = new TypeAdapter<Number>() {\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "public static final TypeAdapter<Number> BYTE = new TypeAdapter<Number>() {\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.byteValue());\n      }\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "  public static final TypeAdapter<Number> SHORT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 65535 to support unsigned values\n      if (intValue > 65535 || intValue < Short.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to short; at path \" + in.getPreviousPath());\n      }\n      return (short) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "  public static final TypeAdapter<Number> SHORT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 65535 to support unsigned values\n      if (intValue > 65535 || intValue < Short.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to short; at path \" + in.getPreviousPath());\n      }\n      return (short) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      // Ensure the value is an integer and within short range (allow unsigned up to 65535)\n      long longValue = value.longValue();\n      if (value.doubleValue() != (double) longValue) {\n        throw new JsonIOException(\"Expected integer value for short but was \" + value);\n      }\n      if (longValue > 65535L || longValue < Short.MIN_VALUE) {\n        throw new JsonIOException(\"Lossy conversion from \" + longValue + \" to short\");\n      }\n      out.value((int) longValue);\n    }\n  };"
+      "search": "public static final TypeAdapter<Number> SHORT = new TypeAdapter<Number>() {\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "public static final TypeAdapter<Number> SHORT = new TypeAdapter<Number>() {\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.shortValue());\n      }\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "  public static final TypeAdapter<Number> INTEGER = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "  public static final TypeAdapter<Number> INTEGER = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      // Ensure the value is an integer and fits into an int\n      long longValue = value.longValue();\n      if (value.doubleValue() != (double) longValue) {\n        throw new JsonIOException(\"Expected integer value for int but was \" + value);\n      }\n      if (longValue > Integer.MAX_VALUE || longValue < Integer.MIN_VALUE) {\n        throw new JsonIOException(\"Lossy conversion from \" + longValue + \" to int\");\n      }\n      out.value((int) longValue);\n    }\n  };"
+      "search": "public static final TypeAdapter<Number> INTEGER = new TypeAdapter<Number>() {\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "public static final TypeAdapter<Number> INTEGER = new TypeAdapter<Number>() {\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.intValue());\n      }\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "  public static final TypeAdapter<Number> LONG = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextLong();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "  public static final TypeAdapter<Number> LONG = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextLong();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      // Reject floating point numbers for long primitive\n      if (value instanceof Float || value instanceof Double) {\n        throw new JsonIOException(\"Expected integer value for long but was \" + value);\n      }\n      out.value(value.longValue());\n    }\n  };"
-    },
-    {
-      "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "  public static final TypeAdapter<Number> FLOAT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return (float) in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "  public static final TypeAdapter<Number> FLOAT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return (float) in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.floatValue());\n    }\n  };"
-    },
-    {
-      "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "  public static final TypeAdapter<Number> DOUBLE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
-      "replace": "  public static final TypeAdapter<Number> DOUBLE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.doubleValue());\n    }\n  };"
+      "search": "public static final TypeAdapter<Number> LONG = new TypeAdapter<Number>() {\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
+      "replace": "public static final TypeAdapter<Number> LONG = new TypeAdapter<Number>() {\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.longValue());\n      }\n    }"
     }
   ]
 }
-```
-</details>
-
-<details>
-<summary><b>Attempt 3: Generated Patch</b></summary>
-
-```diff
-diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-index 84723b1..90cce5d 100644
---- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-+++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-@@ -194,7 +194,19 @@ public final class TypeAdapters {
-     }
-     @Override
-     public void write(JsonWriter out, Number value) throws IOException {
--      out.value(value);
-+      if (value == null) {
-+        out.nullValue();
-+        return;
-+      }
-+      // Ensure the value is an integer and within byte range (allow unsigned up to 255)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for byte but was " + value);
-+      }
-+      if (longValue > 255L || longValue < Byte.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to byte");
-+      }
-+      out.value((int) longValue);
-     }
-   };
- 
-@@ -223,7 +235,19 @@ public final class TypeAdapters {
-     }
-     @Override
-     public void write(JsonWriter out, Number value) throws IOException {
--      out.value(value);
-+      if (value == null) {
-+        out.nullValue();
-+        return;
-+      }
-+      // Ensure the value is an integer and within short range (allow unsigned up to 65535)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for short but was " + value);
-+      }
-+      if (longValue > 65535L || longValue < Short.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to short");
-+      }
-+      out.value((int) longValue);
-     }
-   };
- 
-@@ -245,7 +269,19 @@ public final class TypeAdapters {
-     }
-     @Override
-     public void write(JsonWriter out, Number value) throws IOException {
--      out.value(value);
-+      if (value == null) {
-+        out.nullValue();
-+        return;
-+      }
-+      // Ensure the value is an integer and fits into an int
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for int but was " + value);
-+      }
-+      if (longValue > Integer.MAX_VALUE || longValue < Integer.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to int");
-+      }
-+      out.value((int) longValue);
-     }
-   };
-   public static final TypeAdapterFactory INTEGER_FACTORY
-@@ -323,7 +359,15 @@ public final class TypeAdapters {
-     }
-     @Override
-     public void write(JsonWriter out, Number value) throws IOException {
--      out.value(value);
-+      if (value == null) {
-+        out.nullValue();
-+        return;
-+      }
-+      // Reject floating point numbers for long primitive
-+      if (value instanceof Float || value instanceof Double) {
-+        throw new JsonIOException("Expected integer value for long but was " + value);
-+      }
-+      out.value(value.longValue());
-     }
-   };
- 
-@@ -338,7 +382,11 @@ public final class TypeAdapters {
-     }
-     @Override
-     public void write(JsonWriter out, Number value) throws IOException {
--      out.value(value);
-+      if (value == null) {
-+        out.nullValue();
-+        return;
-+      }
-+      out.value(value.floatValue());
-     }
-   };
- 
-@@ -353,7 +401,11 @@ public final class TypeAdapters {
-     }
-     @Override
-     public void write(JsonWriter out, Number value) throws IOException {
--      out.value(value);
-+      if (value == null) {
-+        out.nullValue();
-+        return;
-+      }
-+      out.value(value.doubleValue());
-     }
-   };
 ```
 </details>
 
@@ -1272,139 +1156,7 @@ index 84723b1..90cce5d 100644
 <summary><b>Attempt 4: User Prompt</b></summary>
 
 ```text
-Your previous patch failed Stage-3 SWE-bench verification tests.
-Previous patch that was evaluated:
-```diff
-diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-index 84723b1..90cce5d 100644
---- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-+++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-@@ -194,7 +194,19 @@ public final class TypeAdapters {
-     }
-     @Override
-     public void write(JsonWriter out, Number value) throws IOException {
--      out.value(value);
-+      if (value == null) {
-+        out.nullValue();
-+        return;
-+      }
-+      // Ensure the value is an integer and within byte range (allow unsigned up to 255)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for byte but was " + value);
-+      }
-+      if (longValue > 255L || longValue < Byte.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to byte");
-+      }
-+      out.value((int) longValue);
-     }
-   };
- 
-@@ -223,7 +235,19 @@ public final class TypeAdapters {
-     }
-     @Override
-     public void write(JsonWriter out, Number value) throws IOException {
--      out.value(value);
-+      if (value == null) {
-+        out.nullValue();
-+        return;
-+      }
-+      // Ensure the value is an integer and within short range (allow unsigned up to 65535)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for short but was " + value);
-+      }
-+      if (longValue > 65535L || longValue < Short.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to short");
-+      }
-+      out.value((int) longValue);
-     }
-   };
- 
-@@ -245,7 +269,19 @@ public final class TypeAdapters {
-     }
-     @Override
-     public void write(JsonWriter out, Number value) throws IOException {
--      out.value(value);
-+      if (value == null) {
-+        out.nullValue();
-+        return;
-+      }
-+      // Ensure the value is an integer and fits into an int
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for int but was " + value);
-+      }
-+      if (longValue > Integer.MAX_VALUE || longValue < Integer.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to int");
-+      }
-+      out.value((int) longValue);
-     }
-   };
-   public static final TypeAdapterFactory INTEGER_FACTORY
-@@ -323,7 +359,15 @@ public final class TypeAdapters {
-     }
-     @Override
-     public void write(JsonWriter out, Number value) throws IOException {
--      out.value(value);
-+      if (value == null) {
-+        out.nullValue();
-+        return;
-+      }
-+      // Reject floating point numbers for long primitive
-+      if (value instanceof Float || value instanceof Double) {
-+        throw new JsonIOException("Expected integer value for long but was " + value);
-+      }
-+      out.value(value.longValue());
-     }
-   };
- 
-@@ -338,7 +382,11 @@ public final class TypeAdapters {
-     }
-     @Override
-     public void write(JsonWriter out, Number value) throws IOException {
--      out.value(value);
-+      if (value == null) {
-+        out.nullValue();
-+        return;
-+      }
-+      out.value(value.floatValue());
-     }
-   };
- 
-@@ -353,7 +401,11 @@ public final class TypeAdapters {
-     }
-     @Override
-     public void write(JsonWriter out, Number value) throws IOException {
--      out.value(value);
-+      if (value == null) {
-+        out.nullValue();
-+        return;
-+      }
-+      out.value(value.doubleValue());
-     }
-   };
-```
-Verification feedback (sanitized):
-```text
-Stage-3 SWE-bench Verification Failed:
-- Patch applied cleanly: Yes
-- FAIL_TO_PASS: 0/6 passed
-- PASS_TO_PASS: 0/4 passed (runner may abort remaining tests with `&&` after first failure)
-- Summary: Failed 6/6 FAIL_TO_PASS test(s)
-- Failing FAIL_TO_PASS entries: com.google.gson.functional.PrimitiveTest#testByteSerialization, com.google.gson.functional.PrimitiveTest#testShortSerialization, com.google.gson.functional.PrimitiveTest#testIntSerialization, com.google.gson.functional.PrimitiveTest#testLongSerialization, com.google.gson.functional.PrimitiveTest#testFloatSerialization, com.google.gson.functional.PrimitiveTest#testDoubleSerialization
-- Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.193 s <<< FAILURE! - in com.google.gson.functional.PrimitiveTest
-  [ERROR] com.google.gson.functional.PrimitiveTest.testByteSerialization  Time elapsed: 0.063 s  <<< FAILURE!
-  	at com.google.gson.functional.PrimitiveTest.testByteSerialization(PrimitiveTest.java:70)
-  [ERROR] Failures:
-  [ERROR]   PrimitiveTest.testByteSerialization:70
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
-  [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M7:test (default-test) on project gson: There are test failures.
-  [ERROR]
-```
-Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
-Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
+One or more of your `search` blocks did not match verbatim. Unmatched edit warnings: Search block not matched in gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java; Search block not matched in gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java; Search block not matched in gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java; Search block not matched in gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java. Every `search` block MUST match verbatim against the ORIGINAL unpatched `base_commit` file contents provided above (NOT against your previous patches). Return a complete updated JSON `edits` list.
 ```
 </details>
 
@@ -1416,33 +1168,33 @@ Keep any edits from your previous patch that are still required, add/revise edit
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
-      "replace": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.byteValue());\n    }"
+      "search": "  public static final TypeAdapter<Number> BYTE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 255 to support unsigned values\n      if (intValue > 255 || intValue < Byte.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to byte; at path \" + in.getPreviousPath());\n      }\n      return (byte) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
+      "replace": "  public static final TypeAdapter<Number> BYTE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 255 to support unsigned values\n      if (intValue > 255 || intValue < Byte.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to byte; at path \" + in.getPreviousPath());\n      }\n      return (byte) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.byteValue());\n      }\n    }\n  };"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
-      "replace": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.shortValue());\n    }"
+      "search": "  public static final TypeAdapter<Number> SHORT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 65535 to support unsigned values\n      if (intValue > 65535 || intValue < Short.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to short; at path \" + in.getPreviousPath());\n      }\n      return (short) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
+      "replace": "  public static final TypeAdapter<Number> SHORT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n\n      int intValue;\n      try {\n        intValue = in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n      // Allow up to 65535 to support unsigned values\n      if (intValue > 65535 || intValue < Short.MIN_VALUE) {\n        throw new JsonSyntaxException(\"Lossy conversion from \" + intValue + \" to short; at path \" + in.getPreviousPath());\n      }\n      return (short) intValue;\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.shortValue());\n      }\n    }\n  };"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
-      "replace": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.intValue());\n    }"
+      "search": "  public static final TypeAdapter<Number> INTEGER = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
+      "replace": "  public static final TypeAdapter<Number> INTEGER = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextInt();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.intValue());\n      }\n    }\n  };"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
-      "replace": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.longValue());\n    }"
+      "search": "  public static final TypeAdapter<Number> LONG = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextLong();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
+      "replace": "  public static final TypeAdapter<Number> LONG = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      try {\n        return in.nextLong();\n      } catch (NumberFormatException e) {\n        throw new JsonSyntaxException(e);\n      }\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.longValue());\n      }\n    }\n  };"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
-      "replace": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.floatValue());\n    }"
+      "search": "  public static final TypeAdapter<Number> FLOAT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return (float) in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
+      "replace": "  public static final TypeAdapter<Number> FLOAT = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return (float) in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.floatValue());\n      }\n    }\n  };"
     },
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
-      "search": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }",
-      "replace": "    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n        return;\n      }\n      out.value(value.doubleValue());\n    }"
+      "search": "  public static final TypeAdapter<Number> DOUBLE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      out.value(value);\n    }\n  };",
+      "replace": "  public static final TypeAdapter<Number> DOUBLE = new TypeAdapter<Number>() {\n    @Override\n    public Number read(JsonReader in) throws IOException {\n      if (in.peek() == JsonToken.NULL) {\n        in.nextNull();\n        return null;\n      }\n      return in.nextDouble();\n    }\n    @Override\n    public void write(JsonWriter out, Number value) throws IOException {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        out.value(value.doubleValue());\n      }\n    }\n  };"
     }
   ]
 }
@@ -1454,7 +1206,7 @@ Keep any edits from your previous patch that are still required, add/revise edit
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-index 84723b1..7149885 100644
+index 84723b1..32f472f 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 @@ -194,7 +194,11 @@ public final class TypeAdapters {
@@ -1464,9 +1216,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.byteValue());
 +      }
-+      out.value(value.byteValue());
      }
    };
  
@@ -1477,9 +1229,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.shortValue());
 +      }
-+      out.value(value.shortValue());
      }
    };
  
@@ -1490,9 +1242,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.intValue());
 +      }
-+      out.value(value.intValue());
      }
    };
    public static final TypeAdapterFactory INTEGER_FACTORY
@@ -1503,9 +1255,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.longValue());
 +      }
-+      out.value(value.longValue());
      }
    };
  
@@ -1516,9 +1268,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.floatValue());
 +      }
-+      out.value(value.floatValue());
      }
    };
  
@@ -1529,9 +1281,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.doubleValue());
 +      }
-+      out.value(value.doubleValue());
      }
    };
 ```
@@ -1540,151 +1292,120 @@ index 84723b1..7149885 100644
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 0/6 | 0/4 | ❌ No | 50.47s |
-| 2 | `sanitized` | ✅ Yes | 0/6 | 0/4 | ❌ No | 50.37s |
-| 3 | `sanitized` | ✅ Yes | 4/6 | 0/4 | ❌ No | 72.88s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 4/6 | 0/4 | ❌ No | 72.95s |
+| 2 | `sanitized` | ✅ Yes | 4/6 | 0/4 | ❌ No | 73.23s |
+| 3 | `sanitized` | ✅ Yes | 4/6 | 0/4 | ❌ No | 72.48s |
 
 ### Verification Attempt 1 (Failed)
-- **Failure Reason:** Failed 6/6 FAIL_TO_PASS test(s)
+- **Failure Reason:** Failed 2/6 FAIL_TO_PASS test(s)
 <details>
 <summary><b>Verification Attempt 1: Evaluated Patch</b></summary>
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-index 84723b1..b7afaaf 100644
+index 84723b1..32f472f 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-@@ -194,7 +194,19 @@ public final class TypeAdapters {
+@@ -194,7 +194,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.byteValue());
 +      }
-+      // Ensure the value is an integer and within byte range (allow unsigned up to 255)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for byte but was " + value);
-+      }
-+      if (longValue > 255L || longValue < Byte.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to byte");
-+      }
-+      out.value((int) longValue);
      }
    };
  
-@@ -223,7 +235,19 @@ public final class TypeAdapters {
+@@ -223,7 +227,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.shortValue());
 +      }
-+      // Ensure the value is an integer and within short range (allow unsigned up to 65535)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for short but was " + value);
-+      }
-+      if (longValue > 65535L || longValue < Short.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to short");
-+      }
-+      out.value((int) longValue);
      }
    };
  
-@@ -245,7 +269,19 @@ public final class TypeAdapters {
+@@ -245,7 +253,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.intValue());
 +      }
-+      // Ensure the value is an integer and fits into an int
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for int but was " + value);
-+      }
-+      if (longValue > Integer.MAX_VALUE || longValue < Integer.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to int");
-+      }
-+      out.value((int) longValue);
      }
    };
    public static final TypeAdapterFactory INTEGER_FACTORY
-@@ -323,7 +359,17 @@ public final class TypeAdapters {
+@@ -323,7 +335,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.longValue());
 +      }
-+      // Ensure the value is an integer and fits into a long
-+      double doubleValue = value.doubleValue();
-+      long longValue = value.longValue();
-+      if (doubleValue != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for long but was " + value);
-+      }
-+      out.value(longValue);
      }
    };
  
-@@ -338,7 +384,11 @@ public final class TypeAdapters {
+@@ -338,7 +354,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.floatValue());
 +      }
-+      out.value(value.floatValue());
      }
    };
  
-@@ -353,7 +403,11 @@ public final class TypeAdapters {
+@@ -353,7 +373,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.doubleValue());
 +      }
-+      out.value(value.doubleValue());
      }
    };
 ```
 </details>
 
 ### Verification Attempt 2 (Failed)
-- **Failure Reason:** Failed 6/6 FAIL_TO_PASS test(s)
+- **Failure Reason:** Failed 2/6 FAIL_TO_PASS test(s)
 <details>
 <summary><b>Verification Attempt 2: Feedback Sent to LLM</b></summary>
 
 ```text
 Stage-3 SWE-bench Verification Failed:
 - Patch applied cleanly: Yes
-- FAIL_TO_PASS: 0/6 passed
+- FAIL_TO_PASS: 4/6 passed
 - PASS_TO_PASS: 0/4 passed (runner may abort remaining tests with `&&` after first failure)
-- Summary: Failed 6/6 FAIL_TO_PASS test(s)
-- Failing FAIL_TO_PASS entries: com.google.gson.functional.PrimitiveTest#testByteSerialization, com.google.gson.functional.PrimitiveTest#testShortSerialization, com.google.gson.functional.PrimitiveTest#testIntSerialization, com.google.gson.functional.PrimitiveTest#testLongSerialization, com.google.gson.functional.PrimitiveTest#testFloatSerialization, com.google.gson.functional.PrimitiveTest#testDoubleSerialization
+- Summary: Failed 2/6 FAIL_TO_PASS test(s)
+- Failing FAIL_TO_PASS entries: com.google.gson.functional.PrimitiveTest#testFloatSerialization, com.google.gson.functional.PrimitiveTest#testDoubleSerialization
 - Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.19 s <<< FAILURE! - in com.google.gson.functional.PrimitiveTest
-  [ERROR] com.google.gson.functional.PrimitiveTest.testByteSerialization  Time elapsed: 0.058 s  <<< FAILURE!
-  	at com.google.gson.functional.PrimitiveTest.testByteSerialization(PrimitiveTest.java:70)
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.181 s <<< FAILURE! - in com.google.gson.functional.PrimitiveTest
+  [ERROR] com.google.gson.functional.PrimitiveTest.testFloatSerialization  Time elapsed: 0.059 s  <<< FAILURE!
+  	at com.google.gson.functional.PrimitiveTest.testFloatSerialization(PrimitiveTest.java:181)
   [ERROR] Failures:
-  [ERROR]   PrimitiveTest.testByteSerialization:70
+  [ERROR]   PrimitiveTest.testFloatSerialization:181
   [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
   [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M7:test (default-test) on project gson: There are test failures.
-  [ERROR]
 ```
 </details>
 
@@ -1693,112 +1414,88 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-index 84723b1..90cce5d 100644
+index 84723b1..b204db3 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-@@ -194,7 +194,19 @@ public final class TypeAdapters {
+@@ -194,7 +194,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.byteValue());
 +      }
-+      // Ensure the value is an integer and within byte range (allow unsigned up to 255)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for byte but was " + value);
-+      }
-+      if (longValue > 255L || longValue < Byte.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to byte");
-+      }
-+      out.value((int) longValue);
      }
    };
  
-@@ -223,7 +235,19 @@ public final class TypeAdapters {
+@@ -223,7 +227,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.shortValue());
 +      }
-+      // Ensure the value is an integer and within short range (allow unsigned up to 65535)
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for short but was " + value);
-+      }
-+      if (longValue > 65535L || longValue < Short.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to short");
-+      }
-+      out.value((int) longValue);
      }
    };
  
-@@ -245,7 +269,19 @@ public final class TypeAdapters {
+@@ -245,7 +253,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.intValue());
 +      }
-+      // Ensure the value is an integer and fits into an int
-+      long longValue = value.longValue();
-+      if (value.doubleValue() != (double) longValue) {
-+        throw new JsonIOException("Expected integer value for int but was " + value);
-+      }
-+      if (longValue > Integer.MAX_VALUE || longValue < Integer.MIN_VALUE) {
-+        throw new JsonIOException("Lossy conversion from " + longValue + " to int");
-+      }
-+      out.value((int) longValue);
      }
    };
    public static final TypeAdapterFactory INTEGER_FACTORY
-@@ -323,7 +359,15 @@ public final class TypeAdapters {
+@@ -323,7 +335,11 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.longValue());
 +      }
-+      // Reject floating point numbers for long primitive
-+      if (value instanceof Float || value instanceof Double) {
-+        throw new JsonIOException("Expected integer value for long but was " + value);
-+      }
-+      out.value(value.longValue());
      }
    };
  
-@@ -338,7 +382,11 @@ public final class TypeAdapters {
+@@ -338,7 +354,13 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else if (value instanceof Float) {
++        out.value(value);
++      } else {
++        out.value(value.floatValue());
 +      }
-+      out.value(value.floatValue());
      }
    };
  
-@@ -353,7 +401,11 @@ public final class TypeAdapters {
+@@ -353,7 +375,13 @@ public final class TypeAdapters {
      }
      @Override
      public void write(JsonWriter out, Number value) throws IOException {
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else if (value instanceof Double) {
++        out.value(value);
++      } else {
++        out.value(value.doubleValue());
 +      }
-+      out.value(value.doubleValue());
      }
    };
 ```
@@ -1812,19 +1509,18 @@ index 84723b1..90cce5d 100644
 ```text
 Stage-3 SWE-bench Verification Failed:
 - Patch applied cleanly: Yes
-- FAIL_TO_PASS: 0/6 passed
+- FAIL_TO_PASS: 4/6 passed
 - PASS_TO_PASS: 0/4 passed (runner may abort remaining tests with `&&` after first failure)
-- Summary: Failed 6/6 FAIL_TO_PASS test(s)
-- Failing FAIL_TO_PASS entries: com.google.gson.functional.PrimitiveTest#testByteSerialization, com.google.gson.functional.PrimitiveTest#testShortSerialization, com.google.gson.functional.PrimitiveTest#testIntSerialization, com.google.gson.functional.PrimitiveTest#testLongSerialization, com.google.gson.functional.PrimitiveTest#testFloatSerialization, com.google.gson.functional.PrimitiveTest#testDoubleSerialization
+- Summary: Failed 2/6 FAIL_TO_PASS test(s)
+- Failing FAIL_TO_PASS entries: com.google.gson.functional.PrimitiveTest#testFloatSerialization, com.google.gson.functional.PrimitiveTest#testDoubleSerialization
 - Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.193 s <<< FAILURE! - in com.google.gson.functional.PrimitiveTest
-  [ERROR] com.google.gson.functional.PrimitiveTest.testByteSerialization  Time elapsed: 0.063 s  <<< FAILURE!
-  	at com.google.gson.functional.PrimitiveTest.testByteSerialization(PrimitiveTest.java:70)
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.192 s <<< FAILURE! - in com.google.gson.functional.PrimitiveTest
+  [ERROR] com.google.gson.functional.PrimitiveTest.testFloatSerialization  Time elapsed: 0.057 s  <<< FAILURE!
+  	at com.google.gson.functional.PrimitiveTest.testFloatSerialization(PrimitiveTest.java:181)
   [ERROR] Failures:
-  [ERROR]   PrimitiveTest.testByteSerialization:70
+  [ERROR]   PrimitiveTest.testFloatSerialization:181
   [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
   [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M7:test (default-test) on project gson: There are test failures.
-  [ERROR]
 ```
 </details>
 
@@ -1833,7 +1529,7 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-index 84723b1..7149885 100644
+index 84723b1..32f472f 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 @@ -194,7 +194,11 @@ public final class TypeAdapters {
@@ -1843,9 +1539,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.byteValue());
 +      }
-+      out.value(value.byteValue());
      }
    };
  
@@ -1856,9 +1552,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.shortValue());
 +      }
-+      out.value(value.shortValue());
      }
    };
  
@@ -1869,9 +1565,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.intValue());
 +      }
-+      out.value(value.intValue());
      }
    };
    public static final TypeAdapterFactory INTEGER_FACTORY
@@ -1882,9 +1578,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.longValue());
 +      }
-+      out.value(value.longValue());
      }
    };
  
@@ -1895,9 +1591,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.floatValue());
 +      }
-+      out.value(value.floatValue());
      }
    };
  
@@ -1908,9 +1604,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.doubleValue());
 +      }
-+      out.value(value.doubleValue());
      }
    };
 ```
@@ -1934,14 +1630,18 @@ You have access to repository source code inspection and navigation tools:
 You MUST rely strictly on the provided problem statement and repository source code.
 Do not guess or hallucinate files or classes not present in the project. Always inspect the relevant code first.
 
+CRITICAL MULTI-FILE INSTRUCTION:
+Real-world Java defects frequently span multiple files (e.g., sibling classes, subclasses, parallel adapters/handlers, overloaded/shared API callers, or utility/helper methods and their upstream callers). Do NOT stop after finding a defect in the first file when companion files share the same faulty pattern or callee/API call. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
+
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
 {
-  "localized_files": ["path/to/FaultyFile.java"],
-  "localized_classes": ["fully.qualified.ClassName"],
-  "localized_methods": ["fully.qualified.ClassName.methodName"],
+  "localized_files": ["path/to/FaultyFile1.java", "path/to/FaultyFile2.java"],
+  "localized_classes": ["fully.qualified.ClassName1", "fully.qualified.ClassName2"],
+  "localized_methods": ["fully.qualified.ClassName1.methodName1", "fully.qualified.ClassName2.methodName2"],
   "localized_lines": {
-    "path/to/FaultyFile.java": [123, 124]
+    "path/to/FaultyFile1.java": [123, 124],
+    "path/to/FaultyFile2.java": [200, 205]
   },
   "root_cause_explanation": "Detailed explanation of the technical failure mechanism"
 }

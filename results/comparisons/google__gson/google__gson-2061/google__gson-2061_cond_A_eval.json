@@ -31,10 +31,10 @@
     "tool_calls_count": 5,
     "source_tool_calls": 5,
     "mcp_tool_calls": 0,
-    "prompt_tokens": 21121,
-    "completion_tokens": 705,
-    "total_tokens": 21826,
-    "latency_seconds": 16.69,
+    "prompt_tokens": 20916,
+    "completion_tokens": 595,
+    "total_tokens": 21511,
+    "latency_seconds": 11.49,
     "compilation_status": "OK"
   },
   "rq1b_repair": {
@@ -44,8 +44,8 @@
     "compile_checked": true,
     "compile_passed": true,
     "repair_attempts": 3,
-    "repair_tokens": 15626,
-    "repair_latency_seconds": 124.76,
+    "repair_tokens": 14649,
+    "repair_latency_seconds": 123.8,
     "swebench_evaluated": true,
     "f2p_passed": 1,
     "f2p_total": 2,
@@ -60,6 +60,6 @@
     "initial_p2p_total": 4,
     "verification_attempts": 3,
     "verification_feedback_mode": "sanitized",
-    "verification_latency_seconds": 177.13
+    "verification_latency_seconds": 176.06
   }
 }

@@ -1,5 +1,5 @@
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
-index 84723b1..7149885 100644
+index 84723b1..32f472f 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
 @@ -194,7 +194,11 @@ public final class TypeAdapters {
@@ -9,9 +9,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.byteValue());
 +      }
-+      out.value(value.byteValue());
      }
    };
  
@@ -22,9 +22,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.shortValue());
 +      }
-+      out.value(value.shortValue());
      }
    };
  
@@ -35,9 +35,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.intValue());
 +      }
-+      out.value(value.intValue());
      }
    };
    public static final TypeAdapterFactory INTEGER_FACTORY
@@ -48,9 +48,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.longValue());
 +      }
-+      out.value(value.longValue());
      }
    };
  
@@ -61,9 +61,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.floatValue());
 +      }
-+      out.value(value.floatValue());
      }
    };
  
@@ -74,9 +74,9 @@ index 84723b1..7149885 100644
 -      out.value(value);
 +      if (value == null) {
 +        out.nullValue();
-+        return;
++      } else {
++        out.value(value.doubleValue());
 +      }
-+      out.value(value.doubleValue());
      }
    };
  

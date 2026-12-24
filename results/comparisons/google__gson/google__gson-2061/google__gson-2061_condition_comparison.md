@@ -9,10 +9,10 @@
 | **Exact Match** | ❌ No | ✅ Yes | ✅ Yes |
 | **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
-| **Fault Window Localized (≤25 lines)** | ❌ No | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 5 (5 Source, 0 SootUp MCP) | 4 (4 Source, 0 SootUp MCP) | 6 (4 Source, 2 SootUp MCP) |
-| **Total Tokens** | 21826 | 26609 | 60808 |
-| **Latency** | 16.7s | 17.0s | 25.5s |
+| **All Files + Fault Region (Method or ≤25L)** | ❌ No | ✅ Yes | ✅ Yes |
+| **Tool Calls Breakdown** | 5 (5 Source, 0 SootUp MCP) | 4 (4 Source, 0 SootUp MCP) | 9 (7 Source, 2 SootUp MCP) |
+| **Total Tokens** | 21511 | 26912 | 69829 |
+| **Latency** | 11.5s | 22.6s | 15.9s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **FAIL_TO_PASS** | 1/2 | 2/2 | 2/2 |

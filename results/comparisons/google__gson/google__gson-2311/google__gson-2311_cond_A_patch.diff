@@ -1,0 +1,47 @@
+diff --git a/gson/src/main/java/com/google/gson/JsonPrimitive.java b/gson/src/main/java/com/google/gson/JsonPrimitive.java
+index 66dacfe..9885013 100644
+--- a/gson/src/main/java/com/google/gson/JsonPrimitive.java
++++ b/gson/src/main/java/com/google/gson/JsonPrimitive.java
+@@ -252,14 +252,18 @@ public final class JsonPrimitive extends JsonElement {
+     if (value == null) {
+       return 31;
+     }
++    // Special handling for BigInteger to preserve full precision
++    if (value instanceof BigInteger) {
++      return ((BigInteger) value).hashCode();
++    }
+     // Using recommended hashing algorithm from Effective Java for longs and doubles
+     if (isIntegral(this)) {
+-      long value = getAsNumber().longValue();
+-      return (int) (value ^ (value >>> 32));
++      long v = getAsNumber().longValue();
++      return (int) (v ^ (v >>> 32));
+     }
+     if (value instanceof Number) {
+-      long value = Double.doubleToLongBits(getAsNumber().doubleValue());
+-      return (int) (value ^ (value >>> 32));
++      long v = Double.doubleToLongBits(getAsNumber().doubleValue());
++      return (int) (v ^ (v >>> 32));
+     }
+     return value.hashCode();
+   }
+@@ -282,6 +286,19 @@ public final class JsonPrimitive extends JsonElement {
+       return other.value == null;
+     }
+     if (isIntegral(this) && isIntegral(other)) {
++      // Precise handling for BigInteger to avoid loss of information
++      if (value instanceof BigInteger && other.value instanceof BigInteger) {
++        return ((BigInteger) value).equals((BigInteger) other.value);
++      }
++      if (value instanceof BigInteger) {
++        // other is a smaller integral type
++        return ((BigInteger) value).equals(BigInteger.valueOf(other.getAsNumber().longValue()));
++      }
++      if (other.value instanceof BigInteger) {
++        // this is a smaller integral type
++        return BigInteger.valueOf(getAsNumber().longValue()).equals((BigInteger) other.value);
++      }
++      // Both are non‑BigInteger integral types
+       return getAsNumber().longValue() == other.getAsNumber().longValue();
+     }
+     if (value instanceof Number && other.value instanceof Number) {

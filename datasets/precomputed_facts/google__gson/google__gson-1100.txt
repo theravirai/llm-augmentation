@@ -1,0 +1,180 @@
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.Gson
+Method Override Filter: write
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.DefaultDateTypeAdapter
+Method Override Filter: write
+
+Superclasses:
+ - com.google.gson.TypeAdapter [declares write]
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper
+Method Override Filter: write
+
+Superclasses:
+ - com.google.gson.TypeAdapter [declares write]
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== INVOCATION SITE FACT ===
+Target Method: *.toJson
+Total Matches: 10 across 2 declaring files/containers
+Containers summary: com.google.gson.Gson (9), com.google.gson.TypeAdapter (1)
+Container sites overview:
+ - com.google.gson.Gson: toJson:581, toJson:583, toJson:688, toJsonTree:562, toJson:648, toJson:623, ... [Gson.toJson]
+ - com.google.gson.TypeAdapter: toJson:217 [TypeAdapter.toJson]
+
+--- Container: com.google.gson.Gson (9 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>
+ - Enclosing Method: <com.google.gson.Gson: java.lang.String toJson(java.lang.Object)>
+ - Source Line: 581
+ - Jimple Stmt: $stack5 = virtualinvoke this.<com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>($stack4)
+
+Match Found:
+ - Invokes: <com.google.gson.Gson: java.lang.String toJson(java.lang.Object,java.lang.reflect.Type)>
+ - Enclosing Method: <com.google.gson.Gson: java.lang.String toJson(java.lang.Object)>
+ - Source Line: 583
+ - Jimple Stmt: $stack3 = virtualinvoke this.<com.google.gson.Gson: java.lang.String toJson(java.lang.Object,java.lang.reflect.Type)>(src, $stack2)
+
+Match Found:
+ - Invokes: <com.google.gson.Gson: void toJson(com.google.gson.JsonElement,java.lang.Appendable)>
+ - Enclosing Method: <com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.setTime
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: com.google.gson.internal.bind.util.ISO8601Utils (1)
+Container sites overview:
+ - com.google.gson.internal.bind.util.ISO8601Utils: format:69 [Calendar.setTime]
+
+--- Container: com.google.gson.internal.bind.util.ISO8601Utils (1 matches) ---
+Match Found:
+ - Invokes: <java.util.Calendar: void setTime(java.util.Date)>
+ - Enclosing Method: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>
+ - Source Line: 69
+ - Jimple Stmt: virtualinvoke calendar.<java.util.Calendar: void setTime(java.util.Date)>(date)
+
+=== INVOCATION SITE FACT ===
+Target Method: com.google.gson.internal.bind.util.ISO8601Utils.format
+Total Matches: 2 across 1 declaring files/containers
+Containers summary: com.google.gson.internal.bind.util.ISO8601Utils (2)
+Container sites overview:
+ - com.google.gson.internal.bind.util.ISO8601Utils: format:56, format:45 [ISO8601Utils.format]
+
+--- Container: com.google.gson.internal.bind.util.ISO8601Utils (2 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>
+ - Enclosing Method: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean)>
+ - Source Line: 56
+ - Jimple Stmt: $stack3 = staticinvoke <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>(date, millis, $stack2)
+
+Match Found:
+ - Invokes: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>
+ - Enclosing Method: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date)>
+ - Source Line: 45
+ - Jimple Stmt: $stack2 = staticinvoke <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>(date, 0, $stack1)
+
+=== INVOCATION SITE FACT ===
+Target Method: com.google.gson.TypeAdapter.toJson
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: com.google.gson.TypeAdapter (1)
+Container sites overview:
+ - com.google.gson.TypeAdapter: toJson:217 [TypeAdapter.toJson]
+
+--- Container: com.google.gson.TypeAdapter (1 matches) ---
+Match Found:
+ - Invokes: <com.google.gson.TypeAdapter: void toJson(java.io.Writer,java.lang.Object)>
+ - Enclosing Method: <com.google.gson.TypeAdapter: java.lang.String toJson(java.lang.Object)>
+ - Source Line: 217
+ - Jimple Stmt: virtualinvoke this.<com.google.gson.TypeAdapter: void toJson(java.io.Writer,java.lang.Object)>(stringWriter, value)
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.Gson
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: com.google.gson.GsonBuilder (1)
+Container sites overview:
+ - com.google.gson.GsonBuilder: create:572 [new Gson]
+
+--- Container: com.google.gson.GsonBuilder (1 matches) ---
+Match Found:
+ - Allocates: com.google.gson.Gson
+ - Enclosing Method: <com.google.gson.GsonBuilder: com.google.gson.Gson create()>
+ - Source Line: 572
+ - Jimple Stmt: $stack27 = new com.google.gson.Gson
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.google.gson.DefaultDateTypeAdapter
+Total Matches: 6 across 1 declaring files/containers
+Containers summary: com.google.gson.GsonBuilder (6)
+Container sites overview:
+ - com.google.gson.GsonBuilder: addTypeAdaptersForDate:585, addTypeAdaptersForDate:586, addTypeAdaptersForDate:587, addTypeAdaptersForDate:589, addTypeAdaptersForDate:590, addTypeAdaptersForDate:591 [new DefaultDateTypeAdapter]
+
+--- Container: com.google.gson.GsonBuilder (6 matches) ---
+Match Found:
+ - Allocates: com.google.gson.DefaultDateTypeAdapter
+ - Enclosing Method: <com.google.gson.GsonBuilder: void addTypeAdaptersForDate(java.lang.String,int,int,java.util.List)>
+  ... (truncated for budget)
+
+[Note: 'write' is not declared directly on com.google.gson.Gson; showing 6 nested inner class(es) declaring 'write']
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.google.gson.Gson$1: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>
+Declaring Class: com.google.gson.Gson$1
+Outer Class: Gson
+
+Jimple Body:
+[Line 287] this := @this: com.google.gson.Gson$1
+[Line 287] out := @parameter0: com.google.gson.stream.JsonWriter
+[Line 287] value := @parameter1: java.lang.Number
+[Line 287] if value != null
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.google.gson.Gson: java.lang.String toJson(java.lang.Object)>
+Declaring Class: com.google.gson.Gson
+
+Jimple Body:
+[Line 580] this := @this: com.google.gson.Gson
+[Line 580] src := @parameter0: java.lang.Object
+[Line 580] if src != null
+[Line 581] $stack4 = <com.google.gson.JsonNull: com.google.gson.JsonNull INSTANCE>
+[Line 581] $stack5 = virtualinvoke this.<com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>($stack4)
+[Line 581] return $stack5
+[Line 583] $stack2 = virtualinvoke src.<java.lang.Object: java.lang.Class getClass()>()
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.google.gson.Gson$1: void write(com.google.gson.stream.JsonWriter,java.lang.Object)>
+Declaring Class: com.google.gson.Gson$1
+Outer Class: Gson
+Source File: /task_cache/classes/gson/target/classes/com/google/gson/Gson$1.class
+
+Jimple Body:
+[Line 278] this := @this: com.google.gson.Gson$1
+[Line 278] l1 := @parameter0: com.google.gson.stream.JsonWriter
+[Line 278] l2 := @parameter1: java.lang.Object
+[Line 278] $stack3 = (java.lang.Number) l2
+[Line 278] virtualinvoke this.<com.google.gson.Gson$1: void write(com.google.gson.stream.JsonWriter,java.lang.Number)>(l1, $stack3)
+  ... (truncated for conciseness)
