@@ -452,6 +452,45 @@ def test_condition_b_filters_reserved_and_high_fanout(tmp_path: Path):
     assert "461 matches across 272 containers" in summary
     assert ConditionBAgent._is_jdk_class("java.util.Stack") is True
     assert ConditionBAgent._is_jdk_class("com.acme.Stack") is False
+    assert ConditionBAgent._is_ignored_class("org.junit.Assert") is True
+    assert ConditionBAgent._is_ignored_class("com.acme.Widget") is False
+
+
+def test_condition_b_filters_junit_and_reflection_stack_trace_noise(tmp_path: Path):
+    repo_dir = tmp_path / "src_repo"
+    pkg_dir = repo_dir / "src" / "main" / "java" / "com" / "acme" / "shape"
+    pkg_dir.mkdir(parents=True)
+    (pkg_dir / "Point2D.java").write_text("package com.acme.shape;\npublic class Point2D {}\n")
+    (pkg_dir / "Circle2D.java").write_text("package com.acme.shape;\npublic class Circle2D {}\n")
+
+    task = Task(
+        instance_id="acme__shape-601",
+        repo="acme/shape",
+        base_commit="deadbeef",
+        problem_statement=(
+            "Failure in TestPoint2D.testEqualsAndHashCode\n"
+            "Also affects `TestCircle2D#testEqualsAndHashCode` and `Point2D#equals`.\n"
+            "   > at __randomizedtesting.SeedInfo.seed([ABC:DEF]:0)\n"
+            "   > at org.junit.Assert.fail(Assert.java:89)\n"
+            "   > at org.junit.Assert.assertEquals(Assert.java:647)\n"
+            "   > at com.acme.shape.TestPoint2D.testEqualsAndHashCode(TestPoint2D.java:95)\n"
+            "   > at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)\n"
+            "   > at java.base/java.lang.reflect.Method.invoke(Method.java:580)\n"
+        ),
+        patch="",
+        test_patch="",
+    )
+    repo_ctx = RepoContext(repo_path=repo_dir, task_id=task.instance_id, base_commit=task.base_commit)
+    agent = ConditionBAgent()
+    candidates, methods, call_specs = agent._identify_target_elements(task, repo_ctx)
+    assert "com.acme.shape.Point2D" in candidates
+    assert "org.junit.Assert" not in candidates
+    assert "testEqualsAndHashCode" not in methods
+    assert "invoke" not in methods
+    assert "assertEquals" not in methods
+    assert "seed" not in methods
+    assert all(m not in {"testEqualsAndHashCode", "invoke", "assertEquals"} for _, m, _ in call_specs)
+    assert "invoke" in agent.NOISY_WILDCARD_METHODS
 
 
 def test_sootup_production_filter_and_large_hierarchy_cap(tmp_path: Path):

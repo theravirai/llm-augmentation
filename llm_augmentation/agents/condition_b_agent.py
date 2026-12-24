@@ -77,7 +77,26 @@ Your final response MUST conclude with a JSON block in the following exact forma
         "iterator", "stream", "of", "create", "build", "parse", "read",
         "write", "format", "check", "validate", "handle", "process",
         "execute", "update", "load", "save",
+        # Reflection / harness frames commonly appearing in JUnit stack traces
+        "invoke", "invokeExact", "invokeWithArguments", "newInstance",
+        "getMethod", "getDeclaredMethod",
     })
+
+    TEST_FRAMEWORK_PREFIXES = (
+        "org.junit.", "junit.", "org.testng.", "org.assertj.",
+        "org.hamcrest.", "org.mockito.", "org.easymock.",
+        "com.google.common.truth.", "com.carrotsearch.randomizedtesting.",
+        "__randomizedtesting.",
+    )
+
+    _NOISY_STACK_FRAME_RE = re.compile(
+        r"^\s*(?:>\s*)?at\s+(?:__randomizedtesting\.|"
+        r"(?:java\.base/)?(?:java|javax|jdk|sun|com\.sun|"
+        r"org\.junit|junit|org\.testng|org\.assertj|org\.hamcrest|"
+        r"org\.mockito|org\.easymock|com\.google\.common\.truth|"
+        r"com\.carrotsearch\.randomizedtesting)\.).*$",
+        re.MULTILINE,
+    )
 
     def __init__(
         self,
@@ -418,7 +437,7 @@ Produce your localization diagnosis in the required JSON format.
                 mapped_runtime_paths=mapped_runtime,
             ) as session:
                 def _query_hierarchy_and_collect(target_cls: str) -> None:
-                    if target_cls in seen_hierarchy_targets or self._is_jdk_class(target_cls):
+                    if target_cls in seen_hierarchy_targets or self._is_ignored_class(target_cls):
                         return
                     seen_hierarchy_targets.add(target_cls)
                     clean_h = session.query("hierarchy", target_cls, primary_method)
@@ -435,7 +454,7 @@ Produce your localization diagnosis in the required JSON format.
                             hierarchy_facts.append(self._cap_block(clean_h, max_lines=22, max_chars=1800))
 
                         for sc in re.findall(r"^\s+-\s+([a-zA-Z0-9_$.]+)", clean_h, flags=re.MULTILINE):
-                            if self._is_jdk_class(sc):
+                            if self._is_ignored_class(sc):
                                 continue
                             if "$" in sc and not sc.endswith("$*") and sc not in discovered_inner_subclasses:
                                 discovered_inner_subclasses.append(sc)
@@ -502,7 +521,7 @@ Produce your localization diagnosis in the required JSON format.
                     invocation_facts, classes_to_query=classes_to_query, max_targets=3
                 )
                 for idx_hop, (hop_cls, hop_meth) in enumerate(hop_targets):
-                    if self._is_jdk_class(hop_cls) or hop_meth in self.RESERVED_METHODS:
+                    if self._is_ignored_class(hop_cls) or hop_meth in self.RESERVED_METHODS:
                         continue
                     key = (hop_cls, hop_meth, "")
                     if key not in seen_inv_queries:
@@ -541,7 +560,7 @@ Produce your localization diagnosis in the required JSON format.
                 # 3. Allocations for top non-JDK classes + discovered base abstractions
                 alloc_targets = [
                     c for c in dict.fromkeys(classes_to_query + extra_base_classes[:2])
-                    if not self._is_jdk_class(c)
+                    if not self._is_ignored_class(c)
                 ]
                 for cls in alloc_targets[:3]:
                     clean_a = session.query("find-allocations", cls)
@@ -584,6 +603,17 @@ Produce your localization diagnosis in the required JSON format.
                         if "Jimple Body:" in clean_sub_m:
                             method_facts.append(self._cap_block(clean_sub_m, max_lines=12, max_chars=1100))
                             inspected_count += 1
+
+            # Prioritize hierarchies that actually reveal subclasses/implementers over leaf-only classes
+            def _hier_priority(block: str) -> int:
+                has_non_empty_subs = bool(
+                    re.search(r"Subclasses:\s*\n\s*\(Found\s+[1-9]\d*", block)
+                    or re.search(r"Implementing Classes:\s*\n\s*\(Found\s+[1-9]\d*", block)
+                    or re.search(r"Declaring outer files/classes:\s*\S+", block)
+                )
+                return 0 if has_non_empty_subs else 1
+
+            hierarchy_facts.sort(key=_hier_priority)
 
             # Prioritize cross-file invocation blocks (signature-filtered and multi-container first)
             # ahead of single-container self-invocations so companion files are never truncated out.
@@ -761,6 +791,18 @@ Produce your localization diagnosis in the required JSON format.
     def _is_jdk_class(fqcn: str) -> bool:
         return fqcn.startswith(("java.", "javax.", "jdk.", "sun.", "com.sun."))
 
+    @classmethod
+    def _is_ignored_class(cls, fqcn: str) -> bool:
+        return cls._is_jdk_class(fqcn) or fqcn.startswith(cls.TEST_FRAMEWORK_PREFIXES)
+
+    @staticmethod
+    def _is_test_method(method_name: str) -> bool:
+        return bool(re.match(r"^(?:test[A-Z]|assert[A-Z])", method_name))
+
+    @staticmethod
+    def _is_test_class_name(simple_name: str) -> bool:
+        return bool(re.match(r"^(?:Test[A-Z]|.*Tests?$|.*TestCase$|.*IT$)", simple_name))
+
     @staticmethod
     def _check_high_fanout(
         block: str,
@@ -833,9 +875,13 @@ Produce your localization diagnosis in the required JSON format.
         prod_classes = prod_classes or {}
 
         ps = task.problem_statement or ""
-        ps_lower = ps.lower()
+        # Strip JDK, reflection, and test-framework stack frames while keeping application frames
+        ps_clean = self._NOISY_STACK_FRAME_RE.sub("", ps)
+        ps_lower = ps_clean.lower()
 
         def _add_candidate(fqcn: str, score: int) -> None:
+            if self._is_ignored_class(fqcn):
+                return
             candidate_scores[fqcn] = candidate_scores.get(fqcn, 0) + score
 
         def _resolve_stem_fqcns(stem: str) -> List[str]:
@@ -848,16 +894,16 @@ Produce your localization diagnosis in the required JSON format.
         all_prod_fqdns = {fq for fqs in prod_classes.values() for fq in fqs}
 
         # 1. Explicit FQCN mentions (e.g. com.example.Foo) and annotation imports (e.g. pkg.annotation -> HandleAnnotation / AnnotationHandler)
-        for pkg, cls_name in re.findall(r"\b([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)+)\.([A-Z][A-Za-z0-9_$]*)\b", ps):
+        for pkg, cls_name in re.findall(r"\b([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)+)\.([A-Z][A-Za-z0-9_$]*)\b", ps_clean):
             fq = f"{pkg}.{cls_name}"
             _add_candidate(fq, 20)
 
         handler_tokens: List[str] = []
-        for tok in re.findall(r"@([A-Za-z_][A-Za-z0-9_]{1,})", ps):
+        for tok in re.findall(r"@([A-Za-z_][A-Za-z0-9_]{1,})", ps_clean):
             if tok not in self.RESERVED_METHODS:
                 handler_tokens.append(tok)
-        for _, sym in re.findall(r"\b([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)+)\.([a-z][A-Za-z0-9_]{1,})\b", ps):
-            if sym not in self.RESERVED_METHODS:
+        for _, sym in re.findall(r"\b([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)+)\.([a-z][A-Za-z0-9_]{1,})\b", ps_clean):
+            if sym not in self.RESERVED_METHODS and not self._is_test_method(sym):
                 handler_tokens.append(sym)
         for raw_tok in handler_tokens:
             cap = raw_tok[0].upper() + raw_tok[1:]
@@ -871,8 +917,9 @@ Produce your localization diagnosis in the required JSON format.
 
         # 2. Explicit ClassName.methodName[(Param)] or ClassName#methodName patterns
         call_pattern = r"\b([A-Z][A-Za-z0-9_$]{1,})\s*(?:\.|#)\s*([a-z][A-Za-z0-9_]{1,})(?:\s*\(([^()\n]{0,60})\))?"
-        for cls_tok, meth_tok, arg_hint in re.findall(call_pattern, ps):
-            if meth_tok not in self.RESERVED_METHODS:
+        for cls_tok, meth_tok, arg_hint in re.findall(call_pattern, ps_clean):
+            is_test_call = self._is_test_class_name(cls_tok) or self._is_test_method(meth_tok)
+            if not is_test_call and meth_tok not in self.RESERVED_METHODS:
                 method_scores[meth_tok] = method_scores.get(meth_tok, 0) + 15
                 explicit_methods.add(meth_tok)
             resolved = _resolve_stem_fqcns(cls_tok)
@@ -884,11 +931,11 @@ Produce your localization diagnosis in the required JSON format.
                     type_tokens = re.findall(r"\b([A-Za-z_][A-Za-z0-9_$.]*)\b", arg_hint)
                     if len(type_tokens) == 1 and type_tokens[0] not in {"null", "true", "false", "this"}:
                         sig_filter = type_tokens[0]
-                if meth_tok not in self.RESERVED_METHODS:
+                if not is_test_call and meth_tok not in self.RESERVED_METHODS:
                     explicit_call_specs.append((fq, meth_tok, sig_filter))
 
         # 3. Direct CamelCase class-token matches & CamelCase space-separated phrase matches
-        text_words = re.findall(r"\b[A-Z][A-Za-z0-9_$]{2,}\b", ps)
+        text_words = re.findall(r"\b[A-Z][A-Za-z0-9_$]{2,}\b", ps_clean)
         for word in text_words:
             for fq in _resolve_stem_fqcns(word):
                 _add_candidate(fq, 12)
@@ -918,8 +965,8 @@ Produce your localization diagnosis in the required JSON format.
         ]
         for idx, pat in enumerate(m_patterns):
             weight = 8 - idx
-            for m in re.findall(pat, ps):
-                if m not in self.RESERVED_METHODS and len(m) >= 3:
+            for m in re.findall(pat, ps_clean):
+                if m not in self.RESERVED_METHODS and not self._is_test_method(m) and len(m) >= 3:
                     method_scores[m] = method_scores.get(m, 0) + max(weight, 2)
 
         # Sort candidates preferring repository-local production classes over external JDK classes, then score descending
