@@ -1,6 +1,6 @@
 # SootUp Static Analysis Tools & MCP Communication Flow
 
-This document details the internal design of the **SootUp 3.x static analysis engine**, the five deterministic bytecode primitives, and the **Model Context Protocol (MCP)** communication bridge.
+This document details the internal design of the **SootUp 4.0.0 static analysis engine**, the five deterministic bytecode primitives, and the **Model Context Protocol (MCP)** communication bridge.
 
 ---
 
@@ -140,11 +140,11 @@ Registered in [`SOOTUP_TOOLS`](../llm_augmentation/mcp/tool_schemas.py):
 
 | Tool Name | Key Parameters | Schema Requirement |
 | :--- | :--- | :--- |
-| `sootup_hierarchy` | `target_class` (str), `target_dir` (opt) | `target_class` required |
-| `sootup_inspect_method` | `target_class` (str), `target_method` (str), `target_dir` (opt) | `target_class`, `target_method` required |
-| `sootup_find_allocations`| `target_class` (str), `scope_class` (opt), `target_dir` (opt) | `target_class` required |
-| `sootup_find_invocations`| `target_method` (str), `target_class` (opt, defaults to `"*"`), `scope_class` (opt), `target_dir` (opt) | `target_method` required (`target_class` optional) |
-| `sootup_callgraph` | `algorithm` (cha\|rta\|spark), `entry_class`, `entry_method`, `return_type`, `target_dir` (opt) | `algorithm`, `entry_class`, `entry_method`, `return_type` required |
+| `sootup_hierarchy` | `target_class` (str), `target_method` (opt) | `target_class` required |
+| `sootup_inspect_method` | `target_class` (str), `target_method` (str), `include_inner` (opt bool) | `target_class`, `target_method` required |
+| `sootup_find_allocations`| `target_class` (str), `scope_class` (opt) | `target_class` required |
+| `sootup_find_invocations`| `target_method` (str), `target_class` (opt, defaults to `"*"`), `scope_class` (opt), `signature_filter` (opt) | `target_method` required (`target_class` optional) |
+| `sootup_callgraph` | `algorithm` (cha\|rta\|spark), `entry_class`, `entry_method`, `return_type` (opt / `"auto"`), `param_types` (opt), `max_depth` (opt `1–3`, default `1`) | `algorithm`, `entry_class`, `entry_method` required |
 
 ---
 
@@ -153,3 +153,4 @@ Registered in [`SOOTUP_TOOLS`](../llm_augmentation/mcp/tool_schemas.py):
 - [CLI Reference Manual](03_cli_reference.md)
 - [Running Experiments Manual](05_running_experiments.md)
 - [Evaluation & Metrics Specification](06_evaluation_and_metrics.md)
+- [Fact Extraction, Agent Decisions & Retries](11_sootup_fact_extraction_and_agent_decisions.md)

@@ -164,8 +164,8 @@ llm-augmentation/
 ├── README.md                                             # Setup, architecture & CLI usage
 ├── config.yaml                                           # Global defaults (models, timeouts, paths)
 │
-├── sootup_engine/                                        # Java 17+ Maven Project (SootUp 3.x)
-│   ├── pom.xml                                           # SootUp 3.0.2-SNAPSHOT dependencies
+├── sootup_engine/                                        # Java 17+ Maven Project (SootUp 4.0.0)
+│   ├── pom.xml                                           # SootUp 4.0.0 dependencies
 │   └── src/main/java/org/sootup/
 │       ├── SootUpAnalyzer.java                           # Core CLI & static primitives
 │       ├── SootUpMcpServer.java                          # JSON-RPC 2.0 MCP server over stdio

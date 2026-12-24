@@ -46,7 +46,7 @@ Binary indicator of complete file-level parity without missing any modified file
 $$\text{Exact File Match} = (|F_{\text{gold}} \setminus F_{\text{pred}}| = 0) \land (|F_{\text{pred}} \cap F_{\text{gold}}| = |F_{\text{gold}}|)$$
 
 ### 3.5 Method Hit Rate
-Binary indicator of whether at least one predicted method matches a method altered in the developer fix:
+Binary indicator of whether at least one predicted method matches a method altered in the developer fix (normalizing parameter lists `(...)` and `#` separators before extracting the lowercase simple name, applied identically across all repositories):
 $$\text{Method Hit} = \begin{cases} \text{True}, & \text{if } \exists m \in M_{\text{pred}} \text{ s.t. } \text{simple\_name}(m) \in M_{\text{gold}} \\ \text{False}, & \text{otherwise} \end{cases}$$
 
 ### 3.6 Line-Level Proximity Score
@@ -54,13 +54,15 @@ Calculates the minimum absolute distance (in lines) between predicted fault line
 $$D_{\text{min}} = \min_{p \in L_{\text{pred}}, g \in L_{\text{gold}}} |p - g|$$
 * **`exact_line_hit`:** $\text{True}$ if $D_{\text{min}} = 0$.
 
-### 3.7 Fault Window Localized (≤25 lines) Metric
+### 3.7 All Files + Fault Region (Method or ≤25L) Metric
 > [!IMPORTANT]
-> Core RQ1a evaluates **Fault Localization (FL)** without modifying code. When opt-in Stage-2/Stage-3 verification (`--with-repair` / `--swebench-eval`) is enabled, **RQ1b** additionally measures end-to-end execution resolution (`FAIL_TO_PASS` + `PASS_TO_PASS`) inside official SWE-bench Docker containers.
+> Core RQ1a evaluates **Fault Localization (FL)** without modifying code — **all rules in `MetricsCalculator` and `PatchParser` are 100% repository-agnostic** across all 6 Java projects. When opt-in Stage-2/Stage-3 verification (`--with-repair` / `--swebench-eval`) is enabled, **RQ1b** additionally measures end-to-end execution resolution (`FAIL_TO_PASS` + `PASS_TO_PASS`) inside official SWE-bench Docker containers.
 
-To evaluate whether the localization precision is narrow enough to enable downstream human or automated repair, the metric evaluates whether all faulty files are identified and the candidate defect window is within 25 lines of the developer's gold diff:
-$$\text{Fault Window Localized} = \text{Exact File Match} \land (\text{Method Hit} \lor \text{Exact Line Hit} \lor D_{\text{min}} \le 25)$$
-*(In legacy tables or prior schemas, this was previously referred to as `patch_resolved` heuristic).*
+Previously labeled `Fault Window Localized (≤25 lines)` (and legacy `patch_resolved`), the report label now matches the exact implemented formula:
+$$\text{All Files + Fault Region} = \text{Exact File Match} \land (\text{Method Hit} \lor \text{Exact Line Hit} \lor D_{\text{min}} \le 25)$$
+Two implications worth noting when reading tables:
+1. It requires **`Exact File Match` (100% file recall)** — so even `0.0` line distance with `Pass@1 = Yes` shows `❌ No` if a multi-file gold patch was only partially matched (e.g., `lombok-3571` Cond B matched 1/4 files).
+2. Because it uses **`OR Method Hit`**, a 100%-recall task whose predicted method matches the gold method shows `✅ Yes` even when `Min Line Distance > 25` (e.g., `lombok-2792` at `60–67` lines inside `visitLocal`).
 
 ### 3.8 RQ1b: Optional Downstream Patch Synthesis & SWE-bench Resolution
 When executed with `--with-repair` / `--swebench-eval`:
@@ -119,3 +121,5 @@ Calculated in [`Evaluator.aggregate_reports`](../llm_augmentation/evaluation/eva
 - [Architecture & Execution Flow](01_architecture_and_flow.md)
 - [Running Experiments Manual](05_running_experiments.md)
 - [Output Reports & Interpretation](08_output_reports_and_interpretation.md)
+- [Fact Extraction, Agent Decisions & Retries](11_sootup_fact_extraction_and_agent_decisions.md)
+- [SWE-bench Docker & Smoke-Test Notes](12_swebench_docker_and_smoke_test_notes.md) *(incl. Maven/Gradle vs. Ant/JUnit `F2P`/`P2P` behavior)*

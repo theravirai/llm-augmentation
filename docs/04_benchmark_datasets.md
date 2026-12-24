@@ -31,10 +31,9 @@ llm-augmentation/
 │   ├── lombok_tasks.json
 │   ├── javaparser_tasks.json
 │   ├── rxjava_tasks.json
-│   └── precomputed_facts/               # Condition B AOT static bytecode facts cache
-│       ├── google__gson-*.txt           # Cached facts for all 9 google/gson tasks
-│       ├── apache__druid-*.txt          # Cached facts for all 5 apache/druid tasks
-│       └── archive_v1_stale/            # Archived legacy AOT extractions
+│   └── precomputed_facts/               # Condition B AOT static bytecode facts cache (schema v4)
+│       ├── <repo_slug>/                 # Active <task_id>.{txt,meta.json} per repo
+│       └── archive/                     # Archived historical facts (archive_v1_stale, archive_v2_pre_docker, archive_v3_sootup3)
 │
 └── workspace/                           # Dedicated target repository clones (.gitignore)
     ├── gson/

@@ -151,14 +151,14 @@ tests/test_source_tools.py ......                                        [100%]
 
 ## 5. Troubleshooting & Common Issues
 
-### Issue 1: SootUp SNAPSHOT Dependency Resolution Fails
-- **Symptom:** Maven build fails with `Could not find artifact org.soot-oss:sootup.core:jar:3.0.2-SNAPSHOT`.
-- **Cause:** `3.0.2-SNAPSHOT` is a local development snapshot built from the SootUp repository.
-- **Resolution:** Verify your local Maven repository contains SootUp:
+### Issue 1: SootUp Dependency Resolution Fails
+- **Symptom:** Maven build fails with `Could not find artifact org.soot-oss:sootup.core:jar:4.0.0`.
+- **Cause:** `sootup_engine/pom.xml` pins the Maven Central release `org.soot-oss:sootup.*:4.0.0` (requiring initial internet access or a populated `~/.m2/repository`).
+- **Resolution:** Verify your local Maven repository contains SootUp `4.0.0` (or run `mvn -f sootup_engine/pom.xml compile` online once):
   ```bash
-  ls ~/.m2/repository/org/soot-oss/sootup.core/3.0.2-SNAPSHOT/
+  ls ~/.m2/repository/org/soot-oss/sootup.core/4.0.0/
   ```
-  If missing, build SootUp locally from source (`git clone https://github.com/soot-oss/SootUp.git && mvn install -DskipTests`) or use existing local cache from `/Volumes/BrainStorm/Github/SootUp-Store/SootUp`.
+  If offline without a cache, build/fetch `4.0.0` online first so offline builds (`mvn -o compile`) succeed.
 
 ### Issue 2: MCP Subprocess Hangs or Fails to Respond
 - **Symptom:** Python raises `RuntimeError: SootUp MCP Server closed stream unexpectedly`.

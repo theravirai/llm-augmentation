@@ -83,10 +83,12 @@ llm-augmentation/
 │       ├── {repo_slug}/
 │       │   ├── {instance_id}.txt           # Condition B AOT static facts
 │       │   └── {instance_id}.meta.json     # Sidecar validation digest (schema_version=3)
-│       ├── archive_v1_stale/               # Archived pre-Docker v1 facts
-│       └── archive_v2_pre_docker/          # Archived pre-Docker v2 facts
+│       └── archive/                        # Archived historical facts (v1/v2/v3)
+│           ├── archive_v1_stale/           # Archived pre-Docker v1 facts
+│           ├── archive_v2_pre_docker/      # Archived pre-Docker v2 facts
+│           └── archive_v3_sootup3/         # Archived SootUp 3.x v3 facts
 │
-├── sootup_engine/                          # Java 17+ / SootUp 3.0.2-SNAPSHOT analyzer
+├── sootup_engine/                          # Java 17+ / SootUp 4.0.0 analyzer
 │   ├── pom.xml                             # Builds classes & copies deps to target/libs/
 │   ├── src/main/java/org/sootup/analyzer/
 │   │   ├── SootUpAnalyzer.java             # 5 primitives + CLI + --batch stdin/stdout loop
@@ -212,7 +214,7 @@ Two Python interpreters can coexist cleanly:
 - **SootUp container (`eclipse-temurin:17-jdk`):** Pulled natively for the host architecture (`docker_platform=None` — native `linux/arm64` on Apple Silicon).
 - **SWE-bench task containers (`linux/amd64`):** Task images are `x86_64` images (`docker_platform="linux/amd64"`). On Apple Silicon, Docker Desktop's Virtualization framework (`--rosetta`) runs them efficiently while still displaying a `⚠️ AMD64` UI badge in Docker Desktop whenever an image is `linux/amd64`.
 - **Memory safety clamping:** [`SweBenchRunner.effective_max_workers`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/evaluation/swebench_runner.py#L200-L215) queries `docker info --format '{{.MemTotal}}'` and clamps `max_workers` to `1` whenever Docker VM RAM is `< 16 GiB` to avoid OOM kills.
-- **SootUp Java build:** [`SootUpContainerRunner.ensure_ready`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/mcp/sootup_runner.py#L23-L36) automatically runs `mvn -o compile -q` (falling back to `mvn compile -q`) in `sootup_engine/` if `target/classes` or `target/libs/*.jar` are missing, and pulls `eclipse-temurin:17-jdk` if absent. *(Note: `sootup_engine/pom.xml` depends on `org.soot-oss:sootup.core:3.0.2-SNAPSHOT` in `~/.m2/repository`.)*
+- **SootUp Java build:** [`SootUpContainerRunner.ensure_ready`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/mcp/sootup_runner.py#L23-L36) automatically runs `mvn -o compile -q` (falling back to `mvn compile -q`) in `sootup_engine/` if `target/classes` or `target/libs/*.jar` are missing, and pulls `eclipse-temurin:17-jdk` if absent. *(Note: `sootup_engine/pom.xml` pins Maven Central release `org.soot-oss:sootup.*:4.0.0`.)*
 
 ---
 
@@ -275,7 +277,7 @@ All three agents share `max_tool_iterations = 30` (from `config.yaml` via `cli.g
    - Stops as soon as the model returns text with no tool calls (or requests final JSON if all `max_iterations` finish).
 
 2. **Condition B (`ConditionBAgent`) — Ahead-of-Time Static Injection** ([condition_b_agent.py](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/agents/condition_b_agent.py)):
-   - **Zero MCP dependency.** Checks `datasets/precomputed_facts/{repo_slug}/{instance_id}.txt` + `.meta.json` (`FACTS_CACHE_SCHEMA_VERSION = 3`).
+   - **Zero MCP dependency.** Checks `datasets/precomputed_facts/{repo_slug}/{instance_id}.txt` + `.meta.json` (`FACTS_CACHE_SCHEMA_VERSION = 4`).
    - Validates `schema_version`, `task_id`, `base_commit`, `verified_head_commit`, `manifest_sha256`, and `facts_sha256` (pass `-r` / `--refresh-facts` to force regeneration).
    - On cache miss, [`_identify_target_elements`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/agents/condition_b_agent.py#L638-L760) maps production Java classes in `src/` and extracts repo-agnostic targets (top 4 classes, top 4 non-accessor methods, top 4 explicit `Class.method(Arg)` specs) from explicit FQCNs, `Class.method(...)` / `Class#method` calls, `@annotation` / `pkg.annotation` tokens (mapped to repo-local `Tag` / `HandleTag` / `TagHandler` classes), CamelCase stems, and spaced CamelCase phrases—prioritizing repo-local production classes ahead of external JDK classes.
    - Opens one [`SootUpBatchSession`](file:///Volumes/BrainStorm/Github/Thesis/llm-augmentation/llm_augmentation/mcp/sootup_runner.py#L144-L169) and queries with tiered block budgets so Jimple bodies cannot crowd out structural summaries:
@@ -577,4 +579,4 @@ sed -n '1,120p' scratch/swebench_runs/logs/run_evaluation/reactivex__rxjava-7597
    Some tasks assert exact unstated exception strings in `test_patch` (for example `google__gson-2479` checking `"Cannot override built-in adapter for class java.lang.Object"`). Under default `sanitized` feedback, assertion string literals are intentionally redacted to preserve blind evaluation integrity; `--verification-feedback full` lets you run controlled feedback ablation studies while still withholding `test_patch` source diffs.
 5. **Rebuilding Stale Task or Condition B Caches:**
    - Remove `workspace/task_cache/<repo_slug>/<instance_id>/<base_commit>` (or invoke `RepoManager.prepare_repo_for_task(..., force_rebuild=True)`) if a Docker image or `manifest.json` changed.
-   - Pass `-r` / `--refresh-facts` on `run` or `compare` to bypass `datasets/precomputed_facts/{repo_slug}/{instance_id}.meta.json` (`FACTS_CACHE_SCHEMA_VERSION = 3`).
+   - Pass `-r` / `--refresh-facts` on `run` or `compare` to bypass `datasets/precomputed_facts/{repo_slug}/{instance_id}.meta.json` (`FACTS_CACHE_SCHEMA_VERSION = 4`).

@@ -46,8 +46,8 @@ Condition B precomputes static analysis summaries using SootUp ahead of time (AO
 
 ### Agent Implementation Details
 Defined in [`ConditionBAgent`](../llm_augmentation/agents/condition_b_agent.py):
-1. **Decoupled from MCP:** Checks for precomputed facts in `datasets/precomputed_facts/{task_id}.txt` (unless `--refresh-facts` / `-r` is passed).
-2. If not cached (or refresh is forced), `_identify_target_elements` extracts candidate classes (prioritizing verbatim class mentions before fuzzy stems) and defect-related action verbs (`overlaps`, `lookup`, `condense`, etc.), then invokes the standalone Java CLI (`org.sootup.analyzer.SootUpAnalyzer`) directly across compiled bytecode directories (`target_classes_arg`) to extract class hierarchies, companion inner classes, allocations, Jimple method bodies, and global wildcard method invocations (`find-invocations * <method>`), capped at 130 lines with zero MCP/JSON-RPC runtime dependency.
+1. **Decoupled from MCP:** Checks for precomputed facts in `datasets/precomputed_facts/{repo_slug}/{task_id}.txt` (schema `v4`, unless `--refresh-facts` / `-r` is passed).
+2. If not cached (or refresh is forced), `_identify_target_elements` extracts candidate classes (prioritizing `Handle*`/`*Handler` classes over bare `@interface` types), `explicit_methods`, and non-reserved method tokens, then invokes the standalone Java CLI (`org.sootup.analyzer.SootUpAnalyzer --batch`) in Docker with `MAX_FACTS_CHARS = 13000`, per-tier caps, high-fanout collapsing, and a `600`-char stub guard — zero MCP/JSON-RPC dependency. See [11_sootup_fact_extraction_and_agent_decisions.md](11_sootup_fact_extraction_and_agent_decisions.md).
 3. Injects facts into the initial prompt under `### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):`.
 4. Equips the model with source navigation tools (`read_source_file`, `search_source_code`) to verify exact line ranges.
 
@@ -70,7 +70,7 @@ Defined in [`ConditionCAgent`](../llm_augmentation/agents/condition_c_agent.py):
 2. Exposes **two complementary tool suites**:
    - Repository Navigation Tools: `find_files`, `list_directory`, `search_source_code`, `read_source_file`.
    - SootUp Bytecode Static Tools: `sootup_hierarchy`, `sootup_inspect_method`, `sootup_find_allocations`, `sootup_find_invocations` (supports optional/wildcard `target_class`), `sootup_callgraph`.
-3. Enforces a multi-file investigation protocol: if the agent tries to conclude without calling any SootUp tool, it is prompted to verify with SootUp first; if it initially returns a single-file diagnosis, a one-time **Cross-File Verification Step** prompts it to audit cross-cutting API call sites via `sootup_find_invocations`, data/utility pipelines, and companion subclasses.
+3. Enforces a multi-file investigation protocol: structural cross-file SootUp enforcement (`iteration >= 3` and `source_used >= 4`, or 65% token budget) with client-side blocking, `^so+th?_?up_` typo normalization, `SUBCLASS PRIORITY` source-read verification, dead-end `hierarchy` follow-up (even on multi-file diagnoses), typed-vs-wildcard companion checks, and single-file invocation audits. See [11_sootup_fact_extraction_and_agent_decisions.md](11_sootup_fact_extraction_and_agent_decisions.md).
 4. Loops up to `max_tool_iterations = 30`, recording tool latency, arguments, and responses, and captures the full turn trajectory into `*_trace.json`.
 
 ### Execution Command
