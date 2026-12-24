@@ -1,0 +1,160 @@
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/XYCircle.java b/lucene/core/src/java/org/apache/lucene/geo/XYCircle.java
+index aea05e4..e64b033 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/XYCircle.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/XYCircle.java
+@@ -78,14 +78,14 @@ public final class XYCircle extends XYGeometry {
+     if (this == o) return true;
+     if (!(o instanceof XYCircle)) return false;
+     XYCircle circle = (XYCircle) o;
+-    return x == circle.x && y == circle.y && radius == circle.radius;
++    return Float.compare(x, circle.x) == 0 && Float.compare(y, circle.y) == 0 && Float.compare(radius, circle.radius) == 0;
+   }
+ 
+   @Override
+   public int hashCode() {
+-    int result = Float.hashCode(x);
+-    result = 31 * result + Float.hashCode(y);
+-    result = 31 * result + Float.hashCode(radius);
++    int result = Float.floatToIntBits(x == 0.0f ? 0.0f : x);
++    result = 31 * result + Float.floatToIntBits(y == 0.0f ? 0.0f : y);
++    result = 31 * result + Float.floatToIntBits(radius == 0.0f ? 0.0f : radius);
+     return result;
+   }
+ 
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/XYLine.java b/lucene/core/src/java/org/apache/lucene/geo/XYLine.java
+index 513a779..236b12b 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/XYLine.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/XYLine.java
+@@ -113,13 +113,35 @@ public class XYLine extends XYGeometry {
+     if (this == o) return true;
+     if (!(o instanceof XYLine)) return false;
+     XYLine line = (XYLine) o;
+-    return Arrays.equals(x, line.x) && Arrays.equals(y, line.y);
++    return floatArrayEquals(x, line.x) && floatArrayEquals(y, line.y);
+   }
+ 
+   @Override
+   public int hashCode() {
+-    int result = Arrays.hashCode(x);
+-    result = 31 * result + Arrays.hashCode(y);
++    int result = floatArrayHashCode(x);
++    result = 31 * result + floatArrayHashCode(y);
++    return result;
++  }
++
++  // Helper that compares two float arrays using Float.compare, treating -0.0f and 0.0f as equal.
++  private static boolean floatArrayEquals(float[] a, float[] b) {
++    if (a == b) return true;
++    if (a == null || b == null) return false;
++    if (a.length != b.length) return false;
++    for (int i = 0; i < a.length; i++) {
++      if (Float.compare(a[i], b[i]) != 0) return false;
++    }
++    return true;
++  }
++
++  // Helper that computes a hash code for a float array, normalising -0.0f to 0.0f.
++  private static int floatArrayHashCode(float[] a) {
++    if (a == null) return 0;
++    int result = 1;
++    for (float v : a) {
++      int bits = Float.floatToIntBits(v == 0.0f ? 0.0f : v);
++      result = 31 * result + bits;
++    }
+     return result;
+   }
+ 
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/XYPoint.java b/lucene/core/src/java/org/apache/lucene/geo/XYPoint.java
+index e2afddb..e3557a5 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/XYPoint.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/XYPoint.java
+@@ -65,13 +65,13 @@ public final class XYPoint extends XYGeometry {
+     if (this == o) return true;
+     if (!(o instanceof XYPoint)) return false;
+     XYPoint point = (XYPoint) o;
+-    return point.x == x && point.y == y;
++    return Float.compare(point.x, x) == 0 && Float.compare(point.y, y) == 0;
+   }
+ 
+   @Override
+   public int hashCode() {
+-    int result = Float.hashCode(x);
+-    result = 31 * result + Float.hashCode(y);
++    int result = Float.floatToIntBits(x == 0.0f ? 0.0f : x);
++    result = 31 * result + Float.floatToIntBits(y == 0.0f ? 0.0f : y);
+     return result;
+   }
+ 
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/XYPolygon.java b/lucene/core/src/java/org/apache/lucene/geo/XYPolygon.java
+index 1b3bbb7..7e96c9b 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/XYPolygon.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/XYPolygon.java
+@@ -167,8 +167,30 @@ public final class XYPolygon extends XYGeometry {
+     final int prime = 31;
+     int result = 1;
+     result = prime * result + Arrays.hashCode(holes);
+-    result = prime * result + Arrays.hashCode(x);
+-    result = prime * result + Arrays.hashCode(y);
++    result = prime * result + floatArrayHashCode(x);
++    result = prime * result + floatArrayHashCode(y);
++    return result;
++  }
++
++  // Helper that compares two float arrays using Float.compare, treating -0.0f and 0.0f as equal.
++  private static boolean floatArrayEquals(float[] a, float[] b) {
++    if (a == b) return true;
++    if (a == null || b == null) return false;
++    if (a.length != b.length) return false;
++    for (int i = 0; i < a.length; i++) {
++      if (Float.compare(a[i], b[i]) != 0) return false;
++    }
++    return true;
++  }
++
++  // Helper that computes a hash code for a float array, normalising -0.0f to 0.0f.
++  private static int floatArrayHashCode(float[] a) {
++    if (a == null) return 0;
++    int result = 1;
++    for (float v : a) {
++      int bits = Float.floatToIntBits(v == 0.0f ? 0.0f : v);
++      result = 31 * result + bits;
++    }
+     return result;
+   }
+ 
+@@ -179,8 +201,8 @@ public final class XYPolygon extends XYGeometry {
+     if (getClass() != obj.getClass()) return false;
+     XYPolygon other = (XYPolygon) obj;
+     if (!Arrays.equals(holes, other.holes)) return false;
+-    if (!Arrays.equals(x, other.x)) return false;
+-    if (!Arrays.equals(y, other.y)) return false;
++    if (!floatArrayEquals(x, other.x)) return false;
++    if (!floatArrayEquals(y, other.y)) return false;
+     return true;
+   }
+ 
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/XYRectangle.java b/lucene/core/src/java/org/apache/lucene/geo/XYRectangle.java
+index ecf68b6..7b0335c 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/XYRectangle.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/XYRectangle.java
+@@ -88,16 +88,10 @@ public final class XYRectangle extends XYGeometry {
+ 
+   @Override
+   public int hashCode() {
+-    int result;
+-    long temp;
+-    temp = Float.floatToIntBits(minX);
+-    result = (int) (temp ^ (temp >>> 32));
+-    temp = Float.floatToIntBits(minY);
+-    result = 31 * result + (int) (temp ^ (temp >>> 32));
+-    temp = Float.floatToIntBits(maxX);
+-    result = 31 * result + (int) (temp ^ (temp >>> 32));
+-    temp = Float.floatToIntBits(maxY);
+-    result = 31 * result + (int) (temp ^ (temp >>> 32));
++    int result = Float.floatToIntBits(minX == 0.0f ? 0.0f : minX);
++    result = 31 * result + Float.floatToIntBits(minY == 0.0f ? 0.0f : minY);
++    result = 31 * result + Float.floatToIntBits(maxX == 0.0f ? 0.0f : maxX);
++    result = 31 * result + Float.floatToIntBits(maxY == 0.0f ? 0.0f : maxY);
+     return result;
+   }
+ 

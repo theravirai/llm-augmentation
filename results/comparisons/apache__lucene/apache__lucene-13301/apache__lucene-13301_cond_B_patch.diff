@@ -1,0 +1,44 @@
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/XYCircle.java b/lucene/core/src/java/org/apache/lucene/geo/XYCircle.java
+index aea05e4..20979b6 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/XYCircle.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/XYCircle.java
+@@ -78,14 +78,14 @@ public final class XYCircle extends XYGeometry {
+     if (this == o) return true;
+     if (!(o instanceof XYCircle)) return false;
+     XYCircle circle = (XYCircle) o;
+-    return x == circle.x && y == circle.y && radius == circle.radius;
++    return Float.compare(x, circle.x) == 0 && Float.compare(y, circle.y) == 0 && Float.compare(radius, circle.radius) == 0;
+   }
+ 
+   @Override
+   public int hashCode() {
+-    int result = Float.hashCode(x);
+-    result = 31 * result + Float.hashCode(y);
+-    result = 31 * result + Float.hashCode(radius);
++    int result = Float.hashCode(x == 0.0f ? 0.0f : x);
++    result = 31 * result + Float.hashCode(y == 0.0f ? 0.0f : y);
++    result = 31 * result + Float.hashCode(radius == 0.0f ? 0.0f : radius);
+     return result;
+   }
+ 
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/XYPoint.java b/lucene/core/src/java/org/apache/lucene/geo/XYPoint.java
+index e2afddb..bb9b1a2 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/XYPoint.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/XYPoint.java
+@@ -65,13 +65,13 @@ public final class XYPoint extends XYGeometry {
+     if (this == o) return true;
+     if (!(o instanceof XYPoint)) return false;
+     XYPoint point = (XYPoint) o;
+-    return point.x == x && point.y == y;
++    return Float.compare(point.x, x) == 0 && Float.compare(point.y, y) == 0;
+   }
+ 
+   @Override
+   public int hashCode() {
+-    int result = Float.hashCode(x);
+-    result = 31 * result + Float.hashCode(y);
++    int result = Float.hashCode(x == 0.0f ? 0.0f : x);
++    result = 31 * result + Float.hashCode(y == 0.0f ? 0.0f : y);
+     return result;
+   }
+ 
