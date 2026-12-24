@@ -26,6 +26,7 @@ class PatchSynthesisResult:
     edited_files: List[str] = field(default_factory=list)
     compile_checked: bool = False
     compile_passed: bool = False
+    baseline_test_passed: Optional[bool] = None
     repair_attempts: int = 1
     token_usage: Dict[str, int] = field(default_factory=lambda: {
         "prompt_tokens": 0,
@@ -48,6 +49,7 @@ class PatchSynthesisResult:
             "edited_files": self.edited_files,
             "compile_checked": self.compile_checked,
             "compile_passed": self.compile_passed,
+            "baseline_test_passed": self.baseline_test_passed,
             "repair_attempts": self.repair_attempts,
             "token_usage": self.token_usage,
             "latency_seconds": round(self.latency_seconds, 2),
@@ -105,7 +107,9 @@ class PatchSynthesizer:
         "the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), "
         "apply the fix consistently across ALL affected localized files rather than patching only one file.\n"
         "Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a "
-        "null-safe callee), numeric/type precision, and existing exception contracts.\n"
+        "null-safe callee), numeric/type precision, and existing exception contracts. "
+        "When guarding equality or comparison logic with `instanceof` checks on two operands, "
+        "also handle asymmetric mixed-type pairs where only one operand is that subtype.\n"
         "When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, "
         "long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, "
         "`shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type "
@@ -232,6 +236,7 @@ class PatchSynthesizer:
 
         compile_checked = False
         compile_passed = False
+        baseline_test_passed: Optional[bool] = None
         last_compile_err = ""
         current_patch = ""
         edited_paths: List[str] = []
@@ -372,14 +377,47 @@ class PatchSynthesizer:
                     ok_build, build_err = self._run_container_compile_check(
                         session.compile_container_name, task.base_commit, current_patch, edited_paths
                     )
-                    attempt_record["compile_passed"] = ok_build
-                    attempt_record["compile_error"] = build_err
+                    is_baseline_regression = (
+                        not ok_build
+                        and "Newly introduced baseline test failure(s):" in (build_err or "")
+                    )
                     if ok_build:
                         compile_passed = True
+                        baseline_test_passed = True
+                        attempt_record["compile_passed"] = True
+                        attempt_record["baseline_test_passed"] = True
+                        attempt_record["compile_error"] = ""
                         last_compile_err = ""
                         attempt_record["status"] = "compile_passed"
                         break
 
+                    if is_baseline_regression:
+                        # Compilation/Checkstyle succeeded; only the Stage-2 baseline smoke test failed.
+                        compile_passed = True
+                        baseline_test_passed = False
+                        attempt_record["compile_passed"] = True
+                        attempt_record["baseline_test_passed"] = False
+                        attempt_record["compile_error"] = build_err
+                        last_compile_err = build_err
+                        attempt_record["status"] = "baseline_test_failed"
+                        if compile_attempts_used < max_compile_attempts:
+                            pending_user_prompt = (
+                                "Your patch compiled cleanly, but failed an existing baseline unit test inside the target build environment.\n"
+                                "Baseline test output:\n```text\n"
+                                f"{build_err}\n"
+                                "```\n"
+                                "Fix the regression while editing ONLY the localized files, "
+                                "and return a complete updated JSON `edits` list against the original unpatched file contents."
+                            )
+                            session.messages.append({"role": "user", "content": pending_user_prompt})
+                            continue
+                        break
+
+                    compile_passed = False
+                    baseline_test_passed = None
+                    attempt_record["compile_passed"] = False
+                    attempt_record["baseline_test_passed"] = None
+                    attempt_record["compile_error"] = build_err
                     last_compile_err = build_err
                     attempt_record["status"] = "compile_failed"
                     if compile_attempts_used < max_compile_attempts:
@@ -412,6 +450,7 @@ class PatchSynthesizer:
             edited_files=edited_paths,
             compile_checked=compile_checked,
             compile_passed=compile_passed,
+            baseline_test_passed=baseline_test_passed,
             repair_attempts=round_attempts,
             token_usage=round_tokens,
             latency_seconds=round_elapsed,
@@ -610,6 +649,7 @@ class PatchSynthesizer:
             edited_files=latest_valid_round.edited_files,
             compile_checked=latest_valid_round.compile_checked,
             compile_passed=latest_valid_round.compile_passed,
+            baseline_test_passed=latest_valid_round.baseline_test_passed,
             repair_attempts=len(session.attempts_history),
             token_usage=dict(session.total_tokens),
             latency_seconds=session.total_latency_seconds,

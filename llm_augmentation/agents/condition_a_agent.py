@@ -28,14 +28,18 @@ You have access to repository source code inspection and navigation tools:
 You MUST rely strictly on the provided problem statement and repository source code.
 Do not guess or hallucinate files or classes not present in the project. Always inspect the relevant code first.
 
+CRITICAL MULTI-FILE INSTRUCTION:
+Real-world Java defects frequently span multiple files (e.g., sibling classes, subclasses, parallel adapters/handlers, overloaded/shared API callers, or utility/helper methods and their upstream callers). Do NOT stop after finding a defect in the first file when companion files share the same faulty pattern or callee/API call. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
+
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
 {
-  "localized_files": ["path/to/FaultyFile.java"],
-  "localized_classes": ["fully.qualified.ClassName"],
-  "localized_methods": ["fully.qualified.ClassName.methodName"],
+  "localized_files": ["path/to/FaultyFile1.java", "path/to/FaultyFile2.java"],
+  "localized_classes": ["fully.qualified.ClassName1", "fully.qualified.ClassName2"],
+  "localized_methods": ["fully.qualified.ClassName1.methodName1", "fully.qualified.ClassName2.methodName2"],
   "localized_lines": {
-    "path/to/FaultyFile.java": [123, 124]
+    "path/to/FaultyFile1.java": [123, 124],
+    "path/to/FaultyFile2.java": [200, 205]
   },
   "root_cause_explanation": "Detailed explanation of the technical failure mechanism"
 }

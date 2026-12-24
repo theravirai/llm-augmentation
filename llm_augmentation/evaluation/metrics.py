@@ -44,6 +44,7 @@ class EvaluationReport:
     patch_applied: bool = False
     compile_checked: bool = False
     compile_passed: bool = False
+    baseline_test_passed: Optional[bool] = None
     repair_attempts: int = 0
     repair_tokens: int = 0
     repair_latency_seconds: float = 0.0
@@ -128,6 +129,7 @@ class EvaluationReport:
                 "patch_applied": self.patch_applied,
                 "compile_checked": self.compile_checked,
                 "compile_passed": self.compile_passed,
+                "baseline_test_passed": self.baseline_test_passed,
                 "repair_attempts": self.repair_attempts,
                 "repair_tokens": self.repair_tokens,
                 "repair_latency_seconds": round(self.repair_latency_seconds, 2),

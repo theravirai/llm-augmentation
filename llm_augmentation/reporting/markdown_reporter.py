@@ -70,6 +70,8 @@ class MarkdownReporter:
             md.append(f"| Patch Generated | {'✅ Yes' if report.patch_generated else '❌ No'} ({report.repair_attempts} attempt(s)) |")
             if report.compile_checked:
                 md.append(f"| Container Compile / Style Check | {'✅ Passed' if report.compile_passed else '❌ Failed'} |")
+                if report.baseline_test_passed is not None:
+                    md.append(f"| Baseline Smoke Test | {'✅ Passed' if report.baseline_test_passed else '❌ Failed'} |")
             if report.swebench_evaluated:
                 p2p_str = f"{report.p2p_passed}/{report.p2p_total}" if report.p2p_total > 0 else "0/0 (none in task)"
                 if report.verification_attempts > 0:
@@ -347,6 +349,9 @@ class MarkdownReporter:
 
             md.append(f"| **Patch Generated** | {val(rA, 'patch_generated', lambda x: '✅ Yes' if x else '❌ No')} | {val(rB, 'patch_generated', lambda x: '✅ Yes' if x else '❌ No')} | {val(rC, 'patch_generated', lambda x: '✅ Yes' if x else '❌ No')} |")
             md.append(f"| **Container Compile Pass** | {val(rA, 'compile_passed', lambda x: '✅ Yes' if x else '❌ No')} | {val(rB, 'compile_passed', lambda x: '✅ Yes' if x else '❌ No')} | {val(rC, 'compile_passed', lambda x: '✅ Yes' if x else '❌ No')} |")
+            if any(r and r.baseline_test_passed is not None for r in (rA, rB, rC)):
+                fmt_base = lambda x: 'N/A' if x is None else ('✅ Yes' if x else '❌ No')
+                md.append(f"| **Baseline Smoke Test** | {val(rA, 'baseline_test_passed', fmt_base)} | {val(rB, 'baseline_test_passed', fmt_base)} | {val(rC, 'baseline_test_passed', fmt_base)} |")
             md.append(f"| **FAIL_TO_PASS** | {f2p_fmt(rA)} | {f2p_fmt(rB)} | {f2p_fmt(rC)} |")
             md.append(f"| **PASS_TO_PASS** | {p2p_fmt(rA)} | {p2p_fmt(rB)} | {p2p_fmt(rC)} |")
             any_multi_verify = any(r and r.verification_attempts > 1 for r in (rA, rB, rC))

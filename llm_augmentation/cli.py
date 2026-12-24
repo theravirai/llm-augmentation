@@ -282,6 +282,7 @@ def _attach_repair_and_swebench(
         report.patch_generated = bool(synth_res.model_patch.strip())
         report.compile_checked = synth_res.compile_checked
         report.compile_passed = synth_res.compile_passed
+        report.baseline_test_passed = synth_res.baseline_test_passed
         report.repair_attempts = synth_res.repair_attempts
         report.repair_tokens = synth_res.token_usage.get("total_tokens", 0)
         report.repair_latency_seconds = synth_res.latency_seconds
@@ -320,6 +321,7 @@ def _attach_repair_and_swebench(
     report.patch_generated = bool(synth_res.model_patch.strip())
     report.compile_checked = synth_res.compile_checked
     report.compile_passed = synth_res.compile_passed
+    report.baseline_test_passed = synth_res.baseline_test_passed
     report.repair_attempts = synth_res.repair_attempts
     report.repair_tokens = synth_res.token_usage.get("total_tokens", 0)
     report.repair_latency_seconds = synth_res.latency_seconds
