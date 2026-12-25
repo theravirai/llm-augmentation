@@ -1,39 +1,28 @@
 diff --git a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
-index b6e1727..62ad9ab 100644
+index b6e1727..07361a4 100644
 --- a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
 +++ b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
-@@ -43,6 +43,7 @@ import java.io.IOException;
- import java.util.ArrayList;
- import java.util.Collection;
- import java.util.Collections;
-+import org.apache.lucene.search.DocIdSetIterator;
- import java.util.Iterator;
- import java.util.List;
- import org.apache.lucene.analysis.CachingTokenFilter;
-@@ -267,19 +268,23 @@ final class IntervalBuilder {
+@@ -267,18 +267,22 @@ final class IntervalBuilder {
                return 0;
              }
  
-+            private int doc = -1;
++            private boolean started = false;
 +
              @Override
              public int docID() {
 -              return NO_MORE_DOCS;
-+              return doc;
++              return started ? NO_MORE_DOCS : -1;
              }
  
              @Override
              public int nextDoc() {
--              return NO_MORE_DOCS;
-+              doc = DocIdSetIterator.NO_MORE_DOCS;
-+              return doc;
++              started = true;
+               return NO_MORE_DOCS;
              }
  
              @Override
              public int advance(int target) {
--              return NO_MORE_DOCS;
-+              doc = DocIdSetIterator.NO_MORE_DOCS;
-+              return doc;
++              started = true;
+               return NO_MORE_DOCS;
              }
  
-             @Override

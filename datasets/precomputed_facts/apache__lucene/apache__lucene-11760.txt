@@ -1,28 +1,4 @@
 === CLASS HIERARCHY FACT ===
-Target: org.apache.lucene.queries.intervals.IntervalBuilder
-Method Override Filter: query
-
-Superclasses:
- - java.lang.Object
-
-Subclasses:
- (None)
-
-Implemented Interfaces:
-
-=== CLASS HIERARCHY FACT ===
-Target: org.apache.lucene.util.Version
-Method Override Filter: query
-
-Superclasses:
- - java.lang.Object
-
-Subclasses:
- (None)
-
-Implemented Interfaces:
-
-=== CLASS HIERARCHY FACT ===
 Target: org.apache.lucene.search.DocIdSetIterator
 Method Override Filter: query
 
@@ -33,6 +9,32 @@ Subclasses:
  (Found 341 subclasses across 158 declaring files/containers; 0 declaring query):
  Declaring outer files/classes: org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader, org.apache.lucene.backward_codecs.lucene50.compressing.Lucene50CompressingTermVectorsReader, org.apache.lucene.backward_codecs.lucene80.IndexedDISI, org.apache.lucene.backward_codecs.lucene80.Lucene80DocValuesProducer, org.apache.lucene.backward_codecs.lucene80.Lucene80NormsProducer, org.apache.lucene.backward_codecs.lucene84.Lucene84PostingsReader, org.apache.lucene.backward_codecs.lucene90.Lucene90HnswVectorsReader, org.apache.lucene.backward_codecs.lucene91.Lucene91HnswVectorsReader, org.apache.lucene.backward_codecs.lucene92.OffHeapVectorValues, org.apache.lucene.codecs.DocValuesConsumer, org.apache.lucene.codecs.KnnVectorsWriter, org.apache.lucene.codecs.NormsConsumer, org.apache.lucene.codecs.lucene90.IndexedDISI, org.apache.lucene.codecs.lucene90.Lucene90DocValuesConsumer, org.apache.lucene.codecs.lucene90.Lucene90DocValuesProducer, ... (+143 more)
  (No subclasses directly declare 'query'; omitted 158 detailed entries)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.search.Query
+Method Override Filter: query
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 164 subclasses across 145 declaring files/containers; 0 declaring query):
+ Declaring outer files/classes: org.apache.lucene.classification.utils.NearestFuzzyQuery, org.apache.lucene.document.BaseShapeDocValuesQuery, org.apache.lucene.document.BinaryPoint, org.apache.lucene.document.BinaryRangeFieldRangeQuery, org.apache.lucene.document.DoublePoint, org.apache.lucene.document.DoubleRange, org.apache.lucene.document.DoubleRangeSlowRangeQuery, org.apache.lucene.document.FeatureQuery, org.apache.lucene.document.FloatPoint, org.apache.lucene.document.FloatRange, org.apache.lucene.document.FloatRangeSlowRangeQuery, org.apache.lucene.document.InetAddressPoint, org.apache.lucene.document.InetAddressRange, org.apache.lucene.document.IntPoint, org.apache.lucene.document.IntRange, ... (+130 more)
+ (No subclasses directly declare 'query'; omitted 145 detailed entries)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.queries.intervals.IntervalBuilder
+Method Override Filter: query
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
 
 Implemented Interfaces:
 
