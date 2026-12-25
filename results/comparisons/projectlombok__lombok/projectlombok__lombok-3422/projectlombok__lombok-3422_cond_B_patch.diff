@@ -1,0 +1,39 @@
+diff --git a/src/core/lombok/javac/handlers/HandleHelper.java b/src/core/lombok/javac/handlers/HandleHelper.java
+index 35b0c4f..a239517 100644
+--- a/src/core/lombok/javac/handlers/HandleHelper.java
++++ b/src/core/lombok/javac/handlers/HandleHelper.java
+@@ -43,6 +43,7 @@ import com.sun.tools.javac.tree.JCTree.JCIdent;
+ import com.sun.tools.javac.tree.JCTree.JCMethodInvocation;
+ import com.sun.tools.javac.tree.JCTree.JCStatement;
+ import com.sun.tools.javac.tree.JCTree.JCVariableDecl;
++import com.sun.tools.javac.tree.JCTree.JCMethodDecl;
+ import com.sun.tools.javac.util.List;
+ import com.sun.tools.javac.util.ListBuffer;
+ import com.sun.tools.javac.util.Name;
+@@ -58,15 +59,24 @@ import lombok.spi.Provides;
+ 
+ @Provides
+ public class HandleHelper extends JavacAnnotationHandler<Helper> {
+-	private List<JCStatement> getStatementsFromJcNode(JCTree tree) {
++private List<JCStatement> getStatementsFromJcNode(JCTree tree) {
+ 		if (tree instanceof JCBlock) return ((JCBlock) tree).stats;
+ 		if (tree instanceof JCCase) return ((JCCase) tree).stats;
++		if (tree instanceof JCMethodDecl) {
++			JCMethodDecl md = (JCMethodDecl) tree;
++			return md.body == null ? null : md.body.stats;
++		}
+ 		return null;
+ 	}
+ 	
+-	private void setStatementsOfJcNode(JCTree tree, List<JCStatement> statements) {
++private void setStatementsOfJcNode(JCTree tree, List<JCStatement> statements) {
+ 		if (tree instanceof JCBlock) ((JCBlock) tree).stats = statements;
+ 		else if (tree instanceof JCCase) ((JCCase) tree).stats = statements;
++		else if (tree instanceof JCMethodDecl) {
++			JCMethodDecl md = (JCMethodDecl) tree;
++			if (md.body == null) throw new IllegalArgumentException("Method has no body to set statements on.");
++			md.body.stats = statements;
++		}
+ 		else throw new IllegalArgumentException("Can't set statements on node type: " + tree.getClass());
+ 	}
+ 	

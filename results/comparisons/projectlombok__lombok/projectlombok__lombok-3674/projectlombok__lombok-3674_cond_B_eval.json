@@ -1,0 +1,64 @@
+{
+  "task_id": "projectlombok__lombok-3674",
+  "condition": "B",
+  "model": "gpt-oss-120b",
+  "target_commit": "c61a404b410bd482fcd6a48d303fb483932214d0",
+  "target_commit_subject": "[trivial]",
+  "system_prompt": "You are an expert Java program analysis and defect localization system.\nYou are provided with a real-world bug description AND deterministic static analysis facts extracted from the compiled Java bytecode using the SootUp framework.\n\nYou have access to repository source code inspection and navigation tools:\n- find_files: Finds files matching a glob pattern (e.g. '*Handler*.java', '*Adapter*.java').\n- list_directory: Lists directory layout and packages (e.g. 'src/main/java' or empty for repository root).\n- search_source_code: Searches the codebase for keywords, classes, method names, or regex patterns.\n- read_source_file: Reads line ranges from Java source files in the repository.\n\nPay close attention to the bytecode static analysis facts (e.g., class hierarchies, overriding subclasses across outer files, invocation containers, and allocation sites).\nDo not ignore static evidence. Use the source code inspection tools to verify the exact faulty lines and methods.\n\nCRITICAL MULTI-FILE INSTRUCTION:\nReal-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).\nWhen the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.\n\nYour final response MUST conclude with a JSON block in the following exact format:\n```json\n{\n  \"localized_files\": [\"path/to/FaultyFile1.java\", \"path/to/FaultyFile2.java\"],\n  \"localized_classes\": [\"fully.qualified.ClassName1\", \"fully.qualified.ClassName2\"],\n  \"localized_methods\": [\"fully.qualified.ClassName1.methodName1\", \"fully.qualified.ClassName2.methodName2\"],\n  \"localized_lines\": {\n    \"path/to/FaultyFile1.java\": [123, 124],\n    \"path/to/FaultyFile2.java\": [200, 205]\n  },\n  \"root_cause_explanation\": \"Detailed explanation of the technical failure mechanism\"\n}\n```\n",
+  "initial_user_prompt": "### Target Repository: projectlombok/lombok\n### Base Commit: c61a404b410bd482fcd6a48d303fb483932214d0\n\n### Problem Statement:\n[BUG] Using @StandardException and @AllArgConstructor on a class with two non-primitive fields creates ambiguous constructor\n**Describe the bug**\r\nUsing @StandardException and @AllArgConstructor on a class with TWO extra fields creates ambiguous constructor\r\n\r\n**To Reproduce**\r\nTry compiling:\r\n\r\n    @StandardException\r\n    @AllArgsConstructor\r\n    public class Failure extends Exception {\r\n        Date today;\r\n        Integer row;\r\n    }\r\n\r\nfails with the error message:\r\n\r\n    java: reference to Failure is ambiguous\r\n      both constructor Failure(java.lang.String,java.lang.Throwable) in com.example.demo.Failure and constructor Failure(java.util.Date,java.lang.Integer) in com.example.demo.Failure match\r\n\r\nOrder of explicit fields does not matter.  \r\n\r\nDefining only one or more than two fields compiles without issue:\r\n\r\n    @StandardException\r\n    @AllArgsConstructor\r\n    public class Failure extends Exception {\r\n        Date today;\r\n    }\r\n\r\nand\r\n\r\n    @StandardException\r\n    @AllArgsConstructor\r\n    public class Failure extends Exception {\r\n        Date today;\r\n        Integer row;\r\n        byte[] data;\r\n    }\r\n\r\nwork as expected, allowing to write code such as \r\n\r\n    @StandardException\r\n    @AllArgsConstructor\r\n    @ToString\r\n    public class Failure extends Exception {\r\n        @With\r\n        Date today;\r\n        @With\r\n        Integer row;\r\n        @With\r\n        byte[] data;\r\n    }\r\n\r\n    [...]\r\n\r\n    throw new Failure(\"ouch\", cause)\r\n            .withData(new byte[] {1,2,3})\r\n            .withToday(LocalDateTime.now())\r\n            .withRow(44);\r\n\r\nNOTE: `ToString` generated code does not include the `@StandardException` fields `message` and `cause`.\r\n\r\nChanging one or many fields to a primitive type (e.g. Integer -> int) also fixes the issue:\r\n    \r\n    public class Failure extends RuntimeException {\r\n        @With\r\n        LocalDateTime today;\r\n        @With\r\n        int row;\r\n    }\r\n\r\n**Expected behavior**\r\n\r\nIt is expected that a class annotated with both `@StandardException` and `@AllArgsConstructor` defining TWO non-primitive fields should successfully compile, similarly to a class defining one, three or more non-primitive parameters. \r\n\r\nThe following code:\r\n\r\n    @StandardException\r\n    @AllArgsConstructor\r\n    @Getter\r\n    @ToString\r\n    public class Failure extends RuntimeException {\r\n        @With\r\n        LocalDateTime today;\r\n        @With\r\n        Integer row;\r\n    }\r\n\r\nshould be converted to the equivalent (compiling) code:\r\n\r\n    @AllArgsConstructor\r\n    @Getter\r\n    @ToString\r\n    public class Failure extends RuntimeException {\r\n        @With\r\n        LocalDateTime today;\r\n        @With\r\n        Integer row;\r\n    \r\n        final String message;\r\n        final Throwable cause;\r\n\r\n        public Failure() {\r\n            this(null, null);\r\n        }\r\n    \r\n        public Failure(String message) {\r\n            this(message, null);\r\n        }\r\n    \r\n        public Failure(Throwable cause) {\r\n            this(null, cause);\r\n        }\r\n    \r\n        public Failure(String message, Throwable cause) {\r\n            this.message = message;\r\n            this.cause = cause;\r\n        }\r\n    }\r\n\r\nLooking at it this way, my hypothesis is that both `@ToString` and `@AllArgs` ignore the added fields from `@StandardException`. I haven't looked at Lombok code in a long time but it seems that `@StandardException` should have priority into extending the class so that other annotations can pickup its additions and process them like regular code.\r\n\r\n**Version info (please complete the following information):**\r\n - Lombok version: 1.18.30\r\n - Platform: javac 21.0.2\r\n\n\n\n### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.javac.JavacAnnotationHandler\nMethod Override Filter: now\n\nSuperclasses:\n - java.lang.Object\n\nSubclasses:\n (Found 43 subclasses across 33 declaring files/containers; 0 declaring now):\n Declaring outer files/classes: lombok.javac.handlers.HandleAccessors, lombok.javac.handlers.HandleBuilder, lombok.javac.handlers.HandleBuilderDefault, lombok.javac.handlers.HandleBuilderDefaultRemove, lombok.javac.handlers.HandleBuilderRemove, lombok.javac.handlers.HandleCleanup, lombok.javac.handlers.HandleConstructor, lombok.javac.handlers.HandleData, lombok.javac.handlers.HandleDelegate, lombok.javac.handlers.HandleEqualsAndHashCode, lombok.javac.handlers.HandleExtensionMethod, lombok.javac.handlers.HandleFieldNameConstants, lombok.javac.handlers.HandleGetter, lombok.javac.handlers.HandleHelper, lombok.javac.handlers.HandleJacksonized, ... (+18 more)\n (No subclasses directly declare 'now'; omitted 33 detailed entries)\n\nImplemented Interfaces:\n\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.eclipse.EclipseAnnotationHandler\nMethod Override Filter: now\n\nSuperclasses:\n - java.lang.Object\n\nSubclasses:\n (Found 39 subclasses across 29 declaring files/containers; 0 declaring now):\n Declaring outer files/classes: lombok.eclipse.handlers.HandleAccessors, lombok.eclipse.handlers.HandleBuilder, lombok.eclipse.handlers.HandleBuilderDefault, lombok.eclipse.handlers.HandleCleanup, lombok.eclipse.handlers.HandleConstructor, lombok.eclipse.handlers.HandleData, lombok.eclipse.handlers.HandleDelegate, lombok.eclipse.handlers.HandleEqualsAndHashCode, lombok.eclipse.handlers.HandleExtensionMethod, lombok.eclipse.handlers.HandleFieldNameConstants, lombok.eclipse.handlers.HandleGetter, lombok.eclipse.handlers.HandleHelper, lombok.eclipse.handlers.HandleJacksonized, lombok.eclipse.handlers.HandleLocked, lombok.eclipse.handlers.HandleLockedRead, ... (+14 more)\n\n [Declared in file/class: lombok.eclipse.handlers.HandleAccessors] (1 subclasses):\n   - lombok.eclipse.handlers.HandleAccessors\n\n [Declared in file/class: lombok.eclipse.handlers.HandleBuilder] (1 subclasses):\n   - lombok.eclipse.handlers.HandleBuilder\n\n [Declared in file/class: lombok.eclipse.handlers.HandleBuilderDefault] (1 subclasses):\n   - lombok.eclipse.handlers.HandleBuilderDefault\n\n [Declared in file/class: lombok.eclipse.handlers.HandleCleanup] (1 subclasses):\n   - lombok.eclipse.handlers.HandleCleanup\n  ... (truncated for conciseness)\n\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.javac.handlers.HandleStandardException\nMethod Override Filter: now\n\nSuperclasses:\n - lombok.javac.JavacAnnotationHandler\n - java.lang.Object\n\nSubclasses:\n (None)\n\nImplemented Interfaces:\n\n### Task Instructions:\nAnalyze the Java source code and the deterministic SootUp static analysis facts above.\nUse the repository navigation and inspection tools (find_files, list_directory, search_source_code, read_source_file) to inspect the relevant classes, methods, and line ranges.\nIdentify all root-cause bug locations, including multi-file links, polymorphic dispatches, and anonymous classes.\nProduce your localization diagnosis in the required JSON format.\n",
+  "rq1_accuracy": {
+    "file_recall": 1.0,
+    "file_precision": 0.5,
+    "file_f1": 0.6667,
+    "exact_file_match": true,
+    "method_hit": false,
+    "min_line_distance": 17.0,
+    "exact_line_hit": false,
+    "fault_window_localized": true,
+    "patch_resolved": true,
+    "matched_files": [
+      "src/core/lombok/eclipse/handlers/HandleStandardException.java"
+    ],
+    "missed_files": [],
+    "spurious_files": [
+      "src/core/lombok/javac/handlers/HandleConstructor.java"
+    ],
+    "matched_methods": []
+  },
+  "rq2_cost": {
+    "tool_calls_count": 9,
+    "source_tool_calls": 9,
+    "mcp_tool_calls": 0,
+    "prompt_tokens": 90558,
+    "completion_tokens": 3417,
+    "total_tokens": 93975,
+    "latency_seconds": 85.94,
+    "compilation_status": "OK"
+  },
+  "rq1b_repair": {
+    "repair_executed": true,
+    "patch_generated": true,
+    "patch_applied": true,
+    "compile_checked": true,
+    "compile_passed": true,
+    "baseline_test_passed": true,
+    "repair_attempts": 4,
+    "repair_tokens": 53166,
+    "repair_latency_seconds": 309.44,
+    "swebench_evaluated": true,
+    "f2p_passed": 0,
+    "f2p_total": 2,
+    "p2p_passed": 1,
+    "p2p_total": 1,
+    "swebench_resolved": false,
+    "swebench_failure_reason": "Failed 2/2 FAIL_TO_PASS test(s)",
+    "initial_swebench_resolved": false,
+    "initial_f2p_passed": 0,
+    "initial_f2p_total": 2,
+    "initial_p2p_passed": 1,
+    "initial_p2p_total": 1,
+    "verification_attempts": 3,
+    "verification_feedback_mode": "sanitized",
+    "verification_latency_seconds": 230.29
+  }
+}

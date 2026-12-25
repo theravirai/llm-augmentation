@@ -1,0 +1,84 @@
+diff --git a/src/core/lombok/javac/handlers/HandleConstructor.java b/src/core/lombok/javac/handlers/HandleConstructor.java
+index 31d1544..09ec552 100644
+--- a/src/core/lombok/javac/handlers/HandleConstructor.java
++++ b/src/core/lombok/javac/handlers/HandleConstructor.java
+@@ -43,6 +43,7 @@ import com.sun.tools.javac.tree.JCTree.JCVariableDecl;
+ import com.sun.tools.javac.util.List;
+ import com.sun.tools.javac.util.ListBuffer;
+ import com.sun.tools.javac.util.Name;
++import lombok.experimental.StandardException;
+ 
+ import lombok.AccessLevel;
+ import lombok.AllArgsConstructor;
+@@ -214,6 +215,28 @@ public class HandleConstructor {
+ 	}
+ 	
+ 	public void generateAllArgsConstructor(JavacNode typeNode, AccessLevel level, String staticName, SkipIfConstructorExists skipIfConstructorExists, JavacNode source) {
++		// If @StandardException is present and there are exactly two non‑primitive fields, skip generating the all‑args constructor
++		// to avoid a conflict with the full exception constructor (String, Throwable).
++		boolean hasStandardException = false;
++		for (JavacNode child : typeNode.down()) {
++			if (child.getKind() == Kind.ANNOTATION && annotationTypeMatches(StandardException.class, child)) {
++				hasStandardException = true;
++					break;
++			}
++		}
++		if (hasStandardException) {
++			int nonPrimCount = 0;
++			for (JavacNode child : typeNode.down()) {
++				if (child.getKind() != Kind.FIELD) continue;
++				JCVariableDecl field = (JCVariableDecl) child.get();
++				if ((field.mods.flags & Flags.STATIC) != 0) continue;
++				if (field.name.toString().startsWith("$")) continue;
++				if (field.vartype instanceof JCPrimitiveTypeTree) continue;
++				nonPrimCount++;
++				if (nonPrimCount > 2) break;
++			}
++			if (nonPrimCount == 2) return;
++		}
+ 		generateConstructor(typeNode, level, List.<JCAnnotation>nil(), findAllFields(typeNode), false, staticName, skipIfConstructorExists, source);
+ 	}
+ 	
+diff --git a/src/core/lombok/javac/handlers/HandleStandardException.java b/src/core/lombok/javac/handlers/HandleStandardException.java
+index dd76423..91bd562 100644
+--- a/src/core/lombok/javac/handlers/HandleStandardException.java
++++ b/src/core/lombok/javac/handlers/HandleStandardException.java
+@@ -30,6 +30,7 @@ import com.sun.tools.javac.util.Name;
+ import lombok.AccessLevel;
+ import lombok.ConfigurationKeys;
+ import lombok.experimental.StandardException;
++import lombok.AllArgsConstructor;
+ import lombok.core.AST.Kind;
+ import lombok.core.AnnotationValues;
+ import lombok.delombok.LombokOptionsFactory;
+@@ -113,6 +114,30 @@ public class HandleStandardException extends JavacAnnotationHandler<StandardExce
+ 	
+ 	private void generateFullConstructor(JavacNode typeNode, AccessLevel level, JavacNode source) {
+ 		if (hasConstructor(typeNode, String.class, Throwable.class) != MemberExistsResult.NOT_EXISTS) return;
++		{
++			// Skip generating the full (String, Throwable) constructor when both @StandardException and @AllArgsConstructor are present
++			// and the class defines exactly two non‑primitive fields. This avoids an ambiguous overload.
++			boolean hasAllArgs = false;
++			for (JavacNode child : typeNode.down()) {
++				if (child.getKind() == Kind.ANNOTATION && annotationTypeMatches(AllArgsConstructor.class, child)) {
++					hasAllArgs = true;
++						break;
++				}
++			}
++			if (hasAllArgs) {
++				int totalFields = 0;
++				int nonPrimCount = 0;
++				for (JavacNode child : typeNode.down()) {
++					if (child.getKind() != Kind.FIELD) continue;
++					JCVariableDecl field = (JCVariableDecl) child.get();
++					if ((field.mods.flags & Flags.STATIC) != 0) continue;
++					if (field.name.toString().startsWith("$")) continue;
++					totalFields++;
++					if (!(field.vartype instanceof JCPrimitiveTypeTree)) nonPrimCount++;
++				}
++				if (totalFields == 2 && nonPrimCount == 2) return;
++			}
++		}
+ 		JavacTreeMaker maker = typeNode.getTreeMaker();
+ 		
+ 		Name causeName = typeNode.toName("cause");

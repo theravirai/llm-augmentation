@@ -1,15 +1,22 @@
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d8fdfb1..e06c048 100644
+index d8fdfb1..65697b3 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -808,7 +808,9 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+@@ -808,7 +808,16 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
  		JavacTreeMaker maker = fieldNode.getTreeMaker();
  		JCVariableDecl field = (JCVariableDecl) fieldNode.get();
  		
 -		JCStatement statement = maker.Return(field.init);
-+		JCExpression clonedInit = field.init == null ? null : (JCExpression) field.init.clone();
-+if (clonedInit != null) clonedInit.pos = fieldNode.get().pos;
-+JCStatement statement = maker.Return(clonedInit);
++		JCStatement statement;
++        JCExpression init = field.init;
++        // Preserve target typing for lambda expressions and method references.
++        // For other initializer expressions (including method invocations) we add an explicit cast to the field's declared type.
++        JCTree.Tag tag = ((JCTree) init).getTag();
++        if (tag == JCTree.Tag.LAMBDA || tag == JCTree.Tag.METHODREF) {
++            statement = maker.Return(init);
++        } else {
++            statement = maker.Return(maker.TypeCast(field.vartype, init));
++        }
  		field.init = null;
  		
  		JCBlock body = maker.Block(0, List.<JCStatement>of(statement));

@@ -1,0 +1,19 @@
+diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+index 7418ac8..92274eb 100644
+--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+@@ -567,11 +567,9 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 		long flags = JavacHandlerUtil.addFinalIfNeeded(Flags.PARAMETER, job.getContext());
+ 		// First add all generics that are present on the parent type.
+ 		ListBuffer<JCExpression> typeParamsForBuilderParameter = getTypeParamExpressions(job.typeParams, maker, job.sourceNode);
+-		// Now add the <?, ?>.
+-		JCWildcard wildcard = maker.Wildcard(maker.TypeBoundKind(BoundKind.UNBOUND), null);
+-		typeParamsForBuilderParameter.append(wildcard);
+-		wildcard = maker.Wildcard(maker.TypeBoundKind(BoundKind.UNBOUND), null);
+-		typeParamsForBuilderParameter.append(wildcard);
++		// Add the class and builder generic type parameters.
++		typeParamsForBuilderParameter.append(maker.Ident(job.toName("C")));
++		typeParamsForBuilderParameter.append(maker.Ident(job.toName("B")));
+ 		JCTypeApply paramType = maker.TypeApply(namePlusTypeParamsToTypeReference(maker, job.parentType, job.getBuilderClassName(), false, List.<JCTypeParameter>nil()), typeParamsForBuilderParameter.toList());
+ 		JCVariableDecl param = maker.VarDef(maker.Modifiers(flags), builderVariableName, paramType, null);
+ 		params.append(param);

@@ -26,69 +26,66 @@
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 12 (12 Source, 0 SootUp MCP) |
-| Prompt Tokens | 100303 |
-| Completion Tokens | 2858 |
-| Total Tokens | 103161 |
-| Execution Latency | 43.03s |
+| Tool Calls Count | 10 (10 Source, 0 SootUp MCP) |
+| Prompt Tokens | 75400 |
+| Completion Tokens | 2351 |
+| Total Tokens | 77751 |
+| Execution Latency | 47.27s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
 | Patch Generated | ✅ Yes (3 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 3 (feedback: `sanitized`) |
 | Initial SWE-bench Resolved (Pass@1) | ❌ No (0/2 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 0/2 |
-| PASS_TO_PASS | 299/302 |
+| PASS_TO_PASS | 297/302 |
 | SWE-bench Resolved | ❌ No |
 | Resolution Notes | Failed 2/2 FAIL_TO_PASS test(s) |
-| Repair Tokens | 23504 |
-| Repair Latency | 127.58s |
-| Verification Latency | 212.41s |
+| Repair Tokens | 29469 |
+| Repair Latency | 369.22s |
+| Verification Latency | 221.42s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Source Tool | `find_files` | `{"file_pattern": "*HandleBuilder*.java", "max_results": 20}` | === Found 6 files matching '*HandleBuilder*.java' in src === - src/core/lombok/javac/handlers/Han... |
-| 2 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 1-200 of 1023) ===    1 \| /* ... |
-| 3 | Source Tool | `search_source_code` | `{"path": "src/core/lombok/javac/handlers", "query": "@Builder.Default", "max_...` | === Search Results for '@Builder.Default' (10 matches) === src/core/lombok/javac/handlers/HandleC... |
-| 4 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilderDefault.java", "st...` | === File: src/core/lombok/javac/handlers/HandleBuilderDefault.java (Lines 1-62 of 62) ===    1 \|... |
-| 5 | Source Tool | `search_source_code` | `{"path": "src/core/lombok/javac/handlers", "query": "DEFAULT_PREFIX", "max_re...` | === Search Results for 'DEFAULT_PREFIX' (3 matches) === src/core/lombok/javac/handlers/HandleBuil... |
-| 6 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 250-340 of 1023) ===  250 \| 	... |
-| 7 | Source Tool | `search_source_code` | `{"path": "src/core/lombok/javac/handlers", "query": "generateDefaultProvider"...` | === Search Results for 'generateDefaultProvider' (3 matches) === src/core/lombok/javac/handlers/H... |
-| 8 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 780-860 of 1023) ===  780 \| 	... |
-| 9 | Source Tool | `search_source_code` | `{"path": "src/core/lombok/javac/handlers", "query": "cloneType(", "max_result...` | === Search Results for 'cloneType(' (20 matches) === src/core/lombok/javac/handlers/HandleWithBy.... |
-| 10 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/JavacHandlerUtil.java", "start_...` | === File: src/core/lombok/javac/handlers/JavacHandlerUtil.java (Lines 2020-2060 of 2311) === 2020... |
-| 11 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/JavacHandlerUtil.java", "start_...` | === File: src/core/lombok/javac/handlers/JavacHandlerUtil.java (Lines 2060-2100 of 2311) === 2060... |
-| 12 | Source Tool | `search_source_code` | `{"path": "src/core/lombok/javac/handlers", "query": "java 11", "max_results":...` | No matches found for query 'java 11' under 'src/core/lombok/javac/handlers' across *.java files i... |
+| 1 | Source Tool | `search_source_code` | `{"query": "HandleBuilderDefault", "path": "", "file_pattern": "*.java", "max_...` | === Search Results for 'HandleBuilderDefault' (3 matches) === src/core/lombok/javac/handlers/Hand... |
+| 2 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilderDefault.java", "st...` | === File: src/core/lombok/javac/handlers/HandleBuilderDefault.java (Lines 1-62 of 62) ===    1 \|... |
+| 3 | Source Tool | `search_source_code` | `{"query": "builderDefault", "path": "", "file_pattern": "*.java", "max_result...` | === Search Results for 'builderDefault' (20 matches) === src/core/lombok/javac/handlers/HandleCon... |
+| 4 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleConstructor.java", "start...` | === File: src/core/lombok/javac/handlers/HandleConstructor.java (Lines 340-420 of 468) ===  340 \... |
+| 5 | Source Tool | `search_source_code` | `{"query": "$default$", "path": "src/core/lombok/javac/handlers", "file_patter...` | === Search Results for '$default$' (2 matches) === src/core/lombok/javac/handlers/HandleConstruct... |
+| 6 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 1-200 of 1023) ===    1 \| /* ... |
+| 7 | Source Tool | `search_source_code` | `{"query": "DEFAULT_PREFIX", "path": "src/core/lombok/javac/handlers/HandleBui...` | === Search Results for 'DEFAULT_PREFIX' (2 matches) === src/core/lombok/javac/handlers/HandleBuil... |
+| 8 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 250-340 of 1023) ===  250 \| 	... |
+| 9 | Source Tool | `search_source_code` | `{"query": "generateDefaultProvider", "path": "src/core/lombok/javac/handlers/...` | === Search Results for 'generateDefaultProvider' (2 matches) === src/core/lombok/javac/handlers/H... |
+| 10 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 780-860 of 1023) ===  780 \| 	... |
 
 ## LLM Model Final Diagnosis
 ```json
-Maybe bug is in handling of generic type arguments for default provider method's return type when field type is generic? Not.
+The default provider method returns field.init expression directly, but they set field.init = null afterwards. The bug: generic type inference for default provider method may be wrong because method signature uses field.vartype (original type) but after field.init is removed, the method may be generic? The issue arises when default value uses generic method calls like MyClass.myInt() returning MyClass<Integer>. The field type is MyClass (raw?) Actually field type is MyClass (no generic). In code: String foo = doSth(MyClass.myInt(), MyClass.myChar()); The field type is String, not generic. The default provider method returns the initializer expression (type String). The problem is that the initializer expression involves generic method calls with type inference; but the method signature of default provider is static private $default$foo(): String. The initializer expression is a call to doSth(MyClass.myInt(), MyClass.myChar()). The method doSth expects MyClass<Integer> and MyClass<Character>. The generic method myInt() returns MyClass<Integer>. The static method myChar() returns MyClass<Character>. However, due to type inference bug in Java 11 when the call is inside a static method with generic type arguments? The error shown: incompatible types: MyClass<Integer> cannot be converted to MyClass<Character> at line with @Builder annotation? Actually compile error points to @Builder line, but underlying cause is default provider method generation causing ambiguous overload? The default provider method is static, placed in the class. The call to MyClass.myInt() and myChar() are static methods of inner class MyClass<T>. In Java 11, type inference for generic static methods of generic inner class may be affected by raw type context? The default provider method is static, inside outer class MyTest. The inner class MyClass<T> is static. The call MyClass.myInt() returns MyClass<Integer>. That's fine. The call MyClass.myChar() returns MyClass<Character>. The method doSth expects MyClass<Integer>, MyClass<Character>. So compile should succeed.
 
-But the error is about MyClass<Integer> cannot be converted to MyClass<Character>. That occurs at the call to doSth inside default provider method. The compiler thinks the second argument expects MyClass<Integer> but got MyClass<Character>. That suggests that the method doSth's parameter types are being inferred incorrectly: maybe the compiler thinks both parameters are the same type variable due to type erasure of generic inner class? In Java 11, there was a bug with generic inner class static methods referencing type parameters? Actually MyClass is generic class with type parameter T. The static methods myInt() and myChar() are generic in the sense they return MyClass<Integer> and MyClass<Character>. The class MyClass<T> is generic, but static methods cannot refer to the class's type parameter T. However they return MyClass<Integer> etc. That's fine.
+But error says MyClass<Integer> cannot be converted to MyClass<Character>. That suggests that the compiler thinks both arguments are of same type, maybe due to raw type inference of MyClass (raw) because of static import? The default provider method is static, and the field type is String, but the method is static, and maybe the generic type parameter T of MyClass is inferred as the same for both calls due to being in a static context? Actually myInt() and myChar() are static methods of generic class MyClass<T>. In Java, static methods cannot use the class's type parameter, but they can have their own generic type parameters. In this code, they are defined as static MyClass<Integer> myInt() { ... } which is okay. The generic class MyClass<T> has static methods returning MyClass<Integer> and MyClass<Character>. This is allowed.
 
-The error could be due to the default provider method being placed inside the builder class (inner static class) rather than outer class, causing MyClass to be interpreted as the builder's generic type parameter? Wait builder class is also generic? The builder class may have its own type parameters (the same as parent). In HandleBuilder, they generate builder class with same type parameters as parent (td.typarams). For MyTest, there are none. So builder class is not generic.
+The bug may be that Lombok's default provider method is static, and inside it they call MyClass.myInt() etc. The static method is placed in the same class as the inner static class MyClass. However, the default provider method is static, and the inner class MyClass is generic, but static context may cause raw type usage? The method signature is static private $default$foo(): String. The body returns the expression. The expression includes calls to MyClass.myInt() etc. The compiler error arises at the @Builder annotation line, but actual cause is inside generated method. The static method may be placed before the inner class definition? In source order, Lombok generates method after fields? The default provider method is inserted into the class, maybe before the inner class MyClass definition, causing forward reference? But that wouldn't cause type mismatch.
 
-Thus default provider method is in outer class, not builder.
+Maybe the bug is that Lombok's generateDefaultProvider clones the field type but does not copy type parameters of the enclosing class, causing generic method calls to be treated as raw due to missing type arguments for MyClass? However, the method does not have any generic parameters; the call to MyClass.myInt() is fine.
 
-Maybe the bug is that the default provider method is static, but the inner class MyClass is static, so referencing MyClass.myInt() is okay. However the compiler may treat MyClass as a raw type because of missing import of generic type arguments due to being inside a static method? Not.
+But the error indicates that the compiler thinks MyClass.myInt() returns MyClass<Character> (or expects MyClass<Character>)? Actually incompatible types: MyClass<Integer> cannot be converted to MyClass<Character>. That suggests that the second argument expects MyClass<Character> but got MyClass<Integer>. So the compiler inferred both arguments as MyClass<Integer> maybe due to type inference picking same type for both generic arguments of MyClass? The method doSth signature is static String doSth(MyClass<Integer> i, MyClass<Character> c). The call passes myInt() and myChar(). The compiler should match. But maybe due to type inference of generic method myChar() being ambiguous because of raw type MyClass? In Java 11, there was a bug where static generic method invocation on generic class without explicit type arguments may infer type based on target type, but if target type is not known (due to being in a raw context), it may infer incorrectly. The default provider method is static, and the call is inside a static method, but the target types are known from doSth parameters. However, maybe the compiler fails to propagate target types across overloaded static generic methods when they are in same class? This is a known JDK bug.
 
-Let's search for similar bug in Lombok issue tracker. But offline.
+Thus the root cause in Lombok is that generateDefaultProvider creates a static method, which triggers the JDK bug. The fix is to make the default provider method non-static (instance) or to add explicit type arguments to the static method calls (MyClass.<Integer>myInt())? But Lombok cannot.
 
-Given limited time, we need to produce localization: likely the bug is in generateDefaultProvider method (line 807-817) where they clone the field type but do not preserve generic type arguments for the initializer expression, causing type inference error. The root cause: they set field.init = null before cloning type, but they also lose type arguments for the initializer expression? Actually they just return field.init expression unchanged. The problem is not there.
+Thus the bug location is generateDefaultProvider method (lines 807-817) where it creates a static method with modifiers PRIVATE | STATIC. The static nature leads to type inference bug. So we need to localize that method.
 
-Maybe the bug is that they generate default provider method as static, but the initializer expression may reference non-static members (like generic inner class) causing type inference issues. The fix could be to make default provider method non-static (remove static flag). In Java 11, static context may cause type inference bug for generic inner class static methods. So bug location: line where modifiers are set: int modifiers = Flags.PRIVATE | Flags.STATIC; Should not be static. Indeed default provider should be private static? In Lombok docs, default provider is private static. But maybe for generic inner class, static leads to type inference bug. So root cause: static default provider method causing generic type inference error on Java 11.
+Also maybe the issue is that field.init is set to null after moving expression, causing the initializer to be removed, but the expression still contains generic method calls; the static method being static may cause raw type inference.
 
-Thus we localize bug to generateDefaultProvider method in HandleBuilder.java line 815-817.
+Thus we will report the bug in HandleBuilder.generateDefaultProvider (line 807-817). Provide file path src/core/lombok/javac/handlers/HandleBuilder.java, class lombok.javac.handlers.HandleBuilder, method generateDefaultProvider, lines 807-817.
 
-Also maybe similar in HandleSuperBuilder (calls same method). So also bug there.
+Potential also in HandleBuilderDefault? Not needed.
 
-Thus output JSON with file path src/core/lombok/javac/handlers/HandleBuilder.java, class lombok.javac.handlers.HandleBuilder, method generateDefaultProvider, lines 807-817 (or 815-817). Also maybe HandleSuperBuilder uses same method but not need separate file.
-
-Provide explanation.
+Return JSON.
 
 
 {
@@ -96,18 +93,18 @@ Provide explanation.
   "localized_classes": ["lombok.javac.handlers.HandleBuilder"],
   "localized_methods": ["lombok.javac.handlers.HandleBuilder.generateDefaultProvider"],
   "localized_lines": {
-    "src/core/lombok/javac/handlers/HandleBuilder.java": [807, 815, 817]
+    "src/core/lombok/javac/handlers/HandleBuilder.java": [807, 817]
   },
-  "root_cause_explanation": "The method `generateDefaultProvider` creates a private **static** method that returns the field's initializer expression. In Java 11 the static context interferes with type inference for generic inner‑class static methods used inside the initializer (e.g., `MyClass.myInt()` and `MyClass.myChar()`). The compiler incorrectly treats the two arguments of `doSth` as having the same inferred type, leading to the error *\"MyClass<Integer> cannot be converted to MyClass<Character>\"*. The bug is caused by the `Flags.STATIC` flag added to the generated default‑provider method (lines 815‑817). Removing the `STATIC` flag (or otherwise generating a non‑static default provider) restores correct generic type resolution on Java 11."
+  "root_cause_explanation": "Lombok generates a private static method `$default$<field>` that returns the field's initializer expression (see `generateDefaultProvider`). The method is declared with the modifiers `PRIVATE | STATIC`. When the initializer contains calls to generic static methods of a generic inner class (e.g., `MyClass.myInt()` and `MyClass.myChar()`), Java 11's type‑inference algorithm fails in a static context and incorrectly infers the same type argument for both calls, leading to the compilation error `MyClass<Integer> cannot be converted to MyClass<Character>`. The bug is therefore the creation of a static default‑provider method; making the method non‑static (or adding explicit type arguments) avoids the JDK type‑inference bug. The faulty code resides in `HandleBuilder.generateDefaultProvider` (lines 807‑817)."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 5570 | 17.33s |
-| 2 | 2 | `compile_passed` | ✅ Passed | 9687 | 75.08s |
-| 3 | 3 | `compile_passed` | ✅ Passed | 8247 | 35.03s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 10431 | 113.66s |
+| 2 | 2 | `compile_passed` | ✅ Passed | 7519 | 35.72s |
+| 3 | 3 | `compile_passed` | ✅ Passed | 11519 | 219.69s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -116,7 +113,7 @@ Provide explanation.
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
 When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
 Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
@@ -203,13 +200,12 @@ I would expect that the above code compiles
 ### Stage-1 Fault Localization (Condition B):
 - Localized files: ['src/core/lombok/javac/handlers/HandleBuilder.java']
 - Localized methods: ['lombok.javac.handlers.HandleBuilder.generateDefaultProvider']
-- Diagnosis summary: The method `generateDefaultProvider` creates a private **static** method that returns the field's initializer expression. In Java 11 the static context interferes with type inference for generic inner‑class static methods used inside the initializer (e.g., `MyClass.myInt()` and `MyClass.myChar()`). The compiler incorrectly treats the two arguments of `doSth` as having the same inferred type, leading to the error *"MyClass<Integer> cannot be converted to MyClass<Character>"*. The bug is caused by the `Flags.STATIC` flag added to the generated default‑provider method (lines 815‑817). Removing the `STATIC` flag (or otherwise generating a non‑static default provider) restores correct generic type resolution on Java 11.
+- Diagnosis summary: Lombok generates a private static method `$default$<field>` that returns the field's initializer expression (see `generateDefaultProvider`). The method is declared with the modifiers `PRIVATE | STATIC`. When the initializer contains calls to generic static methods of a generic inner class (e.g., `MyClass.myInt()` and `MyClass.myChar()`), Java 11's type‑inference algorithm fails in a static context and incorrectly infers the same type argument for both calls, leading to the compilation error `MyClass<Integer> cannot be converted to MyClass<Character>`. The bug is therefore the creation of a static default‑provider method; making the method non‑static (or adding explicit type arguments) avoids the JDK type‑inference bug. The faulty code resides in `HandleBuilder.generateDefaultProvider` (lines 807‑817).
 
 ### Source Code (strictly scoped to localized files):
-### File: `src/core/lombok/javac/handlers/HandleBuilder.java` (localized lines: [807, 815, 817])
+### File: `src/core/lombok/javac/handlers/HandleBuilder.java` (localized lines: [807, 817])
 Localized line anchors:
 - Line 807: `public static JCMethodDecl generateDefaultProvider(Name methodName, JavacNode fieldNode, List<JCTypeParameter> params) {`
-- Line 815: `int modifiers = Flags.PRIVATE | Flags.STATIC;` [in `public static JCMethodDecl generateDefaultProvider(Name methodName, JavacNode fieldNode, L`]
 - Line 817: `}` [in `public static JCMethodDecl generateDefaultProvider(Name methodName, JavacNode fieldNode, L`]
 ```java
 // --- Lines 1-45 ---
@@ -580,8 +576,8 @@ Keep any edits from your previous patch that are still required, add/revise edit
   "edits": [
     {
       "file": "src/core/lombok/javac/handlers/HandleBuilder.java",
-      "search": "JCStatement statement = maker.Return(field.init);\n\t\tfield.init = null;",
-      "replace": "JCExpression casted = maker.TypeCast(cloneType(maker, field.vartype, fieldNode), field.init);\n\t\tJCStatement statement = maker.Return(casted);\n\t\tfield.init = null;"
+      "search": "\tJCStatement statement = maker.Return(field.init);\n\tfield.init = null;",
+      "replace": "\tJCExpression castedInit = maker.TypeCast(cloneType(maker, field.vartype, fieldNode), field.init);\n\tJCStatement statement = maker.Return(castedInit);\n\tfield.init = null;"
     }
   ]
 }
@@ -593,19 +589,21 @@ Keep any edits from your previous patch that are still required, add/revise edit
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d8fdfb1..70f60af 100644
+index d8fdfb1..b0ae46d 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -808,7 +808,8 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+@@ -808,8 +808,9 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
  		JavacTreeMaker maker = fieldNode.getTreeMaker();
  		JCVariableDecl field = (JCVariableDecl) fieldNode.get();
  		
 -		JCStatement statement = maker.Return(field.init);
-+		JCExpression casted = maker.TypeCast(cloneType(maker, field.vartype, fieldNode), field.init);
-+		JCStatement statement = maker.Return(casted);
- 		field.init = null;
+-		field.init = null;
++	JCExpression castedInit = maker.TypeCast(cloneType(maker, field.vartype, fieldNode), field.init);
++	JCStatement statement = maker.Return(castedInit);
++	field.init = null;
  		
  		JCBlock body = maker.Block(0, List.<JCStatement>of(statement));
+ 		int modifiers = Flags.PRIVATE | Flags.STATIC;
 ```
 </details>
 
@@ -618,19 +616,21 @@ Your previous patch failed Stage-3 SWE-bench verification tests.
 Previous patch that was evaluated:
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d8fdfb1..70f60af 100644
+index d8fdfb1..b0ae46d 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -808,7 +808,8 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+@@ -808,8 +808,9 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
  		JavacTreeMaker maker = fieldNode.getTreeMaker();
  		JCVariableDecl field = (JCVariableDecl) fieldNode.get();
  		
 -		JCStatement statement = maker.Return(field.init);
-+		JCExpression casted = maker.TypeCast(cloneType(maker, field.vartype, fieldNode), field.init);
-+		JCStatement statement = maker.Return(casted);
- 		field.init = null;
+-		field.init = null;
++	JCExpression castedInit = maker.TypeCast(cloneType(maker, field.vartype, fieldNode), field.init);
++	JCStatement statement = maker.Return(castedInit);
++	field.init = null;
  		
  		JCBlock body = maker.Block(0, List.<JCStatement>of(statement));
+ 		int modifiers = Flags.PRIVATE | Flags.STATIC;
 ```
 Verification feedback (sanitized):
 ```text
@@ -659,8 +659,8 @@ Keep any edits from your previous patch that are still required, add/revise edit
   "edits": [
     {
       "file": "src/core/lombok/javac/handlers/HandleBuilder.java",
-      "search": "return maker.MethodDef(maker.Modifiers(modifiers), methodName, cloneType(maker, field.vartype, fieldNode), copyTypeParams(fieldNode, params), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);",
-      "replace": "return maker.MethodDef(maker.Modifiers(modifiers), methodName, cloneType(maker, field.vartype, fieldNode), List.<JCTypeParameter>nil(), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);"
+      "search": "statements.append(maker.If(maker.Unary(CTC_NOT, maker.Select(maker.Ident(thisName), bfd.nameOfSetFlag)), maker.Exec(maker.Assign(maker.Ident(bfd.builderFieldName), maker.Apply(typeParameterNames(maker, ((JCClassDecl) job.parentType.get()).typarams), maker.Select(maker.Ident(((JCClassDecl) job.parentType.get()).name), bfd.nameOfDefaultProvider), List.<JCExpression>nil()))), null));",
+      "replace": "statements.append(maker.If(maker.Unary(CTC_NOT, maker.Select(maker.Ident(thisName), bfd.nameOfSetFlag)), maker.Exec(maker.Assign(maker.Ident(bfd.builderFieldName), maker.Apply(typeParameterNames(maker, ((JCClassDecl) job.parentType.get()).typarams), maker.Select(maker.NewClass(null, List.<JCExpression>nil(), maker.Ident(((JCClassDecl) job.parentType.get()).name), List.<JCExpression>nil(), null), bfd.nameOfDefaultProvider), List.<JCExpression>nil()))), null));"
     }
   ]
 }
@@ -672,27 +672,27 @@ Keep any edits from your previous patch that are still required, add/revise edit
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d8fdfb1..4552268 100644
+index d8fdfb1..7a72f8f 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -813,7 +813,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 		
- 		JCBlock body = maker.Block(0, List.<JCStatement>of(statement));
- 		int modifiers = Flags.PRIVATE | Flags.STATIC;
--		return maker.MethodDef(maker.Modifiers(modifiers), methodName, cloneType(maker, field.vartype, fieldNode), copyTypeParams(fieldNode, params), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);
-+		return maker.MethodDef(maker.Modifiers(modifiers), methodName, cloneType(maker, field.vartype, fieldNode), List.<JCTypeParameter>nil(), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);
- 	}
- 	
- 	public JCMethodDecl generateBuilderMethod(BuilderJob job) {
+@@ -758,7 +758,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		for (BuilderFieldData bfd : job.builderFields) {
+ 			if (bfd.nameOfSetFlag != null) {
+ 				statements.append(maker.VarDef(maker.Modifiers(0L), bfd.builderFieldName, cloneType(maker, bfd.type, job.sourceNode), maker.Select(maker.Ident(thisName), bfd.builderFieldName)));
+-				statements.append(maker.If(maker.Unary(CTC_NOT, maker.Select(maker.Ident(thisName), bfd.nameOfSetFlag)), maker.Exec(maker.Assign(maker.Ident(bfd.builderFieldName), maker.Apply(typeParameterNames(maker, ((JCClassDecl) job.parentType.get()).typarams), maker.Select(maker.Ident(((JCClassDecl) job.parentType.get()).name), bfd.nameOfDefaultProvider), List.<JCExpression>nil()))), null));
++				statements.append(maker.If(maker.Unary(CTC_NOT, maker.Select(maker.Ident(thisName), bfd.nameOfSetFlag)), maker.Exec(maker.Assign(maker.Ident(bfd.builderFieldName), maker.Apply(typeParameterNames(maker, ((JCClassDecl) job.parentType.get()).typarams), maker.Select(maker.NewClass(null, List.<JCExpression>nil(), maker.Ident(((JCClassDecl) job.parentType.get()).name), List.<JCExpression>nil(), null), bfd.nameOfDefaultProvider), List.<JCExpression>nil()))), null));
+ 			}
+ 			if (bfd.nameOfSetFlag != null || (bfd.singularData != null && bfd.singularData.getSingularizer().shadowedDuringBuild())) {
+ 				args.append(maker.Ident(bfd.builderFieldName));
 ```
 </details>
 
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 0/2 | 293/302 | ❌ No | 71.68s |
-| 2 | `sanitized` | ✅ Yes | 0/2 | 293/302 | ❌ No | 70.34s |
-| 3 | `sanitized` | ✅ Yes | 0/2 | 299/302 | ❌ No | 70.39s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 0/2 | 293/302 | ❌ No | 72.12s |
+| 2 | `sanitized` | ✅ Yes | 0/2 | 293/302 | ❌ No | 76.13s |
+| 3 | `sanitized` | ✅ Yes | 0/2 | 297/302 | ❌ No | 73.17s |
 
 ### Verification Attempt 1 (Failed)
 - **Failure Reason:** Failed 2/2 FAIL_TO_PASS test(s)
@@ -740,19 +740,21 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d8fdfb1..70f60af 100644
+index d8fdfb1..b0ae46d 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -808,7 +808,8 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+@@ -808,8 +808,9 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
  		JavacTreeMaker maker = fieldNode.getTreeMaker();
  		JCVariableDecl field = (JCVariableDecl) fieldNode.get();
  		
 -		JCStatement statement = maker.Return(field.init);
-+		JCExpression casted = maker.TypeCast(cloneType(maker, field.vartype, fieldNode), field.init);
-+		JCStatement statement = maker.Return(casted);
- 		field.init = null;
+-		field.init = null;
++	JCExpression castedInit = maker.TypeCast(cloneType(maker, field.vartype, fieldNode), field.init);
++	JCStatement statement = maker.Return(castedInit);
++	field.init = null;
  		
  		JCBlock body = maker.Block(0, List.<JCStatement>of(statement));
+ 		int modifiers = Flags.PRIVATE | Flags.STATIC;
 ```
 </details>
 
@@ -781,18 +783,18 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d8fdfb1..4552268 100644
+index d8fdfb1..7a72f8f 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -813,7 +813,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 		
- 		JCBlock body = maker.Block(0, List.<JCStatement>of(statement));
- 		int modifiers = Flags.PRIVATE | Flags.STATIC;
--		return maker.MethodDef(maker.Modifiers(modifiers), methodName, cloneType(maker, field.vartype, fieldNode), copyTypeParams(fieldNode, params), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);
-+		return maker.MethodDef(maker.Modifiers(modifiers), methodName, cloneType(maker, field.vartype, fieldNode), List.<JCTypeParameter>nil(), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);
- 	}
- 	
- 	public JCMethodDecl generateBuilderMethod(BuilderJob job) {
+@@ -758,7 +758,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		for (BuilderFieldData bfd : job.builderFields) {
+ 			if (bfd.nameOfSetFlag != null) {
+ 				statements.append(maker.VarDef(maker.Modifiers(0L), bfd.builderFieldName, cloneType(maker, bfd.type, job.sourceNode), maker.Select(maker.Ident(thisName), bfd.builderFieldName)));
+-				statements.append(maker.If(maker.Unary(CTC_NOT, maker.Select(maker.Ident(thisName), bfd.nameOfSetFlag)), maker.Exec(maker.Assign(maker.Ident(bfd.builderFieldName), maker.Apply(typeParameterNames(maker, ((JCClassDecl) job.parentType.get()).typarams), maker.Select(maker.Ident(((JCClassDecl) job.parentType.get()).name), bfd.nameOfDefaultProvider), List.<JCExpression>nil()))), null));
++				statements.append(maker.If(maker.Unary(CTC_NOT, maker.Select(maker.Ident(thisName), bfd.nameOfSetFlag)), maker.Exec(maker.Assign(maker.Ident(bfd.builderFieldName), maker.Apply(typeParameterNames(maker, ((JCClassDecl) job.parentType.get()).typarams), maker.Select(maker.NewClass(null, List.<JCExpression>nil(), maker.Ident(((JCClassDecl) job.parentType.get()).name), List.<JCExpression>nil(), null), bfd.nameOfDefaultProvider), List.<JCExpression>nil()))), null));
+ 			}
+ 			if (bfd.nameOfSetFlag != null || (bfd.singularData != null && bfd.singularData.getSingularizer().shadowedDuringBuild())) {
+ 				args.append(maker.Ident(bfd.builderFieldName));
 ```
 </details>
 
@@ -816,7 +818,7 @@ Do not ignore static evidence. Use the source code inspection tools to verify th
 
 CRITICAL MULTI-FILE INSTRUCTION:
 Real-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).
-When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern; conversely, exclude unrelated files once verified.
+When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
 
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
@@ -900,33 +902,48 @@ I would expect that the above code compiles
 
 ### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):
 === CLASS HIERARCHY FACT ===
+Target: lombok.javac.JavacAnnotationHandler
+Method Override Filter: myChar
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 39 subclasses across 29 declaring files/containers; 0 declaring myChar):
+ Declaring outer files/classes: lombok.javac.handlers.HandleAccessors, lombok.javac.handlers.HandleBuilder, lombok.javac.handlers.HandleBuilderDefault, lombok.javac.handlers.HandleBuilderDefaultRemove, lombok.javac.handlers.HandleBuilderRemove, lombok.javac.handlers.HandleCleanup, lombok.javac.handlers.HandleConstructor, lombok.javac.handlers.HandleData, lombok.javac.handlers.HandleDelegate, lombok.javac.handlers.HandleEqualsAndHashCode, lombok.javac.handlers.HandleExtensionMethod, lombok.javac.handlers.HandleFieldNameConstants, lombok.javac.handlers.HandleGetter, lombok.javac.handlers.HandleHelper, lombok.javac.handlers.HandleJacksonized, ... (+14 more)
+
+ [Declared in file/class: lombok.javac.handlers.HandleAccessors] (1 subclasses):
+   - lombok.javac.handlers.HandleAccessors
+
+ [Declared in file/class: lombok.javac.handlers.HandleBuilder] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilder
+
+ [Declared in file/class: lombok.javac.handlers.HandleBuilderDefault] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilderDefault
+
+ [Declared in file/class: lombok.javac.handlers.HandleBuilderDefaultRemove] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilderDefaultRemove
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.eclipse.EclipseAnnotationHandler
+Method Override Filter: myChar
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 36 subclasses across 26 declaring files/containers; 0 declaring myChar):
+ Declaring outer files/classes: lombok.eclipse.handlers.HandleAccessors, lombok.eclipse.handlers.HandleBuilder, lombok.eclipse.handlers.HandleBuilderDefault, lombok.eclipse.handlers.HandleCleanup, lombok.eclipse.handlers.HandleConstructor, lombok.eclipse.handlers.HandleData, lombok.eclipse.handlers.HandleDelegate, lombok.eclipse.handlers.HandleEqualsAndHashCode, lombok.eclipse.handlers.HandleExtensionMethod, lombok.eclipse.handlers.HandleFieldNameConstants, lombok.eclipse.handlers.HandleGetter, lombok.eclipse.handlers.HandleHelper, lombok.eclipse.handlers.HandleJacksonized, lombok.eclipse.handlers.HandleLog, lombok.eclipse.handlers.HandleNonNull, ... (+11 more)
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleAccessors] (1 subclasses):
+   - lombok.eclipse.handlers.HandleAccessors
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleBuilder] (1 subclasses):
+  ... (truncated for budget)
+
+=== CLASS HIERARCHY FACT ===
 Target: lombok.javac.handlers.HandleBuilder
-Method Override Filter: myChar
-
-Superclasses:
- - lombok.javac.JavacAnnotationHandler
- - java.lang.Object
-
-Subclasses:
- (None)
-
-Implemented Interfaces:
-
-=== CLASS HIERARCHY FACT ===
-Target: lombok.eclipse.handlers.HandleBuilder
-Method Override Filter: myChar
-
-Superclasses:
- - lombok.eclipse.EclipseAnnotationHandler
- - java.lang.Object
-
-Subclasses:
- (None)
-
-Implemented Interfaces:
-
-=== CLASS HIERARCHY FACT ===
-Target: lombok.javac.handlers.HandleValue
 Method Override Filter: myChar
 
 Superclasses:

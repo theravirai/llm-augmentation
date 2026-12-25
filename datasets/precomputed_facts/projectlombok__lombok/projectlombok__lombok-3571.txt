@@ -1,34 +1,49 @@
 === CLASS HIERARCHY FACT ===
-Target: lombok.Builder
+Target: lombok.javac.JavacAnnotationHandler
 
-Type: Interface
+Superclasses:
+ - java.lang.Object
 
-Extended Interfaces:
- - java.lang.annotation.Annotation
+Subclasses:
+ (Found 43 subclasses across 33 declaring files/containers):
+ Declaring outer files/classes: lombok.javac.handlers.HandleAccessors, lombok.javac.handlers.HandleBuilder, lombok.javac.handlers.HandleBuilderDefault, lombok.javac.handlers.HandleBuilderDefaultRemove, lombok.javac.handlers.HandleBuilderRemove, lombok.javac.handlers.HandleCleanup, lombok.javac.handlers.HandleConstructor, lombok.javac.handlers.HandleData, lombok.javac.handlers.HandleDelegate, lombok.javac.handlers.HandleEqualsAndHashCode, lombok.javac.handlers.HandleExtensionMethod, lombok.javac.handlers.HandleFieldNameConstants, lombok.javac.handlers.HandleGetter, lombok.javac.handlers.HandleHelper, lombok.javac.handlers.HandleJacksonized, ... (+18 more)
 
-Subinterfaces:
- (None)
+ [Declared in file/class: lombok.javac.handlers.HandleAccessors] (1 subclasses):
+   - lombok.javac.handlers.HandleAccessors
 
-Implementing Classes:
- (None)
+ [Declared in file/class: lombok.javac.handlers.HandleBuilder] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilder
+
+ [Declared in file/class: lombok.javac.handlers.HandleBuilderDefault] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilderDefault
+
+ [Declared in file/class: lombok.javac.handlers.HandleBuilderDefaultRemove] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilderDefaultRemove
+
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.eclipse.EclipseAnnotationHandler
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 39 subclasses across 29 declaring files/containers):
+ Declaring outer files/classes: lombok.eclipse.handlers.HandleAccessors, lombok.eclipse.handlers.HandleBuilder, lombok.eclipse.handlers.HandleBuilderDefault, lombok.eclipse.handlers.HandleCleanup, lombok.eclipse.handlers.HandleConstructor, lombok.eclipse.handlers.HandleData, lombok.eclipse.handlers.HandleDelegate, lombok.eclipse.handlers.HandleEqualsAndHashCode, lombok.eclipse.handlers.HandleExtensionMethod, lombok.eclipse.handlers.HandleFieldNameConstants, lombok.eclipse.handlers.HandleGetter, lombok.eclipse.handlers.HandleHelper, lombok.eclipse.handlers.HandleJacksonized, lombok.eclipse.handlers.HandleLocked, lombok.eclipse.handlers.HandleLockedRead, ... (+14 more)
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleAccessors] (1 subclasses):
+   - lombok.eclipse.handlers.HandleAccessors
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleBuilder] (1 subclasses):
+   - lombok.eclipse.handlers.HandleBuilder
+  ... (truncated for budget)
 
 === CLASS HIERARCHY FACT ===
 Target: lombok.javac.handlers.HandleBuilder
 
 Superclasses:
  - lombok.javac.JavacAnnotationHandler
- - java.lang.Object
-
-Subclasses:
- (None)
-
-Implemented Interfaces:
-
-=== CLASS HIERARCHY FACT ===
-Target: lombok.eclipse.handlers.HandleBuilder
-
-Superclasses:
- - lombok.eclipse.EclipseAnnotationHandler
  - java.lang.Object
 
 Subclasses:

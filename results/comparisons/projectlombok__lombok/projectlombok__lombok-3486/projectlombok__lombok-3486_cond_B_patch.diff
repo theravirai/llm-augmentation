@@ -1,16 +1,21 @@
 diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
-index 1ebbccc..85e829d 100644
+index 1ebbccc..749f256 100644
 --- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
-@@ -965,8 +965,9 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
- 		List<JCAnnotation> methodAnns = JavacHandlerUtil.findCopyableToSetterAnnotations(originalFieldNode);
- 		returnType = addCheckerFrameworkReturnsReceiver(returnType, maker, job.builderType, job.checkerFramework);
+@@ -31,6 +31,7 @@ import java.util.Collections;
+ import java.util.HashSet;
  
--		JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);
--		injectMethod(job.builderType, newMethod);
-+	JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);
-+	copyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.FROM_FIELD_JAVADOC);
-+	injectMethod(job.builderType, newMethod);
+ import javax.lang.model.element.Modifier;
++import lombok.javac.JavacNode;
+ 
+ import com.sun.tools.javac.code.BoundKind;
+ import com.sun.tools.javac.code.Flags;
+@@ -967,6 +968,8 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 
+ 		JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);
+ 		injectMethod(job.builderType, newMethod);
++		JavacNode methodNode = new JavacNode(job.builderType, newMethod, JavacNode.Kind.METHOD);
++		copyJavadoc(methodNode, originalFieldNode);
  	}
  	
  	private void addObtainVia(BuilderFieldData bfd, JavacNode node) {

@@ -1,33 +1,12 @@
-diff --git a/src/core/lombok/eclipse/handlers/HandleSuperBuilder.java b/src/core/lombok/eclipse/handlers/HandleSuperBuilder.java
-index e91478e..fd76dea 100644
---- a/src/core/lombok/eclipse/handlers/HandleSuperBuilder.java
-+++ b/src/core/lombok/eclipse/handlers/HandleSuperBuilder.java
-@@ -1008,9 +1008,10 @@ public class HandleSuperBuilder extends EclipseAnnotationHandler<SuperBuilder> {
- 		
- 		List<Annotation> methodAnnsList = Arrays.asList(EclipseHandlerUtil.findCopyableToSetterAnnotations(originalFieldNode));
- 		addCheckerFrameworkReturnsReceiver(returnType, job.source, job.checkerFramework);
--		MethodDeclaration setter = HandleSetter.createSetter(td, deprecate, fieldNode, setterName, paramName, nameOfSetFlag, returnType, returnStatement, ClassFileConstants.AccPublic,
-+MethodDeclaration setter = HandleSetter.createSetter(td, deprecate, fieldNode, setterName, paramName, nameOfSetFlag, returnType, returnStatement, ClassFileConstants.AccPublic,
- 			job.sourceNode, methodAnnsList, annosOnParam != null ? Arrays.asList(copyAnnotations(job.source, annosOnParam)) : Collections.<Annotation>emptyList());
--		injectMethod(job.builderType, setter);
-+copyJavadoc(originalFieldNode, setter, CopyJavadoc.SETTER, true);
-+injectMethod(job.builderType, setter);
- 	}
- 	
- 	private void addObtainVia(BuilderFieldData bfd, EclipseNode node) {
 diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
-index 1ebbccc..1b5da6f 100644
+index 1ebbccc..1658b82 100644
 --- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
-@@ -965,8 +965,9 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
- 		List<JCAnnotation> methodAnns = JavacHandlerUtil.findCopyableToSetterAnnotations(originalFieldNode);
+@@ -966,6 +966,7 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
  		returnType = addCheckerFrameworkReturnsReceiver(returnType, maker, job.builderType, job.checkerFramework);
  
--		JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);
--		injectMethod(job.builderType, newMethod);
-+JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);
-+copyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true);
-+injectMethod(job.builderType, newMethod);
+ 		JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);
++JavacHandlerUtil.copyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.SETTER, true);
+ 		injectMethod(job.builderType, newMethod);
  	}
  	
- 	private void addObtainVia(BuilderFieldData bfd, JavacNode node) {

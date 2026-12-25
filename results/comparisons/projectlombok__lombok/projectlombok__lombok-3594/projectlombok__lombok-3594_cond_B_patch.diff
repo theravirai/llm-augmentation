@@ -1,0 +1,44 @@
+diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+index 3a23043..0dfc955 100644
+--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+@@ -1100,14 +1100,31 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 	private ListBuffer<JCExpression> getTypeParamExpressions(List<? extends JCTree> typeParams, JavacTreeMaker maker, JavacNode source) {
+ 		ListBuffer<JCExpression> typeParamsForBuilderParameter = new ListBuffer<JCExpression>();
+ 		for (JCTree typeParam : typeParams) {
+-			if (typeParam instanceof JCTypeParameter) {
+-				typeParamsForBuilderParameter.append(maker.Ident(((JCTypeParameter)typeParam).getName()));
+-			} else if (typeParam instanceof JCIdent) {
+-				typeParamsForBuilderParameter.append(maker.Ident(((JCIdent)typeParam).getName()));
+-			} else if (typeParam instanceof JCFieldAccess) {
+-				typeParamsForBuilderParameter.append(copySelect(maker, (JCFieldAccess) typeParam));
+-			} else if (typeParam instanceof JCTypeApply) {
+-				typeParamsForBuilderParameter.append(cloneType(maker, (JCTypeApply)typeParam, source));
++			// Remove any type‑use annotations (e.g., @ValidDouble) that may be present on the type argument.
++			JCTree effective = typeParam;
++			// First try Lombok's utility to strip type‑use annotations if the node is an expression.
++			if (effective instanceof JCExpression) {
++				JCExpression stripped = removeTypeUseAnnotations((JCExpression) effective);
++				if (stripped != null) effective = stripped;
++			}
++			// Fallback: handle JCAnnotatedType via reflection for environments where the utility does not apply.
++			if (effective != null && effective.getClass().getSimpleName().equals("JCAnnotatedType")) {
++				try {
++					java.lang.reflect.Field f = effective.getClass().getDeclaredField("underlyingType");
++					f.setAccessible(true);
++					effective = (JCTree) f.get(effective);
++				} catch (Exception e) {
++					// If reflection fails, keep the original node.
++				}
++			}
++			if (effective instanceof JCTypeParameter) {
++				typeParamsForBuilderParameter.append(maker.Ident(((JCTypeParameter)effective).getName()));
++			} else if (effective instanceof JCIdent) {
++				typeParamsForBuilderParameter.append(maker.Ident(((JCIdent)effective).getName()));
++			} else if (effective instanceof JCFieldAccess) {
++				typeParamsForBuilderParameter.append(copySelect(maker, (JCFieldAccess) effective));
++			} else if (effective instanceof JCTypeApply) {
++				typeParamsForBuilderParameter.append(cloneType(maker, (JCTypeApply)effective, source));
+ 			}
+ 		}
+ 		return typeParamsForBuilderParameter;

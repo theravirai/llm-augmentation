@@ -1,0 +1,25 @@
+diff --git a/src/core/lombok/javac/handlers/HandleUtilityClass.java b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+index 716d6d6..ca0e01a 100644
+--- a/src/core/lombok/javac/handlers/HandleUtilityClass.java
++++ b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+@@ -127,10 +127,16 @@ public class HandleUtilityClass extends JavacAnnotationHandler<UtilityClass> {
+ 			} else if (element.getKind() == Kind.TYPE) {
+ 				JCClassDecl innerClassDecl = (JCClassDecl) element.get();
+ 				innerClassDecl.mods.flags |= Flags.STATIC;
+-				ClassSymbol innerClassSymbol = innerClassDecl.sym;
+-				if (innerClassSymbol != null && innerClassSymbol.type instanceof ClassType) {
+-					((ClassType) innerClassSymbol.type).setEnclosingType(Type.noType);
+-				}
++                // Preserve the enclosing type of inner classes to avoid breaking generic type inference.
++                // Previously Lombok cleared the enclosing type (setEnclosingType(Type.noType)), which can lead to NPEs
++                // during type inference when the inner class is used as a type argument of a generic method.
++                ClassSymbol innerClassSymbol = innerClassDecl.sym;
++                if (innerClassSymbol != null && innerClassSymbol.type instanceof ClassType) {
++                    // If the outer class's type is available, use it as the enclosing type; otherwise leave unchanged.
++                    if (innerClassSymbol.owner != null && innerClassSymbol.owner.type != null) {
++                        ((ClassType) innerClassSymbol.type).setEnclosingType(innerClassSymbol.owner.type);
++                    }
++                }
+ 			}
+ 		}
+ 		

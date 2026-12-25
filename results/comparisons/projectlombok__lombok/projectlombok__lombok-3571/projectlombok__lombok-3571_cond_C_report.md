@@ -18,36 +18,37 @@
 | All Files + Fault Region (Method or ≤25L) | ❌ No |
 
 ### File Identification Details
-- **Gold Files (4):** `src/core/lombok/eclipse/EclipseNode.java, src/core/lombok/javac/JavacNode.java, src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java, src/core/lombok/javac/handlers/JavacHandlerUtil.java`
+- **Gold Files (4):** `src/core/lombok/eclipse/EclipseNode.java, src/core/lombok/javac/JavacNode.java, src/core/lombok/javac/handlers/JavacHandlerUtil.java, src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java`
 - **Predicted Files (2):** `src/core/lombok/javac/handlers/HandleBuilder.java, src/core/lombok/eclipse/handlers/HandleBuilder.java`
 - **Matched Files (0):** `None`
-- **Missed Files (4):** `src/core/lombok/eclipse/EclipseNode.java, src/core/lombok/javac/handlers/JavacHandlerUtil.java, src/core/lombok/javac/JavacNode.java, src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java`
+- **Missed Files (4):** `src/core/lombok/javac/JavacNode.java, src/core/lombok/javac/handlers/JavacHandlerUtil.java, src/core/lombok/eclipse/EclipseNode.java, src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java`
 - **Spurious Files (1):** `src/core/lombok/eclipse/handlers/HandleBuilder.java`
 
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 23 (20 Source, 3 SootUp MCP) |
-| Prompt Tokens | 280723 |
-| Completion Tokens | 3248 |
-| Total Tokens | 283971 |
-| Execution Latency | 58.80s |
+| Tool Calls Count | 24 (22 Source, 2 SootUp MCP) |
+| Prompt Tokens | 319402 |
+| Completion Tokens | 3082 |
+| Total Tokens | 322484 |
+| Execution Latency | 92.48s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
-| Patch Generated | ✅ Yes (4 attempt(s)) |
+| Patch Generated | ✅ Yes (3 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 3 (feedback: `sanitized`) |
 | Initial SWE-bench Resolved (Pass@1) | ❌ No (0/2 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 0/2 |
-| PASS_TO_PASS | 2/2 |
+| PASS_TO_PASS | 1/2 |
 | SWE-bench Resolved | ❌ No |
 | Resolution Notes | Failed 2/2 FAIL_TO_PASS test(s) |
-| Repair Tokens | 48465 |
-| Repair Latency | 186.95s |
-| Verification Latency | 230.74s |
+| Repair Tokens | 30787 |
+| Repair Latency | 104.37s |
+| Verification Latency | 238.54s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
@@ -56,35 +57,29 @@
 | 2 | Source Tool | `search_source_code` | `{"query": "record", "path": "src", "file_pattern": "*.java", "max_results": 20}` | === Search Results for 'record' (20 matches) === src/eclipseAgent/lombok/eclipse/agent/PatchValEc... |
 | 3 | Source Tool | `search_source_code` | `{"query": "BuilderProcessor", "path": "src", "file_pattern": "*.java", "max_r...` | No matches found for query 'BuilderProcessor' under 'src' across *.java files in src. |
 | 4 | Source Tool | `search_source_code` | `{"query": "class Builder", "path": "src", "file_pattern": "*.java", "max_resu...` | === Search Results for 'class Builder' (4 matches) === src/core/lombok/javac/handlers/HandleBuild... |
-| 5 | SootUp MCP | `sootup_hierarchy` | `{"target_class": "HandleBuilder", "target_method": "handle"}` | === CLASS HIERARCHY FACT === Target: lombok.javac.handlers.HandleBuilder Method Override Filter: ... |
-| 6 | Source Tool | `search_source_code` | `{"query": "record", "path": "src/core/lombok/javac/handlers/HandleBuilder.jav...` | === Search Results for 'record' (4 matches) === src/core/lombok/javac/handlers/HandleBuilder.java... |
-| 7 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 250-340 of 1023) ===  250 \| 	... |
-| 8 | Source Tool | `search_source_code` | `{"query": "builderClassName", "path": "src/core/lombok/javac/handlers/HandleB...` | === Search Results for 'builderClassName' (20 matches) === src/core/lombok/javac/handlers/HandleB... |
-| 9 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 540-620 of 1023) ===  540 \| 	... |
-| 10 | Source Tool | `search_source_code` | `{"query": "generateBuilder", "path": "src/core/lombok/javac/handlers/HandleBu...` | === Search Results for 'generateBuilder' (10 matches) === src/core/lombok/javac/handlers/HandleBu... |
-| 11 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 850-940 of 1023) ===  850 \| 	... |
-| 12 | Source Tool | `search_source_code` | `{"query": "builderType", "path": "src/core/lombok/javac/handlers/HandleBuilde...` | === Search Results for 'builderType' (20 matches) === src/core/lombok/javac/handlers/HandleBuilde... |
-| 13 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 430-470 of 1023) ===  430 \| 	... |
-| 14 | Source Tool | `search_source_code` | `{"query": "makeBuilderClass", "path": "src/core/lombok/javac/handlers/HandleB...` | === Search Results for 'makeBuilderClass' (2 matches) === src/core/lombok/javac/handlers/HandleBu... |
-| 15 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 940-1010 of 1023) ===  940 \| ... |
-| 16 | Source Tool | `search_source_code` | `{"query": "isRecord(parent)", "path": "src/core/lombok/eclipse/handlers/Handl...` | === Search Results for 'isRecord(parent)' (2 matches) === src/core/lombok/eclipse/handlers/Handle... |
-| 17 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/eclipse/handlers/HandleBuilder.java", "start_l...` | === File: src/core/lombok/eclipse/handlers/HandleBuilder.java (Lines 300-380 of 1145) ===  300 \|... |
-| 18 | Source Tool | `search_source_code` | `{"query": "copyTypeParams()", "path": "src/core/lombok/javac/handlers/HandleB...` | === Search Results for 'copyTypeParams()' (3 matches) === src/core/lombok/javac/handlers/HandleBu... |
-| 19 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 150-190 of 1023) ===  150 \| 	... |
-| 20 | Source Tool | `search_source_code` | `{"query": "copyTypeParams(", "path": "src/core/lombok/javac", "file_pattern":...` | === Search Results for 'copyTypeParams(' (10 matches) === src/core/lombok/javac/handlers/JavacHan... |
-| 21 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/JavacHandlerUtil.java", "start_...` | === File: src/core/lombok/javac/handlers/JavacHandlerUtil.java (Lines 1990-2020 of 2470) === 1990... |
-| 22 | SootUp MCP | `sootup_find_invocations` | `{"target_class": "HandleBuilder", "target_method": "handle"}` | === INVOCATION SITE FACT === Target Method: HandleBuilder.handle Total Matches: 1 across 1 declar... |
-| 23 | SootUp MCP | `sootup_find_invocations` | `{"target_class": "HandleBuilder", "target_method": "handle"}` | === INVOCATION SITE FACT === Target Method: HandleBuilder.handle Total Matches: 1 across 1 declar... |
+| 5 | Source Tool | `read_source_file` | `{"path": "src/core/lombok/javac/handlers/HandleBuilder.java", "line_start": 1...` | BLOCKED: 'read_source_file' is disabled on this turn because you have not called a cross-file Soo... |
+| 6 | SootUp MCP | `sootup_hierarchy` | `{"target_class": "HandleBuilder", "target_method": null}` | === CLASS HIERARCHY FACT === Target: lombok.javac.handlers.HandleBuilder [Note: Simple class name... |
+| 7 | Source Tool | `read_source_file` | `{"path": "src/core/lombok/javac/handlers/HandleBuilder.java", "line_start": 1...` | Error: file_path parameter is required. |
+| 8 | Source Tool | `list_directory` | `{"path": "", "max_depth": 2}` | === Directory Listing: / (max depth: 2) === [DIR]  buildScripts/   [DIR]  buildScripts/ivy-repo/ ... |
+| 9 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 1-250 of 1023) ===    1 \| /* ... |
+| 10 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 250-350 of 1023) ===  250 \| 	... |
+| 11 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 350-460 of 1023) ===  350 \| 	... |
+| 12 | Source Tool | `search_source_code` | `{"query": "makeBuilderClass", "path": "src/core/lombok/javac/handlers/HandleB...` | === Search Results for 'makeBuilderClass' (2 matches) === src/core/lombok/javac/handlers/HandleBu... |
+| 13 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 920-1000 of 1023) ===  920 \| ... |
+| 14 | Source Tool | `search_source_code` | `{"query": "makeBuilderClass", "path": "src/core/lombok/eclipse/handlers/Handl...` | === Search Results for 'makeBuilderClass' (2 matches) === src/core/lombok/eclipse/handlers/Handle... |
+| 15 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/eclipse/handlers/HandleBuilder.java", "start_l...` | === File: src/core/lombok/eclipse/handlers/HandleBuilder.java (Lines 1040-1080 of 1145) === 1040 ... |
+| 16 | Source Tool | `search_source_code` | `{"query": "copyTypeParams()", "path": "src/core/lombok/javac/handlers/HandleB...` | === Search Results for 'copyTypeParams()' (3 matches) === src/core/lombok/javac/handlers/HandleBu... |
+| 17 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | Already read lines 150-180 of 'src/core/lombok/javac/handlers/HandleBuilder.java' earlier in this... |
+| 18 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | Already read lines 160-190 of 'src/core/lombok/javac/handlers/HandleBuilder.java' earlier in this... |
+| 19 | Source Tool | `search_source_code` | `{"query": "copyTypeParams()", "path": "src/core/lombok/javac/handlers/HandleB...` | === Search Results for 'copyTypeParams()' (3 matches) === src/core/lombok/javac/handlers/HandleBu... |
+| 20 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | Already read lines 160-170 of 'src/core/lombok/javac/handlers/HandleBuilder.java' earlier in this... |
+| 21 | Source Tool | `search_source_code` | `{"query": "copyTypeParams", "path": "src/core/lombok/javac", "max_results": 20}` | === Search Results for 'copyTypeParams' (10 matches) === src/core/lombok/javac/handlers/JavacHand... |
+| 22 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/JavacHandlerUtil.java", "start_...` | === File: src/core/lombok/javac/handlers/JavacHandlerUtil.java (Lines 1990-2025 of 2470) === 1990... |
+| 23 | SootUp MCP | `sootup_find_invocations` | `{"target_class": "JavacHandlerUtil", "target_method": "copyTypeParams", "sign...` | === INVOCATION SITE FACT === Target Method: JavacHandlerUtil.copyTypeParams Total Matches: 6 acro... |
+| 24 | Source Tool | `search_source_code` | `{"query": "copyTypeParams", "path": "src/core/lombok/eclipse/handlers/HandleB...` | === Search Results for 'copyTypeParams' (5 matches) === src/core/lombok/eclipse/handlers/HandleBu... |
 
 ## LLM Model Final Diagnosis
 ```json
-It shows same; Eclipse handler maybe not invoked? Might be separate registration. But fine.
-
-Thus cross-file verification shows only HandlerLibrary.
-
-Thus final diagnosis includes those two files.
-
-
 {
   "localized_files": [
     "src/core/lombok/javac/handlers/HandleBuilder.java",
@@ -95,24 +90,23 @@ Thus final diagnosis includes those two files.
     "lombok.eclipse.handlers.HandleBuilder"
   ],
   "localized_methods": [
-    "lombok.javac.handlers.HandleBuilder.handle",
-    "lombok.eclipse.handlers.HandleBuilder.handle"
+    "lombok.javac.handlers.HandleBuilder.makeBuilderClass",
+    "lombok.eclipse.handlers.HandleBuilder.makeBuilderClass"
   ],
   "localized_lines": {
-    "src/core/lombok/javac/handlers/HandleBuilder.java": [304, 305, 306, 319, 320, 321, 333, 334, 335],
-    "src/core/lombok/eclipse/handlers/HandleBuilder.java": [363, 364, 378, 379]
+    "src/core/lombok/javac/handlers/HandleBuilder.java": [952],
+    "src/core/lombok/eclipse/handlers/HandleBuilder.java": [1069]
   },
-  "root_cause_explanation": "When @Builder is applied to a nested record inside a generic outer class, the builder handler treats the record like a normal class. In both the Javac and Eclipse handlers the code unconditionally copies the enclosing class's type parameters to the builder job (`job.typeParams = job.builderTypeParams = td.typarams` / `td.typeParameters`). For a record, `td` refers to the *enclosing* generic class, not the record itself, so the generated builder class incorrectly receives those type parameters. Records are implicitly static and must not capture outer generic parameters, causing the generated builder to be generic and the compiler to emit `non-static type variable T cannot be referenced from a static context`. The fix is to skip assigning type parameters when `isRecord(parent)` is true (i.e., use an empty type‑parameter list for the builder)."
+  "root_cause_explanation": "When @Builder is applied to a static nested record inside a generic outer class, Lombok creates the builder as a static inner class (job.isStatic = true). However, the builder class is generated with `job.copyTypeParams()` (Javac line 952, Eclipse line 1069), which copies the type parameters of the enclosing generic class into the builder class definition. Because a static class cannot reference the outer class's type variables, the generated builder class ends up with illegal references to the outer class's type parameters, causing the compilation error \"non-static type variable T cannot be referenced from a static context\". The fix is to avoid copying the enclosing class's type parameters when the builder is static (or when the annotated element is a record, which is implicitly static)."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_failed` | ❌ Failed | 10138 | 49.34s |
-| 2 | 1 | `compile_passed` | ✅ Passed | 11040 | 58.27s |
-| 3 | 2 | `compile_passed` | ✅ Passed | 12788 | 43.47s |
-| 4 | 3 | `compile_passed` | ✅ Passed | 14499 | 35.75s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 7694 | 19.60s |
+| 2 | 2 | `compile_passed` | ✅ Passed | 10093 | 41.75s |
+| 3 | 3 | `compile_passed` | ✅ Passed | 13000 | 42.86s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -121,7 +115,7 @@ Thus final diagnosis includes those two files.
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
 When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
 Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
@@ -142,7 +136,7 @@ Return STRICT JSON in this exact format:
 ```
 </details>
 
-### Repair Attempt 1 (`compile_failed`)
+### Repair Attempt 1 (`compile_passed`)
 <details>
 <summary><b>Attempt 1: User Prompt</b></summary>
 
@@ -182,21 +176,13 @@ Similar to #3140, but we have this reproduced on `1.18.24`.
 
 ### Stage-1 Fault Localization (Condition C):
 - Localized files: ['src/core/lombok/javac/handlers/HandleBuilder.java', 'src/core/lombok/eclipse/handlers/HandleBuilder.java']
-- Localized methods: ['lombok.javac.handlers.HandleBuilder.handle', 'lombok.eclipse.handlers.HandleBuilder.handle']
-- Diagnosis summary: When @Builder is applied to a nested record inside a generic outer class, the builder handler treats the record like a normal class. In both the Javac and Eclipse handlers the code unconditionally copies the enclosing class's type parameters to the builder job (`job.typeParams = job.builderTypeParams = td.typarams` / `td.typeParameters`). For a record, `td` refers to the *enclosing* generic class, not the record itself, so the generated builder class incorrectly receives those type parameters. Records are implicitly static and must not capture outer generic parameters, causing the generated builder to be generic and the compiler to emit `non-static type variable T cannot be referenced from a static context`. The fix is to skip assigning type parameters when `isRecord(parent)` is true (i.e., use an empty type‑parameter list for the builder).
+- Localized methods: ['lombok.javac.handlers.HandleBuilder.makeBuilderClass', 'lombok.eclipse.handlers.HandleBuilder.makeBuilderClass']
+- Diagnosis summary: When @Builder is applied to a static nested record inside a generic outer class, Lombok creates the builder as a static inner class (job.isStatic = true). However, the builder class is generated with `job.copyTypeParams()` (Javac line 952, Eclipse line 1069), which copies the type parameters of the enclosing generic class into the builder class definition. Because a static class cannot reference the outer class's type variables, the generated builder class ends up with illegal references to the outer class's type parameters, causing the compilation error "non-static type variable T cannot be referenced from a static context". The fix is to avoid copying the enclosing class's type parameters when the builder is static (or when the annotated element is a record, which is implicitly static).
 
 ### Source Code (strictly scoped to localized files):
-### File: `src/core/lombok/javac/handlers/HandleBuilder.java` (localized lines: [304, 305, 306, 319, 320, 321, 333, 334, 335])
+### File: `src/core/lombok/javac/handlers/HandleBuilder.java` (localized lines: [952])
 Localized line anchors:
-- Line 304: `buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);`
-- Line 305: `job.typeParams = job.builderTypeParams = td.typarams;`
-- Line 306: `buildMethodThrownExceptions = List.nil();`
-- Line 319: `job.typeParams = job.builderTypeParams = td.typarams;`
-- Line 320: `buildMethodReturnType = job.createBuilderParentTypeReference();`
-- Line 321: `buildMethodThrownExceptions = jmd.thrown;`
-- Line 333: `job.typeParams = job.builderTypeParams = jmd.typarams;`
-- Line 334: `buildMethodThrownExceptions = jmd.thrown;`
-- Line 335: `nameOfBuilderMethod = jmd.name;`
+- Line 952: `JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());` [in `public JavacNode makeBuilderClass(BuilderJob job) {`]
 ```java
 // --- Lines 1-45 ---
 /*
@@ -245,267 +231,194 @@ import com.sun.tools.javac.tree.JCTree.JCLiteral;
 import com.sun.tools.javac.tree.JCTree.JCMethodDecl;
 import com.sun.tools.javac.tree.JCTree.JCMethodInvocation;
 
-// --- Lines 194-445 ---
-		JavacNode originalFieldNode;
+// --- Lines 842-1023 ---
+		JCExpression call;
+		if (job.isStatic) {
+			call = maker.NewClass(null, List.<JCExpression>nil(), namePlusTypeParamsToTypeReference(maker, job.parentType, job.toName(job.builderClassName), false, job.typeParams), List.<JCExpression>nil(), null);
+		} else {
+			call = maker.NewClass(null, List.<JCExpression>nil(), namePlusTypeParamsToTypeReference(maker, null, job.toName(job.builderClassName), false, job.typeParams), List.<JCExpression>nil(), null);
+			((JCNewClass) call).encl = maker.Ident(job.toName("this"));
+			
+		}
+		JCStatement statement = maker.Return(call);
 		
-		java.util.List<JavacNode> createdFields = new ArrayList<JavacNode>();
+		JCBlock body = maker.Block(0, List.<JCStatement>of(statement));
+		int modifiers = toJavacModifier(job.accessOuters);
+		if (job.isStatic) modifiers |= Flags.STATIC;
+		List<JCAnnotation> annsOnMethod = List.nil();
+		if (job.checkerFramework.generateSideEffectFree()) annsOnMethod = List.of(maker.Annotation(genTypeRef(job.parentType, CheckerFrameworkVersion.NAME__SIDE_EFFECT_FREE), List.<JCExpression>nil()));
+		List<JCAnnotation> annsOnParamType = List.nil();
+		if (job.checkerFramework.generateUnique()) annsOnParamType = List.of(maker.Annotation(genTypeRef(job.parentType, CheckerFrameworkVersion.NAME__UNIQUE), List.<JCExpression>nil()));
+		
+		JCExpression returnType = namePlusTypeParamsToTypeReference(maker, job.parentType, job.getBuilderClassName(), !job.isStatic, job.builderTypeParams, annsOnParamType);
+		JCMethodDecl methodDef = maker.MethodDef(maker.Modifiers(modifiers, annsOnMethod), job.toName(job.builderMethodName), returnType, job.copyTypeParams(), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);
+		createRelevantNonNullAnnotation(job.parentType, methodDef);
+		return methodDef;
 	}
 	
-	@Override public void handle(AnnotationValues<Builder> annotation, JCAnnotation ast, JavacNode annotationNode) {
-		final String BUILDER_NODE_NOT_SUPPORTED_ERR = "@Builder is only supported on classes, records, constructors, and methods.";
+	public void generateBuilderFields(BuilderJob job) {
+		int len = job.builderFields.size();
+		java.util.List<JavacNode> existing = new ArrayList<JavacNode>();
+		for (JavacNode child : job.builderType.down()) {
+			if (child.getKind() == Kind.FIELD) existing.add(child);
+		}
 		
-		handleFlagUsage(annotationNode, ConfigurationKeys.BUILDER_FLAG_USAGE, "@Builder");
-		BuilderJob job = new BuilderJob();
-		job.sourceNode = annotationNode;
-		job.checkerFramework = getCheckerFrameworkVersion(annotationNode);
-		job.isStatic = true;
+		java.util.List<JCVariableDecl> generated = new ArrayList<JCVariableDecl>();
 		
-		Builder annInstance = annotation.getInstance();
-		job.init(annotation, annInstance, annotationNode);
-		java.util.List<Name> typeArgsForToBuilder = null;
-		
-		boolean generateBuilderMethod;
-		if (job.builderMethodName.isEmpty()) {
-			generateBuilderMethod = false;
-		} else if (!checkName("builderMethodName", job.builderMethodName, annotationNode)) {
-			return;
+		for (int i = len - 1; i >= 0; i--) {
+			BuilderFieldData bfd = job.builderFields.get(i);
+			if (bfd.singularData != null && bfd.singularData.getSingularizer() != null) {
+				java.util.List<JavacNode> generateSingularFields = bfd.singularData.getSingularizer().generateFields(bfd.singularData, job.builderType, job.sourceNode);
+				for (JavacNode field : generateSingularFields) {
+					generated.add((JCVariableDecl) field.get());
+				}
+				bfd.createdFields.addAll(generateSingularFields);
+			} else {
+				JavacNode field = null, setFlag = null;
+				for (JavacNode exists : existing) {
+					Name n = ((JCVariableDecl) exists.get()).name;
+					if (n.equals(bfd.builderFieldName)) field = exists;
+					if (n.equals(bfd.nameOfSetFlag)) setFlag = exists;
+				}
+				JavacTreeMaker maker = job.getTreeMaker();
+				if (field == null) {
+					JCModifiers mods = maker.Modifiers(Flags.PRIVATE);
+					JCVariableDecl newField = maker.VarDef(mods, bfd.builderFieldName, cloneType(maker, bfd.type, job.sourceNode), null);
+					field = injectFieldAndMarkGenerated(job.builderType, newField);
+					generated.add(newField);
+				}
+				if (setFlag == null && bfd.nameOfSetFlag != null) {
+					JCModifiers mods = maker.Modifiers(Flags.PRIVATE);
+					JCVariableDecl newField = maker.VarDef(mods, bfd.nameOfSetFlag, maker.TypeIdent(CTC_BOOLEAN), null);
+					injectFieldAndMarkGenerated(job.builderType, newField);
+					generated.add(newField);
+				}
+				bfd.createdFields.add(field);
+			}
+		}
+		for (JCVariableDecl gen : generated) recursiveSetGeneratedBy(gen, job.sourceNode);
+	}
+	
+	public void makePrefixedSetterMethodsForBuilder(BuilderJob job, BuilderFieldData bfd, String prefix) {
+		boolean deprecate = isFieldDeprecated(bfd.originalFieldNode);
+		if (bfd.singularData == null || bfd.singularData.getSingularizer() == null) {
+			makePrefixedSetterMethodForBuilder(job, bfd, deprecate, prefix);
 		} else {
-			generateBuilderMethod = true;
+			bfd.singularData.getSingularizer().generateMethods(job, bfd.singularData, deprecate);
+		}
+	}
+	
+	private void makePrefixedSetterMethodForBuilder(BuilderJob job, BuilderFieldData bfd, boolean deprecate, String prefix) {
+		JavacNode fieldNode = bfd.createdFields.get(0);
+		String setterPrefix = !prefix.isEmpty() ? prefix : job.oldFluent ? "" : "set";
+		String setterName = HandlerUtil.buildAccessorName(job.sourceNode, setterPrefix, bfd.name.toString());
+		Name setterName_ = job.builderType.toName(setterName);
+		
+		for (JavacNode child : job.builderType.down()) {
+			if (child.getKind() != Kind.METHOD) continue;
+			JCMethodDecl methodDecl = (JCMethodDecl) child.get();
+			Name existingName = methodDecl.name;
+			if (existingName.equals(setterName_) && !isTolerate(fieldNode, methodDecl)) return;
 		}
 		
-		if (!checkName("buildMethodName", job.buildMethodName, annotationNode)) return;
+		JavacTreeMaker maker = fieldNode.getTreeMaker();
 		
-		// Do not delete the Builder annotation yet, we need it for @Jacksonized.
+		List<JCAnnotation> methodAnns = JavacHandlerUtil.findCopyableToSetterAnnotations(bfd.originalFieldNode);
+		JCMethodDecl newMethod = HandleSetter.createSetter(toJavacModifier(job.accessInners), deprecate, fieldNode, maker, setterName, bfd.name, bfd.nameOfSetFlag, job.oldChain, job.sourceNode, methodAnns, bfd.annotations);
+		recursiveSetGeneratedBy(newMethod, job.sourceNode);
+		if (job.sourceNode.up().getKind() == Kind.METHOD) {
+			copyJavadocFromParam(bfd.originalFieldNode.up(), newMethod, bfd.name.toString());
+		} else {
+			copyJavadoc(bfd.originalFieldNode, newMethod, CopyJavadoc.SETTER, true);
+		}
 		
-		JavacNode parent = annotationNode.up();
-		
-		job.builderFields = new ArrayList<BuilderFieldData>();
-		JCExpression buildMethodReturnType;
-		job.typeParams = List.nil();
-		List<JCExpression> buildMethodThrownExceptions;
-		Name nameOfBuilderMethod;
-		
-		JavacNode fillParametersFrom = parent.get() instanceof JCMethodDecl ? parent : null;
-		boolean addCleaning = false;
-		
-		ArrayList<JavacNode> nonFinalNonDefaultedFields = null;
-		
-		if (!isStaticAllowed(upToTypeNode(parent))) {
-			annotationNode.addError("@Builder is not supported on non-static nested classes.");
+		injectMethod(job.builderType, newMethod);
+	}
+	
+	public JavacNode makeBuilderClass(BuilderJob job) {
+		//boolean isStatic, JavacNode source, JavacNode tdParent, String builderClassName, List<JCTypeParameter> typeParams, JCAnnotation ast, AccessLevel access) {
+		//isStatic, annotationNode, tdParent, builderClassName, typeParams, ast, accessForOuters
+		JavacTreeMaker maker = job.getTreeMaker();
+		int modifiers = toJavacModifier(job.accessOuters);
+		if (job.isStatic) modifiers |= Flags.STATIC;
+		JCModifiers mods = maker.Modifiers(modifiers);
+		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
+		recursiveSetGeneratedBy(builder, job.sourceNode);
+		return injectType(job.parentType, builder);
+	}
+	
+	private void addObtainVia(BuilderFieldData bfd, JavacNode node) {
+		for (JavacNode child : node.down()) {
+			if (!annotationTypeMatches(ObtainVia.class, child)) continue;
+			AnnotationValues<ObtainVia> ann = createAnnotation(ObtainVia.class, child);
+			bfd.obtainVia = ann.getInstance();
+			bfd.obtainViaNode = child;
+			deleteAnnotationIfNeccessary(child, ObtainVia.class);
 			return;
 		}
-		
-		if (parent.get() instanceof JCClassDecl) {
-			if (!isClass(parent) && !isRecord(parent)) {
-				annotationNode.addError(BUILDER_NODE_NOT_SUPPORTED_ERR);
-				return;
-			}
-			
-			job.parentType = parent;
-			JCClassDecl td = (JCClassDecl) parent.get();
-			
-			ListBuffer<JavacNode> allFields = new ListBuffer<JavacNode>();
-			boolean valuePresent = (hasAnnotation(lombok.Value.class, parent) || hasAnnotation("lombok.experimental.Value", parent));
-			for (JavacNode fieldNode : HandleConstructor.findAllFields(parent, true)) {
-				JCVariableDecl fd = (JCVariableDecl) fieldNode.get();
-				JavacNode isDefault = findAnnotation(Builder.Default.class, fieldNode, false);
-				boolean isFinal = (fd.mods.flags & Flags.FINAL) != 0 || (valuePresent && !hasAnnotation(NonFinal.class, fieldNode));
-				
-				BuilderFieldData bfd = new BuilderFieldData();
-				bfd.rawName = fd.name;
-				bfd.name = removePrefixFromField(fieldNode);
-				bfd.builderFieldName = bfd.name;
-				bfd.annotations = findCopyableAnnotations(fieldNode);
-				bfd.type = fd.vartype;
-				bfd.singularData = getSingularData(fieldNode, annInstance.setterPrefix());
-				bfd.originalFieldNode = fieldNode;
-				
-				if (bfd.singularData != null && isDefault != null) {
-					isDefault.addError("@Builder.Default and @Singular cannot be mixed.");
-					findAnnotation(Builder.Default.class, fieldNode, true);
-					isDefault = null;
-				}
-				
-				if (fd.init == null && isDefault != null) {
-					isDefault.addWarning("@Builder.Default requires an initializing expression (' = something;').");
-					findAnnotation(Builder.Default.class, fieldNode, true);
-					isDefault = null;
-				}
-				
-				if (fd.init != null && isDefault == null) {
-					if (isFinal) continue;
-					if (nonFinalNonDefaultedFields == null) nonFinalNonDefaultedFields = new ArrayList<JavacNode>();
-					nonFinalNonDefaultedFields.add(fieldNode);
-				}
-				
-				if (isDefault != null) {
-					bfd.nameOfDefaultProvider = parent.toName(DEFAULT_PREFIX + bfd.name);
-					bfd.nameOfSetFlag = parent.toName(bfd.name + SET_PREFIX);
-					bfd.builderFieldName = parent.toName(bfd.name + VALUE_PREFIX);
-					JCMethodDecl md = generateDefaultProvider(bfd.nameOfDefaultProvider, fieldNode, td.typarams, job);
-					if (md != null) injectMethod(parent, md);
-				}
-				addObtainVia(bfd, fieldNode);
-				job.builderFields.add(bfd);
-				allFields.append(fieldNode);
-			}
-			
-			if (!isRecord(parent)) {
-				// Records ship with a canonical constructor that acts as @AllArgsConstructor - just use that one.
-				
-				handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, List.<JCAnnotation>nil(), allFields.toList(), false, null, SkipIfConstructorExists.I_AM_BUILDER, annotationNode);
-			}
-			
-			buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
-			job.typeParams = job.builderTypeParams = td.typarams;
-			buildMethodThrownExceptions = List.nil();
-			nameOfBuilderMethod = null;
-			job.builderClassName = job.replaceBuilderClassName(td.name);
-			if (!checkName("builderClassName", job.builderClassName, annotationNode)) return;
-		} else if (fillParametersFrom != null && fillParametersFrom.getName().toString().equals("<init>")) {
-			JCMethodDecl jmd = (JCMethodDecl) fillParametersFrom.get();
-			if (!jmd.typarams.isEmpty()) {
-				annotationNode.addError("@Builder is not supported on constructors with constructor type parameters.");
-				return;
-			}
-			
-			job.parentType = parent.up();
-			JCClassDecl td = (JCClassDecl) job.parentType.get();
-			job.typeParams = job.builderTypeParams = td.typarams;
-			buildMethodReturnType = job.createBuilderParentTypeReference();
-			buildMethodThrownExceptions = jmd.thrown;
-			nameOfBuilderMethod = null;
-			job.builderClassName = job.replaceBuilderClassName(td.name);
-			if (!checkName("builderClassName", job.builderClassName, annotationNode)) return;
-		} else if (fillParametersFrom != null) {
-			job.parentType = parent.up();
-			JCClassDecl td = (JCClassDecl) job.parentType.get();
-			JCMethodDecl jmd = (JCMethodDecl) fillParametersFrom.get();
-			job.isStatic = (jmd.mods.flags & Flags.STATIC) != 0;
-			
-			JCExpression fullReturnType = jmd.restype;
-			buildMethodReturnType = fullReturnType;
-			job.typeParams = job.builderTypeParams = jmd.typarams;
-			buildMethodThrownExceptions = jmd.thrown;
-			nameOfBuilderMethod = jmd.name;
-			if (buildMethodReturnType instanceof JCTypeApply) {
-				buildMethodReturnType = cloneType(job.getTreeMaker(), buildMethodReturnType, annotationNode);
-			}
-			if (job.builderClassName.indexOf('*') > -1) {
-				String replStr = returnTypeToBuilderClassName(annotationNode, td, buildMethodReturnType, job.typeParams);
-				if (replStr == null) return; // shuold not happen
-				job.builderClassName = job.builderClassName.replace("*", replStr);
-			}
-			if (job.toBuilder) {
-				if (fullReturnType instanceof JCArrayTypeTree) {
-					annotationNode.addError(TO_BUILDER_NOT_SUPPORTED);
-					return;
-				}
-				
-				Name simpleName;
-				String pkg;
-				List<JCExpression> tpOnRet = List.nil();
-				
-				if (fullReturnType instanceof JCTypeApply) {
-					tpOnRet = ((JCTypeApply) fullReturnType).arguments;
-				}
-				
-				JCExpression namingType = fullReturnType;
-				if (buildMethodReturnType instanceof JCTypeApply) namingType = ((JCTypeApply) buildMethodReturnType).clazz;
-				
-				if (namingType instanceof JCIdent) {
-					simpleName = ((JCIdent) namingType).name;
-					pkg = null;
-				} else if (namingType instanceof JCFieldAccess) {
-					JCFieldAccess jcfa = (JCFieldAccess) namingType;
-					simpleName = jcfa.name;
-					pkg = unpack(jcfa.selected);
-					if (pkg.startsWith("ERR:")) {
-						String err = pkg.substring(4, pkg.indexOf("__ERR__"));
-						annotationNode.addError(err);
-						return;
-					}
+	}
+	
+	/**
+	 * Returns the explicitly requested singular annotation on this node (field
+	 * or parameter), or null if there's no {@code @Singular} annotation on it.
+	 * 
+	 * @param node The node (field or method param) to inspect for its name and potential {@code @Singular} annotation.
+	 * @param setterPrefix Explicitly requested setter prefix.
+	 */
+	private SingularData getSingularData(JavacNode node, String setterPrefix) {
+		for (JavacNode child : node.down()) {
+			if (!annotationTypeMatches(Singular.class, child)) continue;
+			Name pluralName = node.getKind() == Kind.FIELD ? removePrefixFromField(node) : ((JCVariableDecl) node.get()).name;
+			AnnotationValues<Singular> ann = createAnnotation(Singular.class, child);
+			Singular singularInstance = ann.getInstance();
+			deleteAnnotationIfNeccessary(child, Singular.class);
+			String explicitSingular = singularInstance.value();
+			if (explicitSingular.isEmpty()) {
+				if (Boolean.FALSE.equals(node.getAst().readConfiguration(ConfigurationKeys.SINGULAR_AUTO))) {
+					node.addError("The singular must be specified explicitly (e.g. @Singular(\"task\")) because auto singularization is disabled.");
+					explicitSingular = pluralName.toString();
 				} else {
-					annotationNode.addError("Expected a (parameterized) type here instead of a " + namingType.getClass().getName());
-					return;
-				}
-				
-				if (pkg != null && !parent.getPackageDeclaration().equals(pkg)) {
-					annotationNode.addError(TO_BUILDER_NOT_SUPPORTED);
-					return;
-				}
-				
-				if (!job.parentType.getName().contentEquals(simpleName)) {
-					annotationNode.addError(TO_BUILDER_NOT_SUPPORTED);
-					return;
-				}
-				
-				List<JCTypeParameter> tpOnMethod = jmd.typarams;
-				List<JCTypeParameter> tpOnType = ((JCClassDecl) job.parentType.get()).typarams;
-				typeArgsForToBuilder = new ArrayList<Name>();
-				
-				for (JCTypeParameter tp : tpOnMethod) {
-					int pos = -1;
-					int idx = -1;
-					for (JCExpression tOnRet : tpOnRet) {
-						idx++;
-						if (!(tOnRet instanceof JCIdent)) continue;
-						if (((JCIdent) tOnRet).name != tp.name) continue;
-						pos = idx;
+					explicitSingular = autoSingularize(pluralName.toString());
+					if (explicitSingular == null) {
+						node.addError("Can't singularize this name; please specify the singular explicitly (i.e. @Singular(\"sheep\"))");
+						explicitSingular = pluralName.toString();
 					}
-					
-					if (pos == -1 || tpOnType.size() <= pos) {
-						annotationNode.addError("@Builder(toBuilder=true) requires that each type parameter on the static method is part of the typeargs of the return value. Type parameter " + tp.name + " is not part of the return type.");
-						return;
-					}
-					typeArgsForToBuilder.add(tpOnType.get(pos).name);
 				}
 			}
-		} else {
-			annotationNode.addError(BUILDER_NODE_NOT_SUPPORTED_ERR);
-			return;
+			Name singularName = node.toName(explicitSingular);
+			
+			JCExpression type = null;
+			if (node.get() instanceof JCVariableDecl) {
+				type = ((JCVariableDecl) node.get()).vartype;
+			}
+			
+			String name = null;
+			List<JCExpression> typeArgs = List.nil();
+			if (type instanceof JCTypeApply) {
+				typeArgs = ((JCTypeApply) type).arguments;
+				type = ((JCTypeApply) type).clazz;
+			}
+			
+			name = type.toString();
+			
+			String targetFqn = JavacSingularsRecipes.get().toQualified(name);
+			JavacSingularizer singularizer = JavacSingularsRecipes.get().getSingularizer(targetFqn, node);
+			if (singularizer == null) {
+				node.addError("Lombok does not know how to create the singular-form builder methods for type '" + name + "'; they won't be generated.");
+				return null;
+			}
+			
+			return new SingularData(child, singularName, pluralName, typeArgs, targetFqn, singularizer, singularInstance.ignoreNullCollections(), setterPrefix);
 		}
 		
-		if (fillParametersFrom != null) {
-			for (JavacNode param : fillParametersFrom.down()) {
-				if (param.getKind() != Kind.ARGUMENT) continue;
-				BuilderFieldData bfd = new BuilderFieldData();
-				
-				JCVariableDecl raw = (JCVariableDecl) param.get();
-				bfd.name = raw.name;
-				bfd.builderFieldName = bfd.name;
-				bfd.rawName = raw.name;
-				bfd.annotations = findCopyableAnnotations(param);
-				bfd.type = raw.vartype;
-				bfd.singularData = getSingularData(param, annInstance.setterPrefix());
-				bfd.originalFieldNode = param;
-				addObtainVia(bfd, param);
-				job.builderFields.add(bfd);
-			}
-		}
-		
-		job.builderType = findInnerClass(job.parentType, job.builderClassName);
-		if (job.builderType == null) {
-			job.builderType = makeBuilderClass(job);
-			recursiveSetGeneratedBy(job.builderType.get(), annotationNode);
-		} else {
-			JCClassDecl builderTypeDeclaration = (JCClassDecl) job.builderType.get();
-			if (job.isStatic && !builderTypeDeclaration.getModifiers().getFlags().contains(Modifier.STATIC)) {
-				annotationNode.addError("Existing Builder must be a static inner class.");
-				return;
-			} else if (!job.isStatic && builderTypeDeclaration.getModifiers().getFlags().contains(Modifier.STATIC)) {
-				annotationNode.addError("Existing Builder must be a non-static inner class.");
-				return;
-			}
-			sanityCheckForMethodGeneratingAnnotationsOnBuilderClass(job.builderType, annotationNode);
+		return null;
+	}
+}
 ```
 
-### File: `src/core/lombok/eclipse/handlers/HandleBuilder.java` (localized lines: [363, 364, 378, 379])
+### File: `src/core/lombok/eclipse/handlers/HandleBuilder.java` (localized lines: [1069])
 Localized line anchors:
-- Line 363: `job.typeParams = job.builderTypeParams = td.typeParameters;`
-- Line 364: `buildMethodReturnType = job.createBuilderParentTypeReference();`
-- Line 378: `job.typeParams = job.builderTypeParams = td.typeParameters;`
-- Line 379: `buildMethodReturnType = job.createBuilderParentTypeReference();`
+- Line 1069: `builder.typeParameters = job.copyTypeParams();` [in `public void makeBuilderClass(BuilderJob job) {`]
 ```java
 // --- Lines 1-45 ---
 /*
@@ -554,244 +467,194 @@ import org.eclipse.jdt.internal.compiler.ast.ConstructorDeclaration;
 import org.eclipse.jdt.internal.compiler.ast.EqualExpression;
 import org.eclipse.jdt.internal.compiler.ast.Expression;
 
-// --- Lines 253-489 ---
-	private static final char[] prefixWith(char[] prefix, char[] name) {
-		char[] out = new char[prefix.length + name.length];
-		System.arraycopy(prefix, 0, out, 0, prefix.length);
-		System.arraycopy(name, 0, out, prefix.length, name.length);
+// --- Lines 959-1145 ---
+		if (job.isStatic) {
+			invoke.type = job.createBuilderTypeReferenceForceStatic();
+			out.statements = new Statement[] {new ReturnStatement(invoke, pS, pE)};
+		} else {
+			// return this.new Builder();
+			QualifiedAllocationExpression qualifiedInvoke = new QualifiedAllocationExpression();
+			qualifiedInvoke.enclosingInstance = new ThisReference(pS, pE);
+			if (job.typeParams == null || job.typeParams.length == 0) {
+				qualifiedInvoke.type = new SingleTypeReference(job.builderClassNameArr, p);
+			} else {
+				qualifiedInvoke.type = namePlusTypeParamsToTypeReference(null, job.builderClassNameArr, false, job.typeParams, p);
+			}
+			
+			out.statements = new Statement[] {new ReturnStatement(qualifiedInvoke, pS, pE)};
+		}
+		if (job.checkerFramework.generateSideEffectFree()) {
+			out.annotations = new Annotation[] {generateNamedAnnotation(job.source, CheckerFrameworkVersion.NAME__SIDE_EFFECT_FREE)};
+		}
+		createRelevantNonNullAnnotation(job.builderType, out);
+		out.traverse(new SetGeneratedByVisitor(job.source), ((TypeDeclaration) job.builderType.get()).scope);
 		return out;
 	}
 	
-	@Override public void handle(AnnotationValues<Builder> annotation, Annotation ast, EclipseNode annotationNode) {
-		final String BUILDER_NODE_NOT_SUPPORTED_ERR = "@Builder is only supported on classes, records, constructors, and methods.";
+	public void generateBuilderFields(BuilderJob job) {
+		List<EclipseNode> existing = new ArrayList<EclipseNode>();
+		for (EclipseNode child : job.builderType.down()) {
+			if (child.getKind() == Kind.FIELD) existing.add(child);
+		}
 		
-		handleFlagUsage(annotationNode, ConfigurationKeys.BUILDER_FLAG_USAGE, "@Builder");
-		BuilderJob job = new BuilderJob();
-		job.sourceNode = annotationNode;
-		job.source = ast;
-		job.checkerFramework = getCheckerFrameworkVersion(annotationNode);
-		job.isStatic = true;
-		
-		Builder annInstance = annotation.getInstance();
-		job.init(annotation, annInstance, annotationNode);
-		List<char[]> typeArgsForToBuilder = null;
-		
-		boolean generateBuilderMethod;
-		if (job.builderMethodName.isEmpty()) {
-			generateBuilderMethod = false;
-		} else if (!checkName("builderMethodName", job.builderMethodName, annotationNode)) {
-			return;
+		for (BuilderFieldData bfd : job.builderFields) {
+			if (bfd.singularData != null && bfd.singularData.getSingularizer() != null) {
+				bfd.createdFields.addAll(bfd.singularData.getSingularizer().generateFields(bfd.singularData, job.builderType));
+			} else {
+				EclipseNode field = null, setFlag = null;
+				for (EclipseNode exists : existing) {
+					char[] n = ((FieldDeclaration) exists.get()).name;
+					if (Arrays.equals(n, bfd.builderFieldName)) field = exists;
+					if (bfd.nameOfSetFlag != null && Arrays.equals(n, bfd.nameOfSetFlag)) setFlag = exists;
+				}
+				
+				if (field == null) {
+					FieldDeclaration fd = new FieldDeclaration(bfd.builderFieldName.clone(), 0, 0);
+					fd.bits |= Eclipse.ECLIPSE_DO_NOT_TOUCH_FLAG;
+					fd.modifiers = ClassFileConstants.AccPrivate;
+					fd.type = copyType(bfd.type);
+					fd.traverse(new SetGeneratedByVisitor(job.source), (MethodScope) null);
+					field = injectFieldAndMarkGenerated(job.builderType, fd);
+				}
+				if (setFlag == null && bfd.nameOfSetFlag != null) {
+					FieldDeclaration fd = new FieldDeclaration(bfd.nameOfSetFlag, 0, 0);
+					fd.bits |= Eclipse.ECLIPSE_DO_NOT_TOUCH_FLAG;
+					fd.modifiers = ClassFileConstants.AccPrivate;
+					fd.type = TypeReference.baseTypeReference(TypeIds.T_boolean, 0);
+					fd.traverse(new SetGeneratedByVisitor(job.source), (MethodScope) null);
+					injectFieldAndMarkGenerated(job.builderType, fd);
+				}
+				bfd.createdFields.add(field);
+			}
+		}
+	}
+	
+	public void makePrefixedSetterMethodsForBuilder(BuilderJob job, BuilderFieldData bfd, String prefix) {
+		boolean deprecate = isFieldDeprecated(bfd.originalFieldNode);
+		if (bfd.singularData == null || bfd.singularData.getSingularizer() == null) {
+			makePrefixedSetterMethodForBuilder(job, bfd, deprecate, prefix);
 		} else {
-			generateBuilderMethod = true;
+			bfd.singularData.getSingularizer().generateMethods(job, bfd.singularData, deprecate);
+		}
+	}
+	
+	private void makePrefixedSetterMethodForBuilder(BuilderJob job, BuilderFieldData bfd, boolean deprecate, String prefix) {
+		TypeDeclaration td = (TypeDeclaration) job.builderType.get();
+		EclipseNode fieldNode = bfd.createdFields.get(0);
+		AbstractMethodDeclaration[] existing = td.methods;
+		if (existing == null) existing = EMPTY_METHODS;
+		int len = existing.length;
+		String setterPrefix = prefix.isEmpty() ? "set" : prefix;
+		String setterName;
+		if (job.oldFluent) {
+			setterName = prefix.isEmpty() ? new String(bfd.name) : HandlerUtil.buildAccessorName(job.sourceNode, setterPrefix, new String(bfd.name));
+		} else {
+			setterName = HandlerUtil.buildAccessorName(job.sourceNode, setterPrefix, new String(bfd.name));
 		}
 		
-		if (!checkName("buildMethodName", job.buildMethodName, annotationNode)) return;
+		for (int i = 0; i < len; i++) {
+			if (!(existing[i] instanceof MethodDeclaration)) continue;
+			char[] existingName = existing[i].selector;
+			if (Arrays.equals(setterName.toCharArray(), existingName) && !isTolerate(fieldNode, existing[i])) return;
+		}
 		
-		EclipseNode parent = annotationNode.up();
-		
-		job.builderFields = new ArrayList<BuilderFieldData>();
-		TypeReference buildMethodReturnType;
-		TypeReference[] buildMethodThrownExceptions;
-		char[] nameOfBuilderMethod;
-		
-		EclipseNode fillParametersFrom = parent.get() instanceof AbstractMethodDeclaration ? parent : null;
-		boolean addCleaning = false;
-		
-		List<EclipseNode> nonFinalNonDefaultedFields = null;
-		
-		if (!isStaticAllowed(upToTypeNode(parent))) {
-			annotationNode.addError("@Builder is not supported on non-static nested classes.");
+		List<Annotation> methodAnnsList = Collections.<Annotation>emptyList();
+		Annotation[] methodAnns = EclipseHandlerUtil.findCopyableToSetterAnnotations(bfd.originalFieldNode);
+		if (methodAnns != null && methodAnns.length > 0) methodAnnsList = Arrays.asList(methodAnns);
+		ASTNode source = job.sourceNode.get();
+		MethodDeclaration setter = HandleSetter.createSetter(td, deprecate, fieldNode, setterName, bfd.name, bfd.nameOfSetFlag, job.oldChain, toEclipseModifier(job.accessInners),
+			job.sourceNode, methodAnnsList, bfd.annotations != null ? Arrays.asList(copyAnnotations(source, bfd.annotations)) : Collections.<Annotation>emptyList());
+		if (job.sourceNode.up().getKind() == Kind.METHOD) {
+			copyJavadocFromParam(bfd.originalFieldNode.up(), setter, td, bfd.name.toString());
+		} else {
+			copyJavadoc(bfd.originalFieldNode, setter, td, CopyJavadoc.SETTER, true);
+		}
+		injectMethod(job.builderType, setter);
+	}
+	
+	public void makeBuilderClass(BuilderJob job) {
+		TypeDeclaration parent = (TypeDeclaration) job.parentType.get();
+		TypeDeclaration builder = new TypeDeclaration(parent.compilationResult);
+		builder.bits |= Eclipse.ECLIPSE_DO_NOT_TOUCH_FLAG;
+		builder.modifiers |= toEclipseModifier(job.accessOuters);
+		if (job.isStatic) builder.modifiers |= ClassFileConstants.AccStatic;
+		builder.typeParameters = job.copyTypeParams();
+		builder.name = job.builderClassNameArr;
+		builder.traverse(new SetGeneratedByVisitor(job.source), (ClassScope) null);
+		job.builderType = injectType(job.parentType, builder);
+	}
+	
+	private void addObtainVia(BuilderFieldData bfd, EclipseNode node) {
+		for (EclipseNode child : node.down()) {
+			if (!annotationTypeMatches(ObtainVia.class, child)) continue;
+			AnnotationValues<ObtainVia> ann = createAnnotation(ObtainVia.class, child);
+			bfd.obtainVia = ann.getInstance();
+			bfd.obtainViaNode = child;
 			return;
 		}
-		
-		if (parent.get() instanceof TypeDeclaration) {
-			if (!isClass(parent) && !isRecord(parent)) {
-				annotationNode.addError(BUILDER_NODE_NOT_SUPPORTED_ERR);
-				return;
-			}
-			
-			job.parentType = parent;
-			TypeDeclaration td = (TypeDeclaration) parent.get();
-			
-			List<EclipseNode> allFields = new ArrayList<EclipseNode>();
-			boolean valuePresent = (hasAnnotation(lombok.Value.class, parent) || hasAnnotation("lombok.experimental.Value", parent));
-			for (EclipseNode fieldNode : HandleConstructor.findAllFields(parent, true)) {
-				FieldDeclaration fd = (FieldDeclaration) fieldNode.get();
-				EclipseNode isDefault = findAnnotation(Builder.Default.class, fieldNode);
-				boolean isFinal = ((fd.modifiers & ClassFileConstants.AccFinal) != 0) || (valuePresent && !hasAnnotation(NonFinal.class, fieldNode));
-				
-				BuilderFieldData bfd = new BuilderFieldData();
-				bfd.rawName = fieldNode.getName().toCharArray();
-				bfd.name = removePrefixFromField(fieldNode);
-				bfd.builderFieldName = bfd.name;
-				bfd.annotations = copyAnnotations(fd, findCopyableAnnotations(fieldNode));
-				bfd.type = fd.type;
-				bfd.singularData = getSingularData(fieldNode, ast, annInstance.setterPrefix());
-				bfd.originalFieldNode = fieldNode;
-				
-				if (bfd.singularData != null && isDefault != null) {
-					isDefault.addError("@Builder.Default and @Singular cannot be mixed.");
-					isDefault = null;
-				}
-				
-				if (fd.initialization == null && isDefault != null) {
-					isDefault.addWarning("@Builder.Default requires an initializing expression (' = something;').");
-					isDefault = null;
-				}
-				
-				if (fd.initialization != null && isDefault == null) {
-					if (isFinal) continue;
-					if (nonFinalNonDefaultedFields == null) nonFinalNonDefaultedFields = new ArrayList<EclipseNode>();
-					nonFinalNonDefaultedFields.add(fieldNode);
-				}
-				
-				if (isDefault != null) {
-					bfd.nameOfDefaultProvider = prefixWith(DEFAULT_PREFIX, bfd.name);
-					bfd.nameOfSetFlag = prefixWith(bfd.name, SET_PREFIX);
-					bfd.builderFieldName = prefixWith(bfd.name, VALUE_PREFIX);
-					
-					MethodDeclaration md = generateDefaultProvider(bfd.nameOfDefaultProvider, td.typeParameters, fieldNode, ast);
-					if (md != null) injectMethod(parent, md);
-				}
-				addObtainVia(bfd, fieldNode);
-				job.builderFields.add(bfd);
-				allFields.add(fieldNode);
-			}
-			
-			if (!isRecord(parent)) {
-				// Records ship with a canonical constructor that acts as @AllArgsConstructor - just use that one.
-				
-				handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, allFields, false, null, SkipIfConstructorExists.I_AM_BUILDER,
-					Collections.<Annotation>emptyList(), annotationNode);
-			}
-			
-			job.typeParams = job.builderTypeParams = td.typeParameters;
-			buildMethodReturnType = job.createBuilderParentTypeReference();
-			buildMethodThrownExceptions = null;
-			nameOfBuilderMethod = null;
-			job.setBuilderClassName(job.replaceBuilderClassName(td.name));
-			if (!checkName("builderClassName", job.builderClassName, annotationNode)) return;
-		} else if (parent.get() instanceof ConstructorDeclaration) {
-			ConstructorDeclaration cd = (ConstructorDeclaration) parent.get();
-			if (cd.typeParameters != null && cd.typeParameters.length > 0) {
-				annotationNode.addError("@Builder is not supported on constructors with constructor type parameters.");
-				return;
-			}
-			
-			job.parentType = parent.up();
-			TypeDeclaration td = (TypeDeclaration) job.parentType.get();
-			job.typeParams = job.builderTypeParams = td.typeParameters;
-			buildMethodReturnType = job.createBuilderParentTypeReference();
-			buildMethodThrownExceptions = cd.thrownExceptions;
-			nameOfBuilderMethod = null;
-			job.setBuilderClassName(job.replaceBuilderClassName(cd.selector));
-			if (!checkName("builderClassName", job.builderClassName, annotationNode)) return;
-		} else if (parent.get() instanceof MethodDeclaration) {
-			MethodDeclaration md = (MethodDeclaration) parent.get();
-			job.parentType = parent.up();
-			job.isStatic = md.isStatic();
-			
-			if (job.toBuilder) {
-				char[] token;
-				char[][] pkg = null;
-				if (md.returnType.dimensions() > 0) {
-					annotationNode.addError(TO_BUILDER_NOT_SUPPORTED);
-					return;
-				}
-				
-				if (md.returnType instanceof SingleTypeReference) {
-					token = ((SingleTypeReference) md.returnType).token;
-				} else if (md.returnType instanceof QualifiedTypeReference) {
-					pkg = ((QualifiedTypeReference) md.returnType).tokens;
-					token = pkg[pkg.length];
-					char[][] pkg_ = new char[pkg.length - 1][];
-					System.arraycopy(pkg, 0, pkg_, 0, pkg_.length);
-					pkg = pkg_;
+	}
+	
+	/**
+	 * Returns the explicitly requested singular annotation on this node (field
+	 * or parameter), or null if there's no {@code @Singular} annotation on it.
+	 * 
+	 * @param node The node (field or method param) to inspect for its name and potential {@code @Singular} annotation.
+	 * @param setterPrefix Explicitly requested setter prefix.
+	 */
+	private SingularData getSingularData(EclipseNode node, ASTNode source, final String setterPrefix) {
+		for (EclipseNode child : node.down()) {
+			if (!annotationTypeMatches(Singular.class, child)) continue;
+			char[] pluralName = node.getKind() == Kind.FIELD ? removePrefixFromField(node) : ((AbstractVariableDeclaration) node.get()).name;
+			AnnotationValues<Singular> ann = createAnnotation(Singular.class, child);
+			Singular singularInstance = ann.getInstance();
+			String explicitSingular = singularInstance.value();
+			if (explicitSingular.isEmpty()) {
+				if (Boolean.FALSE.equals(node.getAst().readConfiguration(ConfigurationKeys.SINGULAR_AUTO))) {
+					node.addError("The singular must be specified explicitly (e.g. @Singular(\"task\")) because auto singularization is disabled.");
+					explicitSingular = new String(pluralName);
 				} else {
-					annotationNode.addError(TO_BUILDER_NOT_SUPPORTED);
-					return;
-				}
-				
-				if (pkg != null && !equals(parent.getPackageDeclaration(), pkg)) {
-					annotationNode.addError(TO_BUILDER_NOT_SUPPORTED);
-					return;
-				}
-				
-				if (job.parentType == null || !equals(job.parentType.getName(), token)) {
-					annotationNode.addError(TO_BUILDER_NOT_SUPPORTED);
-					return;
-				}
-				
-				TypeParameter[] tpOnType = ((TypeDeclaration) job.parentType.get()).typeParameters;
-				TypeParameter[] tpOnMethod = md.typeParameters;
-				TypeReference[][] tpOnRet_ = null;
-				if (md.returnType instanceof ParameterizedSingleTypeReference) {
-					tpOnRet_ = new TypeReference[1][];
-					tpOnRet_[0] = ((ParameterizedSingleTypeReference) md.returnType).typeArguments;
-				} else if (md.returnType instanceof ParameterizedQualifiedTypeReference) {
-					tpOnRet_ = ((ParameterizedQualifiedTypeReference) md.returnType).typeArguments;
-				}
-				
-				if (tpOnRet_ != null) for (int i = 0; i < tpOnRet_.length - 1; i++) {
-					if (tpOnRet_[i] != null && tpOnRet_[i].length > 0) {
-						annotationNode.addError("@Builder(toBuilder=true) is not supported if returning a type with generics applied to an intermediate.");
-						return;
+					explicitSingular = autoSingularize(new String(pluralName));
+					if (explicitSingular == null) {
+						node.addError("Can't singularize this name; please specify the singular explicitly (i.e. @Singular(\"sheep\"))");
+						explicitSingular = new String(pluralName);
 					}
 				}
-				TypeReference[] tpOnRet = tpOnRet_ == null ? null : tpOnRet_[tpOnRet_.length - 1];
-				typeArgsForToBuilder = new ArrayList<char[]>();
-				
-				// Every typearg on this method needs to be found in the return type, but the reverse is not true.
-				// We also need to 'map' them.
-				
-				
-				if (tpOnMethod != null) for (TypeParameter onMethod : tpOnMethod) {
-					int pos = -1;
-					if (tpOnRet != null) for (int i = 0; i < tpOnRet.length; i++) {
-						if (tpOnRet[i].getClass() != SingleTypeReference.class) continue;
-						if (!Arrays.equals(((SingleTypeReference) tpOnRet[i]).token, onMethod.name)) continue;
-						pos = i;
-					}
-					if (pos == -1 || tpOnType == null || tpOnType.length <= pos) {
-						annotationNode.addError("@Builder(toBuilder=true) requires that each type parameter on the static method is part of the typeargs of the return value. Type parameter " + new String(onMethod.name) + " is not part of the return type.");
-						return;
-					}
-					
-					typeArgsForToBuilder.add(tpOnType[pos].name);
+			}
+			char[] singularName = explicitSingular.toCharArray();
+			
+			TypeReference type = ((AbstractVariableDeclaration) node.get()).type;
+			TypeReference[] typeArgs = null;
+			String typeName;
+			if (type instanceof ParameterizedSingleTypeReference) {
+				typeArgs = ((ParameterizedSingleTypeReference) type).typeArguments;
+				typeName = new String(((ParameterizedSingleTypeReference) type).token);
+			} else if (type instanceof ParameterizedQualifiedTypeReference) {
+				TypeReference[][] tr = ((ParameterizedQualifiedTypeReference) type).typeArguments;
+				if (tr != null) typeArgs = tr[tr.length - 1];
+				char[][] tokens = ((ParameterizedQualifiedTypeReference) type).tokens;
+				StringBuilder sb = new StringBuilder();
+				for (int i = 0; i < tokens.length; i++) {
+					if (i > 0) sb.append(".");
+					sb.append(tokens[i]);
 				}
+				typeName = sb.toString();
+			} else {
+				typeName = type.toString();
 			}
 			
-			job.typeParams = job.builderTypeParams = md.typeParameters;
-			buildMethodReturnType = copyType(md.returnType, ast);
-			buildMethodThrownExceptions = md.thrownExceptions;
-			nameOfBuilderMethod = md.selector;
-			if (job.builderClassName.indexOf('*') > -1) {
-				char[] token = returnTypeToBuilderClassName(annotationNode, md, job.typeParams);
-				if (token == null) return; // should not happen.
-				job.setBuilderClassName(job.replaceBuilderClassName(token));
-				if (!checkName("builderClassName", job.builderClassName, annotationNode)) return;
+			String targetFqn = EclipseSingularsRecipes.get().toQualified(typeName);
+			EclipseSingularizer singularizer = EclipseSingularsRecipes.get().getSingularizer(targetFqn);
+			if (singularizer == null) {
+				node.addError("Lombok does not know how to create the singular-form builder methods for type '" + typeName + "'; they won't be generated.");
+				return null;
 			}
-		} else {
-			annotationNode.addError(BUILDER_NODE_NOT_SUPPORTED_ERR);
-			return;
+			
+			return new SingularData(child, singularName, pluralName, typeArgs == null ? Collections.<TypeReference>emptyList() : Arrays.asList(typeArgs), targetFqn, singularizer, source, singularInstance.ignoreNullCollections(), setterPrefix.toCharArray());
 		}
 		
-		if (fillParametersFrom != null) {
-			for (EclipseNode param : fillParametersFrom.down()) {
-				if (param.getKind() != Kind.ARGUMENT) continue;
-				BuilderFieldData bfd = new BuilderFieldData();
-				Argument arg = (Argument) param.get();
-				
-				Annotation[] copyableAnnotations = findCopyableAnnotations(param);
-				
-				bfd.rawName = arg.name;
-				bfd.name = arg.name;
-				bfd.builderFieldName = bfd.name;
-				bfd.annotations = copyAnnotations(arg, copyableAnnotations);
-				bfd.type = arg.type;
-				bfd.singularData = getSingularData(param, ast, annInstance.setterPrefix());
-				bfd.originalFieldNode = param;
-				addObtainVia(bfd, param);
+		return null;
+	}
+}
 ```
 
 Generate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).
@@ -806,23 +669,13 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
   "edits": [
     {
       "file": "src/core/lombok/javac/handlers/HandleBuilder.java",
-      "search": "buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);\n\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\tbuildMethodThrownExceptions = List.nil();",
-      "replace": "if (isRecord(parent)) {\n\t\t\t\tbuildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.nil());\n\t\t\t\tjob.typeParams = job.builderTypeParams = List.nil();\n\t\t\t} else {\n\t\t\t\tbuildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\t}\n\t\t\tbuildMethodThrownExceptions = List.nil();"
-    },
-    {
-      "file": "src/core/lombok/javac/handlers/HandleBuilder.java",
-      "search": "job.typeParams = job.builderTypeParams = td.typarams;\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();\n\t\t\tbuildMethodThrownExceptions = jmd.thrown;",
-      "replace": "if (isRecord(parent)) {\n\t\t\t\tjob.typeParams = job.builderTypeParams = List.nil();\n\t\t\t} else {\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\t}\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();\n\t\t\tbuildMethodThrownExceptions = jmd.thrown;"
+      "search": "JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());",
+      "replace": "JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.isStatic ? List.<JCTree.JCTypeParameter>nil() : job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());"
     },
     {
       "file": "src/core/lombok/eclipse/handlers/HandleBuilder.java",
-      "search": "job.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();",
-      "replace": "if (isRecord(parent)) {\n\t\t\t\tjob.typeParams = job.builderTypeParams = new TypeParameter[0];\n\t\t\t} else {\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\t}\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();"
-    },
-    {
-      "file": "src/core/lombok/eclipse/handlers/HandleBuilder.java",
-      "search": "job.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();",
-      "replace": "if (isRecord(parent)) {\n\t\t\t\tjob.typeParams = job.builderTypeParams = new TypeParameter[0];\n\t\t\t} else {\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\t}\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();"
+      "search": "builder.typeParameters = job.copyTypeParams();",
+      "replace": "builder.typeParameters = job.isStatic ? null : job.copyTypeParams();"
     }
   ]
 }
@@ -834,84 +687,31 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 
 ```diff
 diff --git a/src/core/lombok/eclipse/handlers/HandleBuilder.java b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-index 0a6b344..7b8937b 100644
+index 0a6b344..3b0e038 100644
 --- a/src/core/lombok/eclipse/handlers/HandleBuilder.java
 +++ b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-@@ -360,7 +360,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 					Collections.<Annotation>emptyList(), annotationNode);
- 			}
- 			
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = new TypeParameter[0];
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = null;
- 			nameOfBuilderMethod = null;
-@@ -375,7 +379,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			TypeDeclaration td = (TypeDeclaration) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = new TypeParameter[0];
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = cd.thrownExceptions;
- 			nameOfBuilderMethod = null;
+@@ -1066,7 +1066,7 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
+ 		builder.bits |= Eclipse.ECLIPSE_DO_NOT_TOUCH_FLAG;
+ 		builder.modifiers |= toEclipseModifier(job.accessOuters);
+ 		if (job.isStatic) builder.modifiers |= ClassFileConstants.AccStatic;
+-		builder.typeParameters = job.copyTypeParams();
++		builder.typeParameters = job.isStatic ? null : job.copyTypeParams();
+ 		builder.name = job.builderClassNameArr;
+ 		builder.traverse(new SetGeneratedByVisitor(job.source), (ClassScope) null);
+ 		job.builderType = injectType(job.parentType, builder);
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d814c05..a4c2f40 100644
+index d814c05..644eec1 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -301,8 +301,13 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 				handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, List.<JCAnnotation>nil(), allFields.toList(), false, null, SkipIfConstructorExists.I_AM_BUILDER, annotationNode);
- 			}
- 			
--			buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.nil());
-+				job.typeParams = job.builderTypeParams = List.nil();
-+			} else {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodThrownExceptions = List.nil();
- 			nameOfBuilderMethod = null;
- 			job.builderClassName = job.replaceBuilderClassName(td.name);
-@@ -316,7 +321,11 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			JCClassDecl td = (JCClassDecl) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = List.nil();
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = jmd.thrown;
- 			nameOfBuilderMethod = null;
-```
-</details>
-
-<details>
-<summary><b>Attempt 1: Compile / Test Error</b></summary>
-
-```text
-WARNING: System::setSecurityManager will be removed in a future release
-Compile errors: 
-----------
-2. ERROR in /testbed/src/core/lombok/javac/handlers/HandleBuilder.java (at line 305)
-				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.nil());
-				                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-The method namePlusTypeParamsToTypeReference(JavacTreeMaker, JavacNode, List<JCTree.JCTypeParameter>) in the type JavacHandlerUtil is not applicable for the arguments (JavacTreeMaker, JavacNode, List<Object>)
-
-BUILD FAILED
+@@ -949,7 +949,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		int modifiers = toJavacModifier(job.accessOuters);
+ 		if (job.isStatic) modifiers |= Flags.STATIC;
+ 		JCModifiers mods = maker.Modifiers(modifiers);
+-		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
++		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.isStatic ? List.<JCTree.JCTypeParameter>nil() : job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
+ 		recursiveSetGeneratedBy(builder, job.sourceNode);
+ 		return injectType(job.parentType, builder);
+ 	}
 ```
 </details>
 
@@ -920,20 +720,48 @@ BUILD FAILED
 <summary><b>Attempt 2: User Prompt</b></summary>
 
 ```text
-Your patch failed repository compilation / Checkstyle verification inside the target build environment.
-Build error output:
-```text
-WARNING: System::setSecurityManager will be removed in a future release
-Compile errors: 
-----------
-2. ERROR in /testbed/src/core/lombok/javac/handlers/HandleBuilder.java (at line 305)
-				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.nil());
-				                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-The method namePlusTypeParamsToTypeReference(JavacTreeMaker, JavacNode, List<JCTree.JCTypeParameter>) in the type JavacHandlerUtil is not applicable for the arguments (JavacTreeMaker, JavacNode, List<Object>)
-
-BUILD FAILED
+Your previous patch failed Stage-3 SWE-bench verification tests.
+Previous patch that was evaluated:
+```diff
+diff --git a/src/core/lombok/eclipse/handlers/HandleBuilder.java b/src/core/lombok/eclipse/handlers/HandleBuilder.java
+index 0a6b344..3b0e038 100644
+--- a/src/core/lombok/eclipse/handlers/HandleBuilder.java
++++ b/src/core/lombok/eclipse/handlers/HandleBuilder.java
+@@ -1066,7 +1066,7 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
+ 		builder.bits |= Eclipse.ECLIPSE_DO_NOT_TOUCH_FLAG;
+ 		builder.modifiers |= toEclipseModifier(job.accessOuters);
+ 		if (job.isStatic) builder.modifiers |= ClassFileConstants.AccStatic;
+-		builder.typeParameters = job.copyTypeParams();
++		builder.typeParameters = job.isStatic ? null : job.copyTypeParams();
+ 		builder.name = job.builderClassNameArr;
+ 		builder.traverse(new SetGeneratedByVisitor(job.source), (ClassScope) null);
+ 		job.builderType = injectType(job.parentType, builder);
+diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
+index d814c05..644eec1 100644
+--- a/src/core/lombok/javac/handlers/HandleBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleBuilder.java
+@@ -949,7 +949,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		int modifiers = toJavacModifier(job.accessOuters);
+ 		if (job.isStatic) modifiers |= Flags.STATIC;
+ 		JCModifiers mods = maker.Modifiers(modifiers);
+-		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
++		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.isStatic ? List.<JCTree.JCTypeParameter>nil() : job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
+ 		recursiveSetGeneratedBy(builder, job.sourceNode);
+ 		return injectType(job.parentType, builder);
+ 	}
 ```
-Fix all compiler, API, and Checkstyle issues while editing ONLY the localized files, and return a complete updated JSON `edits` list against the original unpatched file contents.
+Verification feedback (sanitized):
+```text
+Stage-3 SWE-bench Verification Failed:
+- Patch applied cleanly: Yes
+- FAIL_TO_PASS: 0/2 passed
+- PASS_TO_PASS: 1/2 passed
+- Summary: Failed 2/2 FAIL_TO_PASS test(s)
+- Failing FAIL_TO_PASS entries: javac-BuilderOnNestedRecord.java(lombok.transform.TestWithDelombok), javac-WithOnNestedRecord.java(lombok.transform.TestWithDelombok)
+- Failing PASS_TO_PASS entries: javac-BuilderSimpleOnRecord.java(lombok.transform.TestWithDelombok)
+```
+Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
+Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
 ```
 </details>
 
@@ -945,23 +773,13 @@ Fix all compiler, API, and Checkstyle issues while editing ONLY the localized fi
   "edits": [
     {
       "file": "src/core/lombok/javac/handlers/HandleBuilder.java",
-      "search": "\t\t\tbuildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);\n\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\tbuildMethodThrownExceptions = List.nil();",
-      "replace": "\t\t\tif (isRecord(parent)) {\n\t\t\t\tbuildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.<JCTypeParameter>nil());\n\t\t\t\tjob.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();\n\t\t\t} else {\n\t\t\t\tbuildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\t}\n\t\t\tbuildMethodThrownExceptions = List.nil();"
-    },
-    {
-      "file": "src/core/lombok/javac/handlers/HandleBuilder.java",
-      "search": "\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();\n\t\t\tbuildMethodThrownExceptions = jmd.thrown;",
-      "replace": "\t\t\tif (isRecord(parent)) {\n\t\t\t\tjob.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();\n\t\t\t} else {\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\t}\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();\n\t\t\tbuildMethodThrownExceptions = jmd.thrown;"
+      "search": "JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());",
+      "replace": "JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), (job.isStatic && job.parentType != null && ((JCClassDecl) job.parentType.get()).typarams != null && ((JCClassDecl) job.parentType.get()).typarams.nonEmpty()) ? List.<JCTree.JCTypeParameter>nil() : job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());"
     },
     {
       "file": "src/core/lombok/eclipse/handlers/HandleBuilder.java",
-      "search": "\t\t\tjob.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();",
-      "replace": "\t\t\tif (isRecord(parent)) {\n\t\t\t\tjob.typeParams = job.builderTypeParams = new TypeParameter[0];\n\t\t\t} else {\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\t}\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();"
-    },
-    {
-      "file": "src/core/lombok/eclipse/handlers/HandleBuilder.java",
-      "search": "\t\t\tjob.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();",
-      "replace": "\t\t\tif (isRecord(parent)) {\n\t\t\t\tjob.typeParams = job.builderTypeParams = new TypeParameter[0];\n\t\t\t} else {\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\t}\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();"
+      "search": "builder.typeParameters = job.copyTypeParams();",
+      "replace": "builder.typeParameters = (job.isStatic && job.parentType != null && ((TypeDeclaration) job.parentType.get()).typeParameters != null && ((TypeDeclaration) job.parentType.get()).typeParameters.length > 0) ? null : job.copyTypeParams();"
     }
   ]
 }
@@ -973,68 +791,31 @@ Fix all compiler, API, and Checkstyle issues while editing ONLY the localized fi
 
 ```diff
 diff --git a/src/core/lombok/eclipse/handlers/HandleBuilder.java b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-index 0a6b344..7b8937b 100644
+index 0a6b344..3cc12c1 100644
 --- a/src/core/lombok/eclipse/handlers/HandleBuilder.java
 +++ b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-@@ -360,7 +360,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 					Collections.<Annotation>emptyList(), annotationNode);
- 			}
- 			
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = new TypeParameter[0];
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = null;
- 			nameOfBuilderMethod = null;
-@@ -375,7 +379,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			TypeDeclaration td = (TypeDeclaration) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = new TypeParameter[0];
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = cd.thrownExceptions;
- 			nameOfBuilderMethod = null;
+@@ -1066,7 +1066,7 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
+ 		builder.bits |= Eclipse.ECLIPSE_DO_NOT_TOUCH_FLAG;
+ 		builder.modifiers |= toEclipseModifier(job.accessOuters);
+ 		if (job.isStatic) builder.modifiers |= ClassFileConstants.AccStatic;
+-		builder.typeParameters = job.copyTypeParams();
++		builder.typeParameters = (job.isStatic && job.parentType != null && ((TypeDeclaration) job.parentType.get()).typeParameters != null && ((TypeDeclaration) job.parentType.get()).typeParameters.length > 0) ? null : job.copyTypeParams();
+ 		builder.name = job.builderClassNameArr;
+ 		builder.traverse(new SetGeneratedByVisitor(job.source), (ClassScope) null);
+ 		job.builderType = injectType(job.parentType, builder);
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d814c05..c6f5f95 100644
+index d814c05..d201c23 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -301,8 +301,13 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 				handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, List.<JCAnnotation>nil(), allFields.toList(), false, null, SkipIfConstructorExists.I_AM_BUILDER, annotationNode);
- 			}
- 			
--			buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.<JCTypeParameter>nil());
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodThrownExceptions = List.nil();
- 			nameOfBuilderMethod = null;
- 			job.builderClassName = job.replaceBuilderClassName(td.name);
-@@ -316,7 +321,11 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			JCClassDecl td = (JCClassDecl) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = jmd.thrown;
- 			nameOfBuilderMethod = null;
+@@ -949,7 +949,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		int modifiers = toJavacModifier(job.accessOuters);
+ 		if (job.isStatic) modifiers |= Flags.STATIC;
+ 		JCModifiers mods = maker.Modifiers(modifiers);
+-		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
++		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), (job.isStatic && job.parentType != null && ((JCClassDecl) job.parentType.get()).typarams != null && ((JCClassDecl) job.parentType.get()).typarams.nonEmpty()) ? List.<JCTree.JCTypeParameter>nil() : job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
+ 		recursiveSetGeneratedBy(builder, job.sourceNode);
+ 		return injectType(job.parentType, builder);
+ 	}
 ```
 </details>
 
@@ -1047,68 +828,31 @@ Your previous patch failed Stage-3 SWE-bench verification tests.
 Previous patch that was evaluated:
 ```diff
 diff --git a/src/core/lombok/eclipse/handlers/HandleBuilder.java b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-index 0a6b344..7b8937b 100644
+index 0a6b344..3cc12c1 100644
 --- a/src/core/lombok/eclipse/handlers/HandleBuilder.java
 +++ b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-@@ -360,7 +360,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 					Collections.<Annotation>emptyList(), annotationNode);
- 			}
- 			
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = new TypeParameter[0];
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = null;
- 			nameOfBuilderMethod = null;
-@@ -375,7 +379,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			TypeDeclaration td = (TypeDeclaration) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = new TypeParameter[0];
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = cd.thrownExceptions;
- 			nameOfBuilderMethod = null;
+@@ -1066,7 +1066,7 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
+ 		builder.bits |= Eclipse.ECLIPSE_DO_NOT_TOUCH_FLAG;
+ 		builder.modifiers |= toEclipseModifier(job.accessOuters);
+ 		if (job.isStatic) builder.modifiers |= ClassFileConstants.AccStatic;
+-		builder.typeParameters = job.copyTypeParams();
++		builder.typeParameters = (job.isStatic && job.parentType != null && ((TypeDeclaration) job.parentType.get()).typeParameters != null && ((TypeDeclaration) job.parentType.get()).typeParameters.length > 0) ? null : job.copyTypeParams();
+ 		builder.name = job.builderClassNameArr;
+ 		builder.traverse(new SetGeneratedByVisitor(job.source), (ClassScope) null);
+ 		job.builderType = injectType(job.parentType, builder);
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d814c05..c6f5f95 100644
+index d814c05..d201c23 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -301,8 +301,13 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 				handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, List.<JCAnnotation>nil(), allFields.toList(), false, null, SkipIfConstructorExists.I_AM_BUILDER, annotationNode);
- 			}
- 			
--			buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.<JCTypeParameter>nil());
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodThrownExceptions = List.nil();
- 			nameOfBuilderMethod = null;
- 			job.builderClassName = job.replaceBuilderClassName(td.name);
-@@ -316,7 +321,11 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			JCClassDecl td = (JCClassDecl) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = jmd.thrown;
- 			nameOfBuilderMethod = null;
+@@ -949,7 +949,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		int modifiers = toJavacModifier(job.accessOuters);
+ 		if (job.isStatic) modifiers |= Flags.STATIC;
+ 		JCModifiers mods = maker.Modifiers(modifiers);
+-		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
++		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), (job.isStatic && job.parentType != null && ((JCClassDecl) job.parentType.get()).typarams != null && ((JCClassDecl) job.parentType.get()).typarams.nonEmpty()) ? List.<JCTree.JCTypeParameter>nil() : job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
+ 		recursiveSetGeneratedBy(builder, job.sourceNode);
+ 		return injectType(job.parentType, builder);
+ 	}
 ```
 Verification feedback (sanitized):
 ```text
@@ -1133,23 +877,13 @@ Keep any edits from your previous patch that are still required, add/revise edit
   "edits": [
     {
       "file": "src/core/lombok/javac/handlers/HandleBuilder.java",
-      "search": "\t\t\tbuildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);\n\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\tbuildMethodThrownExceptions = List.nil();",
-      "replace": "\t\t\tif (isRecord(parent)) {\n\t\t\t\tbuildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.<JCTypeParameter>nil());\n\t\t\t\tjob.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();\n\t\t\t} else {\n\t\t\t\tbuildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\t}\n\t\t\tbuildMethodThrownExceptions = List.nil();"
-    },
-    {
-      "file": "src/core/lombok/javac/handlers/HandleBuilder.java",
-      "search": "\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();\n\t\t\tbuildMethodThrownExceptions = jmd.thrown;",
-      "replace": "\t\t\tif (isRecord(parent)) {\n\t\t\t\tjob.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();\n\t\t\t} else {\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\t}\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();\n\t\t\tbuildMethodThrownExceptions = jmd.thrown;"
+      "search": "JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());",
+      "replace": "JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.isStatic ? List.<JCTree.JCTypeParameter>nil() : job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());"
     },
     {
       "file": "src/core/lombok/eclipse/handlers/HandleBuilder.java",
-      "search": "\t\t\tjob.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();",
-      "replace": "\t\t\tif (isRecord(parent)) {\n\t\t\t\tjob.typeParams = job.builderTypeParams = null;\n\t\t\t} else {\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\t}\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();"
-    },
-    {
-      "file": "src/core/lombok/eclipse/handlers/HandleBuilder.java",
-      "search": "\t\t\tjob.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();",
-      "replace": "\t\t\tif (isRecord(parent)) {\n\t\t\t\tjob.typeParams = job.builderTypeParams = null;\n\t\t\t} else {\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\t}\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();"
+      "search": "builder.typeParameters = job.copyTypeParams();",
+      "replace": "builder.typeParameters = job.isStatic ? new org.eclipse.jdt.internal.compiler.ast.TypeParameter[0] : job.copyTypeParams();"
     }
   ]
 }
@@ -1161,266 +895,40 @@ Keep any edits from your previous patch that are still required, add/revise edit
 
 ```diff
 diff --git a/src/core/lombok/eclipse/handlers/HandleBuilder.java b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-index 0a6b344..44f533a 100644
+index 0a6b344..8a47a2b 100644
 --- a/src/core/lombok/eclipse/handlers/HandleBuilder.java
 +++ b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-@@ -360,7 +360,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 					Collections.<Annotation>emptyList(), annotationNode);
- 			}
- 			
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = null;
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = null;
- 			nameOfBuilderMethod = null;
-@@ -375,7 +379,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			TypeDeclaration td = (TypeDeclaration) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = null;
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = cd.thrownExceptions;
- 			nameOfBuilderMethod = null;
+@@ -1066,7 +1066,7 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
+ 		builder.bits |= Eclipse.ECLIPSE_DO_NOT_TOUCH_FLAG;
+ 		builder.modifiers |= toEclipseModifier(job.accessOuters);
+ 		if (job.isStatic) builder.modifiers |= ClassFileConstants.AccStatic;
+-		builder.typeParameters = job.copyTypeParams();
++		builder.typeParameters = job.isStatic ? new org.eclipse.jdt.internal.compiler.ast.TypeParameter[0] : job.copyTypeParams();
+ 		builder.name = job.builderClassNameArr;
+ 		builder.traverse(new SetGeneratedByVisitor(job.source), (ClassScope) null);
+ 		job.builderType = injectType(job.parentType, builder);
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d814c05..c6f5f95 100644
+index d814c05..644eec1 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -301,8 +301,13 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 				handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, List.<JCAnnotation>nil(), allFields.toList(), false, null, SkipIfConstructorExists.I_AM_BUILDER, annotationNode);
- 			}
- 			
--			buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.<JCTypeParameter>nil());
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodThrownExceptions = List.nil();
- 			nameOfBuilderMethod = null;
- 			job.builderClassName = job.replaceBuilderClassName(td.name);
-@@ -316,7 +321,11 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			JCClassDecl td = (JCClassDecl) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = jmd.thrown;
- 			nameOfBuilderMethod = null;
-```
-</details>
-
-### Repair Attempt 4 (`compile_passed`)
-<details>
-<summary><b>Attempt 4: User Prompt</b></summary>
-
-```text
-Your previous patch failed Stage-3 SWE-bench verification tests.
-Previous patch that was evaluated:
-```diff
-diff --git a/src/core/lombok/eclipse/handlers/HandleBuilder.java b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-index 0a6b344..44f533a 100644
---- a/src/core/lombok/eclipse/handlers/HandleBuilder.java
-+++ b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-@@ -360,7 +360,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 					Collections.<Annotation>emptyList(), annotationNode);
- 			}
- 			
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = null;
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = null;
- 			nameOfBuilderMethod = null;
-@@ -375,7 +379,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			TypeDeclaration td = (TypeDeclaration) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = null;
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = cd.thrownExceptions;
- 			nameOfBuilderMethod = null;
-diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d814c05..c6f5f95 100644
---- a/src/core/lombok/javac/handlers/HandleBuilder.java
-+++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -301,8 +301,13 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 				handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, List.<JCAnnotation>nil(), allFields.toList(), false, null, SkipIfConstructorExists.I_AM_BUILDER, annotationNode);
- 			}
- 			
--			buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.<JCTypeParameter>nil());
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodThrownExceptions = List.nil();
- 			nameOfBuilderMethod = null;
- 			job.builderClassName = job.replaceBuilderClassName(td.name);
-@@ -316,7 +321,11 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			JCClassDecl td = (JCClassDecl) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = jmd.thrown;
- 			nameOfBuilderMethod = null;
-```
-Verification feedback (sanitized):
-```text
-Stage-3 SWE-bench Verification Failed:
-- Patch applied cleanly: Yes
-- FAIL_TO_PASS: 0/2 passed
-- PASS_TO_PASS: 1/2 passed
-- Summary: Failed 2/2 FAIL_TO_PASS test(s)
-- Failing FAIL_TO_PASS entries: javac-BuilderOnNestedRecord.java(lombok.transform.TestWithDelombok), javac-WithOnNestedRecord.java(lombok.transform.TestWithDelombok)
-- Failing PASS_TO_PASS entries: javac-BuilderSimpleOnRecord.java(lombok.transform.TestWithDelombok)
-```
-Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
-Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
-```
-</details>
-
-<details>
-<summary><b>Attempt 4: Raw LLM Response</b></summary>
-
-```text
-{
-  "edits": [
-    {
-      "file": "src/core/lombok/javac/handlers/HandleBuilder.java",
-      "search": "buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);\n\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\tbuildMethodThrownExceptions = List.nil();",
-      "replace": "if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof JCClassDecl) {\n\t\t\t\t// Nested record: do not inherit enclosing type parameters.\n\t\t\t\tbuildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.<JCTypeParameter>nil());\n\t\t\t\tjob.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();\n\t\t\t} else {\n\t\t\t\tbuildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\t}\n\t\t\tbuildMethodThrownExceptions = List.nil();"
-    },
-    {
-      "file": "src/core/lombok/javac/handlers/HandleBuilder.java",
-      "search": "job.typeParams = job.builderTypeParams = td.typarams;\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();\n\t\t\tbuildMethodThrownExceptions = jmd.thrown;",
-      "replace": "if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof JCClassDecl) {\n\t\t\t\tjob.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();\n\t\t\t} else {\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typarams;\n\t\t\t}\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();\n\t\t\tbuildMethodThrownExceptions = jmd.thrown;"
-    },
-    {
-      "file": "src/core/lombok/eclipse/handlers/HandleBuilder.java",
-      "search": "job.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();",
-      "replace": "if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof TypeDeclaration) {\n\t\t\t\tjob.typeParams = job.builderTypeParams = new TypeParameter[0];\n\t\t\t} else {\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\t}\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();"
-    },
-    {
-      "file": "src/core/lombok/eclipse/handlers/HandleBuilder.java",
-      "search": "job.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();",
-      "replace": "if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof TypeDeclaration) {\n\t\t\t\tjob.typeParams = job.builderTypeParams = new TypeParameter[0];\n\t\t\t} else {\n\t\t\t\tjob.typeParams = job.builderTypeParams = td.typeParameters;\n\t\t\t}\n\t\t\tbuildMethodReturnType = job.createBuilderParentTypeReference();"
-    }
-  ]
-}
-```
-</details>
-
-<details>
-<summary><b>Attempt 4: Generated Patch</b></summary>
-
-```diff
-diff --git a/src/core/lombok/eclipse/handlers/HandleBuilder.java b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-index 0a6b344..a4fb55e 100644
---- a/src/core/lombok/eclipse/handlers/HandleBuilder.java
-+++ b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-@@ -360,7 +360,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 					Collections.<Annotation>emptyList(), annotationNode);
- 			}
- 			
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof TypeDeclaration) {
-+				job.typeParams = job.builderTypeParams = new TypeParameter[0];
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = null;
- 			nameOfBuilderMethod = null;
-@@ -375,7 +379,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			TypeDeclaration td = (TypeDeclaration) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof TypeDeclaration) {
-+				job.typeParams = job.builderTypeParams = new TypeParameter[0];
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = cd.thrownExceptions;
- 			nameOfBuilderMethod = null;
-diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d814c05..99e41de 100644
---- a/src/core/lombok/javac/handlers/HandleBuilder.java
-+++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -301,8 +301,14 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 				handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, List.<JCAnnotation>nil(), allFields.toList(), false, null, SkipIfConstructorExists.I_AM_BUILDER, annotationNode);
- 			}
- 			
--			buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof JCClassDecl) {
-+				// Nested record: do not inherit enclosing type parameters.
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.<JCTypeParameter>nil());
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodThrownExceptions = List.nil();
- 			nameOfBuilderMethod = null;
- 			job.builderClassName = job.replaceBuilderClassName(td.name);
-@@ -316,7 +322,11 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			JCClassDecl td = (JCClassDecl) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof JCClassDecl) {
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = jmd.thrown;
- 			nameOfBuilderMethod = null;
+@@ -949,7 +949,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		int modifiers = toJavacModifier(job.accessOuters);
+ 		if (job.isStatic) modifiers |= Flags.STATIC;
+ 		JCModifiers mods = maker.Modifiers(modifiers);
+-		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
++		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.isStatic ? List.<JCTree.JCTypeParameter>nil() : job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
+ 		recursiveSetGeneratedBy(builder, job.sourceNode);
+ 		return injectType(job.parentType, builder);
+ 	}
 ```
 </details>
 
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 0/2 | 1/2 | ❌ No | 76.77s |
-| 2 | `sanitized` | ✅ Yes | 0/2 | 1/2 | ❌ No | 77.67s |
-| 3 | `sanitized` | ✅ Yes | 0/2 | 2/2 | ❌ No | 76.30s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 0/2 | 1/2 | ❌ No | 82.56s |
+| 2 | `sanitized` | ✅ Yes | 0/2 | 1/2 | ❌ No | 78.58s |
+| 3 | `sanitized` | ✅ Yes | 0/2 | 1/2 | ❌ No | 77.40s |
 
 ### Verification Attempt 1 (Failed)
 - **Failure Reason:** Failed 2/2 FAIL_TO_PASS test(s)
@@ -1429,68 +937,31 @@ index d814c05..99e41de 100644
 
 ```diff
 diff --git a/src/core/lombok/eclipse/handlers/HandleBuilder.java b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-index 0a6b344..7b8937b 100644
+index 0a6b344..3b0e038 100644
 --- a/src/core/lombok/eclipse/handlers/HandleBuilder.java
 +++ b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-@@ -360,7 +360,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 					Collections.<Annotation>emptyList(), annotationNode);
- 			}
- 			
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = new TypeParameter[0];
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = null;
- 			nameOfBuilderMethod = null;
-@@ -375,7 +379,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			TypeDeclaration td = (TypeDeclaration) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = new TypeParameter[0];
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = cd.thrownExceptions;
- 			nameOfBuilderMethod = null;
+@@ -1066,7 +1066,7 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
+ 		builder.bits |= Eclipse.ECLIPSE_DO_NOT_TOUCH_FLAG;
+ 		builder.modifiers |= toEclipseModifier(job.accessOuters);
+ 		if (job.isStatic) builder.modifiers |= ClassFileConstants.AccStatic;
+-		builder.typeParameters = job.copyTypeParams();
++		builder.typeParameters = job.isStatic ? null : job.copyTypeParams();
+ 		builder.name = job.builderClassNameArr;
+ 		builder.traverse(new SetGeneratedByVisitor(job.source), (ClassScope) null);
+ 		job.builderType = injectType(job.parentType, builder);
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d814c05..c6f5f95 100644
+index d814c05..644eec1 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -301,8 +301,13 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 				handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, List.<JCAnnotation>nil(), allFields.toList(), false, null, SkipIfConstructorExists.I_AM_BUILDER, annotationNode);
- 			}
- 			
--			buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.<JCTypeParameter>nil());
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodThrownExceptions = List.nil();
- 			nameOfBuilderMethod = null;
- 			job.builderClassName = job.replaceBuilderClassName(td.name);
-@@ -316,7 +321,11 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			JCClassDecl td = (JCClassDecl) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = jmd.thrown;
- 			nameOfBuilderMethod = null;
+@@ -949,7 +949,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		int modifiers = toJavacModifier(job.accessOuters);
+ 		if (job.isStatic) modifiers |= Flags.STATIC;
+ 		JCModifiers mods = maker.Modifiers(modifiers);
+-		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
++		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.isStatic ? List.<JCTree.JCTypeParameter>nil() : job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
+ 		recursiveSetGeneratedBy(builder, job.sourceNode);
+ 		return injectType(job.parentType, builder);
+ 	}
 ```
 </details>
 
@@ -1515,68 +986,31 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/src/core/lombok/eclipse/handlers/HandleBuilder.java b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-index 0a6b344..44f533a 100644
+index 0a6b344..3cc12c1 100644
 --- a/src/core/lombok/eclipse/handlers/HandleBuilder.java
 +++ b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-@@ -360,7 +360,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 					Collections.<Annotation>emptyList(), annotationNode);
- 			}
- 			
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = null;
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = null;
- 			nameOfBuilderMethod = null;
-@@ -375,7 +379,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			TypeDeclaration td = (TypeDeclaration) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = null;
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = cd.thrownExceptions;
- 			nameOfBuilderMethod = null;
+@@ -1066,7 +1066,7 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
+ 		builder.bits |= Eclipse.ECLIPSE_DO_NOT_TOUCH_FLAG;
+ 		builder.modifiers |= toEclipseModifier(job.accessOuters);
+ 		if (job.isStatic) builder.modifiers |= ClassFileConstants.AccStatic;
+-		builder.typeParameters = job.copyTypeParams();
++		builder.typeParameters = (job.isStatic && job.parentType != null && ((TypeDeclaration) job.parentType.get()).typeParameters != null && ((TypeDeclaration) job.parentType.get()).typeParameters.length > 0) ? null : job.copyTypeParams();
+ 		builder.name = job.builderClassNameArr;
+ 		builder.traverse(new SetGeneratedByVisitor(job.source), (ClassScope) null);
+ 		job.builderType = injectType(job.parentType, builder);
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d814c05..c6f5f95 100644
+index d814c05..d201c23 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -301,8 +301,13 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 				handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, List.<JCAnnotation>nil(), allFields.toList(), false, null, SkipIfConstructorExists.I_AM_BUILDER, annotationNode);
- 			}
- 			
--			buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.<JCTypeParameter>nil());
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodThrownExceptions = List.nil();
- 			nameOfBuilderMethod = null;
- 			job.builderClassName = job.replaceBuilderClassName(td.name);
-@@ -316,7 +321,11 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			JCClassDecl td = (JCClassDecl) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent)) {
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = jmd.thrown;
- 			nameOfBuilderMethod = null;
+@@ -949,7 +949,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		int modifiers = toJavacModifier(job.accessOuters);
+ 		if (job.isStatic) modifiers |= Flags.STATIC;
+ 		JCModifiers mods = maker.Modifiers(modifiers);
+-		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
++		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), (job.isStatic && job.parentType != null && ((JCClassDecl) job.parentType.get()).typarams != null && ((JCClassDecl) job.parentType.get()).typarams.nonEmpty()) ? List.<JCTree.JCTypeParameter>nil() : job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
+ 		recursiveSetGeneratedBy(builder, job.sourceNode);
+ 		return injectType(job.parentType, builder);
+ 	}
 ```
 </details>
 
@@ -1601,69 +1035,31 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/src/core/lombok/eclipse/handlers/HandleBuilder.java b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-index 0a6b344..a4fb55e 100644
+index 0a6b344..8a47a2b 100644
 --- a/src/core/lombok/eclipse/handlers/HandleBuilder.java
 +++ b/src/core/lombok/eclipse/handlers/HandleBuilder.java
-@@ -360,7 +360,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 					Collections.<Annotation>emptyList(), annotationNode);
- 			}
- 			
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof TypeDeclaration) {
-+				job.typeParams = job.builderTypeParams = new TypeParameter[0];
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = null;
- 			nameOfBuilderMethod = null;
-@@ -375,7 +379,11 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			TypeDeclaration td = (TypeDeclaration) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typeParameters;
-+			if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof TypeDeclaration) {
-+				job.typeParams = job.builderTypeParams = new TypeParameter[0];
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typeParameters;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = cd.thrownExceptions;
- 			nameOfBuilderMethod = null;
+@@ -1066,7 +1066,7 @@ public class HandleBuilder extends EclipseAnnotationHandler<Builder> {
+ 		builder.bits |= Eclipse.ECLIPSE_DO_NOT_TOUCH_FLAG;
+ 		builder.modifiers |= toEclipseModifier(job.accessOuters);
+ 		if (job.isStatic) builder.modifiers |= ClassFileConstants.AccStatic;
+-		builder.typeParameters = job.copyTypeParams();
++		builder.typeParameters = job.isStatic ? new org.eclipse.jdt.internal.compiler.ast.TypeParameter[0] : job.copyTypeParams();
+ 		builder.name = job.builderClassNameArr;
+ 		builder.traverse(new SetGeneratedByVisitor(job.source), (ClassScope) null);
+ 		job.builderType = injectType(job.parentType, builder);
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d814c05..99e41de 100644
+index d814c05..644eec1 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -301,8 +301,14 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 				handleConstructor.generateConstructor(parent, AccessLevel.PACKAGE, List.<JCAnnotation>nil(), allFields.toList(), false, null, SkipIfConstructorExists.I_AM_BUILDER, annotationNode);
- 			}
- 			
--			buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof JCClassDecl) {
-+				// Nested record: do not inherit enclosing type parameters.
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, List.<JCTypeParameter>nil());
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				buildMethodReturnType = namePlusTypeParamsToTypeReference(parent.getTreeMaker(), parent, td.typarams);
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodThrownExceptions = List.nil();
- 			nameOfBuilderMethod = null;
- 			job.builderClassName = job.replaceBuilderClassName(td.name);
-@@ -316,7 +322,11 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 			
- 			job.parentType = parent.up();
- 			JCClassDecl td = (JCClassDecl) job.parentType.get();
--			job.typeParams = job.builderTypeParams = td.typarams;
-+			if (isRecord(parent) && parent.up() != null && parent.up().get() instanceof JCClassDecl) {
-+				job.typeParams = job.builderTypeParams = List.<JCTypeParameter>nil();
-+			} else {
-+				job.typeParams = job.builderTypeParams = td.typarams;
-+			}
- 			buildMethodReturnType = job.createBuilderParentTypeReference();
- 			buildMethodThrownExceptions = jmd.thrown;
- 			nameOfBuilderMethod = null;
+@@ -949,7 +949,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		int modifiers = toJavacModifier(job.accessOuters);
+ 		if (job.isStatic) modifiers |= Flags.STATIC;
+ 		JCModifiers mods = maker.Modifiers(modifiers);
+-		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
++		JCClassDecl builder = maker.ClassDef(mods, job.getBuilderClassName(), job.isStatic ? List.<JCTree.JCTypeParameter>nil() : job.copyTypeParams(), null, List.<JCExpression>nil(), List.<JCTree>nil());
+ 		recursiveSetGeneratedBy(builder, job.sourceNode);
+ 		return injectType(job.parentType, builder);
+ 	}
 ```
 </details>
 
@@ -1699,7 +1095,7 @@ Systematic Multi-File Investigation Protocol:
    - Follow 1-hop pipeline callers: when `Container sites overview` reveals a utility/helper method in another file calling the problematic API, run `sootup_find_invocations(helper_class, helper_method)` to discover upstream callers (e.g. spec/builder/config classes) whose inputs need filtering or normalization too.
    - Run sootup_find_allocations on the base type or factory-created subtype to locate all factory registration/instantiation sites across other files.
    - AVOID SEQUENTIAL INNER-CLASS LOOPS: Never loop sootup_inspect_method over numbered anonymous subclasses ($1, $2, $3, ...) one by one. Pass `include_inner=true` on the outer class in a SINGLE call, or use `sootup_find_invocations` (with `scope_class` if needed) to scan all inner call sites at once.
-   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Containers summary:` / `Container sites overview:`), or sootup_find_allocations reports companion outer files besides the first file you read, you MUST inspect those companion containers using `read_source_file` or `sootup_inspect_method`. Do NOT stop after finding a defect in one file when other containers share the same faulty pattern; conversely, if verified evidence shows sibling files are clean, include ONLY genuinely buggy files in localized_files.
+   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Containers summary:` / `Container sites overview:`), or sootup_find_allocations reports companion outer files besides the first file you read, you MUST inspect those companion containers using `read_source_file` or `sootup_inspect_method`. In particular, do NOT dismiss a companion container listed under a matching `signature_filter` overload without verifying the actual reported line(s) / method body (e.g., via `sootup_inspect_method` with `include_inner=true` or `read_source_file` at the exact reported line). Do NOT stop after finding a defect in one file when other containers share the same faulty pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
 3. Verify Intended Semantics & Inspect Source: Use read_source_file to confirm exact line numbers across every affected file, and double-check whether the issue expects boundary/empty inputs to be excluded/rejected vs. included.
 4. Conclude with your structured diagnosis JSON block containing ALL localized files:
 

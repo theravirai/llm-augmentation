@@ -1,0 +1,13 @@
+diff --git a/src/core/lombok/javac/handlers/HandleExtensionMethod.java b/src/core/lombok/javac/handlers/HandleExtensionMethod.java
+index 98b000c..da759a3 100644
+--- a/src/core/lombok/javac/handlers/HandleExtensionMethod.java
++++ b/src/core/lombok/javac/handlers/HandleExtensionMethod.java
+@@ -175,7 +175,7 @@ public class HandleExtensionMethod extends JavacAnnotationHandler<ExtensionMetho
+ 			
+ 			JCTree resolvedMethodCall = resolution.get(methodCall);
+ 			if (resolvedMethodCall == null || resolvedMethodCall.type == null) return;
+-			if (!suppressBaseMethods && !(resolvedMethodCall.type instanceof ErrorType)) return;
++			if (!(resolvedMethodCall.type instanceof ErrorType)) return;
+ 			
+ 			JCTree resolvedReceiver = resolution.get(receiver);
+ 			if (resolvedReceiver == null || resolvedReceiver.type == null) return;

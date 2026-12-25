@@ -1,0 +1,14 @@
+diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+index 3a23043..5f8992d 100644
+--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+@@ -476,7 +476,8 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 		if (superclassBuilderClass != null) {
+ 			// If the annotated class extends another class, we want this builder to extend the builder of the superclass.
+ 			// 1. Add the type parameters of the superclass.
+-			typeParamsForBuilder = getTypeParamExpressions(superclassTypeParams, maker, job.sourceNode);
++			typeParamsForBuilder = new ListBuffer<JCExpression>();
++                typeParamsForBuilder.appendList(superclassTypeParams);
+ 			// 2. Add the builder type params <C, B>.
+ 			typeParamsForBuilder.append(maker.Ident(job.toName(classGenericName)));
+ 			typeParamsForBuilder.append(maker.Ident(job.toName(builderGenericName)));

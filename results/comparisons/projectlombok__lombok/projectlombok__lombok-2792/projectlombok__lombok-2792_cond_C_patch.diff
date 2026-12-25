@@ -1,41 +1,34 @@
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..4825fe4 100644
+index 7a524ca..e4a58aa 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -128,20 +128,26 @@ public class HandleVal extends JavacASTAdapter {
- 					if (isVar && local.init instanceof JCLiteral && ((JCLiteral) local.init).value == null) {
- 						localNode.addError("variable initializer is 'null'");
- 					}
--					JavacResolution resolver = new JavacResolution(localNode.getContext());
--					try {
--						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
--					} catch (RuntimeException e) {
--						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
--						throw e;
--					}
-+JavacResolution resolver = new JavacResolution(localNode.getContext());
-+				try {
-+					JCExpression expr = (JCExpression) resolver.resolveMethodMember(
-+						(local.init instanceof JCTree.JCMethodInvocation) ? localNode.directUp() : localNode
-+					).get(local.init);
-+					type = expr.type;
-+				} catch (RuntimeException e) {
-+					System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
-+					throw e;
+@@ -42,6 +42,7 @@ import com.sun.tools.javac.tree.JCTree;
+ import com.sun.tools.javac.tree.JCTree.JCAnnotation;
+ import com.sun.tools.javac.tree.JCTree.JCEnhancedForLoop;
+ import com.sun.tools.javac.tree.JCTree.JCExpression;
++import com.sun.tools.javac.tree.JCTree.JCMethodInvocation;
+ import com.sun.tools.javac.tree.JCTree.JCForLoop;
+ import com.sun.tools.javac.tree.JCTree.JCLiteral;
+ import com.sun.tools.javac.tree.JCTree.JCNewArray;
+@@ -131,6 +132,21 @@ public class HandleVal extends JavacASTAdapter {
+ 					JavacResolution resolver = new JavacResolution(localNode.getContext());
+ 					try {
+ 						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
++		if (type != null && type.isErroneous()) {
++			try {
++				JCExpression expr = (JCExpression) resolver.resolveMethodMember(localNode).get(local.init);
++				if (expr instanceof JCMethodInvocation) {
++					java.lang.reflect.Field f = JCMethodInvocation.class.getDeclaredField("sym");
++					f.setAccessible(true);
++					Object symObj = f.get(expr);
++					if (symObj instanceof com.sun.tools.javac.code.Symbol.MethodSymbol) {
++						com.sun.tools.javac.code.Symbol.MethodSymbol ms = (com.sun.tools.javac.code.Symbol.MethodSymbol) symObj;
++						type = (Type) ms.getReturnType();
++					}
 +				}
- 				} else {
- 					type = local.init.type;
- 					if (type.isErroneous()) {
- 						try {
--							JavacResolution resolver = new JavacResolution(localNode.getContext());
--							local.type = Symtab.instance(localNode.getContext()).unknownType;
--							type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
-+JavacResolution resolver = new JavacResolution(localNode.getContext());
-+					local.type = Symtab.instance(localNode.getContext()).unknownType;
-+					JCExpression expr = (JCExpression) resolver.resolveMethodMember(
-+						(local.init instanceof JCTree.JCMethodInvocation) ? localNode.directUp() : localNode
-+					).get(local.init);
-+					type = expr.type;
- 						} catch (RuntimeException e) {
- 							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
- 							throw e;
++			} catch (Exception ignored) {
++			}
++		}
+ 					} catch (RuntimeException e) {
+ 						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+ 						throw e;

@@ -1,0 +1,38 @@
+diff --git a/src/core/lombok/javac/handlers/HandleUtilityClass.java b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+index 716d6d6..83e94da 100644
+--- a/src/core/lombok/javac/handlers/HandleUtilityClass.java
++++ b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+@@ -113,18 +113,21 @@ public class HandleUtilityClass extends JavacAnnotationHandler<UtilityClass> {
+ 			if (element.getKind() == Kind.FIELD) {
+ 				JCVariableDecl fieldDecl = (JCVariableDecl) element.get();
+ 				fieldDecl.mods.flags |= Flags.STATIC;
+-			} else if (element.getKind() == Kind.METHOD) {
+-				JCMethodDecl methodDecl = (JCMethodDecl) element.get();
+-				if (methodDecl.name.contentEquals("<init>")) {
+-					if (getGeneratedBy(methodDecl) == null && (methodDecl.mods.flags & Flags.GENERATEDCONSTR) == 0) {
+-						element.addError("@UtilityClasses cannot have declared constructors.");
+-						makeConstructor = false;
+-						continue;
+-					}
+-				}
+-				
+-				methodDecl.mods.flags |= Flags.STATIC;
+-			} else if (element.getKind() == Kind.TYPE) {
++} else if (element.getKind() == Kind.METHOD) {
++		JCMethodDecl methodDecl = (JCMethodDecl) element.get();
++		if (methodDecl.name.contentEquals("<init>")) {
++			if (getGeneratedBy(methodDecl) == null && (methodDecl.mods.flags & Flags.GENERATEDCONSTR) == 0) {
++				element.addError("@UtilityClasses cannot have declared constructors.");
++				makeConstructor = false;
++				continue;
++			}
++		}
++		
++		methodDecl.mods.flags |= Flags.STATIC;
++		// Reset the method symbol so that it will be re‑created with the correct static flag,
++		// preventing the Javac NPE that occurs with generic overloads.
++		methodDecl.sym = null;
++	} else if (element.getKind() == Kind.TYPE) {
+ 				JCClassDecl innerClassDecl = (JCClassDecl) element.get();
+ 				innerClassDecl.mods.flags |= Flags.STATIC;
+ 				ClassSymbol innerClassSymbol = innerClassDecl.sym;

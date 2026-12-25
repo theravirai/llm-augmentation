@@ -1,0 +1,156 @@
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.handlers.JavacHandlerUtil
+Method Override Filter: scan
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.AllArgsConstructor
+Method Override Filter: scan
+
+Type: Interface
+
+Extended Interfaces:
+ - java.lang.annotation.Annotation
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (None)
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.Lombok
+Method Override Filter: scan
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== INVOCATION SITE FACT ===
+Target Method: *.scan
+Total Matches: 4 across 3 declaring files/containers
+Containers summary: lombok.delombok.DelombokResult (1), lombok.javac.TreeMirrorMaker (1), lombok.javac.handlers.JavacHandlerUtil (2)
+Container sites overview:
+ - lombok.delombok.DelombokResult: print:72 [FormatPreferenceScanner.scan]
+ - lombok.javac.TreeMirrorMaker: scan (via visitVariable):119 [TreeScanner.scan]
+ - lombok.javac.handlers.JavacHandlerUtil: scan (via clearTypes):1824, scan (via recursiveSetGeneratedBy):130 [TreeScanner.scan]
+
+--- Container: lombok.delombok.DelombokResult (1 matches) ---
+Match Found:
+ - Invokes: <lombok.delombok.FormatPreferenceScanner: lombok.delombok.FormatPreferences scan(lombok.delombok.FormatPreferences,java.lang.CharSequence)>
+ - Enclosing Method: <lombok.delombok.DelombokResult: void print(java.io.Writer)>
+ - Source Line: 72
+ - Jimple Stmt: preferences = virtualinvoke $stack23.<lombok.delombok.FormatPreferenceScanner: lombok.delombok.FormatPreferences scan(lombok.delombok.FormatPreferences,java.lang.CharSequence)>($stack24, $stack25)
+
+--- Container: lombok.javac.TreeMirrorMaker (1 matches) ---
+Match Found:
+ - Invokes: <com.sun.tools.javac.tree.TreeScanner: void scan(com.sun.tools.javac.tree.JCTree)>
+ - Enclosing Method: <lombok.javac.TreeMirrorMaker$1: void scan(com.sun.tools.javac.tree.JCTree)>
+ - Source Line: 119
+ - Jimple Stmt: specialinvoke this.<com.sun.tools.javac.tree.TreeScanner: void scan(com.sun.tools.javac.tree.JCTree)>(tree)
+
+--- Container: lombok.javac.handlers.JavacHandlerUtil (2 matches) ---
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.unboxAndRemoveAnnotationParameter
+Total Matches: 20 across 12 declaring files/containers
+Containers summary: lombok.eclipse.handlers.HandleConstructor (3), lombok.eclipse.handlers.HandleEqualsAndHashCode (1), lombok.eclipse.handlers.HandleGetter (1), lombok.eclipse.handlers.HandleSetter (2), lombok.eclipse.handlers.HandleWith (2), lombok.eclipse.handlers.HandleWithBy (1), lombok.javac.handlers.HandleConstructor (3), lombok.javac.handlers.HandleEqualsAndHashCode (1), lombok.javac.handlers.HandleGetter (1), lombok.javac.handlers.HandleSetter (2), lombok.javac.handlers.HandleWith (2), lombok.javac.handlers.HandleWithBy (1)
+Container sites overview:
+ - lombok.eclipse.handlers.HandleConstructor: handle:188, handle:102, handle:126 [EclipseHandlerUtil.unboxAndRemoveAnnotationParameter]
+ - lombok.eclipse.handlers.HandleEqualsAndHashCode: handle:116 [EclipseHandlerUtil.unboxAndRemoveAnnotationParameter]
+ - lombok.eclipse.handlers.HandleGetter: handle:148 [EclipseHandlerUtil.unboxAndRemoveAnnotationParameter]
+ - lombok.eclipse.handlers.HandleSetter: handle:121, handle:122 [EclipseHandlerUtil.unboxAndRemoveAnnotationParameter]
+ - lombok.eclipse.handlers.HandleWith: handle:130, handle:131 [EclipseHandlerUtil.unboxAndRemoveAnnotationParameter]
+ - lombok.eclipse.handlers.HandleWithBy: handle:135 [EclipseHandlerUtil.unboxAndRemoveAnnotationParameter]
+ - lombok.javac.handlers.HandleConstructor: handle:147, handle:75, handle:97 [JavacHandlerUtil.unboxAndRemoveAnnotationParameter]
+ - lombok.javac.handlers.HandleEqualsAndHashCode: handle:90 [JavacHandlerUtil.unboxAndRemoveAnnotationParameter]
+ - lombok.javac.handlers.HandleGetter: handle:145 [JavacHandlerUtil.unboxAndRemoveAnnotationParameter]
+ - lombok.javac.handlers.HandleSetter: handle:125, handle:126 [JavacHandlerUtil.unboxAndRemoveAnnotationParameter]
+ - lombok.javac.handlers.HandleWith: handle:131, handle:132 [JavacHandlerUtil.unboxAndRemoveAnnotationParameter]
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.clearTypes
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: lombok.javac.handlers.JavacHandlerUtil (1)
+Container sites overview:
+ - lombok.javac.handlers.JavacHandlerUtil: unboxAndRemoveAnnotationParameter:1811 [JavacHandlerUtil.clearTypes]
+
+--- Container: lombok.javac.handlers.JavacHandlerUtil (1 matches) ---
+Match Found:
+ - Invokes: <lombok.javac.handlers.JavacHandlerUtil: void clearTypes(com.sun.tools.javac.tree.JCTree)>
+ - Enclosing Method: <lombok.javac.handlers.JavacHandlerUtil: com.sun.tools.javac.util.List unboxAndRemoveAnnotationParameter(com.sun.tools.javac.tree.JCTree$JCAnnotation,java.lang.String,java.lang.String,lombok.javac.JavacNode)>
+ - Source Line: 1811
+ - Jimple Stmt: staticinvoke <lombok.javac.handlers.JavacHandlerUtil: void clearTypes(com.sun.tools.javac.tree.JCTree)>(annotation)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.visitAnnotation
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: lombok.javac.handlers.JavacHandlerUtil (1)
+Container sites overview:
+ - lombok.javac.handlers.JavacHandlerUtil: visitAnnotation (via clearTypes):1848 [TreeScanner.visitAnnotation]
+
+--- Container: lombok.javac.handlers.JavacHandlerUtil (1 matches) ---
+Match Found:
+ - Invokes: <com.sun.tools.javac.tree.TreeScanner: void visitAnnotation(com.sun.tools.javac.tree.JCTree$JCAnnotation)>
+ - Enclosing Method: <lombok.javac.handlers.JavacHandlerUtil$3: void visitAnnotation(com.sun.tools.javac.tree.JCTree$JCAnnotation)>
+ - Source Line: 1848
+ - Jimple Stmt: specialinvoke this.<com.sun.tools.javac.tree.TreeScanner: void visitAnnotation(com.sun.tools.javac.tree.JCTree$JCAnnotation)>(tree)
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.javac.TreeMirrorMaker.visitVariable
+Total Matches: 2 across 1 declaring files/containers
+Containers summary: lombok.javac.TreeMirrorMaker (2)
+Container sites overview:
+ - lombok.javac.TreeMirrorMaker: visitVariable:1, visitVariable:100 [TreeMirrorMaker.visitVariable, TreeCopier.visitVariable]
+
+--- Container: lombok.javac.TreeMirrorMaker (2 matches) ---
+Match Found:
+ - Invokes: <lombok.javac.TreeMirrorMaker: com.sun.tools.javac.tree.JCTree visitVariable(com.sun.source.tree.VariableTree,java.lang.Void)>
+ - Enclosing Method: <lombok.javac.TreeMirrorMaker: com.sun.tools.javac.tree.JCTree visitVariable(com.sun.source.tree.VariableTree,java.lang.Object)>
+ - Source Line: 1
+ - Jimple Stmt: $stack4 = virtualinvoke this.<lombok.javac.TreeMirrorMaker: com.sun.tools.javac.tree.JCTree visitVariable(com.sun.source.tree.VariableTree,java.lang.Void)>(l1, $stack3)
+
+Match Found:
+ - Invokes: <com.sun.tools.javac.tree.TreeCopier: com.sun.tools.javac.tree.JCTree visitVariable(com.sun.source.tree.VariableTree,java.lang.Object)>
+ - Enclosing Method: <lombok.javac.TreeMirrorMaker: com.sun.tools.javac.tree.JCTree visitVariable(com.sun.source.tree.VariableTree,java.lang.Void)>
+ - Source Line: 100
+ - Jimple Stmt: $stack8 = specialinvoke this.<com.sun.tools.javac.tree.TreeCopier: com.sun.tools.javac.tree.JCTree visitVariable(com.sun.source.tree.VariableTree,java.lang.Object)>(node, p)
+
+[Note: 'scan' is not declared directly on lombok.javac.handlers.JavacHandlerUtil; showing 2 nested inner class(es) declaring 'scan']
+
+=== METHOD INSPECTION FACT ===
+Signature: <lombok.javac.handlers.JavacHandlerUtil$3: void scan(com.sun.tools.javac.tree.JCTree)>
+Declaring Class: lombok.javac.handlers.JavacHandlerUtil$3
+Outer Class: JavacHandlerUtil
+Source File: /task_cache/classes/build/lombok-main/lombok/javac/handlers/JavacHandlerUtil$3.class
+
+Jimple Body:
+[Line 1823] this := @this: lombok.javac.handlers.JavacHandlerUtil$3
+[Line 1823] tree := @parameter0: com.sun.tools.javac.tree.JCTree
+[Line 1823] tree.<com.sun.tools.javac.tree.JCTree: com.sun.tools.javac.code.Type type> = null
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <lombok.javac.handlers.JavacHandlerUtil: void clearTypes(com.sun.tools.javac.tree.JCTree)>
+Declaring Class: lombok.javac.handlers.JavacHandlerUtil
+Source File: /task_cache/classes/build/lombok-main/lombok/javac/handlers/JavacHandlerUtil.class
+
+Jimple Body:
+[Line 1821] tree := @parameter0: com.sun.tools.javac.tree.JCTree
+[Line 1821] $stack1 = new lombok.javac.handlers.JavacHandlerUtil$3
+[Line 1821] specialinvoke $stack1.<lombok.javac.handlers.JavacHandlerUtil$3: void <init>()>()
+[Line 1821] virtualinvoke tree.<com.sun.tools.javac.tree.JCTree: void accept(com.sun.tools.javac.tree.JCTree$Visitor)>($stack1)
+[Line 1851] return

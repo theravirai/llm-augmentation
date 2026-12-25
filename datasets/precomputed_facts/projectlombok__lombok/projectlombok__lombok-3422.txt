@@ -1,0 +1,196 @@
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.JavacAnnotationHandler
+Method Override Filter: helperMethod
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 39 subclasses across 29 declaring files/containers; 0 declaring helperMethod):
+ Declaring outer files/classes: lombok.javac.handlers.HandleAccessors, lombok.javac.handlers.HandleBuilder, lombok.javac.handlers.HandleBuilderDefault, lombok.javac.handlers.HandleBuilderDefaultRemove, lombok.javac.handlers.HandleBuilderRemove, lombok.javac.handlers.HandleCleanup, lombok.javac.handlers.HandleConstructor, lombok.javac.handlers.HandleData, lombok.javac.handlers.HandleDelegate, lombok.javac.handlers.HandleEqualsAndHashCode, lombok.javac.handlers.HandleExtensionMethod, lombok.javac.handlers.HandleFieldNameConstants, lombok.javac.handlers.HandleGetter, lombok.javac.handlers.HandleHelper, lombok.javac.handlers.HandleJacksonized, ... (+14 more)
+
+ [Declared in file/class: lombok.javac.handlers.HandleAccessors] (1 subclasses):
+   - lombok.javac.handlers.HandleAccessors
+
+ [Declared in file/class: lombok.javac.handlers.HandleBuilder] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilder
+
+ [Declared in file/class: lombok.javac.handlers.HandleBuilderDefault] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilderDefault
+
+ [Declared in file/class: lombok.javac.handlers.HandleBuilderDefaultRemove] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilderDefaultRemove
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.eclipse.EclipseAnnotationHandler
+Method Override Filter: helperMethod
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 36 subclasses across 26 declaring files/containers; 0 declaring helperMethod):
+ Declaring outer files/classes: lombok.eclipse.handlers.HandleAccessors, lombok.eclipse.handlers.HandleBuilder, lombok.eclipse.handlers.HandleBuilderDefault, lombok.eclipse.handlers.HandleCleanup, lombok.eclipse.handlers.HandleConstructor, lombok.eclipse.handlers.HandleData, lombok.eclipse.handlers.HandleDelegate, lombok.eclipse.handlers.HandleEqualsAndHashCode, lombok.eclipse.handlers.HandleExtensionMethod, lombok.eclipse.handlers.HandleFieldNameConstants, lombok.eclipse.handlers.HandleGetter, lombok.eclipse.handlers.HandleHelper, lombok.eclipse.handlers.HandleJacksonized, lombok.eclipse.handlers.HandleLog, lombok.eclipse.handlers.HandleNonNull, ... (+11 more)
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleAccessors] (1 subclasses):
+   - lombok.eclipse.handlers.HandleAccessors
+  ... (truncated for budget)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.directUp
+Total Matches: 25 across 12 declaring files/containers
+Containers summary: lombok.core.TypeResolver (2), lombok.eclipse.EclipseNode (4), lombok.eclipse.handlers.HandleCleanup (1), lombok.eclipse.handlers.HandleHelper (1), lombok.eclipse.handlers.HandleNonNull (4), lombok.eclipse.handlers.HandleVal (3), lombok.javac.JavacNode (3), lombok.javac.handlers.HandleCleanup (1), lombok.javac.handlers.HandleHelper (1), lombok.javac.handlers.HandleNonNull (2), lombok.javac.handlers.HandleVal (2), lombok.javac.handlers.JavacHandlerUtil (1)
+Container sites overview:
+ - lombok.core.TypeResolver: typeRefToFullyQualifiedName:106, typeRefToFullyQualifiedName:84 [LombokNode.directUp]
+ - lombok.eclipse.EclipseNode: isFinal:247, isStatic:222, isStatic:231, traverse:118 [EclipseNode.directUp]
+ - lombok.eclipse.handlers.HandleCleanup: handle:83 [EclipseNode.directUp]
+ - lombok.eclipse.handlers.HandleHelper: handle:80 [EclipseNode.directUp]
+ - lombok.eclipse.handlers.HandleNonNull: handle0:262, handle:225 [EclipseNode.directUp]
+ - lombok.eclipse.handlers.HandleVal: visitLocal:63, visitLocal:64, visitLocal:79 [EclipseNode.directUp]
+ - lombok.javac.JavacNode: isFinal:316, isStatic:292, isStatic:301 [JavacNode.directUp]
+ - lombok.javac.handlers.HandleCleanup: handle:87 [JavacNode.directUp]
+ - lombok.javac.handlers.HandleHelper: handle:78 [JavacNode.directUp]
+ - lombok.javac.handlers.HandleNonNull: handle:224 [JavacNode.directUp]
+ - lombok.javac.handlers.HandleVal: endVisitLocal:79, endVisitLocal:165 [JavacNode.directUp]
+ - lombok.javac.handlers.JavacHandlerUtil: deleteAnnotationIfNeccessary0:516 [JavacNode.directUp]
+
+--- Container: lombok.core.TypeResolver (2 matches) ---
+Match Found:
+ - Invokes: <lombok.core.LombokNode: lombok.core.LombokNode directUp()>
+ - Enclosing Method: <lombok.core.TypeResolver: java.lang.String typeRefToFullyQualifiedName(lombok.core.LombokNode,lombok.core.TypeLibrary,java.lang.String)>
+ - Source Line: 106
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.eclipse.HandlerLibrary.loadAnnotationHandlers
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: lombok.eclipse.HandlerLibrary (1), lombok.javac.HandlerLibrary (1)
+Container sites overview:
+ - lombok.eclipse.HandlerLibrary: load:137 [HandlerLibrary.loadAnnotationHandlers]
+ - lombok.javac.HandlerLibrary: load:166 [HandlerLibrary.loadAnnotationHandlers]
+
+--- Container: lombok.eclipse.HandlerLibrary (1 matches) ---
+Match Found:
+ - Invokes: <lombok.eclipse.HandlerLibrary: void loadAnnotationHandlers(lombok.eclipse.HandlerLibrary)>
+ - Enclosing Method: <lombok.eclipse.HandlerLibrary: lombok.eclipse.HandlerLibrary load()>
+ - Source Line: 137
+ - Jimple Stmt: staticinvoke <lombok.eclipse.HandlerLibrary: void loadAnnotationHandlers(lombok.eclipse.HandlerLibrary)>(lib)
+
+--- Container: lombok.javac.HandlerLibrary (1 matches) ---
+Match Found:
+ - Invokes: <lombok.javac.HandlerLibrary: void loadAnnotationHandlers(lombok.javac.HandlerLibrary,com.sun.source.util.Trees)>
+ - Enclosing Method: <lombok.javac.HandlerLibrary: lombok.javac.HandlerLibrary load(javax.annotation.processing.Messager,com.sun.source.util.Trees)>
+ - Source Line: 166
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.eclipse.HandlerLibrary.load
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: lombok.eclipse.TransformEclipseAST (1), lombok.javac.JavacTransformer (1)
+Container sites overview:
+ - lombok.eclipse.TransformEclipseAST: <clinit>:85 [HandlerLibrary.load]
+ - lombok.javac.JavacTransformer: <init>:48 [HandlerLibrary.load]
+
+--- Container: lombok.eclipse.TransformEclipseAST (1 matches) ---
+Match Found:
+ - Invokes: <lombok.eclipse.HandlerLibrary: lombok.eclipse.HandlerLibrary load()>
+ - Enclosing Method: <lombok.eclipse.TransformEclipseAST: void <clinit>()>
+ - Source Line: 85
+ - Jimple Stmt: h = staticinvoke <lombok.eclipse.HandlerLibrary: lombok.eclipse.HandlerLibrary load()>()
+
+--- Container: lombok.javac.JavacTransformer (1 matches) ---
+Match Found:
+ - Invokes: <lombok.javac.HandlerLibrary: lombok.javac.HandlerLibrary load(javax.annotation.processing.Messager,com.sun.source.util.Trees)>
+ - Enclosing Method: <lombok.javac.JavacTransformer: void <init>(javax.annotation.processing.Messager,com.sun.source.util.Trees)>
+ - Source Line: 48
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.javac.HandlerLibrary.loadAnnotationHandlers
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: lombok.eclipse.HandlerLibrary (1), lombok.javac.HandlerLibrary (1)
+Container sites overview:
+ - lombok.eclipse.HandlerLibrary: load:137 [HandlerLibrary.loadAnnotationHandlers]
+ - lombok.javac.HandlerLibrary: load:166 [HandlerLibrary.loadAnnotationHandlers]
+
+--- Container: lombok.eclipse.HandlerLibrary (1 matches) ---
+Match Found:
+ - Invokes: <lombok.eclipse.HandlerLibrary: void loadAnnotationHandlers(lombok.eclipse.HandlerLibrary)>
+ - Enclosing Method: <lombok.eclipse.HandlerLibrary: lombok.eclipse.HandlerLibrary load()>
+ - Source Line: 137
+ - Jimple Stmt: staticinvoke <lombok.eclipse.HandlerLibrary: void loadAnnotationHandlers(lombok.eclipse.HandlerLibrary)>(lib)
+
+--- Container: lombok.javac.HandlerLibrary (1 matches) ---
+Match Found:
+ - Invokes: <lombok.javac.HandlerLibrary: void loadAnnotationHandlers(lombok.javac.HandlerLibrary,com.sun.source.util.Trees)>
+ - Enclosing Method: <lombok.javac.HandlerLibrary: lombok.javac.HandlerLibrary load(javax.annotation.processing.Messager,com.sun.source.util.Trees)>
+ - Source Line: 166
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.javac.handlers.HandleHelper.handle
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: lombok.javac.HandlerLibrary (1)
+Container sites overview:
+ - lombok.javac.HandlerLibrary: handle (via loadAnnotationHandlers):113 [JavacAnnotationHandler.handle]
+
+--- Container: lombok.javac.HandlerLibrary (1 matches) ---
+Match Found:
+ - Invokes: <lombok.javac.JavacAnnotationHandler: void handle(lombok.core.AnnotationValues,com.sun.tools.javac.tree.JCTree$JCAnnotation,lombok.javac.JavacNode)>
+ - Enclosing Method: <lombok.javac.HandlerLibrary$AnnotationHandlerContainer: void handle(lombok.javac.JavacNode)>
+ - Source Line: 113
+ - Jimple Stmt: virtualinvoke $stack3.<lombok.javac.JavacAnnotationHandler: void handle(lombok.core.AnnotationValues,com.sun.tools.javac.tree.JCTree$JCAnnotation,lombok.javac.JavacNode)>($stack6, $stack5, node)
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.eclipse.handlers.HandleHelper.handle
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: lombok.eclipse.HandlerLibrary (1)
+Container sites overview:
+ - lombok.eclipse.HandlerLibrary: handle (via loadAnnotationHandlers):106 [EclipseAnnotationHandler.handle]
+
+--- Container: lombok.eclipse.HandlerLibrary (1 matches) ---
+Match Found:
+ - Invokes: <lombok.eclipse.EclipseAnnotationHandler: void handle(lombok.core.AnnotationValues,org.eclipse.jdt.internal.compiler.ast.Annotation,lombok.eclipse.EclipseNode)>
+  ... (truncated for budget)
+
+=== METHOD INSPECTION FACT ===
+Signature: <lombok.javac.handlers.HandleHelper: void handle(lombok.core.AnnotationValues,com.sun.tools.javac.tree.JCTree$JCAnnotation,lombok.javac.JavacNode)>
+Declaring Class: lombok.javac.handlers.HandleHelper
+Source File: /task_cache/classes/build/lombok-main/lombok/javac/handlers/HandleHelper.class
+
+Jimple Body:
+[Line 74] this := @this: lombok.javac.handlers.HandleHelper
+[Line 74] annotation := @parameter0: lombok.core.AnnotationValues
+[Line 74] ast := @parameter1: com.sun.tools.javac.tree.JCTree$JCAnnotation
+[Line 74] annotationNode := @parameter2: lombok.javac.JavacNode
+[Line 74] $stack22 = <lombok.ConfigurationKeys: lombok.core.configuration.ConfigurationKey HELPER_FLAG_USAGE>
+[Line 74] staticinvoke <lombok.core.handlers.HandlerUtil: void handleExperimentalFlagUsage(lombok.core.LombokNode,lombok.core.configuration.ConfigurationKey,java.lang.String)>(annotationNode, $stack22, "@Helper")
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.handlers.HandleHelper
+Method Override Filter: helperMethod
+
+Superclasses:
+ - lombok.javac.JavacAnnotationHandler
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== METHOD INSPECTION FACT ===
+Signature: <lombok.eclipse.handlers.HandleHelper: void handle(lombok.core.AnnotationValues,org.eclipse.jdt.internal.compiler.ast.Annotation,lombok.eclipse.EclipseNode)>
+Declaring Class: lombok.eclipse.handlers.HandleHelper
+Source File: /task_cache/classes/build/lombok-main/lombok/eclipse/handlers/HandleHelper.class
+
+Jimple Body:
+[Line 77] this := @this: lombok.eclipse.handlers.HandleHelper
+[Line 77] annotation := @parameter0: lombok.core.AnnotationValues
+[Line 77] ast := @parameter1: org.eclipse.jdt.internal.compiler.ast.Annotation
+[Line 77] annotationNode := @parameter2: lombok.eclipse.EclipseNode
+[Line 77] $stack18 = <lombok.ConfigurationKeys: lombok.core.configuration.ConfigurationKey HELPER_FLAG_USAGE>
+[Line 77] staticinvoke <lombok.core.handlers.HandlerUtil: void handleExperimentalFlagUsage(lombok.core.LombokNode,lombok.core.configuration.ConfigurationKey,java.lang.String)>(annotationNode, $stack18, "@Helper")
+  ... (truncated for conciseness)

@@ -1,0 +1,34 @@
+diff --git a/src/core/lombok/javac/handlers/HandleConstructor.java b/src/core/lombok/javac/handlers/HandleConstructor.java
+index 31d1544..d241e77 100644
+--- a/src/core/lombok/javac/handlers/HandleConstructor.java
++++ b/src/core/lombok/javac/handlers/HandleConstructor.java
+@@ -59,6 +59,7 @@ import lombok.javac.JavacNode;
+ import lombok.javac.JavacTreeMaker;
+ import lombok.javac.handlers.JavacHandlerUtil.MemberExistsResult;
+ import lombok.spi.Provides;
++import lombok.experimental.StandardException;
+ 
+ public class HandleConstructor {
+ 	@Provides
+@@ -137,7 +138,20 @@ public class HandleConstructor {
+ 			if (annotation.isExplicit("suppressConstructorProperties")) {
+ 				annotationNode.addError("This deprecated feature is no longer supported. Remove it; you can create a lombok.config file with 'lombok.anyConstructor.suppressConstructorProperties = true'.");
+ 			}
+-			handleConstructor.generateConstructor(typeNode, level, onConstructor, findAllFields(typeNode), false, staticName, SkipIfConstructorExists.NO, annotationNode);
++			            // Skip generating @AllArgsConstructor when @StandardException is present and there are exactly two user fields,
++            // to avoid overload conflict with the (String, Throwable) constructor added by @StandardException.
++            boolean skipAllArgs = false;
++            for (JavacNode child : typeNode.down()) {
++                if (child.getKind() == Kind.ANNOTATION && annotationTypeMatches(StandardException.class, child)) {
++                    if (findAllFields(typeNode).size() == 2) {
++                        skipAllArgs = true;
++                    }
++                    break;
++                }
++            }
++            if (!skipAllArgs) {
++                handleConstructor.generateConstructor(typeNode, level, onConstructor, findAllFields(typeNode), false, staticName, SkipIfConstructorExists.NO, annotationNode);
++            }
+ 		}
+ 	}
+ 	

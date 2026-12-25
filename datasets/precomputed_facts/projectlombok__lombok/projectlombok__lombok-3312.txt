@@ -1,0 +1,167 @@
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.JavacAnnotationHandler
+Method Override Filter: exit
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 39 subclasses across 29 declaring files/containers; 0 declaring exit):
+ Declaring outer files/classes: lombok.javac.handlers.HandleAccessors, lombok.javac.handlers.HandleBuilder, lombok.javac.handlers.HandleBuilderDefault, lombok.javac.handlers.HandleBuilderDefaultRemove, lombok.javac.handlers.HandleBuilderRemove, lombok.javac.handlers.HandleCleanup, lombok.javac.handlers.HandleConstructor, lombok.javac.handlers.HandleData, lombok.javac.handlers.HandleDelegate, lombok.javac.handlers.HandleEqualsAndHashCode, lombok.javac.handlers.HandleExtensionMethod, lombok.javac.handlers.HandleFieldNameConstants, lombok.javac.handlers.HandleGetter, lombok.javac.handlers.HandleHelper, lombok.javac.handlers.HandleJacksonized, ... (+14 more)
+
+ [Declared in file/class: lombok.javac.handlers.HandleAccessors] (1 subclasses):
+   - lombok.javac.handlers.HandleAccessors
+
+ [Declared in file/class: lombok.javac.handlers.HandleBuilder] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilder
+
+ [Declared in file/class: lombok.javac.handlers.HandleBuilderDefault] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilderDefault
+
+ [Declared in file/class: lombok.javac.handlers.HandleBuilderDefaultRemove] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilderDefaultRemove
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.eclipse.EclipseAnnotationHandler
+Method Override Filter: exit
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 36 subclasses across 26 declaring files/containers; 0 declaring exit):
+ Declaring outer files/classes: lombok.eclipse.handlers.HandleAccessors, lombok.eclipse.handlers.HandleBuilder, lombok.eclipse.handlers.HandleBuilderDefault, lombok.eclipse.handlers.HandleCleanup, lombok.eclipse.handlers.HandleConstructor, lombok.eclipse.handlers.HandleData, lombok.eclipse.handlers.HandleDelegate, lombok.eclipse.handlers.HandleEqualsAndHashCode, lombok.eclipse.handlers.HandleExtensionMethod, lombok.eclipse.handlers.HandleFieldNameConstants, lombok.eclipse.handlers.HandleGetter, lombok.eclipse.handlers.HandleHelper, lombok.eclipse.handlers.HandleJacksonized, lombok.eclipse.handlers.HandleLog, lombok.eclipse.handlers.HandleNonNull, ... (+11 more)
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleAccessors] (1 subclasses):
+   - lombok.eclipse.handlers.HandleAccessors
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleBuilder] (1 subclasses):
+  ... (truncated for budget)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.exit
+Total Matches: 11 across 3 declaring files/containers
+Containers summary: lombok.core.Main (1), lombok.delombok.Delombok (7), lombok.installer.InstallerGUI (3)
+Container sites overview:
+ - lombok.core.Main: main:45 [System.exit]
+ - lombok.delombok.Delombok: main:236, main:246, main:253, main:283, main:292, main:332, ... [System.exit]
+ - lombok.installer.InstallerGUI: run (via handleException):137, run:676, actionPerformed (via buildButtonBar):842 [System.exit]
+
+--- Container: lombok.core.Main (1 matches) ---
+Match Found:
+ - Invokes: <java.lang.System: void exit(int)>
+ - Enclosing Method: <lombok.core.Main: void main(java.lang.String[])>
+ - Source Line: 45
+ - Jimple Stmt: staticinvoke <java.lang.System: void exit(int)>(err)
+
+--- Container: lombok.delombok.Delombok (7 matches) ---
+Match Found:
+ - Invokes: <java.lang.System: void exit(int)>
+ - Enclosing Method: <lombok.delombok.Delombok: void main(java.lang.String[])>
+ - Source Line: 236
+ - Jimple Stmt: staticinvoke <java.lang.System: void exit(int)>(1)
+
+Match Found:
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.info
+Total Matches: 5 across 2 declaring files/containers
+Containers summary: lombok.core.debug.HistogramTracker (3), lombok.core.debug.ProblemReporter (2)
+Container sites overview:
+ - lombok.core.debug.HistogramTracker: printInit:40, printInit:43, printReport:129 [ProblemReporter.info]
+ - lombok.core.debug.ProblemReporter: info:37, info:40 [ProblemReporter$ErrorLogger.info]
+
+--- Container: lombok.core.debug.HistogramTracker (3 matches) ---
+Match Found:
+ - Invokes: <lombok.core.debug.ProblemReporter: void info(java.lang.String,java.lang.Throwable)>
+ - Enclosing Method: <lombok.core.debug.HistogramTracker: void printInit()>
+ - Source Line: 40
+ - Jimple Stmt: staticinvoke <lombok.core.debug.ProblemReporter: void info(java.lang.String,java.lang.Throwable)>("Initialized histogram", null)
+
+Match Found:
+ - Invokes: <lombok.core.debug.ProblemReporter: void info(java.lang.String,java.lang.Throwable)>
+ - Enclosing Method: <lombok.core.debug.HistogramTracker: void printInit()>
+ - Source Line: 43
+ - Jimple Stmt: staticinvoke <lombok.core.debug.ProblemReporter: void info(java.lang.String,java.lang.Throwable)>($stack8, null)
+
+Match Found:
+ - Invokes: <lombok.core.debug.ProblemReporter: void info(java.lang.String,java.lang.Throwable)>
+ - Enclosing Method: <lombok.core.debug.HistogramTracker: void printReport(int,long[])>
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.main
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: lombok.delombok.DelombokApp (1)
+Container sites overview:
+ - lombok.delombok.DelombokApp: runDirectly:176 [Delombok.main]
+
+--- Container: lombok.delombok.DelombokApp (1 matches) ---
+Match Found:
+ - Invokes: <lombok.delombok.Delombok: void main(java.lang.String[])>
+ - Enclosing Method: <lombok.delombok.DelombokApp: void runDirectly(java.util.List)>
+ - Source Line: 176
+ - Jimple Stmt: staticinvoke <lombok.delombok.Delombok: void main(java.lang.String[])>($stack4)
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.installer.InstallerGUI.handleException
+Total Matches: 2 across 1 declaring files/containers
+Containers summary: lombok.installer.InstallerGUI (2)
+Container sites overview:
+ - lombok.installer.InstallerGUI: <init>:128, access$8:132 [InstallerGUI.handleException]
+
+--- Container: lombok.installer.InstallerGUI (2 matches) ---
+Match Found:
+ - Invokes: <lombok.installer.InstallerGUI: void handleException(java.lang.Throwable)>
+ - Enclosing Method: <lombok.installer.InstallerGUI: void <init>()>
+ - Source Line: 128
+ - Jimple Stmt: specialinvoke this.<lombok.installer.InstallerGUI: void handleException(java.lang.Throwable)>(t)
+
+Match Found:
+ - Invokes: <lombok.installer.InstallerGUI: void handleException(java.lang.Throwable)>
+ - Enclosing Method: <lombok.installer.InstallerGUI: void access$8(lombok.installer.InstallerGUI,java.lang.Throwable)>
+ - Source Line: 132
+ - Jimple Stmt: specialinvoke l0.<lombok.installer.InstallerGUI: void handleException(java.lang.Throwable)>(l1)
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.installer.InstallerGUI.buildButtonBar
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: lombok.installer.InstallerGUI (1)
+Container sites overview:
+ - lombok.installer.InstallerGUI: buildChrome:814 [InstallerGUI.buildButtonBar]
+
+--- Container: lombok.installer.InstallerGUI (1 matches) ---
+Match Found:
+ - Invokes: <lombok.installer.InstallerGUI: javax.swing.Box buildButtonBar()>
+ - Enclosing Method: <lombok.installer.InstallerGUI: void buildChrome(java.awt.Container)>
+ - Source Line: 814
+ - Jimple Stmt: $stack27 = specialinvoke this.<lombok.installer.InstallerGUI: javax.swing.Box buildButtonBar()>()
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.installer.InstallerGUI.buildChrome
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: lombok.installer.InstallerGUI (1)
+Container sites overview:
+ - lombok.installer.InstallerGUI: <init>:125 [InstallerGUI.buildChrome]
+
+--- Container: lombok.installer.InstallerGUI (1 matches) ---
+Match Found:
+ - Invokes: <lombok.installer.InstallerGUI: void buildChrome(java.awt.Container)>
+ - Enclosing Method: <lombok.installer.InstallerGUI: void <init>()>
+ - Source Line: 125
+ - Jimple Stmt: specialinvoke this.<lombok.installer.InstallerGUI: void buildChrome(java.awt.Container)>($stack25)
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.handlers.HandleExtensionMethod
+Method Override Filter: exit
+
+Superclasses:
+ - lombok.javac.JavacAnnotationHandler
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:

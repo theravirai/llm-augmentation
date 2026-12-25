@@ -1,0 +1,13 @@
+diff --git a/src/eclipseAgent/lombok/eclipse/agent/PatchExtensionMethod.java b/src/eclipseAgent/lombok/eclipse/agent/PatchExtensionMethod.java
+index 7743f9c..ceca7e9 100644
+--- a/src/eclipseAgent/lombok/eclipse/agent/PatchExtensionMethod.java
++++ b/src/eclipseAgent/lombok/eclipse/agent/PatchExtensionMethod.java
+@@ -283,7 +283,7 @@ public class PatchExtensionMethod {
+ 		}
+ 		
+ 		if (!skip) for (Extension extension : extensions) {
+-			if (!extension.suppressBaseMethods && !(methodCall.binding instanceof ProblemMethodBinding)) continue;
++			if (!extension.suppressBaseMethods && methodCall.binding instanceof MethodBinding && !(methodCall.binding instanceof ProblemMethodBinding)) continue;
+ 			for (MethodBinding extensionMethod : extension.extensionMethods) {
+ 				if (!Arrays.equals(methodCall.selector, extensionMethod.selector)) continue;
+ 				MessageSend_postponedErrors.clear(methodCall);

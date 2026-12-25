@@ -1,0 +1,59 @@
+diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+index d64daf3..aaa28be 100644
+--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+@@ -43,6 +43,7 @@ import com.sun.tools.javac.tree.JCTree.JCExpression;
+ import com.sun.tools.javac.tree.JCTree.JCExpressionStatement;
+ import com.sun.tools.javac.tree.JCTree.JCFieldAccess;
+ import com.sun.tools.javac.tree.JCTree.JCIdent;
++import com.sun.tools.javac.tree.JCTree.JCArrayTypeTree;
+ import com.sun.tools.javac.tree.JCTree.JCMethodDecl;
+ import com.sun.tools.javac.tree.JCTree.JCMethodInvocation;
+ import com.sun.tools.javac.tree.JCTree.JCModifiers;
+@@ -1097,23 +1098,29 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 		return null;
+ 	}
+ 	
+-	private ListBuffer<JCExpression> getTypeParamExpressions(List<? extends JCTree> typeParams, JavacTreeMaker maker, JavacNode source) {
+-		ListBuffer<JCExpression> typeParamsForBuilderParameter = new ListBuffer<JCExpression>();
+-		for (JCTree typeParam : typeParams) {
+-			if (typeParam instanceof JCTypeParameter) {
+-				typeParamsForBuilderParameter.append(maker.Ident(((JCTypeParameter)typeParam).getName()));
+-			} else if (typeParam instanceof JCIdent) {
+-				typeParamsForBuilderParameter.append(maker.Ident(((JCIdent)typeParam).getName()));
+-			} else if (typeParam instanceof JCFieldAccess) {
+-				typeParamsForBuilderParameter.append(copySelect(maker, (JCFieldAccess) typeParam));
+-			} else if (typeParam instanceof JCTypeApply) {
+-				typeParamsForBuilderParameter.append(cloneType(maker, (JCTypeApply)typeParam, source));
+-			} else if (JCAnnotatedTypeReflect.is(typeParam)) {
+-				typeParamsForBuilderParameter.append(cloneType(maker, (JCExpression)typeParam, source));
+-			}
+-		}
+-		return typeParamsForBuilderParameter;
+-	}
++private ListBuffer<JCExpression> getTypeParamExpressions(List<? extends JCTree> typeParams, JavacTreeMaker maker, JavacNode source) {
++    ListBuffer<JCExpression> typeParamsForBuilderParameter = new ListBuffer<JCExpression>();
++    for (JCTree typeParam : typeParams) {
++        if (typeParam instanceof JCTypeParameter) {
++            typeParamsForBuilderParameter.append(maker.Ident(((JCTypeParameter)typeParam).getName()));
++        } else if (typeParam instanceof JCIdent) {
++            typeParamsForBuilderParameter.append(maker.Ident(((JCIdent)typeParam).getName()));
++        } else if (typeParam instanceof JCFieldAccess) {
++            typeParamsForBuilderParameter.append(copySelect(maker, (JCFieldAccess) typeParam));
++        } else if (typeParam instanceof JCTypeApply) {
++            typeParamsForBuilderParameter.append(cloneType(maker, (JCTypeApply)typeParam, source));
++        } else if (typeParam instanceof JCArrayTypeTree) {
++            JCArrayTypeTree arrayType = (JCArrayTypeTree) typeParam;
++            JCExpression elem = arrayType.elemtype;
++            JCExpression clonedElem = cloneType(maker, elem, source);
++            JCExpression arrayExpr = maker.TypeArray(clonedElem);
++            typeParamsForBuilderParameter.append(arrayExpr);
++        } else if (JCAnnotatedTypeReflect.is(typeParam)) {
++            typeParamsForBuilderParameter.append(cloneType(maker, (JCExpression)typeParam, source));
++        }
++    }
++    return typeParamsForBuilderParameter;
++}
+ 
+ 	private JCExpression copySelect(JavacTreeMaker maker, JCFieldAccess typeParam) {
+ 		java.util.List<Name> chainNames = new ArrayList<Name>();

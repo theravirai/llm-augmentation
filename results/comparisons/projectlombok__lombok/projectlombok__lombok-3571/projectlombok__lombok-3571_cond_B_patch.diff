@@ -1,5 +1,5 @@
 diff --git a/src/core/lombok/javac/handlers/JavacHandlerUtil.java b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
-index a252a72..f9cf82b 100644
+index a252a72..58ce855 100644
 --- a/src/core/lombok/javac/handlers/JavacHandlerUtil.java
 +++ b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
 @@ -2033,13 +2033,13 @@ public class JavacHandlerUtil {
@@ -18,3 +18,12 @@ index a252a72..f9cf82b 100644
  		return namePlusTypeParamsToTypeReference(maker, type.up(), td.name, instance, params, annotations);
  	}
  	
+@@ -2051,7 +2051,7 @@ public class JavacHandlerUtil {
+ 		JCExpression r = null;
+ 		if (parentType != null && parentType.getKind() == Kind.TYPE && !parentType.getName().isEmpty()) {
+ 			JCClassDecl td = (JCClassDecl) parentType.get();
+-			boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0);
++			boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0) && ((td.mods.flags & RECORD) == 0);
+ 			List<JCTypeParameter> outerParams = instance ? td.typarams : List.<JCTypeParameter>nil();
+ 			r = namePlusTypeParamsToTypeReference(maker, parentType.up(), td.name, outerInstance, outerParams, List.<JCAnnotation>nil());
+ 		}

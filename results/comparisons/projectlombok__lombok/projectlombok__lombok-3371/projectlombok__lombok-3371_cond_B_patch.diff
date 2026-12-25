@@ -1,0 +1,53 @@
+diff --git a/src/core/lombok/javac/handlers/HandleNonNull.java b/src/core/lombok/javac/handlers/HandleNonNull.java
+index 271bedb..8d06050 100644
+--- a/src/core/lombok/javac/handlers/HandleNonNull.java
++++ b/src/core/lombok/javac/handlers/HandleNonNull.java
+@@ -126,25 +126,29 @@ public class HandleNonNull extends JavacAnnotationHandler<NonNull> {
+ 		
+ 		JCMethodDecl existingCtr = null;
+ 		
+-		for (JCTree def : cDecl.defs) {
+-			if (def instanceof JCMethodDecl) {
+-				JCMethodDecl md = (JCMethodDecl) def;
+-				if (md.name.contentEquals("<init>")) {
+-					if ((md.mods.flags & Flags.GENERATEDCONSTR) != 0) {
+-						existingCtr = md;
+-						existingCtr.mods.flags = existingCtr.mods.flags & ~Flags.GENERATEDCONSTR;
+-						generateConstructor = true;
+-					} else {
+-						if (!isTolerate(typeNode, md)) {
+-							if ((md.mods.flags & COMPACT_RECORD_CONSTRUCTOR) != 0) {
+-								generateConstructor = false;
+-								answer = answer.prepend(md);
+-							}
+-						}
+-					}
+-				}
+-			}
+-		}
++for (JCTree def : cDecl.defs) {
++    if (def instanceof JCMethodDecl) {
++        JCMethodDecl md = (JCMethodDecl) def;
++        if (md.name.contentEquals("<init>")) {
++            if ((md.mods.flags & Flags.GENERATEDCONSTR) != 0) {
++                existingCtr = md;
++                existingCtr.mods.flags = existingCtr.mods.flags & ~Flags.GENERATEDCONSTR;
++                generateConstructor = true;
++            } else {
++                if (!isTolerate(typeNode, md)) {
++                    if ((md.mods.flags & COMPACT_RECORD_CONSTRUCTOR) != 0) {
++                        // Existing compact constructor – use it.
++                        answer = answer.prepend(md);
++                        generateConstructor = false;
++                    } else {
++                        // Existing canonical constructor – we need to generate a compact one.
++                        generateConstructor = true;
++                    }
++                }
++            }
++        }
++    }
++}
+ 		
+ 		if (generateConstructor) {
+ 			JCMethodDecl ctr;

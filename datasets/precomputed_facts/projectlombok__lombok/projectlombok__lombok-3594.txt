@@ -1,0 +1,68 @@
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.JavacAnnotationHandler
+Method Override Filter: copilot
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 43 subclasses across 33 declaring files/containers; 0 declaring copilot):
+ Declaring outer files/classes: lombok.javac.handlers.HandleAccessors, lombok.javac.handlers.HandleBuilder, lombok.javac.handlers.HandleBuilderDefault, lombok.javac.handlers.HandleBuilderDefaultRemove, lombok.javac.handlers.HandleBuilderRemove, lombok.javac.handlers.HandleCleanup, lombok.javac.handlers.HandleConstructor, lombok.javac.handlers.HandleData, lombok.javac.handlers.HandleDelegate, lombok.javac.handlers.HandleEqualsAndHashCode, lombok.javac.handlers.HandleExtensionMethod, lombok.javac.handlers.HandleFieldNameConstants, lombok.javac.handlers.HandleGetter, lombok.javac.handlers.HandleHelper, lombok.javac.handlers.HandleJacksonized, ... (+18 more)
+ (No subclasses directly declare 'copilot'; omitted 33 detailed entries)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.eclipse.EclipseAnnotationHandler
+Method Override Filter: copilot
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 39 subclasses across 29 declaring files/containers; 0 declaring copilot):
+ Declaring outer files/classes: lombok.eclipse.handlers.HandleAccessors, lombok.eclipse.handlers.HandleBuilder, lombok.eclipse.handlers.HandleBuilderDefault, lombok.eclipse.handlers.HandleCleanup, lombok.eclipse.handlers.HandleConstructor, lombok.eclipse.handlers.HandleData, lombok.eclipse.handlers.HandleDelegate, lombok.eclipse.handlers.HandleEqualsAndHashCode, lombok.eclipse.handlers.HandleExtensionMethod, lombok.eclipse.handlers.HandleFieldNameConstants, lombok.eclipse.handlers.HandleGetter, lombok.eclipse.handlers.HandleHelper, lombok.eclipse.handlers.HandleJacksonized, lombok.eclipse.handlers.HandleLocked, lombok.eclipse.handlers.HandleLockedRead, ... (+14 more)
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleAccessors] (1 subclasses):
+   - lombok.eclipse.handlers.HandleAccessors
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleBuilder] (1 subclasses):
+   - lombok.eclipse.handlers.HandleBuilder
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleBuilderDefault] (1 subclasses):
+   - lombok.eclipse.handlers.HandleBuilderDefault
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleCleanup] (1 subclasses):
+   - lombok.eclipse.handlers.HandleCleanup
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: lombok.javac.handlers.HandleGetter
+Total Matches: 4 across 4 declaring files/containers
+Containers summary: lombok.eclipse.handlers.HandleData (1), lombok.eclipse.handlers.HandleValue (1), lombok.javac.handlers.HandleData (1), lombok.javac.handlers.HandleValue (1)
+Container sites overview:
+ - lombok.eclipse.handlers.HandleData: <init>:45 [new HandleGetter]
+ - lombok.eclipse.handlers.HandleValue: <init>:51 [new HandleGetter]
+ - lombok.javac.handlers.HandleData: <init>:44 [new HandleGetter]
+ - lombok.javac.handlers.HandleValue: <init>:52 [new HandleGetter]
+
+--- Container: lombok.eclipse.handlers.HandleData (1 matches) ---
+Match Found:
+ - Allocates: lombok.eclipse.handlers.HandleGetter
+ - Enclosing Method: <lombok.eclipse.handlers.HandleData: void <init>()>
+ - Source Line: 45
+ - Jimple Stmt: $stack1 = new lombok.eclipse.handlers.HandleGetter
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.handlers.HandleSuperBuilder
+Method Override Filter: copilot
+
+Superclasses:
+ - lombok.javac.JavacAnnotationHandler
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:

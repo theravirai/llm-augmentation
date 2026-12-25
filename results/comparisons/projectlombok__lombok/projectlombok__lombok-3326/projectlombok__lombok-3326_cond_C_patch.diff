@@ -1,0 +1,28 @@
+diff --git a/src/core/lombok/javac/handlers/HandleUtilityClass.java b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+index 716d6d6..251c0b7 100644
+--- a/src/core/lombok/javac/handlers/HandleUtilityClass.java
++++ b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+@@ -124,15 +124,18 @@ public class HandleUtilityClass extends JavacAnnotationHandler<UtilityClass> {
+ 				}
+ 				
+ 				methodDecl.mods.flags |= Flags.STATIC;
+-			} else if (element.getKind() == Kind.TYPE) {
+-				JCClassDecl innerClassDecl = (JCClassDecl) element.get();
+-				innerClassDecl.mods.flags |= Flags.STATIC;
+-				ClassSymbol innerClassSymbol = innerClassDecl.sym;
+-				if (innerClassSymbol != null && innerClassSymbol.type instanceof ClassType) {
++		} else if (element.getKind() == Kind.TYPE) {
++			JCClassDecl innerClassDecl = (JCClassDecl) element.get();
++			boolean alreadyStatic = (innerClassDecl.mods.flags & Flags.STATIC) != 0;
++			innerClassDecl.mods.flags |= Flags.STATIC;
++			ClassSymbol innerClassSymbol = innerClassDecl.sym;
++			if (innerClassSymbol != null && innerClassSymbol.type instanceof ClassType) {
++				if (alreadyStatic) {
+ 					((ClassType) innerClassSymbol.type).setEnclosingType(Type.noType);
+ 				}
+ 			}
+ 		}
++		}
+ 		
+ 		if (makeConstructor) createPrivateDefaultConstructor(typeNode);
+ 	}

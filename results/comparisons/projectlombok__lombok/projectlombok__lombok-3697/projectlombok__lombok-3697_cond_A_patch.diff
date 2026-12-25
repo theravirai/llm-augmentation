@@ -1,0 +1,23 @@
+diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+index d64daf3..b993167 100644
+--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+@@ -43,6 +43,7 @@ import com.sun.tools.javac.tree.JCTree.JCExpression;
+ import com.sun.tools.javac.tree.JCTree.JCExpressionStatement;
+ import com.sun.tools.javac.tree.JCTree.JCFieldAccess;
+ import com.sun.tools.javac.tree.JCTree.JCIdent;
++import com.sun.tools.javac.tree.JCTree.JCArrayTypeTree;
+ import com.sun.tools.javac.tree.JCTree.JCMethodDecl;
+ import com.sun.tools.javac.tree.JCTree.JCMethodInvocation;
+ import com.sun.tools.javac.tree.JCTree.JCModifiers;
+@@ -1108,6 +1109,10 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 				typeParamsForBuilderParameter.append(copySelect(maker, (JCFieldAccess) typeParam));
+ 			} else if (typeParam instanceof JCTypeApply) {
+ 				typeParamsForBuilderParameter.append(cloneType(maker, (JCTypeApply)typeParam, source));
++			} else if (typeParam instanceof JCArrayTypeTree) {
++				JCArrayTypeTree arr = (JCArrayTypeTree) typeParam;
++				JCExpression elemCopy = cloneType(maker, arr.elemtype, source);
++				typeParamsForBuilderParameter.append(maker.TypeArray(elemCopy));
+ 			} else if (JCAnnotatedTypeReflect.is(typeParam)) {
+ 				typeParamsForBuilderParameter.append(cloneType(maker, (JCExpression)typeParam, source));
+ 			}

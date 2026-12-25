@@ -1,0 +1,30 @@
+diff --git a/src/core/lombok/eclipse/handlers/HandleFieldDefaults.java b/src/core/lombok/eclipse/handlers/HandleFieldDefaults.java
+index 5900e7e..81c3525 100644
+--- a/src/core/lombok/eclipse/handlers/HandleFieldDefaults.java
++++ b/src/core/lombok/eclipse/handlers/HandleFieldDefaults.java
+@@ -64,8 +64,8 @@ public class HandleFieldDefaults extends EclipseASTAdapter {
+ 		}
+ 		
+ 		if (!isClassOrEnum(typeNode)) {
+-			pos.addError("@FieldDefaults is only supported on a class or an enum.");
+-			return false;
++			// Not a class or enum (e.g., a record); ignore.
++			return true;
+ 		}
+ 		
+ 		for (EclipseNode field : typeNode.down()) {
+diff --git a/src/core/lombok/javac/handlers/HandleFieldDefaults.java b/src/core/lombok/javac/handlers/HandleFieldDefaults.java
+index ebab67e..cb9183e 100644
+--- a/src/core/lombok/javac/handlers/HandleFieldDefaults.java
++++ b/src/core/lombok/javac/handlers/HandleFieldDefaults.java
+@@ -57,8 +57,8 @@ public class HandleFieldDefaults extends JavacASTAdapter {
+ 		}
+ 		
+ 		if (!isClassOrEnum(typeNode)) {
+-			errorNode.addError("@FieldDefaults is only supported on a class or an enum.");
+-			return false;
++			// Not a class or enum (e.g., a record); ignore.
++			return true;
+ 		}
+ 		
+ 		for (JavacNode field : typeNode.down()) {

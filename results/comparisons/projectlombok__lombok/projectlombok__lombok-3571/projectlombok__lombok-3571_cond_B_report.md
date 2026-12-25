@@ -5,7 +5,7 @@
 **Target Commit:** `55f3a02909957f97c2496ef25135857bf27cdd36` ([review] Split off POJOs modelling XML tags into its own package) [Verified Faulty Base Commit]  
 **Compilation Status:** OK  
 **Exact File Match:** ❌ No  
-**Fault Window Localized (≤25 lines):** ❌ No  
+**All Files + Fault Region (Method or ≤25L):** ❌ No  
 
 ## RQ1: Localization Accuracy
 | Metric | Value |
@@ -13,93 +13,85 @@
 | File Recall | 25.0% |
 | File Precision | 100.0% |
 | File F1-Score | 40.0% |
-| Method Hit | ✅ Yes (namePlusTypeParamsToTypeReference, namePlusTypeParamsToTypeReference) |
+| Method Hit | ✅ Yes (namePlusTypeParamsToTypeReference) |
 | Min Line Proximity | 0.0 lines |
-| Fault Window Localized | ❌ No |
+| All Files + Fault Region (Method or ≤25L) | ❌ No |
 
 ### File Identification Details
-- **Gold Files (4):** `src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java, src/core/lombok/eclipse/EclipseNode.java, src/core/lombok/javac/handlers/JavacHandlerUtil.java, src/core/lombok/javac/JavacNode.java`
+- **Gold Files (4):** `src/core/lombok/eclipse/EclipseNode.java, src/core/lombok/javac/JavacNode.java, src/core/lombok/javac/handlers/JavacHandlerUtil.java, src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java`
 - **Predicted Files (1):** `src/core/lombok/javac/handlers/JavacHandlerUtil.java`
 - **Matched Files (1):** `src/core/lombok/javac/handlers/JavacHandlerUtil.java`
-- **Missed Files (3):** `src/core/lombok/eclipse/EclipseNode.java, src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java, src/core/lombok/javac/JavacNode.java`
+- **Missed Files (3):** `src/core/lombok/javac/JavacNode.java, src/core/lombok/eclipse/EclipseNode.java, src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java`
 
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 16 (16 Source, 0 SootUp MCP) |
-| Prompt Tokens | 209649 |
-| Completion Tokens | 3788 |
-| Total Tokens | 213437 |
-| Execution Latency | 55.03s |
+| Tool Calls Count | 12 (12 Source, 0 SootUp MCP) |
+| Prompt Tokens | 117452 |
+| Completion Tokens | 2924 |
+| Total Tokens | 120376 |
+| Execution Latency | 38.53s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
 | Patch Generated | ✅ Yes (1 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 1 (feedback: `sanitized`) |
 | Initial SWE-bench Resolved (Pass@1) | ✅ Yes (2/2 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 2/2 |
 | PASS_TO_PASS | 2/2 |
 | SWE-bench Resolved | ✅ Yes |
-| Repair Tokens | 5082 |
-| Repair Latency | 16.14s |
-| Verification Latency | 74.55s |
+| Repair Tokens | 5720 |
+| Repair Latency | 27.11s |
+| Verification Latency | 77.88s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Source Tool | `find_files` | `{"file_pattern": "*HandleBuilder*.java", "max_results": 20}` | === Found 6 files matching '*HandleBuilder*.java' in src === - src/core/lombok/javac/handlers/Han... |
-| 2 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 1-250 of 1023) ===    1 \| /* ... |
-| 3 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 251-500 of 1023) ===  251 \| 	... |
-| 4 | Source Tool | `search_source_code` | `{"path": "src/core/lombok/javac/handlers", "query": "isStaticAllowed", "max_r...` | === Search Results for 'isStaticAllowed' (5 matches) === src/core/lombok/javac/handlers/JavacHand... |
-| 5 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/JavacHandlerUtil.java", "start_...` | === File: src/core/lombok/javac/handlers/JavacHandlerUtil.java (Lines 2140-2180 of 2470) === 2140... |
-| 6 | Source Tool | `search_source_code` | `{"path": "src/core/lombok/javac/handlers/HandleBuilder.java", "query": "build...` | === Search Results for 'builderTypeParams' (6 matches) === src/core/lombok/javac/handlers/HandleB... |
-| 7 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 600-700 of 1023) ===  600 \| 	... |
-| 8 | Source Tool | `search_source_code` | `{"path": "src/core/lombok/javac/handlers/HandleBuilder.java", "query": "makeB...` | === Search Results for 'makeBuilderClass' (2 matches) === src/core/lombok/javac/handlers/HandleBu... |
-| 9 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 920-1000 of 1023) ===  920 \| ... |
-| 10 | Source Tool | `search_source_code` | `{"path": "src/core/lombok/javac/handlers/HandleBuilder.java", "query": "build...` | === Search Results for 'builderMethodName' (7 matches) === src/core/lombok/javac/handlers/HandleB... |
-| 11 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 500-560 of 1023) ===  500 \| 	... |
-| 12 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 860-880 of 1023) ===  860 \| 	... |
-| 13 | Source Tool | `search_source_code` | `{"path": "src/core/lombok/javac/handlers/HandleBuilder.java", "query": "nameP...` | === Search Results for 'namePlusTypeParamsToTypeReference' (9 matches) === src/core/lombok/javac/... |
-| 14 | Source Tool | `search_source_code` | `{"path": "src/core/lombok/javac/handlers", "query": "namePlusTypeParamsToType...` | === Search Results for 'namePlusTypeParamsToTypeReference' (20 matches) === src/core/lombok/javac... |
-| 15 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/JavacHandlerUtil.java", "start_...` | === File: src/core/lombok/javac/handlers/JavacHandlerUtil.java (Lines 2020-2070 of 2470) === 2020... |
-| 16 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/JavacHandlerUtil.java", "start_...` | === File: src/core/lombok/javac/handlers/JavacHandlerUtil.java (Lines 2028-2045 of 2470) === 2028... |
+| 1 | Source Tool | `search_source_code` | `{"query": "record", "path": "", "file_pattern": "*HandleBuilder*.java", "max_...` | === Search Results for 'record' (8 matches) === src/core/lombok/javac/handlers/HandleBuilder.java... |
+| 2 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 250-380 of 1023) ===  250 \| 	... |
+| 3 | Source Tool | `search_source_code` | `{"query": "generateBuilder", "path": "src/core/lombok/javac/handlers", "max_r...` | === Search Results for 'generateBuilder' (20 matches) === src/core/lombok/javac/handlers/HandleBu... |
+| 4 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 850-950 of 1023) ===  850 \| 	... |
+| 5 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 940-1020 of 1023) ===  940 \| ... |
+| 6 | Source Tool | `search_source_code` | `{"query": "job.parentType", "path": "src/core/lombok/javac/handlers/HandleBui...` | === Search Results for 'job.parentType' (20 matches) === src/core/lombok/javac/handlers/HandleBui... |
+| 7 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 230-260 of 1023) ===  230 \| 	... |
+| 8 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 820-880 of 1023) ===  820 \| 	... |
+| 9 | Source Tool | `search_source_code` | `{"query": "isStaticAllowed", "path": "src/core/lombok/javac", "max_results": 20}` | === Search Results for 'isStaticAllowed' (5 matches) === src/core/lombok/javac/handlers/JavacHand... |
+| 10 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/JavacHandlerUtil.java", "start_...` | === File: src/core/lombok/javac/handlers/JavacHandlerUtil.java (Lines 2150-2185 of 2470) === 2150... |
+| 11 | Source Tool | `search_source_code` | `{"query": "namePlusTypeParamsToTypeReference", "path": "src/core/lombok/javac...` | === Search Results for 'namePlusTypeParamsToTypeReference' (20 matches) === src/core/lombok/javac... |
+| 12 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/JavacHandlerUtil.java", "start_...` | === File: src/core/lombok/javac/handlers/JavacHandlerUtil.java (Lines 2020-2070 of 2470) === 2020... |
 
 ## LLM Model Final Diagnosis
 ```json
-Thus bug lines 2035-2037 (and similar at 2040-2042). Provide both lines.
+Important: namePlusTypeParamsToTypeReference when parentType is not null and is a type, it adds outer type parameters if instance is true (non-static). For a static nested record, instance = (td.mods.flags & Flags.STATIC) == 0. Since record is static, its flags likely include STATIC? Actually records are implicitly static, but the flag may not have STATIC set? In Java, nested records are static, but the compiler may not set STATIC flag. The code uses (td.mods.flags & Flags.STATIC) == 0 to determine instance (non-static). For a static nested type, the flag STATIC is set? I'm not sure. If not set, instance will be true, causing outerParams = td.typarams (which for record is empty) but also outerInstance = true, causing recursion to include outer class's type parameters (since parentType.up() is the outer class). That would cause builder type reference to include outer generic T, leading to static context error. So bug: isRecord should be considered static, but namePlusTypeParamsToTypeReference doesn't treat records specially. It uses flags to detect static. For records, the flag STATIC may not be set, causing it to think it's an inner class instance, thus includes outer type parameters.
 
-Now produce JSON with localized files, classes, methods, lines.
+Thus fix: modify namePlusTypeParamsToTypeReference to treat records as static (instance = false). Or adjust isStatic detection earlier.
 
-File path: src/core/lombok/javac/handlers/JavacHandlerUtil.java
+Thus bug location: method namePlusTypeParamsToTypeReference in JavacHandlerUtil.java lines around 2050-2062 where instance flag is computed. Need to adjust to treat records as static.
 
-Class: lombok.javac.handlers.JavacHandlerUtil
+Specifically line 2050-2052 compute instance based on flags. Should also check if the type is a record via isRecord(typeNode) and treat as static.
 
-Method: namePlusTypeParamsToTypeReference (the overload with three parameters) and also the overload with four parameters. Provide both.
+Thus localized file: src/core/lombok/javac/handlers/JavacHandlerUtil.java. Class: lombok.javac.handlers.JavacHandlerUtil. Method: namePlusTypeParamsToTypeReference (the overload with parentType, typeName, boolean instance, List<JCTypeParameter> params, List<JCAnnotation> annotations). The root cause: instance flag incorrectly true for static nested records, causing outer generic type parameters to be added to builder type reference, leading to compilation error.
 
-Lines: 2034-2037 and 2040-2043.
-
-Return JSON.
+Provide JSON.
 {
   "localized_files": ["src/core/lombok/javac/handlers/JavacHandlerUtil.java"],
   "localized_classes": ["lombok.javac.handlers.JavacHandlerUtil"],
-  "localized_methods": [
-    "lombok.javac.handlers.JavacHandlerUtil.namePlusTypeParamsToTypeReference(JavacTreeMaker, JavacNode, List<JCTypeParameter>)",
-    "lombok.javac.handlers.JavacHandlerUtil.namePlusTypeParamsToTypeReference(JavacTreeMaker, JavacNode, List<JCTypeParameter>, List<JCAnnotation>)"
-  ],
+  "localized_methods": ["lombok.javac.handlers.JavacHandlerUtil.namePlusTypeParamsToTypeReference"],
   "localized_lines": {
-    "src/core/lombok/javac/handlers/JavacHandlerUtil.java": [2034, 2035, 2036, 2037, 2040, 2041, 2042, 2043]
+    "src/core/lombok/javac/handlers/JavacHandlerUtil.java": [2046, 2051, 2055, 2056]
   },
-  "root_cause_explanation": "The helper method `namePlusTypeParamsToTypeReference` determines whether a nested type should be treated as an instance (non‑static) by checking the `STATIC` flag on the class declaration. Records (and other implicitly static nested types) do not have the `STATIC` flag set, so the method incorrectly treats them as instance types. Consequently, when `@Builder` is applied to a record inside a generic outer class, Lombok generates a static builder class that incorrectly includes the outer class's type parameters, leading to the compilation error \"non‑static type variable T cannot be referenced from a static context\". The bug resides in the lines where `instance` is computed (`boolean instance = (td.mods.flags & Flags.STATIC) == 0;`). The logic should also consider records (and other implicitly static types) as static, e.g., by checking `isRecord(type)` or the `RECORD` flag, to avoid propagating outer generic type parameters."
+  "root_cause_explanation": "When @Builder is applied to a nested record inside a generic outer class, Lombok generates the builder class and its static builder() method using `namePlusTypeParamsToTypeReference`. This helper determines whether the type reference should include outer type parameters based on the `instance` flag, which is computed as `(td.mods.flags & Flags.STATIC) == 0`. For records, the compiler does not set the `STATIC` flag even though records are implicitly static. Consequently, `instance` is incorrectly set to true, causing the method to prepend the outer class's type parameters (e.g., `<T>`) to the builder type reference. The generated builder class is static, so referencing the non‑static type variable `T` from a static context triggers the compilation error `non-static type variable T cannot be referenced from a static context`. The fix is to treat records as static when computing `instance` – either by checking `isRecord(typeNode)` or by adjusting the flag logic – so that outer generic parameters are not added to the builder type reference for static nested records."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 5082 | 16.14s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 5720 | 27.11s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -108,7 +100,7 @@ Return JSON.
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
 When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
 Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
@@ -169,20 +161,16 @@ Similar to #3140, but we have this reproduced on `1.18.24`.
 
 ### Stage-1 Fault Localization (Condition B):
 - Localized files: ['src/core/lombok/javac/handlers/JavacHandlerUtil.java']
-- Localized methods: ['lombok.javac.handlers.JavacHandlerUtil.namePlusTypeParamsToTypeReference(JavacTreeMaker, JavacNode, List<JCTypeParameter>)', 'lombok.javac.handlers.JavacHandlerUtil.namePlusTypeParamsToTypeReference(JavacTreeMaker, JavacNode, List<JCTypeParameter>, List<JCAnnotation>)']
-- Diagnosis summary: The helper method `namePlusTypeParamsToTypeReference` determines whether a nested type should be treated as an instance (non‑static) by checking the `STATIC` flag on the class declaration. Records (and other implicitly static nested types) do not have the `STATIC` flag set, so the method incorrectly treats them as instance types. Consequently, when `@Builder` is applied to a record inside a generic outer class, Lombok generates a static builder class that incorrectly includes the outer class's type parameters, leading to the compilation error "non‑static type variable T cannot be referenced from a static context". The bug resides in the lines where `instance` is computed (`boolean instance = (td.mods.flags & Flags.STATIC) == 0;`). The logic should also consider records (and other implicitly static types) as static, e.g., by checking `isRecord(type)` or the `RECORD` flag, to avoid propagating outer generic type parameters.
+- Localized methods: ['lombok.javac.handlers.JavacHandlerUtil.namePlusTypeParamsToTypeReference']
+- Diagnosis summary: When @Builder is applied to a nested record inside a generic outer class, Lombok generates the builder class and its static builder() method using `namePlusTypeParamsToTypeReference`. This helper determines whether the type reference should include outer type parameters based on the `instance` flag, which is computed as `(td.mods.flags & Flags.STATIC) == 0`. For records, the compiler does not set the `STATIC` flag even though records are implicitly static. Consequently, `instance` is incorrectly set to true, causing the method to prepend the outer class's type parameters (e.g., `<T>`) to the builder type reference. The generated builder class is static, so referencing the non‑static type variable `T` from a static context triggers the compilation error `non-static type variable T cannot be referenced from a static context`. The fix is to treat records as static when computing `instance` – either by checking `isRecord(typeNode)` or by adjusting the flag logic – so that outer generic parameters are not added to the builder type reference for static nested records.
 
 ### Source Code (strictly scoped to localized files):
-### File: `src/core/lombok/javac/handlers/JavacHandlerUtil.java` (localized lines: [2034, 2035, 2036, 2037, 2040, 2041, 2042, 2043])
+### File: `src/core/lombok/javac/handlers/JavacHandlerUtil.java` (localized lines: [2046, 2051, 2055, 2056])
 Localized line anchors:
-- Line 2034: `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNode type, List<JCTypeParameter> params) {` [in `public static JCExpression removeTypeUseAnnotations(JCExpression from) {`]
-- Line 2035: `JCClassDecl td = (JCClassDecl) type.get();` [in `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNo`]
-- Line 2036: `boolean instance = (td.mods.flags & Flags.STATIC) == 0;` [in `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNo`]
-- Line 2037: `return namePlusTypeParamsToTypeReference(maker, type.up(), td.name, instance, params, List.<JCAnnotation>nil());` [in `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNo`]
-- Line 2040: `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNode type, List<JCTypeParameter> params, List<JCAnnotation> annotations) {` [in `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNo`]
-- Line 2041: `JCClassDecl td = (JCClassDecl) type.get();` [in `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNo`]
-- Line 2042: `boolean instance = (td.mods.flags & Flags.STATIC) == 0;` [in `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNo`]
-- Line 2043: `return namePlusTypeParamsToTypeReference(maker, type.up(), td.name, instance, params, annotations);` [in `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNo`]
+- Line 2046: `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNode parentType, Name typeName, boolean instance, List<JCTypeParameter> params) {` [in `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNo`]
+- Line 2051: `JCExpression r = null;` [in `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNo`]
+- Line 2055: `List<JCTypeParameter> outerParams = instance ? td.typarams : List.<JCTypeParameter>nil();` [in `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNo`]
+- Line 2056: `r = namePlusTypeParamsToTypeReference(maker, parentType.up(), td.name, outerInstance, outerParams, List.<JCAnnotation>nil());` [in `public static JCExpression namePlusTypeParamsToTypeReference(JavacTreeMaker maker, JavacNo`]
 ```java
 // --- Lines 1-45 ---
 /*
@@ -231,19 +219,7 @@ import com.sun.tools.javac.code.Flags;
 import com.sun.tools.javac.code.Scope;
 import com.sun.tools.javac.code.Symbol;
 
-// --- Lines 1924-2153 ---
-							for (JCExpression expr2 : ((JCNewArray) expr).elems) {
-								if (expr2 instanceof JCAnnotation) {
-									result.append((JCAnnotation) expr2);
-								} else {
-									addError(errorName, annotationNode);
-									continue outer;
-								}
-							}
-						} else {
-							addError(errorName, annotationNode);
-							continue outer;
-						}
+// --- Lines 1936-2166 ---
 					}
 				}
 			} else if (valueOfParam instanceof JCNewArray) {
@@ -462,6 +438,19 @@ import com.sun.tools.javac.code.Symbol;
 	 */
 	public static boolean isRecord(JavacNode typeNode) {
 		return typeNode.getKind() == Kind.TYPE && (((JCClassDecl) typeNode.get()).mods.flags & RECORD) != 0;
+	}
+	
+	public static boolean isClassAndDoesNotHaveFlags(JavacNode typeNode, long flags) {
+		JCClassDecl typeDecl = null;
+		if (typeNode.get() instanceof JCClassDecl) typeDecl = (JCClassDecl) typeNode.get();
+		else return false;
+		
+		long typeDeclflags = typeDecl == null ? 0 : typeDecl.mods.flags;
+		return (typeDeclflags & flags) == 0;
+	}
+	
+	/**
+	 * Returns {@code true} if the provided node supports static methods and types (top level or static class)
 ```
 
 Generate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).
@@ -483,6 +472,11 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
       "file": "src/core/lombok/javac/handlers/JavacHandlerUtil.java",
       "search": "boolean instance = (td.mods.flags & Flags.STATIC) == 0;",
       "replace": "boolean instance = ((td.mods.flags & Flags.STATIC) == 0) && ((td.mods.flags & RECORD) == 0);"
+    },
+    {
+      "file": "src/core/lombok/javac/handlers/JavacHandlerUtil.java",
+      "search": "boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0);",
+      "replace": "boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0) && ((td.mods.flags & RECORD) == 0);"
     }
   ]
 }
@@ -494,7 +488,7 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/JavacHandlerUtil.java b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
-index a252a72..f9cf82b 100644
+index a252a72..58ce855 100644
 --- a/src/core/lombok/javac/handlers/JavacHandlerUtil.java
 +++ b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
 @@ -2033,13 +2033,13 @@ public class JavacHandlerUtil {
@@ -512,13 +506,23 @@ index a252a72..f9cf82b 100644
 +		boolean instance = ((td.mods.flags & Flags.STATIC) == 0) && ((td.mods.flags & RECORD) == 0);
  		return namePlusTypeParamsToTypeReference(maker, type.up(), td.name, instance, params, annotations);
  	}
+ 	
+@@ -2051,7 +2051,7 @@ public class JavacHandlerUtil {
+ 		JCExpression r = null;
+ 		if (parentType != null && parentType.getKind() == Kind.TYPE && !parentType.getName().isEmpty()) {
+ 			JCClassDecl td = (JCClassDecl) parentType.get();
+-			boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0);
++			boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0) && ((td.mods.flags & RECORD) == 0);
+ 			List<JCTypeParameter> outerParams = instance ? td.typarams : List.<JCTypeParameter>nil();
+ 			r = namePlusTypeParamsToTypeReference(maker, parentType.up(), td.name, outerInstance, outerParams, List.<JCAnnotation>nil());
+ 		}
 ```
 </details>
 
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 2/2 | 2/2 | ✅ Yes | 74.55s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 2/2 | 2/2 | ✅ Yes | 77.88s |
 
 ### Verification Attempt 1 (Resolved)
 <details>
@@ -526,7 +530,7 @@ index a252a72..f9cf82b 100644
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/JavacHandlerUtil.java b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
-index a252a72..f9cf82b 100644
+index a252a72..58ce855 100644
 --- a/src/core/lombok/javac/handlers/JavacHandlerUtil.java
 +++ b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
 @@ -2033,13 +2033,13 @@ public class JavacHandlerUtil {
@@ -544,6 +548,16 @@ index a252a72..f9cf82b 100644
 +		boolean instance = ((td.mods.flags & Flags.STATIC) == 0) && ((td.mods.flags & RECORD) == 0);
  		return namePlusTypeParamsToTypeReference(maker, type.up(), td.name, instance, params, annotations);
  	}
+ 	
+@@ -2051,7 +2051,7 @@ public class JavacHandlerUtil {
+ 		JCExpression r = null;
+ 		if (parentType != null && parentType.getKind() == Kind.TYPE && !parentType.getName().isEmpty()) {
+ 			JCClassDecl td = (JCClassDecl) parentType.get();
+-			boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0);
++			boolean outerInstance = instance && ((td.mods.flags & Flags.STATIC) == 0) && ((td.mods.flags & RECORD) == 0);
+ 			List<JCTypeParameter> outerParams = instance ? td.typarams : List.<JCTypeParameter>nil();
+ 			r = namePlusTypeParamsToTypeReference(maker, parentType.up(), td.name, outerInstance, outerParams, List.<JCAnnotation>nil());
+ 		}
 ```
 </details>
 
@@ -567,7 +581,7 @@ Do not ignore static evidence. Use the source code inspection tools to verify th
 
 CRITICAL MULTI-FILE INSTRUCTION:
 Real-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).
-When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Do NOT stop after finding a defect in the first file when companion containers in those summaries share the same callee/API pattern; conversely, exclude unrelated files once verified.
+When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
 
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
@@ -626,36 +640,51 @@ Similar to #3140, but we have this reproduced on `1.18.24`.
 
 ### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):
 === CLASS HIERARCHY FACT ===
-Target: lombok.Builder
+Target: lombok.javac.JavacAnnotationHandler
 
-Type: Interface
+Superclasses:
+ - java.lang.Object
 
-Extended Interfaces:
- - java.lang.annotation.Annotation
+Subclasses:
+ (Found 43 subclasses across 33 declaring files/containers):
+ Declaring outer files/classes: lombok.javac.handlers.HandleAccessors, lombok.javac.handlers.HandleBuilder, lombok.javac.handlers.HandleBuilderDefault, lombok.javac.handlers.HandleBuilderDefaultRemove, lombok.javac.handlers.HandleBuilderRemove, lombok.javac.handlers.HandleCleanup, lombok.javac.handlers.HandleConstructor, lombok.javac.handlers.HandleData, lombok.javac.handlers.HandleDelegate, lombok.javac.handlers.HandleEqualsAndHashCode, lombok.javac.handlers.HandleExtensionMethod, lombok.javac.handlers.HandleFieldNameConstants, lombok.javac.handlers.HandleGetter, lombok.javac.handlers.HandleHelper, lombok.javac.handlers.HandleJacksonized, ... (+18 more)
 
-Subinterfaces:
- (None)
+ [Declared in file/class: lombok.javac.handlers.HandleAccessors] (1 subclasses):
+   - lombok.javac.handlers.HandleAccessors
 
-Implementing Classes:
- (None)
+ [Declared in file/class: lombok.javac.handlers.HandleBuilder] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilder
+
+ [Declared in file/class: lombok.javac.handlers.HandleBuilderDefault] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilderDefault
+
+ [Declared in file/class: lombok.javac.handlers.HandleBuilderDefaultRemove] (1 subclasses):
+   - lombok.javac.handlers.HandleBuilderDefaultRemove
+
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.eclipse.EclipseAnnotationHandler
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 39 subclasses across 29 declaring files/containers):
+ Declaring outer files/classes: lombok.eclipse.handlers.HandleAccessors, lombok.eclipse.handlers.HandleBuilder, lombok.eclipse.handlers.HandleBuilderDefault, lombok.eclipse.handlers.HandleCleanup, lombok.eclipse.handlers.HandleConstructor, lombok.eclipse.handlers.HandleData, lombok.eclipse.handlers.HandleDelegate, lombok.eclipse.handlers.HandleEqualsAndHashCode, lombok.eclipse.handlers.HandleExtensionMethod, lombok.eclipse.handlers.HandleFieldNameConstants, lombok.eclipse.handlers.HandleGetter, lombok.eclipse.handlers.HandleHelper, lombok.eclipse.handlers.HandleJacksonized, lombok.eclipse.handlers.HandleLocked, lombok.eclipse.handlers.HandleLockedRead, ... (+14 more)
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleAccessors] (1 subclasses):
+   - lombok.eclipse.handlers.HandleAccessors
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleBuilder] (1 subclasses):
+   - lombok.eclipse.handlers.HandleBuilder
+  ... (truncated for budget)
 
 === CLASS HIERARCHY FACT ===
 Target: lombok.javac.handlers.HandleBuilder
 
 Superclasses:
  - lombok.javac.JavacAnnotationHandler
- - java.lang.Object
-
-Subclasses:
- (None)
-
-Implemented Interfaces:
-
-=== CLASS HIERARCHY FACT ===
-Target: lombok.eclipse.handlers.HandleBuilder
-
-Superclasses:
- - lombok.eclipse.EclipseAnnotationHandler
  - java.lang.Object
 
 Subclasses:

@@ -1,18 +1,53 @@
 === CLASS HIERARCHY FACT ===
-Target: lombok.Lombok
-Method Override Filter: doFinal
+Target: lombok.javac.JavacASTAdapter
+Method Override Filter: getInstance
 
 Superclasses:
  - java.lang.Object
 
 Subclasses:
- (None)
+ (Found 3 subclasses across 3 declaring files/containers):
+ Declaring outer files/classes: lombok.javac.JavacTransformer, lombok.javac.handlers.HandleFieldDefaults, lombok.javac.handlers.HandleVal
+
+ [Declared in file/class: lombok.javac.JavacTransformer] (1 subclasses, 0 declaring getInstance):
+   - lombok.javac.JavacTransformer$AnnotationVisitor (instantiated in method: transform)
+
+ [Declared in file/class: lombok.javac.handlers.HandleFieldDefaults] (1 subclasses, 0 declaring getInstance):
+   - lombok.javac.handlers.HandleFieldDefaults
+
+ [Declared in file/class: lombok.javac.handlers.HandleVal] (1 subclasses, 0 declaring getInstance):
+   - lombok.javac.handlers.HandleVal
 
 Implemented Interfaces:
+ - lombok.javac.JavacASTVisitor
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.JavacASTVisitor
+Method Override Filter: getInstance
+
+Type: Interface
+
+Extended Interfaces:
+ (None)
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 5 subclasses across 5 declaring files/containers):
+ Declaring outer files/classes: lombok.javac.JavacASTAdapter, lombok.javac.JavacASTVisitor, lombok.javac.JavacTransformer, lombok.javac.handlers.HandleFieldDefaults, lombok.javac.handlers.HandleVal
+
+ [Declared in file/class: lombok.javac.JavacASTAdapter] (1 subclasses, 0 declaring getInstance):
+   - lombok.javac.JavacASTAdapter
+
+ [Declared in file/class: lombok.javac.JavacASTVisitor] (1 subclasses, 0 declaring getInstance):
+   - lombok.javac.JavacASTVisitor$Printer
+
+  ... (truncated for conciseness)
 
 === CLASS HIERARCHY FACT ===
 Target: lombok.javac.handlers.HandleVal
-Method Override Filter: doFinal
+Method Override Filter: getInstance
 
 Superclasses:
  - lombok.javac.JavacASTAdapter
@@ -24,16 +59,4 @@ Subclasses:
 Implemented Interfaces:
  - lombok.javac.JavacASTVisitor
 
-=== CLASS HIERARCHY FACT ===
-Target: lombok.eclipse.handlers.HandleVal
-Method Override Filter: doFinal
-
-Superclasses:
- - lombok.eclipse.EclipseASTAdapter
- - java.lang.Object
-
-Subclasses:
- (None)
-
-Implemented Interfaces:
- - lombok.eclipse.EclipseASTVisitor
+[Omitted overly broad wildcard '*.getInstance': 74 matches across 41 containers (exceeds compact threshold 60/20)]

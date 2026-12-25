@@ -1,0 +1,13 @@
+{
+  "schema_version": 4,
+  "task_id": "projectlombok__lombok-3009",
+  "base_commit": "8bbac04478cb088eedceb4c63dcb45e30f0948ed",
+  "verified_head_commit": "8bbac04478cb088eedceb4c63dcb45e30f0948ed",
+  "manifest_sha256": "260f0aa3eefe2c503bc242aa0ee1d9cd595733d7ca5c63e28502923a49779381",
+  "build_system": "ant",
+  "jdk_version": "openjdk version \"17.0.18\" 2026-01-20",
+  "sootup_docker_image": "eclipse-temurin:17-jdk",
+  "target_classes_arg": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/projectlombok__lombok/projectlombok__lombok-3009/8bbac04478cb088eedceb4c63dcb45e30f0948ed/classes/build/lombok-main,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/projectlombok__lombok/projectlombok__lombok-3009/8bbac04478cb088eedceb4c63dcb45e30f0948ed/classes/build/lombok-main8,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/projectlombok__lombok/projectlombok__lombok-3009/8bbac04478cb088eedceb4c63dcb45e30f0948ed/classes/build/lombok-transplants,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/projectlombok__lombok/projectlombok__lombok-3009/8bbac04478cb088eedceb4c63dcb45e30f0948ed/classes/build/lombok-utils,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/projectlombok__lombok/projectlombok__lombok-3009/8bbac04478cb088eedceb4c63dcb45e30f0948ed/classes/build/lombok-utils6",
+  "facts_sha256": "0df8d824c010c9f6f7ec8aa7665fa68da2a834f235f415a98eddde8751ec8387",
+  "created_at_utc": "2026-12-25T15:28:57.928023+00:00"
+}

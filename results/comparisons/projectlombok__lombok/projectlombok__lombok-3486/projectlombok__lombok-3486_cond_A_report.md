@@ -18,82 +18,89 @@
 | All Files + Fault Region (Method or ≤25L) | ❌ No |
 
 ### File Identification Details
-- **Gold Files (6):** `src/core/lombok/eclipse/handlers/HandleSuperBuilder.java, src/core/lombok/javac/handlers/HandleSuperBuilder.java, src/core/lombok/javac/handlers/HandleBuilder.java, src/core/lombok/javac/handlers/JavacHandlerUtil.java, src/core/lombok/eclipse/handlers/HandleBuilder.java, src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java`
+- **Gold Files (6):** `src/core/lombok/eclipse/handlers/HandleSuperBuilder.java, src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java, src/core/lombok/javac/handlers/HandleSuperBuilder.java, src/core/lombok/javac/handlers/HandleBuilder.java, src/core/lombok/javac/handlers/JavacHandlerUtil.java, src/core/lombok/eclipse/handlers/HandleBuilder.java`
 - **Predicted Files (1):** `src/core/lombok/javac/handlers/HandleSuperBuilder.java`
 - **Matched Files (1):** `src/core/lombok/javac/handlers/HandleSuperBuilder.java`
-- **Missed Files (3):** `src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java, src/core/lombok/eclipse/handlers/HandleBuilder.java, src/core/lombok/javac/handlers/JavacHandlerUtil.java`
+- **Missed Files (3):** `src/core/lombok/eclipse/handlers/HandleBuilder.java, src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java, src/core/lombok/javac/handlers/JavacHandlerUtil.java`
 
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 15 (15 Source, 0 SootUp MCP) |
-| Prompt Tokens | 119892 |
-| Completion Tokens | 1666 |
-| Total Tokens | 121558 |
-| Execution Latency | 32.81s |
+| Tool Calls Count | 17 (17 Source, 0 SootUp MCP) |
+| Prompt Tokens | 191355 |
+| Completion Tokens | 2100 |
+| Total Tokens | 193455 |
+| Execution Latency | 37.85s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
 | Patch Generated | ✅ Yes (1 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 1 (feedback: `sanitized`) |
 | Initial SWE-bench Resolved (Pass@1) | ✅ Yes (1/1 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 1/1 |
 | PASS_TO_PASS | 328/328 |
 | SWE-bench Resolved | ✅ Yes |
-| Repair Tokens | 5095 |
-| Repair Latency | 21.50s |
-| Verification Latency | 76.43s |
+| Repair Tokens | 5272 |
+| Repair Latency | 22.85s |
+| Verification Latency | 76.09s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Source Tool | `search_source_code` | `{"query": "SuperBuilder", "path": "", "file_pattern": "*.java", "max_results"...` | === Search Results for 'SuperBuilder' (20 matches) === src/core/lombok/ConfigurationKeys.java:677... |
-| 2 | Source Tool | `search_source_code` | `{"query": "javadoc", "path": "src/core/lombok/javac/handlers", "file_pattern"...` | === Search Results for 'javadoc' (20 matches) === src/core/lombok/javac/handlers/HandleWithBy.jav... |
-| 3 | Source Tool | `search_source_code` | `{"query": "HandleBuilder", "path": "src/core/lombok/javac/handlers", "file_pa...` | === Search Results for 'HandleBuilder' (15 matches) === src/core/lombok/javac/handlers/JavacSingu... |
-| 4 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java", "star...` | === File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 1-200 of 1163) ===    1 \... |
-| 5 | Source Tool | `search_source_code` | `{"query": "copyJavadoc", "path": "src/core/lombok/javac/handlers/HandleBuilde...` | === Search Results for 'copyJavadoc' (4 matches) === src/core/lombok/javac/handlers/HandleBuilder... |
+| 2 | Source Tool | `search_source_code` | `{"query": "Builder", "path": "src/core/lombok/javac/handlers", "file_pattern"...` | === Search Results for 'Builder' (20 matches) === src/core/lombok/javac/handlers/HandleBuilder.ja... |
+| 3 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 300-500 of 1033) ===  300 \| 	... |
+| 4 | Source Tool | `search_source_code` | `{"query": "Javadoc", "path": "src/core/lombok/javac/handlers", "file_pattern"...` | === Search Results for 'Javadoc' (20 matches) === src/core/lombok/javac/handlers/HandleWithBy.jav... |
+| 5 | Source Tool | `search_source_code` | `{"query": "copyJavadoc", "path": "src/core/lombok/javac/handlers", "file_patt...` | === Search Results for 'copyJavadoc' (15 matches) === src/core/lombok/javac/handlers/HandleWithBy... |
 | 6 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleBuilder.java", "start_lin...` | === File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 900-970 of 1033) ===  900 \| 	... |
-| 7 | Source Tool | `search_source_code` | `{"query": "copyJavadoc", "path": "src/core/lombok/javac/handlers/HandleSuperB...` | No matches found for query 'copyJavadoc' under 'src/core/lombok/javac/handlers/HandleSuperBuilder... |
-| 8 | Source Tool | `search_source_code` | `{"query": "makePrefixedSetterMethodForBuilder", "path": "src/core/lombok/java...` | No matches found for query 'makePrefixedSetterMethodForBuilder' under 'src/core/lombok/javac/hand... |
-| 9 | Source Tool | `search_source_code` | `{"query": "makePrefixedSetterMethodsForBuilder", "path": "src/core/lombok/jav...` | No matches found for query 'makePrefixedSetterMethodsForBuilder' under 'src/core/lombok/javac/han... |
-| 10 | Source Tool | `search_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java", "quer...` | Unknown source tool: search_source_file |
-| 11 | Source Tool | `search_source_code` | `{"query": "builderFields", "path": "src/core/lombok/javac/handlers/HandleSupe...` | === Search Results for 'builderFields' (15 matches) === src/core/lombok/javac/handlers/HandleSupe... |
-| 12 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java", "star...` | === File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 200-340 of 1163) ===  200... |
-| 13 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java", "star...` | === File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 340-420 of 1163) ===  340... |
-| 14 | Source Tool | `search_source_code` | `{"query": "generateSetterMethodsForBuilder", "path": "src/core/lombok/javac/h...` | === Search Results for 'generateSetterMethodsForBuilder' (2 matches) === src/core/lombok/javac/ha... |
-| 15 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java", "star...` | === File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 920-1000 of 1163) ===  92... |
+| 7 | Source Tool | `search_source_code` | `{"query": "SuperBuilder", "path": "src/core/lombok/javac/handlers", "file_pat...` | === Search Results for 'SuperBuilder' (20 matches) === src/core/lombok/javac/handlers/HandleJacks... |
+| 8 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java", "star...` | === File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 1-200 of 1163) ===    1 \... |
+| 9 | Source Tool | `search_source_code` | `{"query": "copyJavadoc", "path": "src/core/lombok/javac/handlers/HandleSuperB...` | No matches found for query 'copyJavadoc' under 'src/core/lombok/javac/handlers/HandleSuperBuilder... |
+| 10 | Source Tool | `search_source_code` | `{"query": "makePrefixedSetterMethodsForBuilder", "path": "src/core/lombok/jav...` | No matches found for query 'makePrefixedSetterMethodsForBuilder' under 'src/core/lombok/javac/han... |
+| 11 | Source Tool | `search_source_code` | `{"query": "builderAbstractType", "path": "src/core/lombok/javac/handlers/Hand...` | === Search Results for 'builderAbstractType' (9 matches) === src/core/lombok/javac/handlers/Handl... |
+| 12 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java", "star...` | === File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 260-340 of 1163) ===  260... |
+| 13 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java", "star...` | === File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 340-380 of 1163) ===  340... |
+| 14 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java", "star...` | === File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 380-460 of 1163) ===  380... |
+| 15 | Source Tool | `search_source_code` | `{"query": "generateSetterMethodsForBuilder", "path": "src/core/lombok/javac/h...` | === Search Results for 'generateSetterMethodsForBuilder' (2 matches) === src/core/lombok/javac/ha... |
+| 16 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java", "star...` | === File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 900-960 of 1163) ===  900... |
+| 17 | Source Tool | `read_source_file` | `{"file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java", "star...` | === File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 950-1020 of 1163) ===  95... |
 
 ## LLM Model Final Diagnosis
 ```json
-In generateSimpleSetterMethodForBuilder, they do not copy Javadoc. In HandleBuilder version, they called copyJavadoc after creating method. Here they omitted that. That's likely root cause: SuperBuilder's generated setter methods lack Javadoc copying. So bug is missing copyJavadoc call.
+The generateSimpleSetterMethodForBuilder does not copy Javadoc. In HandleBuilder's makePrefixedSetterMethodForBuilder, after creating method, they call copyJavadoc. In SuperBuilder's generateSimpleSetterMethodForBuilder, they omitted copyJavadoc call. That's likely the bug: Javadoc not copied for SuperBuilder setter methods, leading to missing Javadoc.
 
-Thus root cause file: HandleSuperBuilder.java lines around 952-970 where setter method is created without copying Javadoc. The missing Javadoc copying leads to no Javadoc generated.
+Thus root cause: generateSimpleSetterMethodForBuilder does not copy Javadoc from original field to generated setter method. Should call JavacHandlerUtil.copyJavadoc similar to HandleBuilder.
 
-We need to provide localized lines. The relevant lines: 952-970 include method generation. The missing copyJavadoc call is after method creation. In HandleBuilder, after creating newMethod they call copyJavadoc. Here they just injectMethod. So bug lines: 965-970 maybe.
+Also generateSimpleSetterMethodForBuilder does not set deprecate? It passes deprecate but not used for Javadoc.
 
-Thus answer JSON with file path, class fully qualified: lombok.javac.handlers.HandleSuperBuilder, method generateSimpleSetterMethodForBuilder, lines 952-970.
+Thus fix: add copyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true) after method creation.
 
-Let's capture exact line numbers. In file we saw line numbers: 952 is start of method signature? Actually line 952 is "private void generateSimpleSetterMethodForBuilder(...". The code lines 965-970 are where Javadoc missing. Provide range 952-970.
+Also need to import CopyJavadoc and call copyJavadoc.
 
+Thus bug location: HandleSuperBuilder.java lines around 965-970 where newMethod created, missing copyJavadoc call.
 
+Provide localization: file path src/core/lombok/javac/handlers/HandleSuperBuilder.java, class lombok.javac.handlers.HandleSuperBuilder, method generateSimpleSetterMethodForBuilder, lines 965-970 (or 965-970). Also maybe need to import CopyJavadoc at top.
+
+Thus answer.
 {
   "localized_files": ["src/core/lombok/javac/handlers/HandleSuperBuilder.java"],
   "localized_classes": ["lombok.javac.handlers.HandleSuperBuilder"],
   "localized_methods": ["lombok.javac.handlers.HandleSuperBuilder.generateSimpleSetterMethodForBuilder"],
   "localized_lines": {
-    "src/core/lombok/javac/handlers/HandleSuperBuilder.java": [952, 970]
+    "src/core/lombok/javac/handlers/HandleSuperBuilder.java": [965, 970]
   },
-  "root_cause_explanation": "The setter methods generated for @SuperBuilder are created in `generateSimpleSetterMethodForBuilder`. Unlike the regular @Builder implementation (`HandleBuilder`), this method does not invoke `copyJavadoc` (or `copyJavadocFromParam`) after creating the setter method. Consequently, any Javadoc present on the original field or its setter is never copied to the generated builder setter, resulting in missing Javadoc for @SuperBuilder‑generated code. Adding a call to `copyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true)` (or the appropriate variant) after the method is created will fix the issue."
+  "root_cause_explanation": "The SuperBuilder implementation generates its own setter methods via `generateSimpleSetterMethodForBuilder`. Unlike the regular @Builder handler (`HandleBuilder.makePrefixedSetterMethodForBuilder`), this method does not invoke `JavacHandlerUtil.copyJavadoc` to copy the Javadoc from the original field (or its @Getter/@Setter sections) to the generated setter method. As a result, when a class is annotated with @SuperBuilder, the generated builder setter methods lack any Javadoc, while @Builder correctly copies it. Adding a call to `copyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true)` (and the necessary import of `CopyJavadoc`) after the method creation will align SuperBuilder's behavior with Builder and fix the missing Javadoc bug."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 5095 | 21.50s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 5272 | 22.85s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -102,7 +109,7 @@ Let's capture exact line numbers. In file we saw line numbers: 952 is start of m
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
 When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
 Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
@@ -140,12 +147,12 @@ Lombok version: 1.18.20
 ### Stage-1 Fault Localization (Condition A):
 - Localized files: ['src/core/lombok/javac/handlers/HandleSuperBuilder.java']
 - Localized methods: ['lombok.javac.handlers.HandleSuperBuilder.generateSimpleSetterMethodForBuilder']
-- Diagnosis summary: The setter methods generated for @SuperBuilder are created in `generateSimpleSetterMethodForBuilder`. Unlike the regular @Builder implementation (`HandleBuilder`), this method does not invoke `copyJavadoc` (or `copyJavadocFromParam`) after creating the setter method. Consequently, any Javadoc present on the original field or its setter is never copied to the generated builder setter, resulting in missing Javadoc for @SuperBuilder‑generated code. Adding a call to `copyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true)` (or the appropriate variant) after the method is created will fix the issue.
+- Diagnosis summary: The SuperBuilder implementation generates its own setter methods via `generateSimpleSetterMethodForBuilder`. Unlike the regular @Builder handler (`HandleBuilder.makePrefixedSetterMethodForBuilder`), this method does not invoke `JavacHandlerUtil.copyJavadoc` to copy the Javadoc from the original field (or its @Getter/@Setter sections) to the generated setter method. As a result, when a class is annotated with @SuperBuilder, the generated builder setter methods lack any Javadoc, while @Builder correctly copies it. Adding a call to `copyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true)` (and the necessary import of `CopyJavadoc`) after the method creation will align SuperBuilder's behavior with Builder and fix the missing Javadoc bug.
 
 ### Source Code (strictly scoped to localized files):
-### File: `src/core/lombok/javac/handlers/HandleSuperBuilder.java` (localized lines: [952, 970])
+### File: `src/core/lombok/javac/handlers/HandleSuperBuilder.java` (localized lines: [965, 970])
 Localized line anchors:
-- Line 952: `private void generateSimpleSetterMethodForBuilder(SuperBuilderJob job, boolean deprecate, JavacNode fieldNode, Name paramName, Name nameOfSetFlag, JCExpression returnType, JCStatement returnStatement, List<JCAnnotation> annosOnParam, JavacNode originalFieldNode, String setterPrefix) {` [in `StatementMaker returnStatementMaker = new StatementMaker() { @Override public JCStatement `]
+- Line 965: `List<JCAnnotation> methodAnns = JavacHandlerUtil.findCopyableToSetterAnnotations(originalFieldNode);` [in `private void generateSimpleSetterMethodForBuilder(SuperBuilderJob job, boolean deprecate, `]
 - Line 970: `}` [in `private void generateSimpleSetterMethodForBuilder(SuperBuilderJob job, boolean deprecate, `]
 ```java
 // --- Lines 1-45 ---
@@ -195,20 +202,7 @@ import com.sun.tools.javac.tree.JCTree.JCExpressionStatement;
 import com.sun.tools.javac.tree.JCTree.JCFieldAccess;
 import com.sun.tools.javac.tree.JCTree.JCIdent;
 
-// --- Lines 842-1080 ---
-		}
-		return methodDef;
-	}
-	
-	private JCMethodDecl generateBuildMethod(SuperBuilderJob job, List<JCExpression> thrownExceptions) {
-		JavacTreeMaker maker = job.getTreeMaker();
-		
-		JCExpression call;
-		ListBuffer<JCStatement> statements = new ListBuffer<JCStatement>();
-		
-		// Use a constructor that only has this builder as parameter.
-		List<JCExpression> builderArg = List.<JCExpression>of(maker.Ident(job.toName("this")));
-		call = maker.NewClass(null, List.<JCExpression>nil(), cloneSelfType(job.parentType), builderArg, null);
+// --- Lines 855-1080 ---
 		statements.append(maker.Return(call));
 		
 		JCBlock body = maker.Block(0, statements.toList());
@@ -449,8 +443,8 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
   "edits": [
     {
       "file": "src/core/lombok/javac/handlers/HandleSuperBuilder.java",
-      "search": "JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n\t\tinjectMethod(job.builderType, newMethod);",
-      "replace": "JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n\t\tcopyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true);\n\t\tinjectMethod(job.builderType, newMethod);"
+      "search": "\t\tinjectMethod(job.builderType, newMethod);",
+      "replace": "\t\tinjectMethod(job.builderType, newMethod);\n\t\tcopyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true);"
     }
   ]
 }
@@ -462,23 +456,24 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
-index 1ebbccc..c033bba 100644
+index 1ebbccc..d31158a 100644
 --- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
-@@ -966,6 +966,7 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
- 		returnType = addCheckerFrameworkReturnsReceiver(returnType, maker, job.builderType, job.checkerFramework);
+@@ -967,6 +967,7 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
  
  		JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);
-+		copyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true);
  		injectMethod(job.builderType, newMethod);
++		copyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true);
  	}
+ 	
+ 	private void addObtainVia(BuilderFieldData bfd, JavacNode node) {
 ```
 </details>
 
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 1/1 | 328/328 | ✅ Yes | 76.43s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 1/1 | 328/328 | ✅ Yes | 76.09s |
 
 ### Verification Attempt 1 (Resolved)
 <details>
@@ -486,16 +481,17 @@ index 1ebbccc..c033bba 100644
 
 ```diff
 diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
-index 1ebbccc..c033bba 100644
+index 1ebbccc..d31158a 100644
 --- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
-@@ -966,6 +966,7 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
- 		returnType = addCheckerFrameworkReturnsReceiver(returnType, maker, job.builderType, job.checkerFramework);
+@@ -967,6 +967,7 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
  
  		JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);
-+		copyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true);
  		injectMethod(job.builderType, newMethod);
++		copyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true);
  	}
+ 	
+ 	private void addObtainVia(BuilderFieldData bfd, JavacNode node) {
 ```
 </details>
 
@@ -517,14 +513,18 @@ You have access to repository source code inspection and navigation tools:
 You MUST rely strictly on the provided problem statement and repository source code.
 Do not guess or hallucinate files or classes not present in the project. Always inspect the relevant code first.
 
+CRITICAL MULTI-FILE INSTRUCTION:
+Real-world Java defects frequently span multiple files (e.g., sibling classes, subclasses, parallel adapters/handlers, overloaded/shared API callers, or utility/helper methods and their upstream callers). Do NOT stop after finding a defect in the first file when companion files share the same faulty pattern or callee/API call. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
+
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
 {
-  "localized_files": ["path/to/FaultyFile.java"],
-  "localized_classes": ["fully.qualified.ClassName"],
-  "localized_methods": ["fully.qualified.ClassName.methodName"],
+  "localized_files": ["path/to/FaultyFile1.java", "path/to/FaultyFile2.java"],
+  "localized_classes": ["fully.qualified.ClassName1", "fully.qualified.ClassName2"],
+  "localized_methods": ["fully.qualified.ClassName1.methodName1", "fully.qualified.ClassName2.methodName2"],
   "localized_lines": {
-    "path/to/FaultyFile.java": [123, 124]
+    "path/to/FaultyFile1.java": [123, 124],
+    "path/to/FaultyFile2.java": [200, 205]
   },
   "root_cause_explanation": "Detailed explanation of the technical failure mechanism"
 }

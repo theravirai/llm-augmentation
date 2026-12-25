@@ -1,24 +1,43 @@
 diff --git a/src/core/lombok/javac/handlers/HandleVal.java b/src/core/lombok/javac/handlers/HandleVal.java
-index 7a524ca..4c23c5c 100644
+index 7a524ca..aa88e2c 100644
 --- a/src/core/lombok/javac/handlers/HandleVal.java
 +++ b/src/core/lombok/javac/handlers/HandleVal.java
-@@ -130,7 +130,8 @@ public class HandleVal extends JavacASTAdapter {
+@@ -123,30 +123,20 @@ public class HandleVal extends JavacASTAdapter {
+ 		
+ 		Type type;
+ 		try {
+-			if (rhsOfEnhancedForLoop == null) {
+-				if (local.init.type == null) {
++if (rhsOfEnhancedForLoop == null) {
++				Type initType = local.init.type;
++				boolean needResolve = initType == null || initType.isErroneous() || initType instanceof Type.TypeVar;
++				if (needResolve) {
+ 					if (isVar && local.init instanceof JCLiteral && ((JCLiteral) local.init).value == null) {
+ 						localNode.addError("variable initializer is 'null'");
  					}
  					JavacResolution resolver = new JavacResolution(localNode.getContext());
- 					try {
+-					try {
 -						type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
-+						JavacNode initNode = localNode.getNodeFor(local.init);
-+                type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
- 					} catch (RuntimeException e) {
- 						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
- 						throw e;
-@@ -141,7 +142,8 @@ public class HandleVal extends JavacASTAdapter {
- 						try {
- 							JavacResolution resolver = new JavacResolution(localNode.getContext());
- 							local.type = Symtab.instance(localNode.getContext()).unknownType;
+-					} catch (RuntimeException e) {
+-						System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+-						throw e;
++					if (initType != null && (initType.isErroneous() || initType instanceof Type.TypeVar)) {
++						local.type = Symtab.instance(localNode.getContext()).unknownType;
+ 					}
++					type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
+ 				} else {
+-					type = local.init.type;
+-					if (type.isErroneous()) {
+-						try {
+-							JavacResolution resolver = new JavacResolution(localNode.getContext());
+-							local.type = Symtab.instance(localNode.getContext()).unknownType;
 -							type = ((JCExpression) resolver.resolveMethodMember(localNode).get(local.init)).type;
-+							JavacNode initNode = localNode.getNodeFor(local.init);
-+                type = ((JCExpression) resolver.resolveMethodMember(initNode).get(local.init)).type;
- 						} catch (RuntimeException e) {
- 							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
- 							throw e;
+-						} catch (RuntimeException e) {
+-							System.err.println("Exception while resolving: " + localNode + "(" + localNode.getFileName() + ")");
+-							throw e;
+-						}
+-					}
++					type = initType;
+ 				}
+ 			} else {
+ 				if (rhsOfEnhancedForLoop.type == null) {

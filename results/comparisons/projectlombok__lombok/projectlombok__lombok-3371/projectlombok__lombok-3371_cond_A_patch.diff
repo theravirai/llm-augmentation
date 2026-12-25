@@ -1,0 +1,77 @@
+diff --git a/src/core/lombok/eclipse/handlers/HandleNonNull.java b/src/core/lombok/eclipse/handlers/HandleNonNull.java
+index 365eef3..b1a2f11 100644
+--- a/src/core/lombok/eclipse/handlers/HandleNonNull.java
++++ b/src/core/lombok/eclipse/handlers/HandleNonNull.java
+@@ -303,6 +303,14 @@ public class HandleNonNull extends EclipseAnnotationHandler<NonNull> {
+ 			return;
+ 		}
+ 		
++		if (paramNode.getKind() == Kind.FIELD) {
++			AbstractVariableDeclaration fieldVar = (AbstractVariableDeclaration) paramNode.get();
++			EclipseNode compactConstructor = findCompactConstructor(paramNode.up());
++			if (compactConstructor != null) {
++				addNullCheckIfNeeded((AbstractMethodDeclaration) compactConstructor.get(), fieldVar, annotationNode);
++			}
++			return;
++		}
+ 		try {
+ 			param = (Argument) paramNode.get();
+ 			declaration = (AbstractMethodDeclaration) paramNode.up().get();
+diff --git a/src/core/lombok/javac/handlers/HandleNonNull.java b/src/core/lombok/javac/handlers/HandleNonNull.java
+index 271bedb..02ede95 100644
+--- a/src/core/lombok/javac/handlers/HandleNonNull.java
++++ b/src/core/lombok/javac/handlers/HandleNonNull.java
+@@ -257,26 +257,36 @@ public class HandleNonNull extends JavacAnnotationHandler<NonNull> {
+ 			return;
+ 		}
+ 		
+-		if (paramNode.getKind() != Kind.ARGUMENT) return;
+-		try {
+-			declaration = (JCMethodDecl) paramNode.up().get();
+-		} catch (Exception e) {
+-			return;
+-		}
+-		
+-		if (declaration.body == null) {
+-			// This used to be a warning, but as @NonNull also has a documentary purpose, better to not warn about this. Since 1.16.7
++if (paramNode.getKind() == Kind.ARGUMENT) {
++			try {
++				declaration = (JCMethodDecl) paramNode.up().get();
++			} catch (Exception e) {
++				return;
++			}
++
++			if (declaration.body == null) {
++				// This used to be a warning, but as @NonNull also has a documentary purpose, better to not warn about this. Since 1.16.7
++				return;
++			}
++
++			if ((declaration.mods.flags & (GENERATED_MEMBER | COMPACT_RECORD_CONSTRUCTOR)) != 0) {
++				// The 'real' annotations are on the `record Foo(@NonNull Obj x)` part and we just see these
++				// syntax-sugared over. We deal with it on the field declaration variant, as those are always there,
++				// not dependent on whether you write out the compact constructor or not.
++				return;
++			}
++
++			addNullCheckIfNeeded(declaration, paramNode, annotationNode);
+ 			return;
+ 		}
+-		
+-		if ((declaration.mods.flags & (GENERATED_MEMBER | COMPACT_RECORD_CONSTRUCTOR)) != 0) {
+-			// The 'real' annotations are on the `record Foo(@NonNull Obj x)` part and we just see these
+-			// syntax-sugared over. We deal with it on the field declaration variant, as those are always there,
+-			// not dependent on whether you write out the compact constructor or not.
+-			return;
++		if (paramNode.getKind() == Kind.FIELD) {
++			// Record component field annotated via TYPE_USE – add null‑check to the compact constructor(s).
++			JavacNode typeNode = paramNode.up();
++			List<JCMethodDecl> compactConstructors = addCompactConstructorIfNeeded(typeNode, annotationNode);
++			for (JCMethodDecl ctr : compactConstructors) {
++				addNullCheckIfNeeded(ctr, paramNode, annotationNode);
++			}
+ 		}
+-		
+-		addNullCheckIfNeeded(declaration, paramNode, annotationNode);
+ 	}
+ 	
+ 	public boolean isNullCheck(JCStatement stat) {

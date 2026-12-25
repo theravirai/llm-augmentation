@@ -1,0 +1,17 @@
+diff --git a/src/core/lombok/javac/handlers/JavacHandlerUtil.java b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
+index 84f106b..244d3a0 100644
+--- a/src/core/lombok/javac/handlers/JavacHandlerUtil.java
++++ b/src/core/lombok/javac/handlers/JavacHandlerUtil.java
+@@ -2122,9 +2122,9 @@ public class JavacHandlerUtil {
+ 		return isClassAndDoesNotHaveFlags(typeNode, Flags.INTERFACE | Flags.ANNOTATION | RECORD);
+ 	}
+ 	
+-	public static boolean isClassOrEnumOrInterface(JavacNode typeNode) {
+-		return isClassAndDoesNotHaveFlags(typeNode, Flags.ANNOTATION | RECORD);
+-	}
++public static boolean isClassOrEnumOrInterface(JavacNode typeNode) {
++        return isClassAndDoesNotHaveFlags(typeNode, Flags.ANNOTATION);
++    }
+ 	
+ 	/**
+ 	 * Returns {@code true} if the provided node is an actual class, an enum or a record and not some other type declaration (so, not an annotation definition or interface).

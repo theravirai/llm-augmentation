@@ -1,13 +1,13 @@
 diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
-index d8fdfb1..4552268 100644
+index d8fdfb1..7a72f8f 100644
 --- a/src/core/lombok/javac/handlers/HandleBuilder.java
 +++ b/src/core/lombok/javac/handlers/HandleBuilder.java
-@@ -813,7 +813,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
- 		
- 		JCBlock body = maker.Block(0, List.<JCStatement>of(statement));
- 		int modifiers = Flags.PRIVATE | Flags.STATIC;
--		return maker.MethodDef(maker.Modifiers(modifiers), methodName, cloneType(maker, field.vartype, fieldNode), copyTypeParams(fieldNode, params), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);
-+		return maker.MethodDef(maker.Modifiers(modifiers), methodName, cloneType(maker, field.vartype, fieldNode), List.<JCTypeParameter>nil(), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);
- 	}
- 	
- 	public JCMethodDecl generateBuilderMethod(BuilderJob job) {
+@@ -758,7 +758,7 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		for (BuilderFieldData bfd : job.builderFields) {
+ 			if (bfd.nameOfSetFlag != null) {
+ 				statements.append(maker.VarDef(maker.Modifiers(0L), bfd.builderFieldName, cloneType(maker, bfd.type, job.sourceNode), maker.Select(maker.Ident(thisName), bfd.builderFieldName)));
+-				statements.append(maker.If(maker.Unary(CTC_NOT, maker.Select(maker.Ident(thisName), bfd.nameOfSetFlag)), maker.Exec(maker.Assign(maker.Ident(bfd.builderFieldName), maker.Apply(typeParameterNames(maker, ((JCClassDecl) job.parentType.get()).typarams), maker.Select(maker.Ident(((JCClassDecl) job.parentType.get()).name), bfd.nameOfDefaultProvider), List.<JCExpression>nil()))), null));
++				statements.append(maker.If(maker.Unary(CTC_NOT, maker.Select(maker.Ident(thisName), bfd.nameOfSetFlag)), maker.Exec(maker.Assign(maker.Ident(bfd.builderFieldName), maker.Apply(typeParameterNames(maker, ((JCClassDecl) job.parentType.get()).typarams), maker.Select(maker.NewClass(null, List.<JCExpression>nil(), maker.Ident(((JCClassDecl) job.parentType.get()).name), List.<JCExpression>nil(), null), bfd.nameOfDefaultProvider), List.<JCExpression>nil()))), null));
+ 			}
+ 			if (bfd.nameOfSetFlag != null || (bfd.singularData != null && bfd.singularData.getSingularizer().shadowedDuringBuild())) {
+ 				args.append(maker.Ident(bfd.builderFieldName));

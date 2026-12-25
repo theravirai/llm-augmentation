@@ -1,0 +1,94 @@
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.JavacASTAdapter
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 3 subclasses across 3 declaring files/containers):
+ Declaring outer files/classes: lombok.javac.JavacTransformer, lombok.javac.handlers.HandleFieldDefaults, lombok.javac.handlers.HandleVal
+
+ [Declared in file/class: lombok.javac.JavacTransformer] (1 subclasses):
+   - lombok.javac.JavacTransformer$AnnotationVisitor (instantiated in method: transform)
+
+ [Declared in file/class: lombok.javac.handlers.HandleFieldDefaults] (1 subclasses):
+   - lombok.javac.handlers.HandleFieldDefaults
+
+ [Declared in file/class: lombok.javac.handlers.HandleVal] (1 subclasses):
+   - lombok.javac.handlers.HandleVal
+
+Implemented Interfaces:
+ - lombok.javac.JavacASTVisitor
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.JavacASTVisitor
+
+Type: Interface
+
+Extended Interfaces:
+ (None)
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 5 subclasses across 5 declaring files/containers):
+ Declaring outer files/classes: lombok.javac.JavacASTAdapter, lombok.javac.JavacASTVisitor, lombok.javac.JavacTransformer, lombok.javac.handlers.HandleFieldDefaults, lombok.javac.handlers.HandleVal
+
+ [Declared in file/class: lombok.javac.JavacASTAdapter] (1 subclasses):
+   - lombok.javac.JavacASTAdapter
+
+ [Declared in file/class: lombok.javac.JavacASTVisitor] (1 subclasses):
+   - lombok.javac.JavacASTVisitor$Printer
+
+ [Declared in file/class: lombok.javac.JavacTransformer] (1 subclasses):
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.handlers.HandleFieldDefaults
+
+Superclasses:
+ - lombok.javac.JavacASTAdapter
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+ - lombok.javac.JavacASTVisitor
+
+=== ALLOCATION SITE FACT ===
+Target Class: lombok.javac.handlers.HandleFieldDefaults
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: lombok.eclipse.handlers.HandleValue (1), lombok.javac.handlers.HandleValue (1)
+Container sites overview:
+ - lombok.eclipse.handlers.HandleValue: <init>:50 [new HandleFieldDefaults]
+ - lombok.javac.handlers.HandleValue: <init>:50 [new HandleFieldDefaults]
+
+--- Container: lombok.eclipse.handlers.HandleValue (1 matches) ---
+Match Found:
+ - Allocates: lombok.eclipse.handlers.HandleFieldDefaults
+ - Enclosing Method: <lombok.eclipse.handlers.HandleValue: void <init>()>
+ - Source Line: 50
+ - Jimple Stmt: $stack1 = new lombok.eclipse.handlers.HandleFieldDefaults
+
+--- Container: lombok.javac.handlers.HandleValue (1 matches) ---
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: lombok.eclipse.handlers.HandleFieldDefaults
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: lombok.eclipse.handlers.HandleValue (1), lombok.javac.handlers.HandleValue (1)
+Container sites overview:
+ - lombok.eclipse.handlers.HandleValue: <init>:50 [new HandleFieldDefaults]
+ - lombok.javac.handlers.HandleValue: <init>:50 [new HandleFieldDefaults]
+
+--- Container: lombok.eclipse.handlers.HandleValue (1 matches) ---
+Match Found:
+ - Allocates: lombok.eclipse.handlers.HandleFieldDefaults
+ - Enclosing Method: <lombok.eclipse.handlers.HandleValue: void <init>()>
+ - Source Line: 50
+ - Jimple Stmt: $stack1 = new lombok.eclipse.handlers.HandleFieldDefaults
+
+--- Container: lombok.javac.handlers.HandleValue (1 matches) ---
+  ... (truncated for conciseness)

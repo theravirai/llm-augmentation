@@ -1,0 +1,39 @@
+diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+index d64daf3..53fedc1 100644
+--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+@@ -234,20 +234,21 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 		
+ 		JavacTreeMaker maker = annotationNode.getTreeMaker();
+ 		
+-		{
+-			JCExpression annotatedClass = namePlusTypeParamsToTypeReference(maker, parent, job.typeParams);
+-			JCTypeParameter c = maker.TypeParameter(parent.toName(classGenericName), List.<JCExpression>of(annotatedClass));
+-			ListBuffer<JCExpression> typeParamsForBuilder = getTypeParamExpressions(job.typeParams, maker, job.sourceNode);
+-			typeParamsForBuilder.append(maker.Ident(parent.toName(classGenericName)));
+-			typeParamsForBuilder.append(maker.Ident(parent.toName(builderGenericName)));
+-			JCTypeApply typeApply = maker.TypeApply(namePlusTypeParamsToTypeReference(maker, parent, job.getBuilderClassName(), false, List.<JCTypeParameter>nil()), typeParamsForBuilder.toList());
+-			JCTypeParameter d = maker.TypeParameter(parent.toName(builderGenericName), List.<JCExpression>of(typeApply));
+-			if (job.typeParams == null || job.typeParams.isEmpty()) {
+-				job.builderTypeParams_ = List.of(c, d);
+-			} else {
+-				job.builderTypeParams_ = job.typeParams.append(c).append(d);
+-			}
++	{
++		JCExpression annotatedClass = namePlusTypeParamsToTypeReference(maker, parent, job.typeParams);
++		JCTypeParameter c = maker.TypeParameter(parent.toName(classGenericName), List.<JCExpression>of(annotatedClass));
++		// The builder's type parameters should only include the new generics C and B.
++		ListBuffer<JCExpression> typeParamsForBuilder = new ListBuffer<JCExpression>();
++		typeParamsForBuilder.append(maker.Ident(parent.toName(classGenericName)));
++		typeParamsForBuilder.append(maker.Ident(parent.toName(builderGenericName)));
++		JCTypeApply typeApply = maker.TypeApply(namePlusTypeParamsToTypeReference(maker, parent, job.getBuilderClassName(), false, List.<JCTypeParameter>nil()), typeParamsForBuilder.toList());
++		JCTypeParameter d = maker.TypeParameter(parent.toName(builderGenericName), List.<JCExpression>of(typeApply));
++		if (job.typeParams == null || job.typeParams.isEmpty()) {
++			job.builderTypeParams_ = List.of(c, d);
++		} else {
++			job.builderTypeParams_ = job.typeParams.append(c).append(d);
+ 		}
++	}
+ 		
+ 		JCTree extendsClause = Javac.getExtendsClause(td);
+ 		JCExpression superclassBuilderClass = null;
