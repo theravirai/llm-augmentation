@@ -1,0 +1,633 @@
+{
+  "task_id": "projectlombok__lombok-3350",
+  "condition": "B",
+  "model": "gpt-oss-120b",
+  "target_commit": "984cd1d5cf0af7263efaf167dc308ab59406cd68",
+  "target_commit_subject": "[trivial] code style",
+  "system_prompt": "You are an expert Java program analysis and defect localization system.\nYou are provided with a real-world bug description AND deterministic static analysis facts extracted from the compiled Java bytecode using the SootUp framework.\n\nYou have access to repository source code inspection and navigation tools:\n- find_files: Finds files matching a glob pattern (e.g. '*Handler*.java', '*Adapter*.java').\n- list_directory: Lists directory layout and packages (e.g. 'src/main/java' or empty for repository root).\n- search_source_code: Searches the codebase for keywords, classes, method names, or regex patterns.\n- read_source_file: Reads line ranges from Java source files in the repository.\n\nPay close attention to the bytecode static analysis facts (e.g., class hierarchies, overriding subclasses across outer files, invocation containers, and allocation sites).\nDo not ignore static evidence. Use the source code inspection tools to verify the exact faulty lines and methods.\n\nCRITICAL MULTI-FILE INSTRUCTION:\nReal-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).\nWhen the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.\n\nYour final response MUST conclude with a JSON block in the following exact format:\n```json\n{\n  \"localized_files\": [\"path/to/FaultyFile1.java\", \"path/to/FaultyFile2.java\"],\n  \"localized_classes\": [\"fully.qualified.ClassName1\", \"fully.qualified.ClassName2\"],\n  \"localized_methods\": [\"fully.qualified.ClassName1.methodName1\", \"fully.qualified.ClassName2.methodName2\"],\n  \"localized_lines\": {\n    \"path/to/FaultyFile1.java\": [123, 124],\n    \"path/to/FaultyFile2.java\": [200, 205]\n  },\n  \"root_cause_explanation\": \"Detailed explanation of the technical failure mechanism\"\n}\n```\n",
+  "initial_user_prompt": "### Target Repository: projectlombok/lombok\n### Base Commit: 984cd1d5cf0af7263efaf167dc308ab59406cd68\n\n### Problem Statement:\n[FEATURE]  Support Jakarta Nonnull/Nullable annotations\nI ran into an issue with using Jakarta's `@Nullable` instead of javax (or checker).\r\n\r\nI tried to add the config property :\r\n```\r\nlombok.addNullAnnotations = CUSTOM:jakarta.annotation.Nonnull:jakarta.annotation.Nullable\r\n```\r\n\r\nAnd it seems to partially work (e.g. for return values), but when using `@Builder` the  `@Nullable` is not copied to the parameter of the generated method `first()` on the Builder.\r\n\r\n```\r\nimport jakarta.annotation.Nullable;\r\nimport java.util.List;\r\nimport lombok.Builder;\r\nimport lombok.Value;\r\n\r\n@Value\r\n@Builder\r\npublic class JakartaExample {\r\n\r\n    @Nullable\r\n    List<String> first;\r\n\r\n}\r\n```\r\n\r\nI'd expect \r\n\r\n```\r\npublic JakartaExample.JakartaExampleBuilder first(@Nullable final List<String> first) {\r\n      this.first = first;\r\n      return this;\r\n}\r\n```\r\nas a builder method, but currently the `@Nullable` is not copied (it does work for `javax` and `checkerframework` as expected)\r\n\r\nNot sure if it's important, but if I use the javax or checker annotations the `@Nullable` is copied, even when `lombok.addNullAnnotations` has the custom value mentioned above. So it seems some annotations are copied by default, regardless of the value of `lombok.addNullAnnotations`\n\n\n### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.javac.JavacAnnotationHandler\nMethod Override Filter: first\n\nSuperclasses:\n - java.lang.Object\n\nSubclasses:\n (Found 39 subclasses across 29 declaring files/containers; 0 declaring first):\n Declaring outer files/classes: lombok.javac.handlers.HandleAccessors, lombok.javac.handlers.HandleBuilder, lombok.javac.handlers.HandleBuilderDefault, lombok.javac.handlers.HandleBuilderDefaultRemove, lombok.javac.handlers.HandleBuilderRemove, lombok.javac.handlers.HandleCleanup, lombok.javac.handlers.HandleConstructor, lombok.javac.handlers.HandleData, lombok.javac.handlers.HandleDelegate, lombok.javac.handlers.HandleEqualsAndHashCode, lombok.javac.handlers.HandleExtensionMethod, lombok.javac.handlers.HandleFieldNameConstants, lombok.javac.handlers.HandleGetter, lombok.javac.handlers.HandleHelper, lombok.javac.handlers.HandleJacksonized, ... (+14 more)\n\n [Declared in file/class: lombok.javac.handlers.HandleAccessors] (1 subclasses):\n   - lombok.javac.handlers.HandleAccessors\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilder] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilder\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilderDefault] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilderDefault\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilderDefaultRemove] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilderDefaultRemove\n  ... (truncated for conciseness)\n\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.eclipse.EclipseAnnotationHandler\nMethod Override Filter: first\n\nSuperclasses:\n - java.lang.Object\n\nSubclasses:\n (Found 36 subclasses across 26 declaring files/containers; 0 declaring first):\n Declaring outer files/classes: lombok.eclipse.handlers.HandleAccessors, lombok.eclipse.handlers.HandleBuilder, lombok.eclipse.handlers.HandleBuilderDefault, lombok.eclipse.handlers.HandleCleanup, lombok.eclipse.handlers.HandleConstructor, lombok.eclipse.handlers.HandleData, lombok.eclipse.handlers.HandleDelegate, lombok.eclipse.handlers.HandleEqualsAndHashCode, lombok.eclipse.handlers.HandleExtensionMethod, lombok.eclipse.handlers.HandleFieldNameConstants, lombok.eclipse.handlers.HandleGetter, lombok.eclipse.handlers.HandleHelper, lombok.eclipse.handlers.HandleJacksonized, lombok.eclipse.handlers.HandleLog, lombok.eclipse.handlers.HandleNonNull, ... (+11 more)\n\n [Declared in file/class: lombok.eclipse.handlers.HandleAccessors] (1 subclasses):\n   - lombok.eclipse.handlers.HandleAccessors\n\n [Declared in file/class: lombok.eclipse.handlers.HandleBuilder] (1 subclasses):\n  ... (truncated for budget)\n\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.javac.handlers.HandleBuilder\nMethod Override Filter: first\n\nSuperclasses:\n - lombok.javac.JavacAnnotationHandler\n - java.lang.Object\n\nSubclasses:\n (None)\n\nImplemented Interfaces:\n\n### Task Instructions:\nAnalyze the Java source code and the deterministic SootUp static analysis facts above.\nUse the repository navigation and inspection tools (find_files, list_directory, search_source_code, read_source_file) to inspect the relevant classes, methods, and line ranges.\nIdentify all root-cause bug locations, including multi-file links, polymorphic dispatches, and anonymous classes.\nProduce your localization diagnosis in the required JSON format.\n",
+  "tool_calls_trace": [
+    {
+      "iteration": 1,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "addNullAnnotations",
+        "path": "",
+        "file_pattern": "*.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'addNullAnnotations' (12 matches) ===\nsrc/core/lombok/ConfigurationKeys.java:101: * lombok configuration: {@code lombok.addNullAnnotations = }one of: [{@code none}, {@code javax}, {@code eclipse}, {@...\nsrc/core/lombok/ConfigurationKeys.java:124: public static final ConfigurationKey<NullAnnotationLibrary> ADD_NULL_ANNOTATIONS = new ConfigurationKey<NullAnnotatio...\ntest/transform/resource/after-delombok/NullAnnotatedCheckerFrameworkSuperBuilder.java:2: //CONF: lombok.addNu",
+      "duration_seconds": 0.292
+    },
+    {
+      "iteration": 2,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "Nullable",
+        "path": "src",
+        "file_pattern": "*.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'Nullable' (20 matches) ===\nsrc/core/lombok/ConfigurationKeys.java:105: * <li>{@code javax} - The annotations {@code javax.annotation.NonNull} and {@code javax.annotation.Nullable} are used...\nsrc/core/lombok/ConfigurationKeys.java:106: * <li>{@code eclipse} - The annotations {@code org.eclipse.jdt.annotation.NonNull} and {@code org.eclipse.jdt.annotat...\nsrc/core/lombok/ConfigurationKeys.java:107: * <li>{@code jetbrains} - The annotations {@code org.jetbrains.annotations.",
+      "duration_seconds": 0.066
+    },
+    {
+      "iteration": 3,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/JavacHandlerUtil.java",
+        "start_line": 2350,
+        "end_line": 2400
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/JavacHandlerUtil.java (Lines 2350-2400 of 2455) ===\n2350 | \t\t} catch (Exception ignore) {}\n2351 | \t}\n2352 | \t\n2353 | \tpublic static boolean isDirectDescendantOfObject(JavacNode typeNode) {\n2354 | \t\tif (!(typeNode.get() instanceof JCClassDecl)) throw new IllegalArgumentException(\"not a type node\");\n2355 | \t\tJCTree extending = Javac.getExtendsClause((JCClassDecl) typeNode.get());\n2356 | \t\tif (extending == null) return true;\n2357 | \t\tString p = extending.toS",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 4,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/HandleBuilder.java",
+        "start_line": 1,
+        "end_line": 200
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 1-200 of 1032) ===\n   1 | /*\n   2 |  * Copyright (C) 2013-2021 The Project Lombok Authors.\n   3 |  * \n   4 |  * Permission is hereby granted, free of charge, to any person obtaining a copy\n   5 |  * of this software and associated documentation files (the \"Software\"), to deal\n   6 |  * in the Software without restriction, including without limitation the rights\n   7 |  * to use, copy, modify, merge, publish, distribute, sublicens",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 5,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "builderMethodName",
+        "path": "src/core/lombok/javac/handlers/HandleBuilder.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'builderMethodName' (7 matches) ===\nsrc/core/lombok/javac/handlers/HandleBuilder.java:109: String builderMethodName, buildMethodName;\nsrc/core/lombok/javac/handlers/HandleBuilder.java:133: builderMethodName = ann.builderMethodName();\nsrc/core/lombok/javac/handlers/HandleBuilder.java:138: if (builderMethodName == null) builderMethodName = \"builder\";\nsrc/core/lombok/javac/handlers/HandleBuilder.java:214: if (job.builderMethodName.isEmpty()) {\nsrc/core/lombok/javac/handlers/H",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 6,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/HandleBuilder.java",
+        "start_line": 840,
+        "end_line": 900
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 840-900 of 1032) ===\n 840 | \t\tJavacTreeMaker maker = job.getTreeMaker();\n 841 | \t\t\n 842 | \t\tJCExpression call;\n 843 | \t\tif (job.isStatic) {\n 844 | \t\t\tcall = maker.NewClass(null, List.<JCExpression>nil(), namePlusTypeParamsToTypeReference(maker, job.parentType, job.toName(job.builderClassName), false, job.typeParams), List.<JCExpression>nil(), null);\n 845 | \t\t} else {\n 846 | \t\t\tcall = maker.NewClass(null, List.<JCExpression>nil(),",
+      "duration_seconds": 0.001
+    },
+    {
+      "iteration": 7,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/HandleBuilder.java",
+        "start_line": 900,
+        "end_line": 960
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 900-960 of 1032) ===\n 900 | \t\t\t\t\tinjectFieldAndMarkGenerated(job.builderType, newField);\n 901 | \t\t\t\t\tgenerated.add(newField);\n 902 | \t\t\t\t}\n 903 | \t\t\t\tbfd.createdFields.add(field);\n 904 | \t\t\t}\n 905 | \t\t}\n 906 | \t\tfor (JCVariableDecl gen : generated) recursiveSetGeneratedBy(gen, job.sourceNode);\n 907 | \t}\n 908 | \t\n 909 | \tpublic void makePrefixedSetterMethodsForBuilder(BuilderJob job, BuilderFieldData bfd, String prefix) {\n 910 | \t",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 8,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "createSetter",
+        "path": "src/core/lombok/javac/handlers",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'createSetter' (19 matches) ===\nsrc/core/lombok/javac/handlers/HandleBuilder.java:934: JCMethodDecl newMethod = HandleSetter.createSetter(toJavacModifier(job.accessInners), deprecate, fieldNode, maker, se...\nsrc/core/lombok/javac/handlers/HandleSetter.java:111: createSetterForField(level, fieldNode, sourceNode, false, onMethod, onParam);\nsrc/core/lombok/javac/handlers/HandleSetter.java:130: createSetterForFields(level, fields, annotationNode, true, onMethod, onParam);\nsrc/",
+      "duration_seconds": 0.022
+    },
+    {
+      "iteration": 9,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/HandleSetter.java",
+        "start_line": 180,
+        "end_line": 260
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/HandleSetter.java (Lines 180-260 of 291) ===\n 180 | \t\t}\n 181 | \t\t\n 182 | \t\tlong access = toJavacModifier(level) | (fieldDecl.mods.flags & Flags.STATIC);\n 183 | \t\t\n 184 | \t\tJCMethodDecl createdSetter = createSetter(access, fieldNode, fieldNode.getTreeMaker(), sourceNode, onMethod, onParam);\n 185 | \t\tinjectMethod(fieldNode.up(), createdSetter);\n 186 | \t}\n 187 | \t\n 188 | \tpublic static JCMethodDecl createSetter(long access, JavacNode field, JavacTreeMaker tr",
+      "duration_seconds": 0.001
+    },
+    {
+      "iteration": 10,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "findCopyableAnnotations",
+        "path": "src/core/lombok/javac/handlers",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'findCopyableAnnotations' (9 matches) ===\nsrc/core/lombok/javac/handlers/HandleWith.java:224: List<JCAnnotation> copyableAnnotations = findCopyableAnnotations(field);\nsrc/core/lombok/javac/handlers/JavacHandlerUtil.java:1697: public static List<JCAnnotation> findCopyableAnnotations(JavacNode node) {\nsrc/core/lombok/javac/handlers/HandleConstructor.java:319: List<JCAnnotation> copyableAnnotations = findCopyableAnnotations(fieldNode);\nsrc/core/lombok/javac/handlers/HandleCon",
+      "duration_seconds": 0.016
+    },
+    {
+      "iteration": 11,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/JavacHandlerUtil.java",
+        "start_line": 1680,
+        "end_line": 1710
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/JavacHandlerUtil.java (Lines 1680-1710 of 2455) ===\n1680 | \t\t\n1681 | \t\treturn false;\n1682 | \t}\n1683 | \t\n1684 | \tpublic static boolean hasNonNullAnnotations(JavacNode node, List<JCAnnotation> anns) {\n1685 | \t\tif (anns == null) return false;\n1686 | \t\tfor (JCAnnotation ann : anns) {\n1687 | \t\t\tString annotationTypeName = getTypeName(ann.annotationType);\n1688 | \t\t\tfor (String nn : NONNULL_ANNOTATIONS) if (typeMatches(nn, node, annotationTypeName)) return true;",
+      "duration_seconds": 0.001
+    },
+    {
+      "iteration": 12,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/JavacHandlerUtil.java",
+        "start_line": 1710,
+        "end_line": 1740
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/JavacHandlerUtil.java (Lines 1710-1740 of 2455) ===\n1710 | \t\t}\n1711 | \t\t\n1712 | \t\tif (annoName == null) return List.nil();\n1713 | \t\t\n1714 | \t\tjava.util.List<TypeName> configuredCopyable = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\n1715 | \t\t\n1716 | \t\tif (!annoName.isEmpty()) {\n1717 | \t\t\tfor (TypeName cn : configuredCopyable) if (cn != null && typeMatches(cn.toString(), node, annoName)) return List.of(anno);\n1718 | \t\t\tfor (Stri",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 13,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "BASE_COPYABLE_ANNOTATIONS",
+        "path": "src/core/lombok/javac/handlers",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'BASE_COPYABLE_ANNOTATIONS' (2 matches) ===\nsrc/core/lombok/javac/handlers/JavacHandlerUtil.java:1718: for (String bn : BASE_COPYABLE_ANNOTATIONS) if (typeMatches(bn, node, annoName)) return List.of(anno);\nsrc/core/lombok/javac/handlers/JavacHandlerUtil.java:1732: if (!match) for (String bn : BASE_COPYABLE_ANNOTATIONS) if (typeMatches(bn, node, annotationTypeName)) {",
+      "duration_seconds": 0.011
+    },
+    {
+      "iteration": 14,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "BASE_COPYABLE_ANNOTATIONS",
+        "path": "src/core/lombok",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'BASE_COPYABLE_ANNOTATIONS' (5 matches) ===\nsrc/core/lombok/javac/handlers/JavacHandlerUtil.java:1718: for (String bn : BASE_COPYABLE_ANNOTATIONS) if (typeMatches(bn, node, annoName)) return List.of(anno);\nsrc/core/lombok/javac/handlers/JavacHandlerUtil.java:1732: if (!match) for (String bn : BASE_COPYABLE_ANNOTATIONS) if (typeMatches(bn, node, annotationTypeName)) {\nsrc/core/lombok/core/handlers/HandlerUtil.java:82: public static final List<String> NONNULL_ANNOTATIONS, BA",
+      "duration_seconds": 0.064
+    },
+    {
+      "iteration": 15,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/core/handlers/HandlerUtil.java",
+        "start_line": 120,
+        "end_line": 150
+      },
+      "result_snippet": "=== File: src/core/lombok/core/handlers/HandlerUtil.java (Lines 120-150 of 981) ===\n 120 | \t\t}));\n 121 | \t\t\n 122 | \t\t// This is a list of annotations that lombok will automatically 'copy' - be it to the method (when generating a getter for a field annotated with one of these), or to a parameter (generating a setter, with-er, or builder 'setter').\n 123 | \t\t// You can't disable this behaviour, so the list should only contain annotations where 'copy it!' is the desired behaviour in at least 95%, pr",
+      "duration_seconds": 0.001
+    },
+    {
+      "iteration": 16,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/core/handlers/HandlerUtil.java",
+        "start_line": 150,
+        "end_line": 200
+      },
+      "result_snippet": "=== File: src/core/lombok/core/handlers/HandlerUtil.java (Lines 150-200 of 981) ===\n 150 | \t\t\t\"com.unboundid.util.NotNull\",\n 151 | \t\t\t\"com.unboundid.util.Nullable\",\n 152 | \t\t\t\"edu.umd.cs.findbugs.annotations.CheckForNull\",\n 153 | \t\t\t\"edu.umd.cs.findbugs.annotations.NonNull\",\n 154 | \t\t\t\"edu.umd.cs.findbugs.annotations.Nullable\",\n 155 | \t\t\t\"edu.umd.cs.findbugs.annotations.PossiblyNull\",\n 156 | \t\t\t\"edu.umd.cs.findbugs.annotations.UnknownNullness\",\n 157 | \t\t\t\"io.micrometer.core.lang.NonNull\",\n 158 |",
+      "duration_seconds": 0.001
+    }
+  ],
+  "raw_output": "Jakarta annotations are not in this list. So they are not considered copyable by default. The bug: they should be copyable when configured via addNullAnnotations custom. The code for copyable annotations uses configuration key COPYABLE_ANNOTATIONS, not ADD_NULL_ANNOTATIONS. The custom config for null annotations likely adds to NullAnnotationLibrary but not to copyable list. However builder setter uses findCopyableAnnotations which includes configuredCopyable = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS). The custom config for addNullAnnotations does not affect copyable. But there is also code that adds null annotation to method parameters via createRelevantNullableAnnotation for method return types, not for builder parameters. For builder, they rely on copyable annotations. So need to ensure that custom null annotation library also adds to copyable list? The bug is that builder does not copy @Nullable for Jakarta because not in BASE_COPYABLE_ANNOTATIONS and not added via configuration. The root cause: missing Jakarta annotation in BASE_COPYABLE_ANNOTATIONS and not added via configuration key COPYABLE_ANNOTATIONS when using custom null annotation library. The fix likely to add Jakarta annotation to BASE_COPYABLE_ANNOTATIONS or to treat null annotation library's nullable annotation as copyable for builder parameters. So localization: HandlerUtil.BASE_COPYABLE_ANNOTATIONS list in HandlerUtil.java lines around 130-200. Also maybe in configuration handling for custom null annotations. Search for where ADD_NULL_ANNOTATIONS used for builder param copying. Not used. So bug location is in HandlerUtil.findCopyableAnnotations not considering ADD_NULL_ANNOTATIONS. So answer: file src/core/lombok/core/handlers/HandlerUtil.java, class HandlerUtil, method findCopyableAnnotations, lines 1714-1720 where copyable list built. Also maybe missing Jakarta entries in BASE_COPYABLE_ANNOTATIONS list lines 130-200. Provide both.\n\nThus JSON with localized_files: that file. Possibly also HandleBuilder where they set bfd.annotations = findCopyableAnnotations(fieldNode); but that's fine.\n\nReturn explanation.\n\n\n{\n  \"localized_files\": [\"src/core/lombok/core/handlers/HandlerUtil.java\"],\n  \"localized_classes\": [\"lombok.core.handlers.HandlerUtil\"],\n  \"localized_methods\": [\"lombok.core.handlers.HandlerUtil.findCopyableAnnotations\"],\n  \"localized_lines\": {\n    \"src/core/lombok/core/handlers/HandlerUtil.java\": [1714, 1720, 130, 200]\n  },\n  \"root_cause_explanation\": \"Builder setter generation copies annotations from a field only if they are considered *copyable*. The copyable set is built from a static `BASE_COPYABLE_ANNOTATIONS` list plus any user\u2011provided values from the `lombok.copyableAnnotations` configuration key (read in `findCopyableAnnotations`). Jakarta's `@Nullable` (and `@Nonnull`) are not present in the hard\u2011coded `BASE_COPYABLE_ANNOTATIONS` list, and the custom `lombok.addNullAnnotations` configuration only registers the annotation in the `NullAnnotationLibrary` (used for return\u2011type annotation via `createRelevantNullableAnnotation`). It does **not** add the Jakarta annotation to the copyable list. Consequently, when `@Builder` creates the builder setter method, `findCopyableAnnotations` does not return the Jakarta `@Nullable` annotation, so it is omitted from the generated builder parameter. The bug is therefore located in `HandlerUtil.findCopyableAnnotations` where the method does not incorporate the nullable annotation from the `ADD_NULL_ANNOTATIONS` configuration, and in the static `BASE_COPYABLE_ANNOTATIONS` list which lacks Jakarta annotations.\"\n}",
+  "evaluation": {
+    "task_id": "projectlombok__lombok-3350",
+    "condition": "B",
+    "model": "gpt-oss-120b",
+    "target_commit": "984cd1d5cf0af7263efaf167dc308ab59406cd68",
+    "target_commit_subject": "[trivial] code style",
+    "system_prompt": "You are an expert Java program analysis and defect localization system.\nYou are provided with a real-world bug description AND deterministic static analysis facts extracted from the compiled Java bytecode using the SootUp framework.\n\nYou have access to repository source code inspection and navigation tools:\n- find_files: Finds files matching a glob pattern (e.g. '*Handler*.java', '*Adapter*.java').\n- list_directory: Lists directory layout and packages (e.g. 'src/main/java' or empty for repository root).\n- search_source_code: Searches the codebase for keywords, classes, method names, or regex patterns.\n- read_source_file: Reads line ranges from Java source files in the repository.\n\nPay close attention to the bytecode static analysis facts (e.g., class hierarchies, overriding subclasses across outer files, invocation containers, and allocation sites).\nDo not ignore static evidence. Use the source code inspection tools to verify the exact faulty lines and methods.\n\nCRITICAL MULTI-FILE INSTRUCTION:\nReal-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).\nWhen the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.\n\nYour final response MUST conclude with a JSON block in the following exact format:\n```json\n{\n  \"localized_files\": [\"path/to/FaultyFile1.java\", \"path/to/FaultyFile2.java\"],\n  \"localized_classes\": [\"fully.qualified.ClassName1\", \"fully.qualified.ClassName2\"],\n  \"localized_methods\": [\"fully.qualified.ClassName1.methodName1\", \"fully.qualified.ClassName2.methodName2\"],\n  \"localized_lines\": {\n    \"path/to/FaultyFile1.java\": [123, 124],\n    \"path/to/FaultyFile2.java\": [200, 205]\n  },\n  \"root_cause_explanation\": \"Detailed explanation of the technical failure mechanism\"\n}\n```\n",
+    "initial_user_prompt": "### Target Repository: projectlombok/lombok\n### Base Commit: 984cd1d5cf0af7263efaf167dc308ab59406cd68\n\n### Problem Statement:\n[FEATURE]  Support Jakarta Nonnull/Nullable annotations\nI ran into an issue with using Jakarta's `@Nullable` instead of javax (or checker).\r\n\r\nI tried to add the config property :\r\n```\r\nlombok.addNullAnnotations = CUSTOM:jakarta.annotation.Nonnull:jakarta.annotation.Nullable\r\n```\r\n\r\nAnd it seems to partially work (e.g. for return values), but when using `@Builder` the  `@Nullable` is not copied to the parameter of the generated method `first()` on the Builder.\r\n\r\n```\r\nimport jakarta.annotation.Nullable;\r\nimport java.util.List;\r\nimport lombok.Builder;\r\nimport lombok.Value;\r\n\r\n@Value\r\n@Builder\r\npublic class JakartaExample {\r\n\r\n    @Nullable\r\n    List<String> first;\r\n\r\n}\r\n```\r\n\r\nI'd expect \r\n\r\n```\r\npublic JakartaExample.JakartaExampleBuilder first(@Nullable final List<String> first) {\r\n      this.first = first;\r\n      return this;\r\n}\r\n```\r\nas a builder method, but currently the `@Nullable` is not copied (it does work for `javax` and `checkerframework` as expected)\r\n\r\nNot sure if it's important, but if I use the javax or checker annotations the `@Nullable` is copied, even when `lombok.addNullAnnotations` has the custom value mentioned above. So it seems some annotations are copied by default, regardless of the value of `lombok.addNullAnnotations`\n\n\n### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.javac.JavacAnnotationHandler\nMethod Override Filter: first\n\nSuperclasses:\n - java.lang.Object\n\nSubclasses:\n (Found 39 subclasses across 29 declaring files/containers; 0 declaring first):\n Declaring outer files/classes: lombok.javac.handlers.HandleAccessors, lombok.javac.handlers.HandleBuilder, lombok.javac.handlers.HandleBuilderDefault, lombok.javac.handlers.HandleBuilderDefaultRemove, lombok.javac.handlers.HandleBuilderRemove, lombok.javac.handlers.HandleCleanup, lombok.javac.handlers.HandleConstructor, lombok.javac.handlers.HandleData, lombok.javac.handlers.HandleDelegate, lombok.javac.handlers.HandleEqualsAndHashCode, lombok.javac.handlers.HandleExtensionMethod, lombok.javac.handlers.HandleFieldNameConstants, lombok.javac.handlers.HandleGetter, lombok.javac.handlers.HandleHelper, lombok.javac.handlers.HandleJacksonized, ... (+14 more)\n\n [Declared in file/class: lombok.javac.handlers.HandleAccessors] (1 subclasses):\n   - lombok.javac.handlers.HandleAccessors\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilder] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilder\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilderDefault] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilderDefault\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilderDefaultRemove] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilderDefaultRemove\n  ... (truncated for conciseness)\n\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.eclipse.EclipseAnnotationHandler\nMethod Override Filter: first\n\nSuperclasses:\n - java.lang.Object\n\nSubclasses:\n (Found 36 subclasses across 26 declaring files/containers; 0 declaring first):\n Declaring outer files/classes: lombok.eclipse.handlers.HandleAccessors, lombok.eclipse.handlers.HandleBuilder, lombok.eclipse.handlers.HandleBuilderDefault, lombok.eclipse.handlers.HandleCleanup, lombok.eclipse.handlers.HandleConstructor, lombok.eclipse.handlers.HandleData, lombok.eclipse.handlers.HandleDelegate, lombok.eclipse.handlers.HandleEqualsAndHashCode, lombok.eclipse.handlers.HandleExtensionMethod, lombok.eclipse.handlers.HandleFieldNameConstants, lombok.eclipse.handlers.HandleGetter, lombok.eclipse.handlers.HandleHelper, lombok.eclipse.handlers.HandleJacksonized, lombok.eclipse.handlers.HandleLog, lombok.eclipse.handlers.HandleNonNull, ... (+11 more)\n\n [Declared in file/class: lombok.eclipse.handlers.HandleAccessors] (1 subclasses):\n   - lombok.eclipse.handlers.HandleAccessors\n\n [Declared in file/class: lombok.eclipse.handlers.HandleBuilder] (1 subclasses):\n  ... (truncated for budget)\n\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.javac.handlers.HandleBuilder\nMethod Override Filter: first\n\nSuperclasses:\n - lombok.javac.JavacAnnotationHandler\n - java.lang.Object\n\nSubclasses:\n (None)\n\nImplemented Interfaces:\n\n### Task Instructions:\nAnalyze the Java source code and the deterministic SootUp static analysis facts above.\nUse the repository navigation and inspection tools (find_files, list_directory, search_source_code, read_source_file) to inspect the relevant classes, methods, and line ranges.\nIdentify all root-cause bug locations, including multi-file links, polymorphic dispatches, and anonymous classes.\nProduce your localization diagnosis in the required JSON format.\n",
+    "rq1_accuracy": {
+      "file_recall": 0.3333,
+      "file_precision": 1.0,
+      "file_f1": 0.5,
+      "exact_file_match": false,
+      "method_hit": false,
+      "min_line_distance": 22.0,
+      "exact_line_hit": false,
+      "fault_window_localized": false,
+      "patch_resolved": false,
+      "matched_files": [
+        "src/core/lombok/core/handlers/HandlerUtil.java"
+      ],
+      "missed_files": [
+        "src/core/lombok/ConfigurationKeys.java",
+        "src/core/lombok/core/configuration/NullAnnotationLibrary.java"
+      ],
+      "spurious_files": [],
+      "matched_methods": []
+    },
+    "rq2_cost": {
+      "tool_calls_count": 16,
+      "source_tool_calls": 16,
+      "mcp_tool_calls": 0,
+      "prompt_tokens": 167499,
+      "completion_tokens": 1881,
+      "total_tokens": 169380,
+      "latency_seconds": 63.65,
+      "compilation_status": "OK"
+    },
+    "rq1b_repair": {
+      "repair_executed": true,
+      "patch_generated": true,
+      "patch_applied": true,
+      "compile_checked": true,
+      "compile_passed": true,
+      "baseline_test_passed": true,
+      "repair_attempts": 7,
+      "repair_tokens": 61820,
+      "repair_latency_seconds": 291.75,
+      "swebench_evaluated": true,
+      "f2p_passed": 0,
+      "f2p_total": 1,
+      "p2p_passed": 2,
+      "p2p_total": 2,
+      "swebench_resolved": false,
+      "swebench_failure_reason": "Failed 1/1 FAIL_TO_PASS test(s)",
+      "initial_swebench_resolved": false,
+      "initial_f2p_passed": 0,
+      "initial_f2p_total": 1,
+      "initial_p2p_passed": 2,
+      "initial_p2p_total": 2,
+      "verification_attempts": 3,
+      "verification_feedback_mode": "sanitized",
+      "verification_latency_seconds": 221.97
+    }
+  },
+  "patch_synthesis": {
+    "task_id": "projectlombok__lombok-3350",
+    "condition": "B",
+    "model": "gpt-oss-120b",
+    "patch_size_bytes": 613,
+    "edited_files": [
+      "src/core/lombok/core/handlers/HandlerUtil.java"
+    ],
+    "compile_checked": true,
+    "compile_passed": true,
+    "baseline_test_passed": true,
+    "repair_attempts": 7,
+    "token_usage": {
+      "prompt_tokens": 49009,
+      "completion_tokens": 12811,
+      "total_tokens": 61820
+    },
+    "latency_seconds": 291.75,
+    "warnings": [
+      "Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java",
+      "Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java",
+      "Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java",
+      "Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java",
+      "Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java",
+      "Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java"
+    ],
+    "compile_error": "",
+    "system_prompt": "You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.\nYou MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.\nReview EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.\nPreserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.\nWhen converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.\nBefore emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.\nCarefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.\nUse exact APIs, types, imports, and code style/formatting conventions already used in the repository.\nIn each `search` field, copy existing lines VERBATIM with exact whitespace and indentation (do NOT include `// --- Lines ... ---` headers).\nReturn STRICT JSON in this exact format:\n```json\n{\n  \"edits\": [\n    {\n      \"file\": \"exact/relative/path.java\",\n      \"search\": \"exact verbatim existing code snippet from the file\",\n      \"replace\": \"exact replacement code snippet\"\n    }\n  ]\n}\n```",
+    "initial_user_prompt": "### Target Repository: projectlombok/lombok\n### Issue Description:\n[FEATURE]  Support Jakarta Nonnull/Nullable annotations\nI ran into an issue with using Jakarta's `@Nullable` instead of javax (or checker).\r\n\r\nI tried to add the config property :\r\n```\r\nlombok.addNullAnnotations = CUSTOM:jakarta.annotation.Nonnull:jakarta.annotation.Nullable\r\n```\r\n\r\nAnd it seems to partially work (e.g. for return values), but when using `@Builder` the  `@Nullable` is not copied to the parameter of the generated method `first()` on the Builder.\r\n\r\n```\r\nimport jakarta.annotation.Nullable;\r\nimport java.util.List;\r\nimport lombok.Builder;\r\nimport lombok.Value;\r\n\r\n@Value\r\n@Builder\r\npublic class JakartaExample {\r\n\r\n    @Nullable\r\n    List<String> first;\r\n\r\n}\r\n```\r\n\r\nI'd expect \r\n\r\n```\r\npublic JakartaExample.JakartaExampleBuilder first(@Nullable final List<String> first) {\r\n      this.first = first;\r\n      return this;\r\n}\r\n```\r\nas a builder method, but currently the `@Nullable` is not copied (it does work for `javax` and `checkerframework` as expected)\r\n\r\nNot sure if it's important, but if I use the javax or checker annotations the `@Nullable` is copied, even when `lombok.addNullAnnotations` has the custom value mentioned above. So it seems some annotations are copied by default, regardless of the value of `lombok.addNullAnnotations`\n\n\n### Stage-1 Fault Localization (Condition B):\n- Localized files: ['src/core/lombok/core/handlers/HandlerUtil.java']\n- Localized methods: ['lombok.core.handlers.HandlerUtil.findCopyableAnnotations']\n- Diagnosis summary: Builder setter generation copies annotations from a field only if they are considered *copyable*. The copyable set is built from a static `BASE_COPYABLE_ANNOTATIONS` list plus any user\u2011provided values from the `lombok.copyableAnnotations` configuration key (read in `findCopyableAnnotations`). Jakarta's `@Nullable` (and `@Nonnull`) are not present in the hard\u2011coded `BASE_COPYABLE_ANNOTATIONS` list, and the custom `lombok.addNullAnnotations` configuration only registers the annotation in the `NullAnnotationLibrary` (used for return\u2011type annotation via `createRelevantNullableAnnotation`). It does **not** add the Jakarta annotation to the copyable list. Consequently, when `@Builder` creates the builder setter method, `findCopyableAnnotations` does not return the Jakarta `@Nullable` annotation, so it is omitted from the generated builder parameter. The bug is therefore located in `HandlerUtil.findCopyableAnnotations` where the method does not incorporate the nullable annotation from the `ADD_NULL_ANNOTATIONS` configuration, and in the static `BASE_COPYABLE_ANNOTATIONS` list which lacks Jakarta annotations.\n\n### Source Code (strictly scoped to localized files):\n### File: `src/core/lombok/core/handlers/HandlerUtil.java` (localized lines: [1714, 1720, 130, 200])\nLocalized line anchors:\n- Line 130: `BASE_COPYABLE_ANNOTATIONS = Collections.unmodifiableList(Arrays.asList(new String[] {`\n- Line 200: `// Only add new annotations, do not remove annotations that have been removed from the latest version of the Checker Framework.`\n```java\n// --- Lines 1-310 ---\n/*\n * Copyright (C) 2013-2022 The Project Lombok Authors.\n * \n * Permission is hereby granted, free of charge, to any person obtaining a copy\n * of this software and associated documentation files (the \"Software\"), to deal\n * in the Software without restriction, including without limitation the rights\n * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n * copies of the Software, and to permit persons to whom the Software is\n * furnished to do so, subject to the following conditions:\n * \n * The above copyright notice and this permission notice shall be included in\n * all copies or substantial portions of the Software.\n * \n * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n * THE SOFTWARE.\n */\npackage lombok.core.handlers;\n\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Collections;\nimport java.util.HashSet;\nimport java.util.List;\nimport java.util.Set;\nimport java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\nimport lombok.AllArgsConstructor;\nimport lombok.ConfigurationKeys;\nimport lombok.Data;\nimport lombok.EqualsAndHashCode;\nimport lombok.Getter;\nimport lombok.NoArgsConstructor;\nimport lombok.RequiredArgsConstructor;\nimport lombok.Setter;\nimport lombok.ToString;\nimport lombok.Value;\nimport lombok.With;\nimport lombok.core.AST;\nimport lombok.core.AnnotationValues;\nimport lombok.core.JavaIdentifiers;\nimport lombok.core.LombokNode;\nimport lombok.core.configuration.AllowHelper;\nimport lombok.core.configuration.CapitalizationStrategy;\nimport lombok.core.configuration.ConfigurationKey;\nimport lombok.core.configuration.FlagUsageType;\nimport lombok.experimental.Accessors;\nimport lombok.experimental.FieldDefaults;\n\n/**\n * Container for static utility methods useful for some of the standard lombok handlers, regardless of\n * target platform (e.g. useful for both javac and Eclipse lombok implementations).\n */\npublic class HandlerUtil {\n\tprivate HandlerUtil() {}\n\t\n\tpublic enum FieldAccess {\n\t\tGETTER, PREFER_FIELD, ALWAYS_FIELD;\n\t}\n\t\n\tpublic static int primeForHashcode() {\n\t\treturn 59;\n\t}\n\t\n\tpublic static int primeForTrue() {\n\t\treturn 79;\n\t}\n\t\n\tpublic static int primeForFalse() {\n\t\treturn 97;\n\t}\n\t\n\tpublic static int primeForNull() {\n\t\treturn 43;\n\t}\n\t\n\tpublic static final List<String> NONNULL_ANNOTATIONS, BASE_COPYABLE_ANNOTATIONS, COPY_TO_SETTER_ANNOTATIONS, COPY_TO_BUILDER_SINGULAR_SETTER_ANNOTATIONS, JACKSON_COPY_TO_BUILDER_ANNOTATIONS;\n\tstatic {\n\t\t// This is a list of annotations with a __highly specific meaning__: All annotations in this list indicate that passing null for the relevant item is __never__ acceptable, regardless of settings or circumstance.\n\t\t// In other words, things like 'this models a database table, and the db table column has a nonnull constraint', or 'this represents a web form, and if this is null, the form is invalid' __do not count__ and should not be in this list;\n\t\t// after all, you should be able to model invalid rows, or invalid forms.\n\t\t\n\t\t// In addition, the intent for these annotations is that they can be used 'in public' - it's not for internal-only usage annotations.\n\t\t\n\t\t// Presence of these annotations mean that lombok will generate null checks in any created setters and constructors.\n\t\tNONNULL_ANNOTATIONS = Collections.unmodifiableList(Arrays.asList(new String[] {\n\t\t\t\"android.annotation.NonNull\",\n\t\t\t\"android.support.annotation.NonNull\",\n\t\t\t\"android.support.annotation.RecentlyNonNull\",\n\t\t\t\"androidx.annotation.NonNull\",\n\t\t\t\"androidx.annotation.RecentlyNonNull\",\n\t\t\t\"com.android.annotations.NonNull\",\n\t\t\t\"com.google.firebase.database.annotations.NotNull\", // Even though it's in a database package, it does mean semantically: \"Check if never null at the language level\", and not 'db column cannot be null'.\n\t\t\t\"com.mongodb.lang.NonNull\", // Even though mongo is a DB engine, this semantically refers to language, not DB table designs (mongo is a document DB engine, so this isn't surprising perhaps).\n\t\t\t\"com.sun.istack.NotNull\",\n\t\t\t\"com.unboundid.util.NotNull\",\n\t\t\t\"edu.umd.cs.findbugs.annotations.NonNull\",\n\t\t\t\"io.micrometer.core.lang.NonNull\",\n\t\t\t\"io.reactivex.annotations.NonNull\",\n\t\t\t\"io.reactivex.rxjava3.annotations.NonNull\",\n\t\t\t\"javax.annotation.Nonnull\",\n\t\t\t// \"javax.validation.constraints.NotNull\", // The field might contain a null value until it is persisted.\n\t\t\t\"libcore.util.NonNull\",\n\t\t\t\"lombok.NonNull\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.NonNull\",\n\t\t\t\"org.checkerframework.checker.nullness.compatqual.NonNullDecl\",\n\t\t\t\"org.checkerframework.checker.nullness.compatqual.NonNullType\",\n\t\t\t\"org.codehaus.commons.nullanalysis.NotNull\",\n\t\t\t\"org.eclipse.jdt.annotation.NonNull\",\n\t\t\t\"org.jetbrains.annotations.NotNull\",\n\t\t\t\"org.jmlspecs.annotation.NonNull\",\n\t\t\t\"org.netbeans.api.annotations.common.NonNull\",\n\t\t\t\"org.springframework.lang.NonNull\",\n\t\t\t\"reactor.util.annotation.NonNull\",\n\t\t}));\n\t\t\n\t\t// This is a list of annotations that lombok will automatically 'copy' - be it to the method (when generating a getter for a field annotated with one of these), or to a parameter (generating a setter, with-er, or builder 'setter').\n\t\t// You can't disable this behaviour, so the list should only contain annotations where 'copy it!' is the desired behaviour in at least 95%, preferably 98%, of all non-buggy usages.\n\t\t// As a general rule, lombok takes on maintenance of adding all nullity-related annotations here, _if_ they fit the definition of language-level nullity as per {@see #NONNULL_ANNOTATIONS}. As a consequence, everything from the NONNULL list should probably\n\t\t// also be in this list, and any nullity-related annotation in this list implies the non-null variant should be in the NONNULL_ANNOTATIONS list, unless there is no such annotation.\n\t\t\n\t\t// NB: Intent is that we get rid of a lot of this list and instead move to a system whereby lombok users explicitly opt in to the desired behaviour per 'library' (e.g per \"Jackson annotations\", \"Checker framework annotations\", etc.\n\t\t// - the problem is, how do we know that the owners of a certain annotation intend for it to be copied in this fashion? What to do if a bug report is filed that we should not always copy it? Hence, care should be taken when editing this list.\n\t\t// When in doubt, leave it out - this list can be added to dynamically by {See lombok.ConfigurationKeys#COPYABLE_ANNOTATIONS}.\n\t\tBASE_COPYABLE_ANNOTATIONS = Collections.unmodifiableList(Arrays.asList(new String[] {\n\t\t\t\"android.annotation.NonNull\",\n\t\t\t\"android.annotation.Nullable\",\n\t\t\t\"android.support.annotation.NonNull\",\n\t\t\t\"android.support.annotation.Nullable\",\n\t\t\t\"android.support.annotation.RecentlyNonNull\",\n\t\t\t\"android.support.annotation.RecentlyNullable\",\n\t\t\t\"androidx.annotation.NonNull\",\n\t\t\t\"androidx.annotation.Nullable\",\n\t\t\t\"androidx.annotation.RecentlyNonNull\",\n\t\t\t\"androidx.annotation.RecentlyNullable\",\n\t\t\t\"com.android.annotations.NonNull\",\n\t\t\t\"com.android.annotations.Nullable\",\n\t\t\t// \"com.google.api.server.spi.config.Nullable\", - let's think about this one a little, as it is targeted solely at parameters, so you can't even put it on fields. If we choose to support it, we should REMOVE it from the field, then - that's not something we currently support.\n\t\t\t\"com.google.firebase.database.annotations.NotNull\",\n\t\t\t\"com.google.firebase.database.annotations.Nullable\",\n\t\t\t\"com.mongodb.lang.NonNull\",\n\t\t\t\"com.mongodb.lang.Nullable\",\n\t\t\t\"com.sun.istack.NotNull\",\n\t\t\t\"com.sun.istack.Nullable\",\n\t\t\t\"com.unboundid.util.NotNull\",\n\t\t\t\"com.unboundid.util.Nullable\",\n\t\t\t\"edu.umd.cs.findbugs.annotations.CheckForNull\",\n\t\t\t\"edu.umd.cs.findbugs.annotations.NonNull\",\n\t\t\t\"edu.umd.cs.findbugs.annotations.Nullable\",\n\t\t\t\"edu.umd.cs.findbugs.annotations.PossiblyNull\",\n\t\t\t\"edu.umd.cs.findbugs.annotations.UnknownNullness\",\n\t\t\t\"io.micrometer.core.lang.NonNull\",\n\t\t\t\"io.micrometer.core.lang.Nullable\",\n\t\t\t\"io.reactivex.annotations.NonNull\",\n\t\t\t\"io.reactivex.annotations.Nullable\",\n\t\t\t\"io.reactivex.rxjava3.annotations.NonNull\",\n\t\t\t\"io.reactivex.rxjava3.annotations.Nullable\",\n\t\t\t\"javax.annotation.CheckForNull\",\n\t\t\t\"javax.annotation.Nonnull\",\n\t\t\t\"javax.annotation.Nonnull\",\n\t\t\t\"javax.annotation.Nullable\",\n//\t\t\t\"javax.validation.constraints.NotNull\", // - this should definitely not be included; validation is not about language-level nullity, therefore should not be in this core list.\n\t\t\t\"libcore.util.NonNull\",\n\t\t\t\"libcore.util.Nullable\",\n\t\t\t\"lombok.NonNull\",\n\t\t\t\"org.checkerframework.checker.nullness.compatqual.NonNullDecl\",\n\t\t\t\"org.checkerframework.checker.nullness.compatqual.NonNullType\",\n\t\t\t\"org.checkerframework.checker.nullness.compatqual.NullableDecl\",\n\t\t\t\"org.checkerframework.checker.nullness.compatqual.NullableType\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.NonNull\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.Nullable\",\n\t\t\t\"org.codehaus.commons.nullanalysis.NotNull\",\n\t\t\t\"org.codehaus.commons.nullanalysis.Nullable\",\n\t\t\t\"org.eclipse.jdt.annotation.NonNull\",\n\t\t\t\"org.eclipse.jdt.annotation.Nullable\",\n\t\t\t\"org.jetbrains.annotations.NotNull\",\n\t\t\t\"org.jetbrains.annotations.Nullable\",\n\t\t\t\"org.jetbrains.annotations.UnknownNullability\",\n\t\t\t\"org.jmlspecs.annotation.NonNull\",\n\t\t\t\"org.jmlspecs.annotation.Nullable\",\n\t\t\t\"org.jspecify.nullness.Nullable\",\n\t\t\t\"org.jspecify.nullness.NullnessUnspecified\",\n\t\t\t\"org.netbeans.api.annotations.common.CheckForNull\",\n\t\t\t\"org.netbeans.api.annotations.common.NonNull\",\n\t\t\t\"org.netbeans.api.annotations.common.NullAllowed\",\n\t\t\t\"org.netbeans.api.annotations.common.NullUnknown\",\n\t\t\t\"org.springframework.lang.NonNull\",\n\t\t\t\"org.springframework.lang.Nullable\",\n\t\t\t\"reactor.util.annotation.NonNull\",\n\t\t\t\"reactor.util.annotation.Nullable\",\n\t\t\t\n\t\t\t// Checker Framework annotations.\n\t\t\t// To update Checker Framework annotations, run:\n\t\t\t// grep --recursive --files-with-matches -e '^@Target\\b.*TYPE_USE' $CHECKERFRAMEWORK/checker/src/main/java $CHECKERFRAMEWORK/checker-qual/src/main/java $CHECKERFRAMEWORK/checker-util/src/main/java $CHECKERFRAMEWORK/framework/src/main/java | grep '\\.java$' | sed 's/.*\\/java\\//\\t\\t\\t\"/' | sed 's/\\.java$/\",/' | sed 's/\\//./g' | sort\n\t\t\t// Only add new annotations, do not remove annotations that have been removed from the latest version of the Checker Framework.\n\t\t\t\"org.checkerframework.checker.builder.qual.CalledMethods\",\n\t\t\t\"org.checkerframework.checker.builder.qual.NotCalledMethods\",\n\t\t\t\"org.checkerframework.checker.calledmethods.qual.CalledMethods\",\n\t\t\t\"org.checkerframework.checker.calledmethods.qual.CalledMethodsBottom\",\n\t\t\t\"org.checkerframework.checker.calledmethods.qual.CalledMethodsPredicate\",\n\t\t\t\"org.checkerframework.checker.compilermsgs.qual.CompilerMessageKey\",\n\t\t\t\"org.checkerframework.checker.compilermsgs.qual.CompilerMessageKeyBottom\",\n\t\t\t\"org.checkerframework.checker.compilermsgs.qual.UnknownCompilerMessageKey\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.AwtAlphaCompositingRule\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.AwtColorSpace\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.AwtCursorType\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.AwtFlowLayout\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.Fenum\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.FenumBottom\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.FenumTop\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.PolyFenum\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingBoxOrientation\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingCompassDirection\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingElementOrientation\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingHorizontalOrientation\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingSplitPaneOrientation\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingTextOrientation\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingTitleJustification\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingTitlePosition\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingVerticalOrientation\",\n\t\t\t\"org.checkerframework.checker.formatter.qual.Format\",\n\t\t\t\"org.checkerframework.checker.formatter.qual.FormatBottom\",\n\t\t\t\"org.checkerframework.checker.formatter.qual.InvalidFormat\",\n\t\t\t\"org.checkerframework.checker.formatter.qual.UnknownFormat\",\n\t\t\t\"org.checkerframework.checker.guieffect.qual.AlwaysSafe\",\n\t\t\t\"org.checkerframework.checker.guieffect.qual.PolyUI\",\n\t\t\t\"org.checkerframework.checker.guieffect.qual.UI\",\n\t\t\t\"org.checkerframework.checker.i18nformatter.qual.I18nFormat\",\n\t\t\t\"org.checkerframework.checker.i18nformatter.qual.I18nFormatBottom\",\n\t\t\t\"org.checkerframework.checker.i18nformatter.qual.I18nFormatFor\",\n\t\t\t\"org.checkerframework.checker.i18nformatter.qual.I18nInvalidFormat\",\n\t\t\t\"org.checkerframework.checker.i18nformatter.qual.I18nUnknownFormat\",\n\t\t\t\"org.checkerframework.checker.i18n.qual.LocalizableKey\",\n\t\t\t\"org.checkerframework.checker.i18n.qual.LocalizableKeyBottom\",\n\t\t\t\"org.checkerframework.checker.i18n.qual.Localized\",\n\t\t\t\"org.checkerframework.checker.i18n.qual.UnknownLocalizableKey\",\n\t\t\t\"org.checkerframework.checker.i18n.qual.UnknownLocalized\",\n\t\t\t\"org.checkerframework.checker.index.qual.GTENegativeOne\",\n\t\t\t\"org.checkerframework.checker.index.qual.IndexFor\",\n\t\t\t\"org.checkerframework.checker.index.qual.IndexOrHigh\",\n\t\t\t\"org.checkerframework.checker.index.qual.IndexOrLow\",\n\t\t\t\"org.checkerframework.checker.index.qual.LengthOf\",\n\t\t\t\"org.checkerframework.checker.index.qual.LessThan\",\n\t\t\t\"org.checkerframework.checker.index.qual.LessThanBottom\",\n\t\t\t\"org.checkerframework.checker.index.qual.LessThanUnknown\",\n\t\t\t\"org.checkerframework.checker.index.qual.LowerBoundBottom\",\n\t\t\t\"org.checkerframework.checker.index.qual.LowerBoundUnknown\",\n\t\t\t\"org.checkerframework.checker.index.qual.LTEqLengthOf\",\n\t\t\t\"org.checkerframework.checker.index.qual.LTLengthOf\",\n\t\t\t\"org.checkerframework.checker.index.qual.LTOMLengthOf\",\n\t\t\t\"org.checkerframework.checker.index.qual.NegativeIndexFor\",\n\t\t\t\"org.checkerframework.checker.index.qual.NonNegative\",\n\t\t\t\"org.checkerframework.checker.index.qual.PolyIndex\",\n\t\t\t\"org.checkerframework.checker.index.qual.PolyLength\",\n\t\t\t\"org.checkerframework.checker.index.qual.PolyLowerBound\",\n\t\t\t\"org.checkerframework.checker.index.qual.PolySameLen\",\n\t\t\t\"org.checkerframework.checker.index.qual.PolyUpperBound\",\n\t\t\t\"org.checkerframework.checker.index.qual.Positive\",\n\t\t\t\"org.checkerframework.checker.index.qual.SameLen\",\n\t\t\t\"org.checkerframework.checker.index.qual.SameLenBottom\",\n\t\t\t\"org.checkerframework.checker.index.qual.SameLenUnknown\",\n\t\t\t\"org.checkerframework.checker.index.qual.SearchIndexBottom\",\n\t\t\t\"org.checkerframework.checker.index.qual.SearchIndexFor\",\n\t\t\t\"org.checkerframework.checker.index.qual.SearchIndexUnknown\",\n\t\t\t\"org.checkerframework.checker.index.qual.SubstringIndexBottom\",\n\t\t\t\"org.checkerframework.checker.index.qual.SubstringIndexFor\",\n\t\t\t\"org.checkerframework.checker.index.qual.SubstringIndexUnknown\",\n\t\t\t\"org.checkerframework.checker.index.qual.UpperBoundBottom\",\n\t\t\t\"org.checkerframework.checker.index.qual.UpperBoundLiteral\",\n\t\t\t\"org.checkerframework.checker.index.qual.UpperBoundUnknown\",\n\t\t\t\"org.checkerframework.checker.initialization.qual.FBCBottom\",\n\t\t\t\"org.checkerframework.checker.initialization.qual.Initialized\",\n\t\t\t\"org.checkerframework.checker.initialization.qual.UnderInitialization\",\n\t\t\t\"org.checkerframework.checker.initialization.qual.UnknownInitialization\",\n\t\t\t\"org.checkerframework.checker.interning.qual.Interned\",\n\t\t\t\"org.checkerframework.checker.interning.qual.InternedDistinct\",\n\t\t\t\"org.checkerframework.checker.interning.qual.PolyInterned\",\n\t\t\t\"org.checkerframework.checker.interning.qual.UnknownInterned\",\n\t\t\t\"org.checkerframework.checker.lock.qual.GuardedBy\",\n\t\t\t\"org.checkerframework.checker.lock.qual.GuardedByBottom\",\n\t\t\t\"org.checkerframework.checker.lock.qual.GuardedByUnknown\",\n\t\t\t\"org.checkerframework.checker.lock.qual.GuardSatisfied\",\n\t\t\t\"org.checkerframework.checker.lock.qual.NewObject\",\n\t\t\t\"org.checkerframework.checker.mustcall.qual.MustCall\",\n\t\t\t\"org.checkerframework.checker.mustcall.qual.MustCallAlias\",\n\t\t\t\"org.checkerframework.checker.mustcall.qual.MustCallUnknown\",\n\t\t\t\"org.checkerframework.checker.mustcall.qual.PolyMustCall\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.KeyFor\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.KeyForBottom\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.MonotonicNonNull\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.NonNull\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.Nullable\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.PolyKeyFor\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.PolyNull\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.UnknownKeyFor\",\n\t\t\t\"org.checkerframework.checker.optional.qual.MaybePresent\",\n\t\t\t\"org.checkerframework.checker.optional.qual.OptionalBottom\",\n\t\t\t\"org.checkerframework.checker.optional.qual.PolyPresent\",\n\t\t\t\"org.checkerframework.checker.optional.qual.Present\",\n\t\t\t\"org.checkerframework.checker.propkey.qual.PropertyKey\",\n\t\t\t\"org.checkerframework.checker.propkey.qual.PropertyKeyBottom\",\n\t\t\t\"org.checkerframework.checker.propkey.qual.UnknownPropertyKey\",\n\t\t\t\"org.checkerframework.checker.regex.qual.PolyRegex\",\n\t\t\t\"org.checkerframework.checker.regex.qual.Regex\",\n\t\t\t\"org.checkerframework.checker.regex.qual.RegexBottom\",\n\n// --- Lines 1604-981 ---\n\n\n// --- Lines 1610-981 ---\n\n```\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).",
+    "attempts": [
+      {
+        "attempt": 1,
+        "round_attempt": 1,
+        "verification_attempt": 1,
+        "user_prompt": "### Target Repository: projectlombok/lombok\n### Issue Description:\n[FEATURE]  Support Jakarta Nonnull/Nullable annotations\nI ran into an issue with using Jakarta's `@Nullable` instead of javax (or checker).\r\n\r\nI tried to add the config property :\r\n```\r\nlombok.addNullAnnotations = CUSTOM:jakarta.annotation.Nonnull:jakarta.annotation.Nullable\r\n```\r\n\r\nAnd it seems to partially work (e.g. for return values), but when using `@Builder` the  `@Nullable` is not copied to the parameter of the generated method `first()` on the Builder.\r\n\r\n```\r\nimport jakarta.annotation.Nullable;\r\nimport java.util.List;\r\nimport lombok.Builder;\r\nimport lombok.Value;\r\n\r\n@Value\r\n@Builder\r\npublic class JakartaExample {\r\n\r\n    @Nullable\r\n    List<String> first;\r\n\r\n}\r\n```\r\n\r\nI'd expect \r\n\r\n```\r\npublic JakartaExample.JakartaExampleBuilder first(@Nullable final List<String> first) {\r\n      this.first = first;\r\n      return this;\r\n}\r\n```\r\nas a builder method, but currently the `@Nullable` is not copied (it does work for `javax` and `checkerframework` as expected)\r\n\r\nNot sure if it's important, but if I use the javax or checker annotations the `@Nullable` is copied, even when `lombok.addNullAnnotations` has the custom value mentioned above. So it seems some annotations are copied by default, regardless of the value of `lombok.addNullAnnotations`\n\n\n### Stage-1 Fault Localization (Condition B):\n- Localized files: ['src/core/lombok/core/handlers/HandlerUtil.java']\n- Localized methods: ['lombok.core.handlers.HandlerUtil.findCopyableAnnotations']\n- Diagnosis summary: Builder setter generation copies annotations from a field only if they are considered *copyable*. The copyable set is built from a static `BASE_COPYABLE_ANNOTATIONS` list plus any user\u2011provided values from the `lombok.copyableAnnotations` configuration key (read in `findCopyableAnnotations`). Jakarta's `@Nullable` (and `@Nonnull`) are not present in the hard\u2011coded `BASE_COPYABLE_ANNOTATIONS` list, and the custom `lombok.addNullAnnotations` configuration only registers the annotation in the `NullAnnotationLibrary` (used for return\u2011type annotation via `createRelevantNullableAnnotation`). It does **not** add the Jakarta annotation to the copyable list. Consequently, when `@Builder` creates the builder setter method, `findCopyableAnnotations` does not return the Jakarta `@Nullable` annotation, so it is omitted from the generated builder parameter. The bug is therefore located in `HandlerUtil.findCopyableAnnotations` where the method does not incorporate the nullable annotation from the `ADD_NULL_ANNOTATIONS` configuration, and in the static `BASE_COPYABLE_ANNOTATIONS` list which lacks Jakarta annotations.\n\n### Source Code (strictly scoped to localized files):\n### File: `src/core/lombok/core/handlers/HandlerUtil.java` (localized lines: [1714, 1720, 130, 200])\nLocalized line anchors:\n- Line 130: `BASE_COPYABLE_ANNOTATIONS = Collections.unmodifiableList(Arrays.asList(new String[] {`\n- Line 200: `// Only add new annotations, do not remove annotations that have been removed from the latest version of the Checker Framework.`\n```java\n// --- Lines 1-310 ---\n/*\n * Copyright (C) 2013-2022 The Project Lombok Authors.\n * \n * Permission is hereby granted, free of charge, to any person obtaining a copy\n * of this software and associated documentation files (the \"Software\"), to deal\n * in the Software without restriction, including without limitation the rights\n * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n * copies of the Software, and to permit persons to whom the Software is\n * furnished to do so, subject to the following conditions:\n * \n * The above copyright notice and this permission notice shall be included in\n * all copies or substantial portions of the Software.\n * \n * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n * THE SOFTWARE.\n */\npackage lombok.core.handlers;\n\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Collections;\nimport java.util.HashSet;\nimport java.util.List;\nimport java.util.Set;\nimport java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\nimport lombok.AllArgsConstructor;\nimport lombok.ConfigurationKeys;\nimport lombok.Data;\nimport lombok.EqualsAndHashCode;\nimport lombok.Getter;\nimport lombok.NoArgsConstructor;\nimport lombok.RequiredArgsConstructor;\nimport lombok.Setter;\nimport lombok.ToString;\nimport lombok.Value;\nimport lombok.With;\nimport lombok.core.AST;\nimport lombok.core.AnnotationValues;\nimport lombok.core.JavaIdentifiers;\nimport lombok.core.LombokNode;\nimport lombok.core.configuration.AllowHelper;\nimport lombok.core.configuration.CapitalizationStrategy;\nimport lombok.core.configuration.ConfigurationKey;\nimport lombok.core.configuration.FlagUsageType;\nimport lombok.experimental.Accessors;\nimport lombok.experimental.FieldDefaults;\n\n/**\n * Container for static utility methods useful for some of the standard lombok handlers, regardless of\n * target platform (e.g. useful for both javac and Eclipse lombok implementations).\n */\npublic class HandlerUtil {\n\tprivate HandlerUtil() {}\n\t\n\tpublic enum FieldAccess {\n\t\tGETTER, PREFER_FIELD, ALWAYS_FIELD;\n\t}\n\t\n\tpublic static int primeForHashcode() {\n\t\treturn 59;\n\t}\n\t\n\tpublic static int primeForTrue() {\n\t\treturn 79;\n\t}\n\t\n\tpublic static int primeForFalse() {\n\t\treturn 97;\n\t}\n\t\n\tpublic static int primeForNull() {\n\t\treturn 43;\n\t}\n\t\n\tpublic static final List<String> NONNULL_ANNOTATIONS, BASE_COPYABLE_ANNOTATIONS, COPY_TO_SETTER_ANNOTATIONS, COPY_TO_BUILDER_SINGULAR_SETTER_ANNOTATIONS, JACKSON_COPY_TO_BUILDER_ANNOTATIONS;\n\tstatic {\n\t\t// This is a list of annotations with a __highly specific meaning__: All annotations in this list indicate that passing null for the relevant item is __never__ acceptable, regardless of settings or circumstance.\n\t\t// In other words, things like 'this models a database table, and the db table column has a nonnull constraint', or 'this represents a web form, and if this is null, the form is invalid' __do not count__ and should not be in this list;\n\t\t// after all, you should be able to model invalid rows, or invalid forms.\n\t\t\n\t\t// In addition, the intent for these annotations is that they can be used 'in public' - it's not for internal-only usage annotations.\n\t\t\n\t\t// Presence of these annotations mean that lombok will generate null checks in any created setters and constructors.\n\t\tNONNULL_ANNOTATIONS = Collections.unmodifiableList(Arrays.asList(new String[] {\n\t\t\t\"android.annotation.NonNull\",\n\t\t\t\"android.support.annotation.NonNull\",\n\t\t\t\"android.support.annotation.RecentlyNonNull\",\n\t\t\t\"androidx.annotation.NonNull\",\n\t\t\t\"androidx.annotation.RecentlyNonNull\",\n\t\t\t\"com.android.annotations.NonNull\",\n\t\t\t\"com.google.firebase.database.annotations.NotNull\", // Even though it's in a database package, it does mean semantically: \"Check if never null at the language level\", and not 'db column cannot be null'.\n\t\t\t\"com.mongodb.lang.NonNull\", // Even though mongo is a DB engine, this semantically refers to language, not DB table designs (mongo is a document DB engine, so this isn't surprising perhaps).\n\t\t\t\"com.sun.istack.NotNull\",\n\t\t\t\"com.unboundid.util.NotNull\",\n\t\t\t\"edu.umd.cs.findbugs.annotations.NonNull\",\n\t\t\t\"io.micrometer.core.lang.NonNull\",\n\t\t\t\"io.reactivex.annotations.NonNull\",\n\t\t\t\"io.reactivex.rxjava3.annotations.NonNull\",\n\t\t\t\"javax.annotation.Nonnull\",\n\t\t\t// \"javax.validation.constraints.NotNull\", // The field might contain a null value until it is persisted.\n\t\t\t\"libcore.util.NonNull\",\n\t\t\t\"lombok.NonNull\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.NonNull\",\n\t\t\t\"org.checkerframework.checker.nullness.compatqual.NonNullDecl\",\n\t\t\t\"org.checkerframework.checker.nullness.compatqual.NonNullType\",\n\t\t\t\"org.codehaus.commons.nullanalysis.NotNull\",\n\t\t\t\"org.eclipse.jdt.annotation.NonNull\",\n\t\t\t\"org.jetbrains.annotations.NotNull\",\n\t\t\t\"org.jmlspecs.annotation.NonNull\",\n\t\t\t\"org.netbeans.api.annotations.common.NonNull\",\n\t\t\t\"org.springframework.lang.NonNull\",\n\t\t\t\"reactor.util.annotation.NonNull\",\n\t\t}));\n\t\t\n\t\t// This is a list of annotations that lombok will automatically 'copy' - be it to the method (when generating a getter for a field annotated with one of these), or to a parameter (generating a setter, with-er, or builder 'setter').\n\t\t// You can't disable this behaviour, so the list should only contain annotations where 'copy it!' is the desired behaviour in at least 95%, preferably 98%, of all non-buggy usages.\n\t\t// As a general rule, lombok takes on maintenance of adding all nullity-related annotations here, _if_ they fit the definition of language-level nullity as per {@see #NONNULL_ANNOTATIONS}. As a consequence, everything from the NONNULL list should probably\n\t\t// also be in this list, and any nullity-related annotation in this list implies the non-null variant should be in the NONNULL_ANNOTATIONS list, unless there is no such annotation.\n\t\t\n\t\t// NB: Intent is that we get rid of a lot of this list and instead move to a system whereby lombok users explicitly opt in to the desired behaviour per 'library' (e.g per \"Jackson annotations\", \"Checker framework annotations\", etc.\n\t\t// - the problem is, how do we know that the owners of a certain annotation intend for it to be copied in this fashion? What to do if a bug report is filed that we should not always copy it? Hence, care should be taken when editing this list.\n\t\t// When in doubt, leave it out - this list can be added to dynamically by {See lombok.ConfigurationKeys#COPYABLE_ANNOTATIONS}.\n\t\tBASE_COPYABLE_ANNOTATIONS = Collections.unmodifiableList(Arrays.asList(new String[] {\n\t\t\t\"android.annotation.NonNull\",\n\t\t\t\"android.annotation.Nullable\",\n\t\t\t\"android.support.annotation.NonNull\",\n\t\t\t\"android.support.annotation.Nullable\",\n\t\t\t\"android.support.annotation.RecentlyNonNull\",\n\t\t\t\"android.support.annotation.RecentlyNullable\",\n\t\t\t\"androidx.annotation.NonNull\",\n\t\t\t\"androidx.annotation.Nullable\",\n\t\t\t\"androidx.annotation.RecentlyNonNull\",\n\t\t\t\"androidx.annotation.RecentlyNullable\",\n\t\t\t\"com.android.annotations.NonNull\",\n\t\t\t\"com.android.annotations.Nullable\",\n\t\t\t// \"com.google.api.server.spi.config.Nullable\", - let's think about this one a little, as it is targeted solely at parameters, so you can't even put it on fields. If we choose to support it, we should REMOVE it from the field, then - that's not something we currently support.\n\t\t\t\"com.google.firebase.database.annotations.NotNull\",\n\t\t\t\"com.google.firebase.database.annotations.Nullable\",\n\t\t\t\"com.mongodb.lang.NonNull\",\n\t\t\t\"com.mongodb.lang.Nullable\",\n\t\t\t\"com.sun.istack.NotNull\",\n\t\t\t\"com.sun.istack.Nullable\",\n\t\t\t\"com.unboundid.util.NotNull\",\n\t\t\t\"com.unboundid.util.Nullable\",\n\t\t\t\"edu.umd.cs.findbugs.annotations.CheckForNull\",\n\t\t\t\"edu.umd.cs.findbugs.annotations.NonNull\",\n\t\t\t\"edu.umd.cs.findbugs.annotations.Nullable\",\n\t\t\t\"edu.umd.cs.findbugs.annotations.PossiblyNull\",\n\t\t\t\"edu.umd.cs.findbugs.annotations.UnknownNullness\",\n\t\t\t\"io.micrometer.core.lang.NonNull\",\n\t\t\t\"io.micrometer.core.lang.Nullable\",\n\t\t\t\"io.reactivex.annotations.NonNull\",\n\t\t\t\"io.reactivex.annotations.Nullable\",\n\t\t\t\"io.reactivex.rxjava3.annotations.NonNull\",\n\t\t\t\"io.reactivex.rxjava3.annotations.Nullable\",\n\t\t\t\"javax.annotation.CheckForNull\",\n\t\t\t\"javax.annotation.Nonnull\",\n\t\t\t\"javax.annotation.Nonnull\",\n\t\t\t\"javax.annotation.Nullable\",\n//\t\t\t\"javax.validation.constraints.NotNull\", // - this should definitely not be included; validation is not about language-level nullity, therefore should not be in this core list.\n\t\t\t\"libcore.util.NonNull\",\n\t\t\t\"libcore.util.Nullable\",\n\t\t\t\"lombok.NonNull\",\n\t\t\t\"org.checkerframework.checker.nullness.compatqual.NonNullDecl\",\n\t\t\t\"org.checkerframework.checker.nullness.compatqual.NonNullType\",\n\t\t\t\"org.checkerframework.checker.nullness.compatqual.NullableDecl\",\n\t\t\t\"org.checkerframework.checker.nullness.compatqual.NullableType\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.NonNull\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.Nullable\",\n\t\t\t\"org.codehaus.commons.nullanalysis.NotNull\",\n\t\t\t\"org.codehaus.commons.nullanalysis.Nullable\",\n\t\t\t\"org.eclipse.jdt.annotation.NonNull\",\n\t\t\t\"org.eclipse.jdt.annotation.Nullable\",\n\t\t\t\"org.jetbrains.annotations.NotNull\",\n\t\t\t\"org.jetbrains.annotations.Nullable\",\n\t\t\t\"org.jetbrains.annotations.UnknownNullability\",\n\t\t\t\"org.jmlspecs.annotation.NonNull\",\n\t\t\t\"org.jmlspecs.annotation.Nullable\",\n\t\t\t\"org.jspecify.nullness.Nullable\",\n\t\t\t\"org.jspecify.nullness.NullnessUnspecified\",\n\t\t\t\"org.netbeans.api.annotations.common.CheckForNull\",\n\t\t\t\"org.netbeans.api.annotations.common.NonNull\",\n\t\t\t\"org.netbeans.api.annotations.common.NullAllowed\",\n\t\t\t\"org.netbeans.api.annotations.common.NullUnknown\",\n\t\t\t\"org.springframework.lang.NonNull\",\n\t\t\t\"org.springframework.lang.Nullable\",\n\t\t\t\"reactor.util.annotation.NonNull\",\n\t\t\t\"reactor.util.annotation.Nullable\",\n\t\t\t\n\t\t\t// Checker Framework annotations.\n\t\t\t// To update Checker Framework annotations, run:\n\t\t\t// grep --recursive --files-with-matches -e '^@Target\\b.*TYPE_USE' $CHECKERFRAMEWORK/checker/src/main/java $CHECKERFRAMEWORK/checker-qual/src/main/java $CHECKERFRAMEWORK/checker-util/src/main/java $CHECKERFRAMEWORK/framework/src/main/java | grep '\\.java$' | sed 's/.*\\/java\\//\\t\\t\\t\"/' | sed 's/\\.java$/\",/' | sed 's/\\//./g' | sort\n\t\t\t// Only add new annotations, do not remove annotations that have been removed from the latest version of the Checker Framework.\n\t\t\t\"org.checkerframework.checker.builder.qual.CalledMethods\",\n\t\t\t\"org.checkerframework.checker.builder.qual.NotCalledMethods\",\n\t\t\t\"org.checkerframework.checker.calledmethods.qual.CalledMethods\",\n\t\t\t\"org.checkerframework.checker.calledmethods.qual.CalledMethodsBottom\",\n\t\t\t\"org.checkerframework.checker.calledmethods.qual.CalledMethodsPredicate\",\n\t\t\t\"org.checkerframework.checker.compilermsgs.qual.CompilerMessageKey\",\n\t\t\t\"org.checkerframework.checker.compilermsgs.qual.CompilerMessageKeyBottom\",\n\t\t\t\"org.checkerframework.checker.compilermsgs.qual.UnknownCompilerMessageKey\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.AwtAlphaCompositingRule\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.AwtColorSpace\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.AwtCursorType\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.AwtFlowLayout\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.Fenum\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.FenumBottom\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.FenumTop\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.PolyFenum\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingBoxOrientation\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingCompassDirection\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingElementOrientation\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingHorizontalOrientation\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingSplitPaneOrientation\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingTextOrientation\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingTitleJustification\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingTitlePosition\",\n\t\t\t\"org.checkerframework.checker.fenum.qual.SwingVerticalOrientation\",\n\t\t\t\"org.checkerframework.checker.formatter.qual.Format\",\n\t\t\t\"org.checkerframework.checker.formatter.qual.FormatBottom\",\n\t\t\t\"org.checkerframework.checker.formatter.qual.InvalidFormat\",\n\t\t\t\"org.checkerframework.checker.formatter.qual.UnknownFormat\",\n\t\t\t\"org.checkerframework.checker.guieffect.qual.AlwaysSafe\",\n\t\t\t\"org.checkerframework.checker.guieffect.qual.PolyUI\",\n\t\t\t\"org.checkerframework.checker.guieffect.qual.UI\",\n\t\t\t\"org.checkerframework.checker.i18nformatter.qual.I18nFormat\",\n\t\t\t\"org.checkerframework.checker.i18nformatter.qual.I18nFormatBottom\",\n\t\t\t\"org.checkerframework.checker.i18nformatter.qual.I18nFormatFor\",\n\t\t\t\"org.checkerframework.checker.i18nformatter.qual.I18nInvalidFormat\",\n\t\t\t\"org.checkerframework.checker.i18nformatter.qual.I18nUnknownFormat\",\n\t\t\t\"org.checkerframework.checker.i18n.qual.LocalizableKey\",\n\t\t\t\"org.checkerframework.checker.i18n.qual.LocalizableKeyBottom\",\n\t\t\t\"org.checkerframework.checker.i18n.qual.Localized\",\n\t\t\t\"org.checkerframework.checker.i18n.qual.UnknownLocalizableKey\",\n\t\t\t\"org.checkerframework.checker.i18n.qual.UnknownLocalized\",\n\t\t\t\"org.checkerframework.checker.index.qual.GTENegativeOne\",\n\t\t\t\"org.checkerframework.checker.index.qual.IndexFor\",\n\t\t\t\"org.checkerframework.checker.index.qual.IndexOrHigh\",\n\t\t\t\"org.checkerframework.checker.index.qual.IndexOrLow\",\n\t\t\t\"org.checkerframework.checker.index.qual.LengthOf\",\n\t\t\t\"org.checkerframework.checker.index.qual.LessThan\",\n\t\t\t\"org.checkerframework.checker.index.qual.LessThanBottom\",\n\t\t\t\"org.checkerframework.checker.index.qual.LessThanUnknown\",\n\t\t\t\"org.checkerframework.checker.index.qual.LowerBoundBottom\",\n\t\t\t\"org.checkerframework.checker.index.qual.LowerBoundUnknown\",\n\t\t\t\"org.checkerframework.checker.index.qual.LTEqLengthOf\",\n\t\t\t\"org.checkerframework.checker.index.qual.LTLengthOf\",\n\t\t\t\"org.checkerframework.checker.index.qual.LTOMLengthOf\",\n\t\t\t\"org.checkerframework.checker.index.qual.NegativeIndexFor\",\n\t\t\t\"org.checkerframework.checker.index.qual.NonNegative\",\n\t\t\t\"org.checkerframework.checker.index.qual.PolyIndex\",\n\t\t\t\"org.checkerframework.checker.index.qual.PolyLength\",\n\t\t\t\"org.checkerframework.checker.index.qual.PolyLowerBound\",\n\t\t\t\"org.checkerframework.checker.index.qual.PolySameLen\",\n\t\t\t\"org.checkerframework.checker.index.qual.PolyUpperBound\",\n\t\t\t\"org.checkerframework.checker.index.qual.Positive\",\n\t\t\t\"org.checkerframework.checker.index.qual.SameLen\",\n\t\t\t\"org.checkerframework.checker.index.qual.SameLenBottom\",\n\t\t\t\"org.checkerframework.checker.index.qual.SameLenUnknown\",\n\t\t\t\"org.checkerframework.checker.index.qual.SearchIndexBottom\",\n\t\t\t\"org.checkerframework.checker.index.qual.SearchIndexFor\",\n\t\t\t\"org.checkerframework.checker.index.qual.SearchIndexUnknown\",\n\t\t\t\"org.checkerframework.checker.index.qual.SubstringIndexBottom\",\n\t\t\t\"org.checkerframework.checker.index.qual.SubstringIndexFor\",\n\t\t\t\"org.checkerframework.checker.index.qual.SubstringIndexUnknown\",\n\t\t\t\"org.checkerframework.checker.index.qual.UpperBoundBottom\",\n\t\t\t\"org.checkerframework.checker.index.qual.UpperBoundLiteral\",\n\t\t\t\"org.checkerframework.checker.index.qual.UpperBoundUnknown\",\n\t\t\t\"org.checkerframework.checker.initialization.qual.FBCBottom\",\n\t\t\t\"org.checkerframework.checker.initialization.qual.Initialized\",\n\t\t\t\"org.checkerframework.checker.initialization.qual.UnderInitialization\",\n\t\t\t\"org.checkerframework.checker.initialization.qual.UnknownInitialization\",\n\t\t\t\"org.checkerframework.checker.interning.qual.Interned\",\n\t\t\t\"org.checkerframework.checker.interning.qual.InternedDistinct\",\n\t\t\t\"org.checkerframework.checker.interning.qual.PolyInterned\",\n\t\t\t\"org.checkerframework.checker.interning.qual.UnknownInterned\",\n\t\t\t\"org.checkerframework.checker.lock.qual.GuardedBy\",\n\t\t\t\"org.checkerframework.checker.lock.qual.GuardedByBottom\",\n\t\t\t\"org.checkerframework.checker.lock.qual.GuardedByUnknown\",\n\t\t\t\"org.checkerframework.checker.lock.qual.GuardSatisfied\",\n\t\t\t\"org.checkerframework.checker.lock.qual.NewObject\",\n\t\t\t\"org.checkerframework.checker.mustcall.qual.MustCall\",\n\t\t\t\"org.checkerframework.checker.mustcall.qual.MustCallAlias\",\n\t\t\t\"org.checkerframework.checker.mustcall.qual.MustCallUnknown\",\n\t\t\t\"org.checkerframework.checker.mustcall.qual.PolyMustCall\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.KeyFor\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.KeyForBottom\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.MonotonicNonNull\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.NonNull\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.Nullable\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.PolyKeyFor\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.PolyNull\",\n\t\t\t\"org.checkerframework.checker.nullness.qual.UnknownKeyFor\",\n\t\t\t\"org.checkerframework.checker.optional.qual.MaybePresent\",\n\t\t\t\"org.checkerframework.checker.optional.qual.OptionalBottom\",\n\t\t\t\"org.checkerframework.checker.optional.qual.PolyPresent\",\n\t\t\t\"org.checkerframework.checker.optional.qual.Present\",\n\t\t\t\"org.checkerframework.checker.propkey.qual.PropertyKey\",\n\t\t\t\"org.checkerframework.checker.propkey.qual.PropertyKeyBottom\",\n\t\t\t\"org.checkerframework.checker.propkey.qual.UnknownPropertyKey\",\n\t\t\t\"org.checkerframework.checker.regex.qual.PolyRegex\",\n\t\t\t\"org.checkerframework.checker.regex.qual.Regex\",\n\t\t\t\"org.checkerframework.checker.regex.qual.RegexBottom\",\n\n// --- Lines 1604-981 ---\n\n\n// --- Lines 1610-981 ---\n\n```\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"src/core/lombok/core/handlers/HandlerUtil.java\",\n      \"search\": \"\\\"javax.annotation.CheckForNull\\\",\\n\\t\\t\\t\\\"javax.annotation.Nonnull\\\",\\n\\t\\t\\t\\\"javax.annotation.Nonnull\\\",\\n\\t\\t\\t\\\"javax.annotation.Nullable\\\",\",\n      \"replace\": \"\\\"javax.annotation.CheckForNull\\\",\\n\\t\\t\\t\\\"javax.annotation.Nonnull\\\",\\n\\t\\t\\t\\\"javax.annotation.Nonnull\\\",\\n\\t\\t\\t\\\"javax.annotation.Nullable\\\",\\n\\t\\t\\t\\\"jakarta.annotation.Nonnull\\\",\\n\\t\\t\\t\\\"jakarta.annotation.Nullable\\\",\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "src/core/lombok/core/handlers/HandlerUtil.java",
+            "search": "\"javax.annotation.CheckForNull\",\n\t\t\t\"javax.annotation.Nonnull\",\n\t\t\t\"javax.annotation.Nonnull\",\n\t\t\t\"javax.annotation.Nullable\",",
+            "replace": "\"javax.annotation.CheckForNull\",\n\t\t\t\"javax.annotation.Nonnull\",\n\t\t\t\"javax.annotation.Nonnull\",\n\t\t\t\"javax.annotation.Nullable\",\n\t\t\t\"jakarta.annotation.Nonnull\",\n\t\t\t\"jakarta.annotation.Nullable\","
+          }
+        ],
+        "edited_files": [
+          "src/core/lombok/core/handlers/HandlerUtil.java"
+        ],
+        "model_patch": "diff --git a/src/core/lombok/core/handlers/HandlerUtil.java b/src/core/lombok/core/handlers/HandlerUtil.java\nindex 5e68f61..6e5aa3f 100644\n--- a/src/core/lombok/core/handlers/HandlerUtil.java\n+++ b/src/core/lombok/core/handlers/HandlerUtil.java\n@@ -164,6 +164,8 @@ public class HandlerUtil {\n \t\t\t\"javax.annotation.Nonnull\",\n \t\t\t\"javax.annotation.Nonnull\",\n \t\t\t\"javax.annotation.Nullable\",\n+\t\t\t\"jakarta.annotation.Nonnull\",\n+\t\t\t\"jakarta.annotation.Nullable\",\n //\t\t\t\"javax.validation.constraints.NotNull\", // - this should definitely not be included; validation is not about language-level nullity, therefore should not be in this core list.\n \t\t\t\"libcore.util.NonNull\",\n \t\t\t\"libcore.util.Nullable\",\n",
+        "compile_checked": true,
+        "compile_passed": true,
+        "compile_error": "",
+        "warnings": [],
+        "token_usage": {
+          "prompt_tokens": 5501,
+          "completion_tokens": 1400,
+          "total_tokens": 6901
+        },
+        "latency_seconds": 35.92,
+        "status": "compile_passed",
+        "baseline_test_passed": true
+      },
+      {
+        "attempt": 2,
+        "round_attempt": 1,
+        "verification_attempt": 2,
+        "user_prompt": "Your previous patch failed Stage-3 SWE-bench verification tests.\nPrevious patch that was evaluated:\n```diff\ndiff --git a/src/core/lombok/core/handlers/HandlerUtil.java b/src/core/lombok/core/handlers/HandlerUtil.java\nindex 5e68f61..6e5aa3f 100644\n--- a/src/core/lombok/core/handlers/HandlerUtil.java\n+++ b/src/core/lombok/core/handlers/HandlerUtil.java\n@@ -164,6 +164,8 @@ public class HandlerUtil {\n \t\t\t\"javax.annotation.Nonnull\",\n \t\t\t\"javax.annotation.Nonnull\",\n \t\t\t\"javax.annotation.Nullable\",\n+\t\t\t\"jakarta.annotation.Nonnull\",\n+\t\t\t\"jakarta.annotation.Nullable\",\n //\t\t\t\"javax.validation.constraints.NotNull\", // - this should definitely not be included; validation is not about language-level nullity, therefore should not be in this core list.\n \t\t\t\"libcore.util.NonNull\",\n \t\t\t\"libcore.util.Nullable\",\n```\nVerification feedback (sanitized):\n```text\nStage-3 SWE-bench Verification Failed:\n- Patch applied cleanly: Yes\n- FAIL_TO_PASS: 0/1 passed\n- PASS_TO_PASS: 2/2 passed\n- Summary: Failed 1/1 FAIL_TO_PASS test(s)\n- Failing FAIL_TO_PASS entries: javac-NullLibrary3.java(lombok.transform.TestWithDelombok)\n```\nCarefully re-read the Issue Description and diagnose why your previous patch failed these tests.\nKeep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"src/core/lombok/core/handlers/HandlerUtil.java\",\n      \"search\": \"public static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\",\n      \"replace\": \"public static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\\n        Set<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\\n        String config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\\n        if (config != null) {\\n            for (String s : config.split(\\\",\\\")) {\\n                String trimmed = s.trim();\\n                if (!trimmed.isEmpty()) copyable.add(trimmed);\\n            }\\n        }\\n        // Also include nullability annotations configured via lombok.addNullAnnotations\\n        NullAnnotationLibrary nullLib = NullAnnotationLibrary.getInstance(node);\\n        if (nullLib != null) {\\n            copyable.addAll(nullLib.getNullableAnnotations());\\n            copyable.addAll(nullLib.getNonNullAnnotations());\\n        }\\n        return copyable;\\n    }\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "src/core/lombok/core/handlers/HandlerUtil.java",
+            "search": "public static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {",
+            "replace": "public static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\n        Set<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\n        String config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\n        if (config != null) {\n            for (String s : config.split(\",\")) {\n                String trimmed = s.trim();\n                if (!trimmed.isEmpty()) copyable.add(trimmed);\n            }\n        }\n        // Also include nullability annotations configured via lombok.addNullAnnotations\n        NullAnnotationLibrary nullLib = NullAnnotationLibrary.getInstance(node);\n        if (nullLib != null) {\n            copyable.addAll(nullLib.getNullableAnnotations());\n            copyable.addAll(nullLib.getNonNullAnnotations());\n        }\n        return copyable;\n    }"
+          }
+        ],
+        "edited_files": [],
+        "model_patch": "",
+        "compile_checked": false,
+        "compile_passed": null,
+        "compile_error": "",
+        "warnings": [
+          "Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java"
+        ],
+        "token_usage": {
+          "prompt_tokens": 6023,
+          "completion_tokens": 3261,
+          "total_tokens": 9284
+        },
+        "latency_seconds": 65.29,
+        "status": "no_search_match"
+      },
+      {
+        "attempt": 3,
+        "round_attempt": 2,
+        "verification_attempt": 2,
+        "user_prompt": "One or more of your `search` blocks did not match verbatim. Unmatched edit warnings: Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java. Every `search` block MUST match verbatim against the ORIGINAL unpatched `base_commit` file contents provided above (NOT against your previous patches). Return a complete updated JSON `edits` list.",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"src/core/lombok/core/handlers/HandlerUtil.java\",\n      \"search\": \"import lombok.experimental.FieldDefaults;\",\n      \"replace\": \"import lombok.experimental.FieldDefaults;\\nimport lombok.core.configuration.NullAnnotationLibrary;\"\n    },\n    {\n      \"file\": \"src/core/lombok/core/handlers/HandlerUtil.java\",\n      \"search\": \"\\tpublic static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\\n\\t\\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\\n\\t\\tString config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\\n\\t\\tif (config != null) {\\n\\t\\t\\tfor (String s : config.split(\\\",\\\")) {\\n\\t\\t\\t\\tString trimmed = s.trim();\\n\\t\\t\\t\\tif (!trimmed.isEmpty()) copyable.add(trimmed);\\n\\t\\t\\t}\\n\\t\\t}\\n\\t\\treturn copyable;\\n\\t}\",\n      \"replace\": \"\\tpublic static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\\n\\t\\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\\n\\t\\tString config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\\n\\t\\tif (config != null) {\\n\\t\\t\\tfor (String s : config.split(\\\",\\\")) {\\n\\t\\t\\t\\tString trimmed = s.trim();\\n\\t\\t\\t\\tif (!trimmed.isEmpty()) copyable.add(trimmed);\\n\\t\\t\\t}\\n\\t\\t}\\n\\t\\t// Also include nullability annotations configured via lombok.addNullAnnotations\\n\\t\\tNullAnnotationLibrary nullLib = NullAnnotationLibrary.getInstance(node);\\n\\t\\tif (nullLib != null) {\\n\\t\\t\\tcopyable.addAll(nullLib.getNullableAnnotations());\\n\\t\\t\\tcopyable.addAll(nullLib.getNonNullAnnotations());\\n\\t\\t}\\n\\t\\treturn copyable;\\n\\t}\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "src/core/lombok/core/handlers/HandlerUtil.java",
+            "search": "import lombok.experimental.FieldDefaults;",
+            "replace": "import lombok.experimental.FieldDefaults;\nimport lombok.core.configuration.NullAnnotationLibrary;"
+          },
+          {
+            "file": "src/core/lombok/core/handlers/HandlerUtil.java",
+            "search": "\tpublic static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\n\t\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\n\t\tString config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\n\t\tif (config != null) {\n\t\t\tfor (String s : config.split(\",\")) {\n\t\t\t\tString trimmed = s.trim();\n\t\t\t\tif (!trimmed.isEmpty()) copyable.add(trimmed);\n\t\t\t}\n\t\t}\n\t\treturn copyable;\n\t}",
+            "replace": "\tpublic static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\n\t\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\n\t\tString config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\n\t\tif (config != null) {\n\t\t\tfor (String s : config.split(\",\")) {\n\t\t\t\tString trimmed = s.trim();\n\t\t\t\tif (!trimmed.isEmpty()) copyable.add(trimmed);\n\t\t\t}\n\t\t}\n\t\t// Also include nullability annotations configured via lombok.addNullAnnotations\n\t\tNullAnnotationLibrary nullLib = NullAnnotationLibrary.getInstance(node);\n\t\tif (nullLib != null) {\n\t\t\tcopyable.addAll(nullLib.getNullableAnnotations());\n\t\t\tcopyable.addAll(nullLib.getNonNullAnnotations());\n\t\t}\n\t\treturn copyable;\n\t}"
+          }
+        ],
+        "edited_files": [],
+        "model_patch": "",
+        "compile_checked": false,
+        "compile_passed": null,
+        "compile_error": "",
+        "warnings": [
+          "Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java"
+        ],
+        "token_usage": {
+          "prompt_tokens": 6363,
+          "completion_tokens": 1632,
+          "total_tokens": 7995
+        },
+        "latency_seconds": 39.89,
+        "status": "partial_search_match"
+      },
+      {
+        "attempt": 4,
+        "round_attempt": 3,
+        "verification_attempt": 2,
+        "user_prompt": "One or more of your `search` blocks did not match verbatim. Unmatched edit warnings: Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java. Every `search` block MUST match verbatim against the ORIGINAL unpatched `base_commit` file contents provided above (NOT against your previous patches). Return a complete updated JSON `edits` list.",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"src/core/lombok/core/handlers/HandlerUtil.java\",\n      \"search\": \"import lombok.experimental.FieldDefaults;\",\n      \"replace\": \"import lombok.experimental.FieldDefaults;\\nimport lombok.core.configuration.NullAnnotationLibrary;\"\n    },\n    {\n      \"file\": \"src/core/lombok/core/handlers/HandlerUtil.java\",\n      \"search\": \"\\tpublic static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\\n\\t\\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\\n\\t\\tString config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\\n\\t\\tif (config != null) {\\n\\t\\t\\tfor (String s : config.split(\\\",\\\")) {\\n\\t\\t\\t\\tString trimmed = s.trim();\\n\\t\\t\\t\\tif (!trimmed.isEmpty()) copyable.add(trimmed);\\n\\t\\t\\t}\\n\\t\\t}\\n\\t\\treturn copyable;\\n\\t}\",\n      \"replace\": \"\\tpublic static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\\n\\t\\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\\n\\t\\tString config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\\n\\t\\tif (config != null) {\\n\\t\\t\\tfor (String s : config.split(\\\",\\\")) {\\n\\t\\t\\t\\tString trimmed = s.trim();\\n\\t\\t\\t\\tif (!trimmed.isEmpty()) copyable.add(trimmed);\\n\\t\\t\\t}\\n\\t\\t}\\n\\t\\t// Also include nullability annotations configured via lombok.addNullAnnotations\\n\\t\\tNullAnnotationLibrary nullLib = NullAnnotationLibrary.getInstance(node);\\n\\t\\tif (nullLib != null) {\\n\\t\\t\\tcopyable.addAll(nullLib.getNullableAnnotations());\\n\\t\\t\\tcopyable.addAll(nullLib.getNonNullAnnotations());\\n\\t\\t}\\n\\t\\treturn copyable;\\n\\t}\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "src/core/lombok/core/handlers/HandlerUtil.java",
+            "search": "import lombok.experimental.FieldDefaults;",
+            "replace": "import lombok.experimental.FieldDefaults;\nimport lombok.core.configuration.NullAnnotationLibrary;"
+          },
+          {
+            "file": "src/core/lombok/core/handlers/HandlerUtil.java",
+            "search": "\tpublic static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\n\t\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\n\t\tString config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\n\t\tif (config != null) {\n\t\t\tfor (String s : config.split(\",\")) {\n\t\t\t\tString trimmed = s.trim();\n\t\t\t\tif (!trimmed.isEmpty()) copyable.add(trimmed);\n\t\t\t}\n\t\t}\n\t\treturn copyable;\n\t}",
+            "replace": "\tpublic static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\n\t\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\n\t\tString config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\n\t\tif (config != null) {\n\t\t\tfor (String s : config.split(\",\")) {\n\t\t\t\tString trimmed = s.trim();\n\t\t\t\tif (!trimmed.isEmpty()) copyable.add(trimmed);\n\t\t\t}\n\t\t}\n\t\t// Also include nullability annotations configured via lombok.addNullAnnotations\n\t\tNullAnnotationLibrary nullLib = NullAnnotationLibrary.getInstance(node);\n\t\tif (nullLib != null) {\n\t\t\tcopyable.addAll(nullLib.getNullableAnnotations());\n\t\t\tcopyable.addAll(nullLib.getNonNullAnnotations());\n\t\t}\n\t\treturn copyable;\n\t}"
+          }
+        ],
+        "edited_files": [
+          "src/core/lombok/core/handlers/HandlerUtil.java"
+        ],
+        "model_patch": "diff --git a/src/core/lombok/core/handlers/HandlerUtil.java b/src/core/lombok/core/handlers/HandlerUtil.java\nindex 5e68f61..affdf43 100644\n--- a/src/core/lombok/core/handlers/HandlerUtil.java\n+++ b/src/core/lombok/core/handlers/HandlerUtil.java\n@@ -51,6 +51,7 @@ import lombok.core.configuration.ConfigurationKey;\n import lombok.core.configuration.FlagUsageType;\n import lombok.experimental.Accessors;\n import lombok.experimental.FieldDefaults;\n+import lombok.core.configuration.NullAnnotationLibrary;\n \n /**\n  * Container for static utility methods useful for some of the standard lombok handlers, regardless of\n",
+        "compile_checked": true,
+        "compile_passed": true,
+        "compile_error": "",
+        "warnings": [
+          "Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java"
+        ],
+        "token_usage": {
+          "prompt_tokens": 6895,
+          "completion_tokens": 1196,
+          "total_tokens": 8091
+        },
+        "latency_seconds": 34.69,
+        "status": "compile_passed",
+        "baseline_test_passed": true
+      },
+      {
+        "attempt": 5,
+        "round_attempt": 1,
+        "verification_attempt": 3,
+        "user_prompt": "Your previous patch failed Stage-3 SWE-bench verification tests.\nPrevious patch that was evaluated:\n```diff\ndiff --git a/src/core/lombok/core/handlers/HandlerUtil.java b/src/core/lombok/core/handlers/HandlerUtil.java\nindex 5e68f61..affdf43 100644\n--- a/src/core/lombok/core/handlers/HandlerUtil.java\n+++ b/src/core/lombok/core/handlers/HandlerUtil.java\n@@ -51,6 +51,7 @@ import lombok.core.configuration.ConfigurationKey;\n import lombok.core.configuration.FlagUsageType;\n import lombok.experimental.Accessors;\n import lombok.experimental.FieldDefaults;\n+import lombok.core.configuration.NullAnnotationLibrary;\n \n /**\n  * Container for static utility methods useful for some of the standard lombok handlers, regardless of\n```\nVerification feedback (sanitized):\n```text\nStage-3 SWE-bench Verification Failed:\n- Patch applied cleanly: Yes\n- FAIL_TO_PASS: 0/1 passed\n- PASS_TO_PASS: 2/2 passed\n- Summary: Failed 1/1 FAIL_TO_PASS test(s)\n- Failing FAIL_TO_PASS entries: javac-NullLibrary3.java(lombok.transform.TestWithDelombok)\n```\nCarefully re-read the Issue Description and diagnose why your previous patch failed these tests.\nKeep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"src/core/lombok/core/handlers/HandlerUtil.java\",\n      \"search\": \"import lombok.experimental.FieldDefaults;\",\n      \"replace\": \"import lombok.experimental.FieldDefaults;\\nimport lombok.core.configuration.NullAnnotationLibrary;\"\n    },\n    {\n      \"file\": \"src/core/lombok/core/handlers/HandlerUtil.java\",\n      \"search\": \"\\t\\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\",\n      \"replace\": \"\\t\\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\\n\\t\\t// Also include nullability annotations configured via lombok.addNullAnnotations\\n\\t\\tNullAnnotationLibrary nullLib = NullAnnotationLibrary.getInstance(node);\\n\\t\\tif (nullLib != null) {\\n\\t\\t\\tString nullable = nullLib.getNullableAnnotation();\\n\\t\\t\\tif (nullable != null) copyable.add(nullable);\\n\\t\\t\\tString nonnull = nullLib.getNonNullAnnotation();\\n\\t\\t\\tif (nonnull != null) copyable.add(nonnull);\\n\\t\\t}\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "src/core/lombok/core/handlers/HandlerUtil.java",
+            "search": "import lombok.experimental.FieldDefaults;",
+            "replace": "import lombok.experimental.FieldDefaults;\nimport lombok.core.configuration.NullAnnotationLibrary;"
+          },
+          {
+            "file": "src/core/lombok/core/handlers/HandlerUtil.java",
+            "search": "\t\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);",
+            "replace": "\t\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\n\t\t// Also include nullability annotations configured via lombok.addNullAnnotations\n\t\tNullAnnotationLibrary nullLib = NullAnnotationLibrary.getInstance(node);\n\t\tif (nullLib != null) {\n\t\t\tString nullable = nullLib.getNullableAnnotation();\n\t\t\tif (nullable != null) copyable.add(nullable);\n\t\t\tString nonnull = nullLib.getNonNullAnnotation();\n\t\t\tif (nonnull != null) copyable.add(nonnull);\n\t\t}"
+          }
+        ],
+        "edited_files": [],
+        "model_patch": "",
+        "compile_checked": false,
+        "compile_passed": null,
+        "compile_error": "",
+        "warnings": [
+          "Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java"
+        ],
+        "token_usage": {
+          "prompt_tokens": 7679,
+          "completion_tokens": 1979,
+          "total_tokens": 9658
+        },
+        "latency_seconds": 37.54,
+        "status": "partial_search_match"
+      },
+      {
+        "attempt": 6,
+        "round_attempt": 2,
+        "verification_attempt": 3,
+        "user_prompt": "One or more of your `search` blocks did not match verbatim. Unmatched edit warnings: Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java. Every `search` block MUST match verbatim against the ORIGINAL unpatched `base_commit` file contents provided above (NOT against your previous patches). Return a complete updated JSON `edits` list.",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"src/core/lombok/core/handlers/HandlerUtil.java\",\n      \"search\": \"import lombok.experimental.FieldDefaults;\",\n      \"replace\": \"import lombok.experimental.FieldDefaults;\\nimport lombok.core.configuration.NullAnnotationLibrary;\"\n    },\n    {\n      \"file\": \"src/core/lombok/core/handlers/HandlerUtil.java\",\n      \"search\": \"\\tpublic static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\\n\\t\\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\\n\\t\\tString config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\\n\\t\\tif (config != null) {\\n\\t\\t\\tfor (String s : config.split(\\\",\\\")) {\\n\\t\\t\\t\\tString trimmed = s.trim();\\n\\t\\t\\t\\tif (!trimmed.isEmpty()) copyable.add(trimmed);\\n\\t\\t\\t}\\n\\t\\t}\\n\\t\\treturn copyable;\\n\\t}\",\n      \"replace\": \"\\tpublic static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\\n\\t\\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\\n\\t\\tString config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\\n\\t\\tif (config != null) {\\n\\t\\t\\tfor (String s : config.split(\\\",\\\")) {\\n\\t\\t\\t\\tString trimmed = s.trim();\\n\\t\\t\\t\\tif (!trimmed.isEmpty()) copyable.add(trimmed);\\n\\t\\t\\t}\\n\\t\\t}\\n\\t\\t// Also include nullability annotations configured via lombok.addNullAnnotations\\n\\t\\tNullAnnotationLibrary nullLib = NullAnnotationLibrary.getInstance(node);\\n\\t\\tif (nullLib != null) {\\n\\t\\t\\tcopyable.addAll(nullLib.getNullableAnnotations());\\n\\t\\t\\tcopyable.addAll(nullLib.getNonNullAnnotations());\\n\\t\\t}\\n\\t\\treturn copyable;\\n\\t}\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "src/core/lombok/core/handlers/HandlerUtil.java",
+            "search": "import lombok.experimental.FieldDefaults;",
+            "replace": "import lombok.experimental.FieldDefaults;\nimport lombok.core.configuration.NullAnnotationLibrary;"
+          },
+          {
+            "file": "src/core/lombok/core/handlers/HandlerUtil.java",
+            "search": "\tpublic static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\n\t\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\n\t\tString config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\n\t\tif (config != null) {\n\t\t\tfor (String s : config.split(\",\")) {\n\t\t\t\tString trimmed = s.trim();\n\t\t\t\tif (!trimmed.isEmpty()) copyable.add(trimmed);\n\t\t\t}\n\t\t}\n\t\treturn copyable;\n\t}",
+            "replace": "\tpublic static Set<String> findCopyableAnnotations(LombokNode<?, ?, ?> node) {\n\t\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\n\t\tString config = node.getAst().readConfiguration(ConfigurationKeys.COPYABLE_ANNOTATIONS);\n\t\tif (config != null) {\n\t\t\tfor (String s : config.split(\",\")) {\n\t\t\t\tString trimmed = s.trim();\n\t\t\t\tif (!trimmed.isEmpty()) copyable.add(trimmed);\n\t\t\t}\n\t\t}\n\t\t// Also include nullability annotations configured via lombok.addNullAnnotations\n\t\tNullAnnotationLibrary nullLib = NullAnnotationLibrary.getInstance(node);\n\t\tif (nullLib != null) {\n\t\t\tcopyable.addAll(nullLib.getNullableAnnotations());\n\t\t\tcopyable.addAll(nullLib.getNonNullAnnotations());\n\t\t}\n\t\treturn copyable;\n\t}"
+          }
+        ],
+        "edited_files": [],
+        "model_patch": "",
+        "compile_checked": false,
+        "compile_passed": null,
+        "compile_error": "",
+        "warnings": [
+          "Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java"
+        ],
+        "token_usage": {
+          "prompt_tokens": 8008,
+          "completion_tokens": 1876,
+          "total_tokens": 9884
+        },
+        "latency_seconds": 38.22,
+        "status": "partial_search_match"
+      },
+      {
+        "attempt": 7,
+        "round_attempt": 3,
+        "verification_attempt": 3,
+        "user_prompt": "One or more of your `search` blocks did not match verbatim. Unmatched edit warnings: Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java. Every `search` block MUST match verbatim against the ORIGINAL unpatched `base_commit` file contents provided above (NOT against your previous patches). Return a complete updated JSON `edits` list.",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"src/core/lombok/core/handlers/HandlerUtil.java\",\n      \"search\": \"import lombok.experimental.FieldDefaults;\",\n      \"replace\": \"import lombok.experimental.FieldDefaults;\\nimport lombok.core.configuration.NullAnnotationLibrary;\"\n    },\n    {\n      \"file\": \"src/core/lombok/core/handlers/HandlerUtil.java\",\n      \"search\": \"\\t\\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\",\n      \"replace\": \"\\t\\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\\n\\t\\t// Also include nullability annotations configured via lombok.addNullAnnotations\\n\\t\\tNullAnnotationLibrary nullLib = NullAnnotationLibrary.getInstance(node);\\n\\t\\tif (nullLib != null) {\\n\\t\\t\\tString nullable = nullLib.getNullableAnnotation();\\n\\t\\t\\tif (nullable != null) copyable.add(nullable);\\n\\t\\t\\tString nonnull = nullLib.getNonNullAnnotation();\\n\\t\\t\\tif (nonnull != null) copyable.add(nonnull);\\n\\t\\t}\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "src/core/lombok/core/handlers/HandlerUtil.java",
+            "search": "import lombok.experimental.FieldDefaults;",
+            "replace": "import lombok.experimental.FieldDefaults;\nimport lombok.core.configuration.NullAnnotationLibrary;"
+          },
+          {
+            "file": "src/core/lombok/core/handlers/HandlerUtil.java",
+            "search": "\t\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);",
+            "replace": "\t\tSet<String> copyable = new HashSet<>(BASE_COPYABLE_ANNOTATIONS);\n\t\t// Also include nullability annotations configured via lombok.addNullAnnotations\n\t\tNullAnnotationLibrary nullLib = NullAnnotationLibrary.getInstance(node);\n\t\tif (nullLib != null) {\n\t\t\tString nullable = nullLib.getNullableAnnotation();\n\t\t\tif (nullable != null) copyable.add(nullable);\n\t\t\tString nonnull = nullLib.getNonNullAnnotation();\n\t\t\tif (nonnull != null) copyable.add(nonnull);\n\t\t}"
+          }
+        ],
+        "edited_files": [
+          "src/core/lombok/core/handlers/HandlerUtil.java"
+        ],
+        "model_patch": "diff --git a/src/core/lombok/core/handlers/HandlerUtil.java b/src/core/lombok/core/handlers/HandlerUtil.java\nindex 5e68f61..affdf43 100644\n--- a/src/core/lombok/core/handlers/HandlerUtil.java\n+++ b/src/core/lombok/core/handlers/HandlerUtil.java\n@@ -51,6 +51,7 @@ import lombok.core.configuration.ConfigurationKey;\n import lombok.core.configuration.FlagUsageType;\n import lombok.experimental.Accessors;\n import lombok.experimental.FieldDefaults;\n+import lombok.core.configuration.NullAnnotationLibrary;\n \n /**\n  * Container for static utility methods useful for some of the standard lombok handlers, regardless of\n",
+        "compile_checked": true,
+        "compile_passed": true,
+        "compile_error": "",
+        "warnings": [
+          "Search block not matched in src/core/lombok/core/handlers/HandlerUtil.java"
+        ],
+        "token_usage": {
+          "prompt_tokens": 8540,
+          "completion_tokens": 1467,
+          "total_tokens": 10007
+        },
+        "latency_seconds": 40.06,
+        "status": "compile_passed",
+        "baseline_test_passed": true
+      }
+    ]
+  },
+  "swebench_evaluation": {
+    "instance_id": "projectlombok__lombok-3350",
+    "model_name_or_path": "gpt-oss-120b-cond-B",
+    "patch_generated": true,
+    "patch_applied": true,
+    "f2p_passed": 0,
+    "f2p_total": 1,
+    "p2p_passed": 2,
+    "p2p_total": 2,
+    "resolved": false,
+    "eval_duration_seconds": 74.19,
+    "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_runs/logs/run_evaluation/projectlombok__lombok-3350_cond_B_v3_1798209346/gpt-oss-120b-cond-B/projectlombok__lombok-3350/report.json",
+    "failure_reason": "Failed 1/1 FAIL_TO_PASS test(s)",
+    "test_output_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_runs/logs/run_evaluation/projectlombok__lombok-3350_cond_B_v3_1798209346/gpt-oss-120b-cond-B/projectlombok__lombok-3350/test_output.txt",
+    "f2p_failed_tests": [
+      "javac-NullLibrary3.java(lombok.transform.TestWithDelombok)"
+    ],
+    "p2p_failed_tests": []
+  },
+  "verification_attempts": [
+    {
+      "verification_attempt": 1,
+      "feedback_mode": "none (zero-oracle)",
+      "feedback_prompt": "",
+      "feedback_summary": "",
+      "repair_attempts_in_round": 1,
+      "repair_tokens_in_round": {
+        "prompt_tokens": 5501,
+        "completion_tokens": 1400,
+        "total_tokens": 6901
+      },
+      "repair_latency_seconds": 35.92,
+      "compile_checked": true,
+      "compile_passed": true,
+      "compile_error": "",
+      "model_patch": "diff --git a/src/core/lombok/core/handlers/HandlerUtil.java b/src/core/lombok/core/handlers/HandlerUtil.java\nindex 5e68f61..6e5aa3f 100644\n--- a/src/core/lombok/core/handlers/HandlerUtil.java\n+++ b/src/core/lombok/core/handlers/HandlerUtil.java\n@@ -164,6 +164,8 @@ public class HandlerUtil {\n \t\t\t\"javax.annotation.Nonnull\",\n \t\t\t\"javax.annotation.Nonnull\",\n \t\t\t\"javax.annotation.Nullable\",\n+\t\t\t\"jakarta.annotation.Nonnull\",\n+\t\t\t\"jakarta.annotation.Nullable\",\n //\t\t\t\"javax.validation.constraints.NotNull\", // - this should definitely not be included; validation is not about language-level nullity, therefore should not be in this core list.\n \t\t\t\"libcore.util.NonNull\",\n \t\t\t\"libcore.util.Nullable\",\n",
+      "edited_files": [
+        "src/core/lombok/core/handlers/HandlerUtil.java"
+      ],
+      "patch_generated": true,
+      "patch_applied": true,
+      "f2p_passed": 0,
+      "f2p_total": 1,
+      "p2p_passed": 2,
+      "p2p_total": 2,
+      "resolved": false,
+      "eval_duration_seconds": 73.21,
+      "failure_reason": "Failed 1/1 FAIL_TO_PASS test(s)",
+      "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_runs/logs/run_evaluation/projectlombok__lombok-3350_cond_B_1798208942/gpt-oss-120b-cond-B/projectlombok__lombok-3350/report.json"
+    },
+    {
+      "verification_attempt": 2,
+      "feedback_mode": "sanitized",
+      "feedback_prompt": "Your previous patch failed Stage-3 SWE-bench verification tests.\nPrevious patch that was evaluated:\n```diff\ndiff --git a/src/core/lombok/core/handlers/HandlerUtil.java b/src/core/lombok/core/handlers/HandlerUtil.java\nindex 5e68f61..6e5aa3f 100644\n--- a/src/core/lombok/core/handlers/HandlerUtil.java\n+++ b/src/core/lombok/core/handlers/HandlerUtil.java\n@@ -164,6 +164,8 @@ public class HandlerUtil {\n \t\t\t\"javax.annotation.Nonnull\",\n \t\t\t\"javax.annotation.Nonnull\",\n \t\t\t\"javax.annotation.Nullable\",\n+\t\t\t\"jakarta.annotation.Nonnull\",\n+\t\t\t\"jakarta.annotation.Nullable\",\n //\t\t\t\"javax.validation.constraints.NotNull\", // - this should definitely not be included; validation is not about language-level nullity, therefore should not be in this core list.\n \t\t\t\"libcore.util.NonNull\",\n \t\t\t\"libcore.util.Nullable\",\n```\nVerification feedback (sanitized):\n```text\nStage-3 SWE-bench Verification Failed:\n- Patch applied cleanly: Yes\n- FAIL_TO_PASS: 0/1 passed\n- PASS_TO_PASS: 2/2 passed\n- Summary: Failed 1/1 FAIL_TO_PASS test(s)\n- Failing FAIL_TO_PASS entries: javac-NullLibrary3.java(lombok.transform.TestWithDelombok)\n```\nCarefully re-read the Issue Description and diagnose why your previous patch failed these tests.\nKeep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).",
+      "feedback_summary": "Stage-3 SWE-bench Verification Failed:\n- Patch applied cleanly: Yes\n- FAIL_TO_PASS: 0/1 passed\n- PASS_TO_PASS: 2/2 passed\n- Summary: Failed 1/1 FAIL_TO_PASS test(s)\n- Failing FAIL_TO_PASS entries: javac-NullLibrary3.java(lombok.transform.TestWithDelombok)",
+      "repair_attempts_in_round": 3,
+      "repair_tokens_in_round": {
+        "prompt_tokens": 19281,
+        "completion_tokens": 6089,
+        "total_tokens": 25370
+      },
+      "repair_latency_seconds": 139.87,
+      "compile_checked": true,
+      "compile_passed": true,
+      "compile_error": "",
+      "model_patch": "diff --git a/src/core/lombok/core/handlers/HandlerUtil.java b/src/core/lombok/core/handlers/HandlerUtil.java\nindex 5e68f61..affdf43 100644\n--- a/src/core/lombok/core/handlers/HandlerUtil.java\n+++ b/src/core/lombok/core/handlers/HandlerUtil.java\n@@ -51,6 +51,7 @@ import lombok.core.configuration.ConfigurationKey;\n import lombok.core.configuration.FlagUsageType;\n import lombok.experimental.Accessors;\n import lombok.experimental.FieldDefaults;\n+import lombok.core.configuration.NullAnnotationLibrary;\n \n /**\n  * Container for static utility methods useful for some of the standard lombok handlers, regardless of\n",
+      "edited_files": [
+        "src/core/lombok/core/handlers/HandlerUtil.java"
+      ],
+      "patch_generated": true,
+      "patch_applied": true,
+      "f2p_passed": 0,
+      "f2p_total": 1,
+      "p2p_passed": 2,
+      "p2p_total": 2,
+      "resolved": false,
+      "eval_duration_seconds": 74.57,
+      "failure_reason": "Failed 1/1 FAIL_TO_PASS test(s)",
+      "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_runs/logs/run_evaluation/projectlombok__lombok-3350_cond_B_v2_1798209155/gpt-oss-120b-cond-B/projectlombok__lombok-3350/report.json"
+    },
+    {
+      "verification_attempt": 3,
+      "feedback_mode": "sanitized",
+      "feedback_prompt": "Your previous patch failed Stage-3 SWE-bench verification tests.\nPrevious patch that was evaluated:\n```diff\ndiff --git a/src/core/lombok/core/handlers/HandlerUtil.java b/src/core/lombok/core/handlers/HandlerUtil.java\nindex 5e68f61..affdf43 100644\n--- a/src/core/lombok/core/handlers/HandlerUtil.java\n+++ b/src/core/lombok/core/handlers/HandlerUtil.java\n@@ -51,6 +51,7 @@ import lombok.core.configuration.ConfigurationKey;\n import lombok.core.configuration.FlagUsageType;\n import lombok.experimental.Accessors;\n import lombok.experimental.FieldDefaults;\n+import lombok.core.configuration.NullAnnotationLibrary;\n \n /**\n  * Container for static utility methods useful for some of the standard lombok handlers, regardless of\n```\nVerification feedback (sanitized):\n```text\nStage-3 SWE-bench Verification Failed:\n- Patch applied cleanly: Yes\n- FAIL_TO_PASS: 0/1 passed\n- PASS_TO_PASS: 2/2 passed\n- Summary: Failed 1/1 FAIL_TO_PASS test(s)\n- Failing FAIL_TO_PASS entries: javac-NullLibrary3.java(lombok.transform.TestWithDelombok)\n```\nCarefully re-read the Issue Description and diagnose why your previous patch failed these tests.\nKeep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).",
+      "feedback_summary": "Stage-3 SWE-bench Verification Failed:\n- Patch applied cleanly: Yes\n- FAIL_TO_PASS: 0/1 passed\n- PASS_TO_PASS: 2/2 passed\n- Summary: Failed 1/1 FAIL_TO_PASS test(s)\n- Failing FAIL_TO_PASS entries: javac-NullLibrary3.java(lombok.transform.TestWithDelombok)",
+      "repair_attempts_in_round": 3,
+      "repair_tokens_in_round": {
+        "prompt_tokens": 24227,
+        "completion_tokens": 5322,
+        "total_tokens": 29549
+      },
+      "repair_latency_seconds": 115.96,
+      "compile_checked": true,
+      "compile_passed": true,
+      "compile_error": "",
+      "model_patch": "diff --git a/src/core/lombok/core/handlers/HandlerUtil.java b/src/core/lombok/core/handlers/HandlerUtil.java\nindex 5e68f61..affdf43 100644\n--- a/src/core/lombok/core/handlers/HandlerUtil.java\n+++ b/src/core/lombok/core/handlers/HandlerUtil.java\n@@ -51,6 +51,7 @@ import lombok.core.configuration.ConfigurationKey;\n import lombok.core.configuration.FlagUsageType;\n import lombok.experimental.Accessors;\n import lombok.experimental.FieldDefaults;\n+import lombok.core.configuration.NullAnnotationLibrary;\n \n /**\n  * Container for static utility methods useful for some of the standard lombok handlers, regardless of\n",
+      "edited_files": [
+        "src/core/lombok/core/handlers/HandlerUtil.java"
+      ],
+      "patch_generated": true,
+      "patch_applied": true,
+      "f2p_passed": 0,
+      "f2p_total": 1,
+      "p2p_passed": 2,
+      "p2p_total": 2,
+      "resolved": false,
+      "eval_duration_seconds": 74.19,
+      "failure_reason": "Failed 1/1 FAIL_TO_PASS test(s)",
+      "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_runs/logs/run_evaluation/projectlombok__lombok-3350_cond_B_v3_1798209346/gpt-oss-120b-cond-B/projectlombok__lombok-3350/report.json"
+    }
+  ]
+}

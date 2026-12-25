@@ -1,0 +1,12 @@
+diff --git a/src/core/lombok/core/handlers/HandlerUtil.java b/src/core/lombok/core/handlers/HandlerUtil.java
+index 5e68f61..affdf43 100644
+--- a/src/core/lombok/core/handlers/HandlerUtil.java
++++ b/src/core/lombok/core/handlers/HandlerUtil.java
+@@ -51,6 +51,7 @@ import lombok.core.configuration.ConfigurationKey;
+ import lombok.core.configuration.FlagUsageType;
+ import lombok.experimental.Accessors;
+ import lombok.experimental.FieldDefaults;
++import lombok.core.configuration.NullAnnotationLibrary;
+ 
+ /**
+  * Container for static utility methods useful for some of the standard lombok handlers, regardless of

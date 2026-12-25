@@ -1,0 +1,48 @@
+diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
+index ed7d284..62bc648 100644
+--- a/src/core/lombok/javac/handlers/HandleBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleBuilder.java
+@@ -43,6 +43,7 @@ import com.sun.tools.javac.tree.JCTree.JCIdent;
+ import com.sun.tools.javac.tree.JCTree.JCIf;
+ import com.sun.tools.javac.tree.JCTree.JCLiteral;
+ import com.sun.tools.javac.tree.JCTree.JCMethodDecl;
++import com.sun.tools.javac.tree.JCTree.JCVariableDecl;
+ import com.sun.tools.javac.tree.JCTree.JCMethodInvocation;
+ import com.sun.tools.javac.tree.JCTree.JCModifiers;
+ import com.sun.tools.javac.tree.JCTree.JCNewArray;
+@@ -931,6 +932,35 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		JavacTreeMaker maker = fieldNode.getTreeMaker();
+ 		
+ 		List<JCAnnotation> methodAnns = JavacHandlerUtil.findCopyableToSetterAnnotations(bfd.originalFieldNode);
++	JCVariableDecl originalVar = (JCVariableDecl) bfd.originalFieldNode.get();
++	for (JCAnnotation ann : originalVar.mods.annotations) {
++		if (ann.annotationType != null) {
++			String annType = ann.annotationType.toString();
++			if ("jakarta.annotation.Nullable".equals(annType) || "jakarta.annotation.Nonnull".equals(annType)) {
++				// Add to method annotations if not already present
++				boolean alreadyMethod = false;
++				for (JCAnnotation a : methodAnns) {
++					if (a.annotationType != null && a.annotationType.toString().equals(annType)) {
++						alreadyMethod = true;
++						break;
++					}
++				}
++				if (!alreadyMethod) methodAnns = methodAnns.append(ann);
++
++				// Add to field (parameter) annotations if not already present
++				List<JCAnnotation> fieldAnns = bfd.annotations;
++				boolean alreadyField = false;
++				for (JCAnnotation a : fieldAnns) {
++					if (a.annotationType != null && a.annotationType.toString().equals(annType)) {
++						alreadyField = true;
++						break;
++					}
++				}
++				if (!alreadyField) fieldAnns = fieldAnns.append(ann);
++				bfd.annotations = fieldAnns;
++			}
++		}
++	}
+ 		JCMethodDecl newMethod = HandleSetter.createSetter(toJavacModifier(job.accessInners), deprecate, fieldNode, maker, setterName, bfd.name, bfd.nameOfSetFlag, job.oldChain, job.sourceNode, methodAnns, bfd.annotations);
+ 		recursiveSetGeneratedBy(newMethod, job.sourceNode);
+ 		if (job.sourceNode.up().getKind() == Kind.METHOD) {

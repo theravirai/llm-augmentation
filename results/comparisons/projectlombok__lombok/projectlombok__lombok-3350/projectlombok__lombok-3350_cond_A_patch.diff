@@ -1,0 +1,16 @@
+diff --git a/src/core/lombok/javac/handlers/HandleBuilder.java b/src/core/lombok/javac/handlers/HandleBuilder.java
+index ed7d284..059fae0 100644
+--- a/src/core/lombok/javac/handlers/HandleBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleBuilder.java
+@@ -932,6 +932,11 @@ public class HandleBuilder extends JavacAnnotationHandler<Builder> {
+ 		
+ 		List<JCAnnotation> methodAnns = JavacHandlerUtil.findCopyableToSetterAnnotations(bfd.originalFieldNode);
+ 		JCMethodDecl newMethod = HandleSetter.createSetter(toJavacModifier(job.accessInners), deprecate, fieldNode, maker, setterName, bfd.name, bfd.nameOfSetFlag, job.oldChain, job.sourceNode, methodAnns, bfd.annotations);
++		// Add @Nullable annotation to the builder setter parameter if configured.
++		if (newMethod.params != null && newMethod.params.nonEmpty()) {
++			JCVariableDecl param = (JCVariableDecl) newMethod.params.head;
++			createRelevantNullableAnnotation(job.parentType, param);
++		}
+ 		recursiveSetGeneratedBy(newMethod, job.sourceNode);
+ 		if (job.sourceNode.up().getKind() == Kind.METHOD) {
+ 			copyJavadocFromParam(bfd.originalFieldNode.up(), newMethod, bfd.name.toString());
