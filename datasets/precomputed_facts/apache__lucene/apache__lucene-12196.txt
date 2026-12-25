@@ -1,0 +1,71 @@
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.search.Query
+Method Override Filter: out
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 163 subclasses across 144 declaring files/containers; 0 declaring out):
+ Declaring outer files/classes: org.apache.lucene.classification.utils.NearestFuzzyQuery, org.apache.lucene.document.BaseShapeDocValuesQuery, org.apache.lucene.document.BinaryPoint, org.apache.lucene.document.BinaryRangeFieldRangeQuery, org.apache.lucene.document.DoublePoint, org.apache.lucene.document.DoubleRange, org.apache.lucene.document.DoubleRangeSlowRangeQuery, org.apache.lucene.document.FeatureQuery, org.apache.lucene.document.FloatPoint, org.apache.lucene.document.FloatRange, org.apache.lucene.document.FloatRangeSlowRangeQuery, org.apache.lucene.document.InetAddressPoint, org.apache.lucene.document.InetAddressRange, org.apache.lucene.document.IntPoint, org.apache.lucene.document.IntRange, ... (+129 more)
+ (No subclasses directly declare 'out'; omitted 144 detailed entries)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.analysis.Analyzer
+Method Override Filter: out
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 82 subclasses across 70 declaring files/containers; 0 declaring out):
+ Declaring outer files/classes: org.apache.lucene.analysis.AnalyzerWrapper, org.apache.lucene.analysis.DelegatingAnalyzerWrapper, org.apache.lucene.analysis.StopwordAnalyzerBase, org.apache.lucene.analysis.ar.ArabicAnalyzer, org.apache.lucene.analysis.bg.BulgarianAnalyzer, org.apache.lucene.analysis.bn.BengaliAnalyzer, org.apache.lucene.analysis.br.BrazilianAnalyzer, org.apache.lucene.analysis.ca.CatalanAnalyzer, org.apache.lucene.analysis.cjk.CJKAnalyzer, org.apache.lucene.analysis.ckb.SoraniAnalyzer, org.apache.lucene.analysis.classic.ClassicAnalyzer, org.apache.lucene.analysis.cn.smart.SmartChineseAnalyzer, org.apache.lucene.analysis.core.KeywordAnalyzer, org.apache.lucene.analysis.core.SimpleAnalyzer, org.apache.lucene.analysis.core.StopAnalyzer, ... (+55 more)
+ (No subclasses directly declare 'out'; omitted 70 detailed entries)
+
+Implemented Interfaces:
+ - java.io.Closeable
+ - java.lang.AutoCloseable
+
+[Omitted overly broad allocations of 'org.apache.lucene.search.Query': 441 matches across 192 containers (exceeds compact threshold 60/20)]
+
+[Omitted overly broad allocations of 'org.apache.lucene.analysis.Analyzer': 28 matches across 25 containers (exceeds compact threshold 60/20)]
+
+=== METHOD INSPECTION FACT ===
+Signature: <org.apache.lucene.queryparser.classic.MultiFieldQueryParser: org.apache.lucene.search.Query parse(java.lang.String[],java.lang.String[],org.apache.lucene.analysis.Analyzer)>
+Declaring Class: org.apache.lucene.queryparser.classic.MultiFieldQueryParser
+Source File: /task_cache/classes/lucene/queryparser/build/classes/java/main/org/apache/lucene/queryparser/classic/MultiFieldQueryParser.class
+
+Jimple Body:
+[Line 290] queries := @parameter0: java.lang.String[]
+[Line 290] fields := @parameter1: java.lang.String[]
+[Line 290] analyzer := @parameter2: org.apache.lucene.analysis.Analyzer
+[Line 290] $stack8 = lengthof queries
+[Line 290] $stack7 = lengthof fields
+[Line 290] if $stack8 == $stack7
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.queryparser.classic.QueryParser
+Method Override Filter: out
+
+Superclasses:
+ - org.apache.lucene.queryparser.classic.QueryParserBase
+ - org.apache.lucene.util.QueryBuilder
+ - java.lang.Object
+
+Subclasses:
+ (Found 3 subclasses across 3 declaring files/containers):
+ Declaring outer files/classes: org.apache.lucene.queryparser.classic.MultiFieldQueryParser, org.apache.lucene.queryparser.complexPhrase.ComplexPhraseQueryParser, org.apache.lucene.queryparser.ext.ExtendableQueryParser
+
+ [Declared in file/class: org.apache.lucene.queryparser.classic.MultiFieldQueryParser] (1 subclasses, 0 declaring out):
+   - org.apache.lucene.queryparser.classic.MultiFieldQueryParser
+
+ [Declared in file/class: org.apache.lucene.queryparser.complexPhrase.ComplexPhraseQueryParser] (1 subclasses, 0 declaring out):
+   - org.apache.lucene.queryparser.complexPhrase.ComplexPhraseQueryParser
+
+ [Declared in file/class: org.apache.lucene.queryparser.ext.ExtendableQueryParser] (1 subclasses, 0 declaring out):
+   - org.apache.lucene.queryparser.ext.ExtendableQueryParser
+
+  ... (truncated for conciseness)

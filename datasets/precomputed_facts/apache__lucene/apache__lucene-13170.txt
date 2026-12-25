@@ -1,0 +1,83 @@
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.luke.models.search.Search
+Method Override Filter: instead
+
+Type: Interface
+
+Extended Interfaces:
+ (None)
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 1 subclasses across 1 declaring files/containers):
+ Declaring outer files/classes: org.apache.lucene.luke.models.search.SearchImpl
+
+ [Declared in file/class: org.apache.lucene.luke.models.search.SearchImpl] (1 subclasses, 0 declaring instead):
+   - org.apache.lucene.luke.models.search.SearchImpl
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.luke.models.analysis.Analysis
+Method Override Filter: instead
+
+Type: Interface
+
+Extended Interfaces:
+ (None)
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 1 subclasses across 1 declaring files/containers):
+ Declaring outer files/classes: org.apache.lucene.luke.models.analysis.AnalysisImpl
+
+ [Declared in file/class: org.apache.lucene.luke.models.analysis.AnalysisImpl] (1 subclasses, 0 declaring instead):
+   - org.apache.lucene.luke.models.analysis.AnalysisImpl
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.analysis.opennlp.OpenNLPSentenceBreakIterator
+Method Override Filter: instead
+
+Superclasses:
+ - java.text.BreakIterator
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+ - java.lang.Cloneable
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.lucene.analysis.opennlp.OpenNLPSentenceBreakIterator
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: org.apache.lucene.analysis.opennlp.OpenNLPTokenizer (1)
+Container sites overview:
+ - org.apache.lucene.analysis.opennlp.OpenNLPTokenizer: <init>:52 [new OpenNLPSentenceBreakIterator]
+
+--- Container: org.apache.lucene.analysis.opennlp.OpenNLPTokenizer (1 matches) ---
+Match Found:
+ - Allocates: org.apache.lucene.analysis.opennlp.OpenNLPSentenceBreakIterator
+ - Enclosing Method: <org.apache.lucene.analysis.opennlp.OpenNLPTokenizer: void <init>(org.apache.lucene.util.AttributeFactory,org.apache.lucene.analysis.opennlp.tools.NLPSentenceDetectorOp,org.apache.lucene.analysis.opennlp.tools.NLPTokenizerOp)>
+ - Source Line: 52
+ - Jimple Stmt: $stack4 = new org.apache.lucene.analysis.opennlp.OpenNLPSentenceBreakIterator
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.lucene.util.Version
+Total Matches: 19 across 1 declaring files/containers
+Containers summary: org.apache.lucene.util.Version (19)
+Container sites overview:
+ - org.apache.lucene.util.Version: fromBits:336, <clinit>:39, <clinit>:46, <clinit>:53, <clinit>:60, <clinit>:67, ... [new Version]
+
+--- Container: org.apache.lucene.util.Version (19 matches) ---
+Match Found:
+ - Allocates: org.apache.lucene.util.Version
+ - Enclosing Method: <org.apache.lucene.util.Version: org.apache.lucene.util.Version fromBits(int,int,int)>
+ - Source Line: 336
+ - Jimple Stmt: $stack3 = new org.apache.lucene.util.Version
+
+Match Found:
+ - Allocates: org.apache.lucene.util.Version
+  ... (truncated for conciseness)

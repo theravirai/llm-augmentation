@@ -1,0 +1,13 @@
+diff --git a/lucene/spatial3d/src/java/org/apache/lucene/spatial3d/geom/GeoPolygonFactory.java b/lucene/spatial3d/src/java/org/apache/lucene/spatial3d/geom/GeoPolygonFactory.java
+index 8f5da9a..440443e 100644
+--- a/lucene/spatial3d/src/java/org/apache/lucene/spatial3d/geom/GeoPolygonFactory.java
++++ b/lucene/spatial3d/src/java/org/apache/lucene/spatial3d/geom/GeoPolygonFactory.java
+@@ -1188,7 +1188,7 @@ public class GeoPolygonFactory {
+           final List<GeoPoint> thirdPartPoints = new ArrayList<>(3);
+           final BitSet thirdPartInternal = new BitSet();
+           thirdPartPoints.add(checkEdge.startPoint);
+-          thirdPartInternal.set(0, checkEdge.isInternal);
++          thirdPartInternal.set(0, false);
+           thirdPartPoints.add(checkEdge.endPoint);
+           thirdPartInternal.set(1, true);
+           thirdPartPoints.add(thePoint);

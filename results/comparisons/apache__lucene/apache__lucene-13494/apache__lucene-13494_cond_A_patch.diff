@@ -1,0 +1,13 @@
+diff --git a/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java b/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
+index 67ce953..c7977c5 100644
+--- a/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
++++ b/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
+@@ -115,7 +115,7 @@ public class StringValueFacetCounts extends Facets {
+         // No counting needed if there are no hits:
+         if (totalHits == 0) {
+           sparseCounts = null;
+-          denseCounts = null;
++          denseCounts = new int[cardinality];
+           initialized = true;
+         } else {
+           // If our result set is < 10% of the index, we collect sparsely (use hash map). This

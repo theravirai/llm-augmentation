@@ -1,0 +1,22 @@
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/Tessellator.java b/lucene/core/src/java/org/apache/lucene/geo/Tessellator.java
+index 5179037..c1176f3 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/Tessellator.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/Tessellator.java
+@@ -537,8 +537,15 @@ public final class Tessellator {
+                 >= 0;
+         if (isReflex == false && isEar(currEar, mortonOptimized) == true) {
+           // Compute if edges belong to the polygon
+-          boolean abFromPolygon = prevNode.isNextEdgeFromPolygon;
+-          boolean bcFromPolygon = currEar.isNextEdgeFromPolygon;
++          boolean degenerate = area(
++                prevNode.getX(),
++                prevNode.getY(),
++                currEar.getX(),
++                currEar.getY(),
++                nextNode.getX(),
++                nextNode.getY()) == 0.0;
++          boolean abFromPolygon = degenerate ? isEdgeFromPolygon(prevNode, nextNode, mortonOptimized) : prevNode.isNextEdgeFromPolygon;
++          boolean bcFromPolygon = degenerate ? isEdgeFromPolygon(prevNode, nextNode, mortonOptimized) : currEar.isNextEdgeFromPolygon;
+           boolean caFromPolygon = isEdgeFromPolygon(prevNode, nextNode, mortonOptimized);
+           // Return the triangulated data
+           tessellation.add(

@@ -1,0 +1,177 @@
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.facet.Facets
+Method Override Filter: close
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 20 subclasses across 20 declaring files/containers; 0 declaring close):
+ Declaring outer files/classes: org.apache.lucene.facet.FacetCountsWithFilterQuery, org.apache.lucene.facet.LongValueFacetCounts, org.apache.lucene.facet.MultiFacets, org.apache.lucene.facet.StringValueFacetCounts, org.apache.lucene.facet.facetset.MatchingFacetSetsCounts, org.apache.lucene.facet.range.DoubleRangeFacetCounts, org.apache.lucene.facet.range.LongRangeFacetCounts, org.apache.lucene.facet.range.RangeFacetCounts, org.apache.lucene.facet.rangeonrange.DoubleRangeOnRangeFacetCounts, org.apache.lucene.facet.rangeonrange.LongRangeOnRangeFacetCounts, org.apache.lucene.facet.rangeonrange.RangeOnRangeFacetCounts, org.apache.lucene.facet.sortedset.AbstractSortedSetDocValueFacetCounts, org.apache.lucene.facet.sortedset.ConcurrentSortedSetDocValuesFacetCounts, org.apache.lucene.facet.sortedset.SortedSetDocValuesFacetCounts, org.apache.lucene.facet.taxonomy.FastTaxonomyFacetCounts, ... (+5 more)
+
+ [Declared in file/class: org.apache.lucene.facet.FacetCountsWithFilterQuery] (1 subclasses):
+   - org.apache.lucene.facet.FacetCountsWithFilterQuery
+
+ [Declared in file/class: org.apache.lucene.facet.LongValueFacetCounts] (1 subclasses):
+   - org.apache.lucene.facet.LongValueFacetCounts
+
+ [Declared in file/class: org.apache.lucene.facet.MultiFacets] (1 subclasses):
+   - org.apache.lucene.facet.MultiFacets
+
+ [Declared in file/class: org.apache.lucene.facet.StringValueFacetCounts] (1 subclasses):
+   - org.apache.lucene.facet.StringValueFacetCounts
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.search.CollectorManager
+Method Override Filter: close
+
+Type: Interface
+
+Extended Interfaces:
+ (None)
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 13 subclasses across 7 declaring files/containers):
+ Declaring outer files/classes: org.apache.lucene.facet.FacetsCollectorManager, org.apache.lucene.facet.RandomSamplingFacetsCollector, org.apache.lucene.index.memory.MemoryIndex, org.apache.lucene.search.MultiCollectorManager, org.apache.lucene.search.TopFieldCollectorManager, org.apache.lucene.search.TopScoreDocCollectorManager, org.apache.lucene.search.TotalHitCountCollectorManager
+
+ [Declared in file/class: org.apache.lucene.facet.FacetsCollectorManager] (1 subclasses, 0 declaring close):
+   - org.apache.lucene.facet.FacetsCollectorManager
+  ... (truncated for budget)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.addDocument
+Total Matches: 44 across 18 declaring files/containers
+Containers summary: org.apache.lucene.classification.utils.DatasetSplitter (3), org.apache.lucene.demo.IndexFiles (1), org.apache.lucene.demo.facet.AssociationsFacetsExample (2), org.apache.lucene.demo.facet.CustomFacetSetExample (2), org.apache.lucene.demo.facet.DistanceFacetsExample (3), org.apache.lucene.demo.facet.ExpressionAggregationFacetsExample (2), org.apache.lucene.demo.facet.MultiCategoryListsFacetsExample (5), org.apache.lucene.demo.facet.RangeFacetsExample (2), org.apache.lucene.demo.facet.SimpleFacetsExample (5), org.apache.lucene.demo.facet.SimpleSortedSetFacetsExample (5), org.apache.lucene.demo.facet.StringValueFacetCountsExample (5), org.apache.lucene.facet.taxonomy.directory.DirectoryTaxonomyWriter (1), org.apache.lucene.luke.app.desktop.components.dialog.documents.AddDocumentDialogFactory (2), org.apache.lucene.luke.models.tools.IndexToolsImpl (2), org.apache.lucene.monitor.WritableQueryIndex (1), org.apache.lucene.search.spell.SpellChecker (1), org.apache.lucene.search.suggest.analyzing.AnalyzingInfixSuggester (1), org.apache.lucene.search.suggest.analyzing.FreeTextSuggester (1)
+Container sites overview:
+ - org.apache.lucene.classification.utils.DatasetSplitter: split:154, split:157, split:160 [IndexWriter.addDocument]
+ - org.apache.lucene.demo.IndexFiles: indexDoc:274 [IndexWriter.addDocument]
+ - org.apache.lucene.demo.facet.AssociationsFacetsExample: index:78, index:89 [IndexWriter.addDocument]
+ - org.apache.lucene.demo.facet.CustomFacetSetExample: index:94, index:105 [IndexWriter.addDocument]
+ - org.apache.lucene.demo.facet.DistanceFacetsExample: index:102, index:109, index:116 [IndexWriter.addDocument]
+ - org.apache.lucene.demo.facet.ExpressionAggregationFacetsExample: index:73, index:79 [IndexWriter.addDocument]
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.lucene.demo.IndexFiles.indexDoc
+Total Matches: 2 across 1 declaring files/containers
+Containers summary: org.apache.lucene.demo.IndexFiles (2)
+Container sites overview:
+ - org.apache.lucene.demo.IndexFiles: indexDocs:225, visitFile (via indexDocs):214 [IndexFiles.indexDoc]
+
+--- Container: org.apache.lucene.demo.IndexFiles (2 matches) ---
+Match Found:
+ - Invokes: <org.apache.lucene.demo.IndexFiles: void indexDoc(org.apache.lucene.index.IndexWriter,java.nio.file.Path,long)>
+ - Enclosing Method: <org.apache.lucene.demo.IndexFiles: void indexDocs(org.apache.lucene.index.IndexWriter,java.nio.file.Path)>
+ - Source Line: 225
+ - Jimple Stmt: virtualinvoke this.<org.apache.lucene.demo.IndexFiles: void indexDoc(org.apache.lucene.index.IndexWriter,java.nio.file.Path,long)>(writer, path, $stack7)
+
+Match Found:
+ - Invokes: <org.apache.lucene.demo.IndexFiles: void indexDoc(org.apache.lucene.index.IndexWriter,java.nio.file.Path,long)>
+ - Enclosing Method: <org.apache.lucene.demo.IndexFiles$1: java.nio.file.FileVisitResult visitFile(java.nio.file.Path,java.nio.file.attribute.BasicFileAttributes)>
+ - Source Line: 214
+ - Jimple Stmt: virtualinvoke $stack4.<org.apache.lucene.demo.IndexFiles: void indexDoc(org.apache.lucene.index.IndexWriter,java.nio.file.Path,long)>($stack5, file, $stack7)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.lucene.demo.IndexFiles.indexDocs
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: org.apache.lucene.demo.IndexFiles (1)
+Container sites overview:
+ - org.apache.lucene.demo.IndexFiles: main:158 [IndexFiles.indexDocs]
+
+--- Container: org.apache.lucene.demo.IndexFiles (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.lucene.demo.IndexFiles: void indexDocs(org.apache.lucene.index.IndexWriter,java.nio.file.Path)>
+ - Enclosing Method: <org.apache.lucene.demo.IndexFiles: void main(java.lang.String[])>
+ - Source Line: 158
+ - Jimple Stmt: virtualinvoke indexFiles.<org.apache.lucene.demo.IndexFiles: void indexDocs(org.apache.lucene.index.IndexWriter,java.nio.file.Path)>(writer, docDir)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.lucene.demo.facet.AssociationsFacetsExample.index
+Total Matches: 2 across 1 declaring files/containers
+Containers summary: org.apache.lucene.demo.facet.AssociationsFacetsExample (2)
+Container sites overview:
+ - org.apache.lucene.demo.facet.AssociationsFacetsExample: runDrillDown:158, runSumAssociations:152 [AssociationsFacetsExample.index]
+
+--- Container: org.apache.lucene.demo.facet.AssociationsFacetsExample (2 matches) ---
+Match Found:
+ - Invokes: <org.apache.lucene.demo.facet.AssociationsFacetsExample: void index()>
+ - Enclosing Method: <org.apache.lucene.demo.facet.AssociationsFacetsExample: org.apache.lucene.facet.FacetResult runDrillDown()>
+ - Source Line: 158
+ - Jimple Stmt: virtualinvoke this.<org.apache.lucene.demo.facet.AssociationsFacetsExample: void index()>()
+
+Match Found:
+ - Invokes: <org.apache.lucene.demo.facet.AssociationsFacetsExample: void index()>
+ - Enclosing Method: <org.apache.lucene.demo.facet.AssociationsFacetsExample: java.util.List runSumAssociations()>
+ - Source Line: 152
+ - Jimple Stmt: virtualinvoke this.<org.apache.lucene.demo.facet.AssociationsFacetsExample: void index()>()
+
+[Omitted overly broad invocations of org.apache.lucene.util.IOUtils.close: 191 matches across 106 containers (exceeds compact threshold 90/30)]
+
+[Omitted overly broad wildcard '*.getTopChildren': 35 matches across 23 containers (exceeds compact threshold 60/20)]
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.lucene.facet.StringValueFacetCounts
+Total Matches: 2 across 1 declaring files/containers
+Containers summary: org.apache.lucene.demo.facet.StringValueFacetCountsExample (2)
+Container sites overview:
+ - org.apache.lucene.demo.facet.StringValueFacetCountsExample: search:107, search:108 [new StringValueFacetCounts]
+
+--- Container: org.apache.lucene.demo.facet.StringValueFacetCountsExample (2 matches) ---
+Match Found:
+ - Allocates: org.apache.lucene.facet.StringValueFacetCounts
+ - Enclosing Method: <org.apache.lucene.demo.facet.StringValueFacetCountsExample: java.util.List search()>
+ - Source Line: 107
+ - Jimple Stmt: $stack15 = new org.apache.lucene.facet.StringValueFacetCounts
+
+Match Found:
+ - Allocates: org.apache.lucene.facet.StringValueFacetCounts
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <org.apache.lucene.facet.StringValueFacetCounts: org.apache.lucene.facet.FacetResult getTopChildren(int,java.lang.String,java.lang.String[])>
+Declaring Class: org.apache.lucene.facet.StringValueFacetCounts
+Source File: /task_cache/classes/lucene/facet/build/classes/java/main/org/apache/lucene/facet/StringValueFacetCounts.class
+
+Jimple Body:
+[Line 177] this := @this: org.apache.lucene.facet.StringValueFacetCounts
+[Line 177] topN := @parameter0: int
+[Line 177] dim := @parameter1: java.lang.String
+[Line 177] path := @parameter2: java.lang.String[]
+[Line 177] staticinvoke <org.apache.lucene.facet.StringValueFacetCounts: void validateTopN(int)>(topN)
+[Line 178] virtualinvoke this.<org.apache.lucene.facet.StringValueFacetCounts: void validateDimAndPathForGetChildren(java.lang.String,java.lang.String[])>(dim, path)
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.facet.StringValueFacetCounts
+Method Override Filter: close
+
+Superclasses:
+ - org.apache.lucene.facet.Facets
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.lucene.search.MultiCollectorManager
+Total Matches: 2 across 1 declaring files/containers
+Containers summary: org.apache.lucene.facet.DrillSideways (2)
+Container sites overview:
+ - org.apache.lucene.facet.DrillSideways: searchSequentially:373, searchConcurrently:467 [new MultiCollectorManager]
+
+--- Container: org.apache.lucene.facet.DrillSideways (2 matches) ---
+Match Found:
+ - Allocates: org.apache.lucene.search.MultiCollectorManager
+ - Enclosing Method: <org.apache.lucene.facet.DrillSideways: org.apache.lucene.facet.DrillSideways$ConcurrentDrillSidewaysResult searchSequentially(org.apache.lucene.facet.DrillDownQuery,org.apache.lucene.search.CollectorManager)>
+ - Source Line: 373
+ - Jimple Stmt: $stack41 = new org.apache.lucene.search.MultiCollectorManager
+
+Match Found:
+ - Allocates: org.apache.lucene.search.MultiCollectorManager
+  ... (truncated for conciseness)

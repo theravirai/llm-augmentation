@@ -1,0 +1,97 @@
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.geo.Geometry
+Method Override Filter: line
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 12 subclasses across 12 declaring files/containers):
+ Declaring outer files/classes: org.apache.lucene.geo.Circle, org.apache.lucene.geo.LatLonGeometry, org.apache.lucene.geo.Line, org.apache.lucene.geo.Point, org.apache.lucene.geo.Polygon, org.apache.lucene.geo.Rectangle, org.apache.lucene.geo.XYCircle, org.apache.lucene.geo.XYGeometry, org.apache.lucene.geo.XYLine, org.apache.lucene.geo.XYPoint, org.apache.lucene.geo.XYPolygon, org.apache.lucene.geo.XYRectangle
+
+ [Declared in file/class: org.apache.lucene.geo.Circle] (1 subclasses, 0 declaring line):
+   - org.apache.lucene.geo.Circle
+
+ [Declared in file/class: org.apache.lucene.geo.LatLonGeometry] (1 subclasses, 0 declaring line):
+   - org.apache.lucene.geo.LatLonGeometry
+
+ [Declared in file/class: org.apache.lucene.geo.Line] (1 subclasses, 0 declaring line):
+   - org.apache.lucene.geo.Line
+
+ [Declared in file/class: org.apache.lucene.geo.Point] (1 subclasses, 0 declaring line):
+   - org.apache.lucene.geo.Point
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.search.Query
+Method Override Filter: line
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 166 subclasses across 147 declaring files/containers; 0 declaring line):
+ Declaring outer files/classes: org.apache.lucene.classification.utils.NearestFuzzyQuery, org.apache.lucene.document.BaseShapeDocValuesQuery, org.apache.lucene.document.BinaryPoint, org.apache.lucene.document.BinaryRangeFieldRangeQuery, org.apache.lucene.document.DoublePoint, org.apache.lucene.document.DoubleRange, org.apache.lucene.document.DoubleRangeSlowRangeQuery, org.apache.lucene.document.FeatureQuery, org.apache.lucene.document.FloatPoint, org.apache.lucene.document.FloatRange, org.apache.lucene.document.FloatRangeSlowRangeQuery, org.apache.lucene.document.InetAddressPoint, org.apache.lucene.document.InetAddressRange, org.apache.lucene.document.IntPoint, org.apache.lucene.document.IntRange, ... (+132 more)
+ (No subclasses directly declare 'line'; omitted 147 detailed entries)
+
+Implemented Interfaces:
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.lucene.util.Version
+Total Matches: 10 across 1 declaring files/containers
+Containers summary: org.apache.lucene.util.Version (10)
+Container sites overview:
+ - org.apache.lucene.util.Version: fromBits:273, parse:220, <clinit>:39, <clinit>:46, <clinit>:53, <clinit>:60, ... [new Version]
+
+--- Container: org.apache.lucene.util.Version (10 matches) ---
+Match Found:
+ - Allocates: org.apache.lucene.util.Version
+ - Enclosing Method: <org.apache.lucene.util.Version: org.apache.lucene.util.Version fromBits(int,int,int)>
+ - Source Line: 273
+ - Jimple Stmt: $stack3 = new org.apache.lucene.util.Version
+
+Match Found:
+ - Allocates: org.apache.lucene.util.Version
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.geo.LatLonGeometry
+Method Override Filter: line
+
+Superclasses:
+ - org.apache.lucene.geo.Geometry
+ - java.lang.Object
+
+Subclasses:
+ (Found 5 subclasses across 5 declaring files/containers):
+ Declaring outer files/classes: org.apache.lucene.geo.Circle, org.apache.lucene.geo.Line, org.apache.lucene.geo.Point, org.apache.lucene.geo.Polygon, org.apache.lucene.geo.Rectangle
+
+ [Declared in file/class: org.apache.lucene.geo.Circle] (1 subclasses, 0 declaring line):
+   - org.apache.lucene.geo.Circle
+
+ [Declared in file/class: org.apache.lucene.geo.Line] (1 subclasses, 0 declaring line):
+   - org.apache.lucene.geo.Line
+
+ [Declared in file/class: org.apache.lucene.geo.Point] (1 subclasses, 0 declaring line):
+   - org.apache.lucene.geo.Point
+
+ [Declared in file/class: org.apache.lucene.geo.Polygon] (1 subclasses, 0 declaring line):
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.lucene.geo.Polygon
+Total Matches: 5 across 2 declaring files/containers
+Containers summary: org.apache.lucene.geo.SimpleGeoJSONPolygonParser (2), org.apache.lucene.geo.SimpleWKTShapeParser (3)
+Container sites overview:
+ - org.apache.lucene.geo.SimpleGeoJSONPolygonParser: parsePolygon:243, parsePolygon:245 [new Polygon]
+ - org.apache.lucene.geo.SimpleWKTShapeParser: parsePolygon:226, parsePolygon:231, parsePolygonHole:207 [new Polygon]
+
+--- Container: org.apache.lucene.geo.SimpleGeoJSONPolygonParser (2 matches) ---
+Match Found:
+ - Allocates: org.apache.lucene.geo.Polygon
+ - Enclosing Method: <org.apache.lucene.geo.SimpleGeoJSONPolygonParser: org.apache.lucene.geo.Polygon parsePolygon(java.util.List)>
+ - Source Line: 243
+ - Jimple Stmt: $stack23 = new org.apache.lucene.geo.Polygon
+
+Match Found:
+  ... (truncated for conciseness)

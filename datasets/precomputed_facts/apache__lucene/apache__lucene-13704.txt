@@ -1,0 +1,170 @@
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.index.DirectoryReader
+Method Override Filter: decodeLatitude
+
+Superclasses:
+ - org.apache.lucene.index.BaseCompositeReader
+ - org.apache.lucene.index.CompositeReader
+ - org.apache.lucene.index.IndexReader
+ - java.lang.Object
+
+Subclasses:
+ (Found 8 subclasses across 4 declaring files/containers):
+ Declaring outer files/classes: org.apache.lucene.index.ExitableDirectoryReader, org.apache.lucene.index.FilterDirectoryReader, org.apache.lucene.index.SoftDeletesDirectoryReaderWrapper, org.apache.lucene.index.StandardDirectoryReader
+
+ [Declared in file/class: org.apache.lucene.index.ExitableDirectoryReader] (1 subclasses, 0 declaring decodeLatitude):
+   - org.apache.lucene.index.ExitableDirectoryReader
+
+ [Declared in file/class: org.apache.lucene.index.FilterDirectoryReader] (1 subclasses, 0 declaring decodeLatitude):
+   - org.apache.lucene.index.FilterDirectoryReader
+
+ [Declared in file/class: org.apache.lucene.index.SoftDeletesDirectoryReaderWrapper] (1 subclasses, 0 declaring decodeLatitude):
+   - org.apache.lucene.index.SoftDeletesDirectoryReaderWrapper
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.index.BaseCompositeReader
+Method Override Filter: decodeLatitude
+
+Superclasses:
+ - org.apache.lucene.index.CompositeReader
+ - org.apache.lucene.index.IndexReader
+ - java.lang.Object
+
+Subclasses:
+ (Found 14 subclasses across 9 declaring files/containers):
+ Declaring outer files/classes: org.apache.lucene.index.DirectoryReader, org.apache.lucene.index.ExitableDirectoryReader, org.apache.lucene.index.FilterDirectoryReader, org.apache.lucene.index.MultiReader, org.apache.lucene.index.ParallelCompositeReader, org.apache.lucene.index.SoftDeletesDirectoryReaderWrapper, org.apache.lucene.index.StandardDirectoryReader, org.apache.lucene.misc.index.MultiPassIndexSplitter, org.apache.lucene.search.uhighlight.UnifiedHighlighter
+
+ [Declared in file/class: org.apache.lucene.index.DirectoryReader] (1 subclasses, 0 declaring decodeLatitude):
+   - org.apache.lucene.index.DirectoryReader
+
+ [Declared in file/class: org.apache.lucene.index.ExitableDirectoryReader] (1 subclasses, 0 declaring decodeLatitude):
+   - org.apache.lucene.index.ExitableDirectoryReader
+
+ [Declared in file/class: org.apache.lucene.index.FilterDirectoryReader] (1 subclasses, 0 declaring decodeLatitude):
+   - org.apache.lucene.index.FilterDirectoryReader
+
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.lucene.index.DirectoryReader.open
+Signature Filter: w
+Total Matches: 11 across 10 declaring files/containers
+Containers summary: org.apache.lucene.demo.facet.DistanceFacetsExample (1), org.apache.lucene.demo.facet.RangeFacetsExample (1), org.apache.lucene.facet.taxonomy.SearcherTaxonomyManager (1), org.apache.lucene.facet.taxonomy.directory.DirectoryTaxonomyReader (1), org.apache.lucene.index.DirectoryReader (1), org.apache.lucene.index.IndexWriter (2), org.apache.lucene.index.ReaderManager (1), org.apache.lucene.misc.index.IndexRearranger (1), org.apache.lucene.search.SearcherManager (1), org.apache.lucene.search.suggest.analyzing.FreeTextSuggester (1)
+Container sites overview:
+ - org.apache.lucene.demo.facet.DistanceFacetsExample: index:119 [DirectoryReader.open]
+ - org.apache.lucene.demo.facet.RangeFacetsExample: index:107 [DirectoryReader.open]
+ - org.apache.lucene.facet.taxonomy.SearcherTaxonomyManager: <init>:86 [DirectoryReader.open]
+ - org.apache.lucene.facet.taxonomy.directory.DirectoryTaxonomyReader: openIndexReader:241 [DirectoryReader.open]
+ - org.apache.lucene.index.DirectoryReader: open:91 [DirectoryReader.open]
+ - org.apache.lucene.index.IndexWriter: maybeReopenMergedNRTReader:765, getReader:605 [StandardDirectoryReader.open]
+ - org.apache.lucene.index.ReaderManager: <init>:62 [DirectoryReader.open]
+ - org.apache.lucene.misc.index.IndexRearranger: execute:133 [DirectoryReader.open]
+ - org.apache.lucene.search.SearcherManager: <init>:97 [DirectoryReader.open]
+ - org.apache.lucene.search.suggest.analyzing.FreeTextSuggester: build:289 [DirectoryReader.open]
+
+--- Container: org.apache.lucene.demo.facet.DistanceFacetsExample (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.lucene.index.DirectoryReader: org.apache.lucene.index.DirectoryReader open(org.apache.lucene.index.IndexWriter)>
+ - Enclosing Method: <org.apache.lucene.demo.facet.DistanceFacetsExample: void index()>
+ - Source Line: 119
+ - Jimple Stmt: $stack36 = staticinvoke <org.apache.lucene.index.DirectoryReader: org.apache.lucene.index.DirectoryReader open(org.apache.lucene.index.IndexWriter)>(writer)
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.decodeLatitude
+Total Matches: 54 across 16 declaring files/containers
+Containers summary: org.apache.lucene.document.LatLonDocValuesBoxQuery (2), org.apache.lucene.document.LatLonDocValuesField (1), org.apache.lucene.document.LatLonDocValuesQuery (1), org.apache.lucene.document.LatLonPoint (2), org.apache.lucene.document.LatLonPointDistanceComparator (2), org.apache.lucene.document.LatLonPointDistanceFeatureQuery (2), org.apache.lucene.document.LatLonPointDistanceQuery (2), org.apache.lucene.document.LatLonPointQuery (3), org.apache.lucene.document.LatLonShapeDocValues (1), org.apache.lucene.document.LatLonShapeDocValuesField (1), org.apache.lucene.document.LatLonShapeQuery (20), org.apache.lucene.document.NearestNeighbor (7), org.apache.lucene.geo.GeoEncodingUtils (5), org.apache.lucene.geo.Point2D (1), org.apache.lucene.geo.Rectangle2D (2), org.apache.lucene.sandbox.document.LatLonBoundingBox (2)
+Container sites overview:
+ - org.apache.lucene.document.LatLonDocValuesBoxQuery: toString:70, toString:71 [GeoEncodingUtils.decodeLatitude]
+ - org.apache.lucene.document.LatLonDocValuesField: toString:132 [GeoEncodingUtils.decodeLatitude]
+ - org.apache.lucene.document.LatLonDocValuesQuery: matches (via contains):252 [GeoEncodingUtils.decodeLatitude]
+ - org.apache.lucene.document.LatLonPoint: toString:154, toString (via newBoxInternal):274 [GeoEncodingUtils.decodeLatitude]
+ - org.apache.lucene.document.LatLonPointDistanceComparator: sortKey:218, compareBottom:163 [GeoEncodingUtils.decodeLatitude]
+ - org.apache.lucene.document.LatLonPointDistanceFeatureQuery: getDistanceKeyFromEncoded:242, explain (via createWeight):127 [GeoEncodingUtils.decodeLatitude]
+ - org.apache.lucene.document.LatLonPointDistanceQuery: relate (via createWeight):211, relate (via createWeight):213 [GeoEncodingUtils.decodeLatitude]
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.decodeLongitude
+Total Matches: 56 across 16 declaring files/containers
+Containers summary: org.apache.lucene.document.LatLonDocValuesBoxQuery (2), org.apache.lucene.document.LatLonDocValuesField (1), org.apache.lucene.document.LatLonDocValuesQuery (1), org.apache.lucene.document.LatLonPoint (2), org.apache.lucene.document.LatLonPointDistanceComparator (2), org.apache.lucene.document.LatLonPointDistanceFeatureQuery (2), org.apache.lucene.document.LatLonPointDistanceQuery (2), org.apache.lucene.document.LatLonPointQuery (3), org.apache.lucene.document.LatLonShapeDocValues (1), org.apache.lucene.document.LatLonShapeDocValuesField (1), org.apache.lucene.document.LatLonShapeQuery (20), org.apache.lucene.document.NearestNeighbor (7), org.apache.lucene.geo.GeoEncodingUtils (5), org.apache.lucene.geo.Point2D (1), org.apache.lucene.geo.Rectangle2D (4), org.apache.lucene.sandbox.document.LatLonBoundingBox (2)
+Container sites overview:
+ - org.apache.lucene.document.LatLonDocValuesBoxQuery: toString:72, toString:73 [GeoEncodingUtils.decodeLongitude]
+ - org.apache.lucene.document.LatLonDocValuesField: toString:134 [GeoEncodingUtils.decodeLongitude]
+ - org.apache.lucene.document.LatLonDocValuesQuery: matches (via contains):253 [GeoEncodingUtils.decodeLongitude]
+ - org.apache.lucene.document.LatLonPoint: toString:156, toString (via newBoxInternal):276 [GeoEncodingUtils.decodeLongitude]
+ - org.apache.lucene.document.LatLonPointDistanceComparator: sortKey:219, compareBottom:164 [GeoEncodingUtils.decodeLongitude]
+ - org.apache.lucene.document.LatLonPointDistanceFeatureQuery: getDistanceKeyFromEncoded:243, explain (via createWeight):128 [GeoEncodingUtils.decodeLongitude]
+ - org.apache.lucene.document.LatLonPointDistanceQuery: relate (via createWeight):212, relate (via createWeight):214 [GeoEncodingUtils.decodeLongitude]
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.lucene.document.LatLonDocValuesQuery.contains
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: org.apache.lucene.document.LatLonDocValuesQuery (1)
+Container sites overview:
+ - org.apache.lucene.document.LatLonDocValuesQuery: scorerSupplier (via createWeight):155 [LatLonDocValuesQuery.contains]
+
+--- Container: org.apache.lucene.document.LatLonDocValuesQuery (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.lucene.document.LatLonDocValuesQuery: org.apache.lucene.search.TwoPhaseIterator contains(org.apache.lucene.index.SortedNumericDocValues,org.apache.lucene.geo.LatLonGeometry[])>
+ - Enclosing Method: <org.apache.lucene.document.LatLonDocValuesQuery$1: org.apache.lucene.search.ScorerSupplier scorerSupplier(org.apache.lucene.index.LeafReaderContext)>
+ - Source Line: 155
+ - Jimple Stmt: iterator = virtualinvoke $stack15.<org.apache.lucene.document.LatLonDocValuesQuery: org.apache.lucene.search.TwoPhaseIterator contains(org.apache.lucene.index.SortedNumericDocValues,org.apache.lucene.geo.LatLonGeometry[])>(values, $stack14)
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.lucene.index.DirectoryReader
+Total Matches: 6 across 3 declaring files/containers
+Containers summary: org.apache.lucene.index.ExitableDirectoryReader (2), org.apache.lucene.index.SoftDeletesDirectoryReaderWrapper (1), org.apache.lucene.index.StandardDirectoryReader (3)
+Container sites overview:
+ - org.apache.lucene.index.ExitableDirectoryReader: wrap:915, doWrapDirectoryReader:905 [new ExitableDirectoryReader]
+ - org.apache.lucene.index.SoftDeletesDirectoryReaderWrapper: doWrapDirectoryReader:81 [new SoftDeletesDirectoryReaderWrapper]
+ - org.apache.lucene.index.StandardDirectoryReader: open:305, open:153, doBody:99 [new StandardDirectoryReader]
+
+--- Container: org.apache.lucene.index.ExitableDirectoryReader (2 matches) ---
+Match Found:
+ - Allocates: org.apache.lucene.index.ExitableDirectoryReader
+ - Enclosing Method: <org.apache.lucene.index.ExitableDirectoryReader: org.apache.lucene.index.DirectoryReader wrap(org.apache.lucene.index.DirectoryReader,org.apache.lucene.index.QueryTimeout)>
+ - Source Line: 915
+ - Jimple Stmt: $stack2 = new org.apache.lucene.index.ExitableDirectoryReader
+
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <org.apache.lucene.geo.GeoEncodingUtils: double decodeLatitude(byte[],int)>
+Declaring Class: org.apache.lucene.geo.GeoEncodingUtils
+Source File: /task_cache/classes/lucene/core/build/classes/java/main/org/apache/lucene/geo/GeoEncodingUtils.class
+
+Jimple Body:
+[Line 135] src := @parameter0: byte[]
+[Line 135] offset := @parameter1: int
+[Line 135] $stack2 = staticinvoke <org.apache.lucene.util.NumericUtils: int sortableBytesToInt(byte[],int)>(src, offset)
+[Line 135] $stack3 = staticinvoke <org.apache.lucene.geo.GeoEncodingUtils: double decodeLatitude(int)>($stack2)
+[Line 135] return $stack3
+
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.index.CompositeReader
+Method Override Filter: decodeLatitude
+
+Superclasses:
+ - org.apache.lucene.index.IndexReader
+ - java.lang.Object
+
+Subclasses:
+ (Found 15 subclasses across 10 declaring files/containers):
+ Declaring outer files/classes: org.apache.lucene.index.BaseCompositeReader, org.apache.lucene.index.DirectoryReader, org.apache.lucene.index.ExitableDirectoryReader, org.apache.lucene.index.FilterDirectoryReader, org.apache.lucene.index.MultiReader, org.apache.lucene.index.ParallelCompositeReader, org.apache.lucene.index.SoftDeletesDirectoryReaderWrapper, org.apache.lucene.index.StandardDirectoryReader, org.apache.lucene.misc.index.MultiPassIndexSplitter, org.apache.lucene.search.uhighlight.UnifiedHighlighter
+
+ [Declared in file/class: org.apache.lucene.index.BaseCompositeReader] (1 subclasses, 0 declaring decodeLatitude):
+   - org.apache.lucene.index.BaseCompositeReader
+
+ [Declared in file/class: org.apache.lucene.index.DirectoryReader] (1 subclasses, 0 declaring decodeLatitude):
+   - org.apache.lucene.index.DirectoryReader
+
+ [Declared in file/class: org.apache.lucene.index.ExitableDirectoryReader] (1 subclasses, 0 declaring decodeLatitude):
+   - org.apache.lucene.index.ExitableDirectoryReader
+
+ [Declared in file/class: org.apache.lucene.index.FilterDirectoryReader] (1 subclasses, 0 declaring decodeLatitude):
+  ... (truncated for conciseness)

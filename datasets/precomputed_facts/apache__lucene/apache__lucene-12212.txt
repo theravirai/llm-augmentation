@@ -1,0 +1,162 @@
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.search.DocIdSetIterator
+Method Override Filter: nextDoc
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 358 subclasses across 161 declaring files/containers; 128 declaring nextDoc):
+ Declaring outer files/classes: org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader, org.apache.lucene.backward_codecs.lucene50.compressing.Lucene50CompressingTermVectorsReader, org.apache.lucene.backward_codecs.lucene80.IndexedDISI, org.apache.lucene.backward_codecs.lucene80.Lucene80DocValuesProducer, org.apache.lucene.backward_codecs.lucene80.Lucene80NormsProducer, org.apache.lucene.backward_codecs.lucene84.Lucene84PostingsReader, org.apache.lucene.backward_codecs.lucene90.Lucene90HnswVectorsReader, org.apache.lucene.backward_codecs.lucene91.Lucene91HnswVectorsReader, org.apache.lucene.backward_codecs.lucene92.OffHeapFloatVectorValues, org.apache.lucene.backward_codecs.lucene94.OffHeapByteVectorValues, org.apache.lucene.backward_codecs.lucene94.OffHeapFloatVectorValues, org.apache.lucene.codecs.BufferingKnnVectorsWriter, org.apache.lucene.codecs.DocValuesConsumer, org.apache.lucene.codecs.KnnVectorsWriter, org.apache.lucene.codecs.NormsConsumer, ... (+113 more)
+
+ [Declared in file/class: org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader] (4 subclasses, 4 declaring nextDoc):
+   - org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader$BlockDocsEnum [declares nextDoc] (instantiated in method: postings)
+   - org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader$BlockImpactsEverythingEnum [declares nextDoc] (instantiated in method: impacts)
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.facet.DrillSideways
+Method Override Filter: nextDoc
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 2 subclasses across 2 declaring files/containers):
+ Declaring outer files/classes: org.apache.lucene.demo.facet.DistanceFacetsExample, org.apache.lucene.demo.facet.RangeFacetsExample
+
+ [Declared in file/class: org.apache.lucene.demo.facet.DistanceFacetsExample] (1 subclasses, 0 declaring nextDoc):
+   - org.apache.lucene.demo.facet.DistanceFacetsExample$1 (instantiated in method: drillDown)
+
+ [Declared in file/class: org.apache.lucene.demo.facet.RangeFacetsExample] (1 subclasses, 0 declaring nextDoc):
+   - org.apache.lucene.demo.facet.RangeFacetsExample$1 (instantiated in method: drillSideways)
+
+Implemented Interfaces:
+
+=== INVOCATION SITE FACT ===
+Target Method: *.approximation
+Total Matches: 32 across 19 declaring files/containers
+Containers summary: org.apache.lucene.facet.DrillSidewaysScorer (2), org.apache.lucene.queries.function.valuesource.QueryDocValues (1), org.apache.lucene.queries.spans.FilterSpans (1), org.apache.lucene.queries.spans.SpanDisiWrapper (1), org.apache.lucene.queries.spans.SpanNotQuery (1), org.apache.lucene.sandbox.search.QueryProfilerScorer (1), org.apache.lucene.search.BlockMaxConjunctionScorer (4), org.apache.lucene.search.ConjunctionDISI (2), org.apache.lucene.search.ConstantScoreScorer (2), org.apache.lucene.search.ConstantScoreWeight (1), org.apache.lucene.search.DisiWrapper (1), org.apache.lucene.search.DoubleValuesSource (1), org.apache.lucene.search.PhraseScorer (1), org.apache.lucene.search.PhraseWeight (2), org.apache.lucene.search.ReqExclScorer (2), org.apache.lucene.search.ReqOptSumScorer (2), org.apache.lucene.search.Weight (2), org.apache.lucene.search.join.ToParentBlockJoinQuery (4), org.apache.lucene.search.uhighlight.PhraseHelper (1)
+Container sites overview:
+ - org.apache.lucene.facet.DrillSidewaysScorer: <init>:82, <init>:799 [TwoPhaseIterator.approximation]
+ - org.apache.lucene.queries.function.valuesource.QueryDocValues: exists:155 [TwoPhaseIterator.approximation]
+ - org.apache.lucene.queries.spans.FilterSpans: asTwoPhaseIterator:136 [TwoPhaseIterator.approximation]
+ - org.apache.lucene.queries.spans.SpanDisiWrapper: <init>:53 [TwoPhaseIterator.approximation]
+ - org.apache.lucene.queries.spans.SpanNotQuery: getSpans (via createWeight):164 [TwoPhaseIterator.approximation]
+ - org.apache.lucene.sandbox.search.QueryProfilerScorer: twoPhaseIterator:126 [TwoPhaseIterator.approximation]
+ - org.apache.lucene.search.BlockMaxConjunctionScorer: twoPhaseIterator:69, iterator:92, <init>:52, matches (via twoPhaseIterator):74 [BlockMaxConjunctionScorer.approximation, TwoPhaseIterator.approximation]
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.lucene.queries.function.valuesource.QueryDocValues.exists
+Total Matches: 25 across 12 declaring files/containers
+Containers summary: org.apache.lucene.queries.function.FunctionValues (4), org.apache.lucene.queries.function.ValueSource (1), org.apache.lucene.queries.function.valuesource.ComparisonBoolFunction (2), org.apache.lucene.queries.function.valuesource.DefFunction (2), org.apache.lucene.queries.function.valuesource.IfFunction (2), org.apache.lucene.queries.function.valuesource.LinearFloatFunction (1), org.apache.lucene.queries.function.valuesource.MaxFloatFunction (1), org.apache.lucene.queries.function.valuesource.MinFloatFunction (1), org.apache.lucene.queries.function.valuesource.MultiFunction (6), org.apache.lucene.queries.function.valuesource.QueryDocValues (2), org.apache.lucene.queries.function.valuesource.ReciprocalFloatFunction (1), org.apache.lucene.queries.function.valuesource.ScaleFloatFunction (2)
+Container sites overview:
+ - org.apache.lucene.queries.function.FunctionValues: matches (via getRangeScorer):249, matches (via getRangeScorer):258, matches (via getRangeScorer):267, matches (via getRangeScorer):276 [FunctionValues.exists]
+ - org.apache.lucene.queries.function.ValueSource: advanceExact:148 [FunctionValues.exists]
+ - org.apache.lucene.queries.function.valuesource.ComparisonBoolFunction: exists (via getValues):70 [FunctionValues.exists]
+ - org.apache.lucene.queries.function.valuesource.DefFunction: get (via getValues):53, exists (via getValues):114 [FunctionValues.exists]
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.lucene.queries.spans.FilterSpans.asTwoPhaseIterator
+Total Matches: 6 across 5 declaring files/containers
+Containers summary: org.apache.lucene.queries.spans.ConjunctionSpans (2), org.apache.lucene.queries.spans.FilterSpans (1), org.apache.lucene.queries.spans.SpanDisiWrapper (1), org.apache.lucene.queries.spans.SpanNotQuery (1), org.apache.lucene.queries.spans.SpanScorer (1)
+Container sites overview:
+ - org.apache.lucene.queries.spans.ConjunctionSpans: asTwoPhaseIterator:83, addSpans:129 [Spans.asTwoPhaseIterator]
+ - org.apache.lucene.queries.spans.FilterSpans: asTwoPhaseIterator:133 [Spans.asTwoPhaseIterator]
+ - org.apache.lucene.queries.spans.SpanDisiWrapper: <init>:50 [Spans.asTwoPhaseIterator]
+ - org.apache.lucene.queries.spans.SpanNotQuery: getSpans (via createWeight):162 [Spans.asTwoPhaseIterator]
+ - org.apache.lucene.queries.spans.SpanScorer: twoPhaseIterator:65 [Spans.asTwoPhaseIterator]
+
+--- Container: org.apache.lucene.queries.spans.ConjunctionSpans (2 matches) ---
+Match Found:
+ - Invokes: <org.apache.lucene.queries.spans.Spans: org.apache.lucene.search.TwoPhaseIterator asTwoPhaseIterator()>
+ - Enclosing Method: <org.apache.lucene.queries.spans.ConjunctionSpans: org.apache.lucene.search.TwoPhaseIterator asTwoPhaseIterator()>
+ - Source Line: 83
+ - Jimple Stmt: tpi = virtualinvoke spans.<org.apache.lucene.queries.spans.Spans: org.apache.lucene.search.TwoPhaseIterator asTwoPhaseIterator()>()
+
+Match Found:
+  ... (truncated for conciseness)
+
+[Omitted overly broad invocations of org.apache.lucene.search.DocIdSetIterator.docID: 414 matches across 141 containers (exceeds compact threshold 90/30)]
+
+[Omitted overly broad wildcard '*.nextDoc': 504 matches across 146 containers (exceeds compact threshold 60/20)]
+
+[Omitted overly broad wildcard '*.docID': 470 matches across 156 containers (exceeds compact threshold 60/20)]
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.lucene.facet.DrillSidewaysScorer
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: org.apache.lucene.facet.DrillSidewaysQuery (1)
+Container sites overview:
+ - org.apache.lucene.facet.DrillSidewaysQuery: bulkScorer:230 [new DrillSidewaysScorer]
+
+--- Container: org.apache.lucene.facet.DrillSidewaysQuery (1 matches) ---
+Match Found:
+ - Allocates: org.apache.lucene.facet.DrillSidewaysScorer
+ - Enclosing Method: <org.apache.lucene.facet.DrillSidewaysQuery$1: org.apache.lucene.search.BulkScorer bulkScorer(org.apache.lucene.index.LeafReaderContext)>
+ - Source Line: 230
+ - Jimple Stmt: $stack20 = new org.apache.lucene.facet.DrillSidewaysScorer
+
+[Omitted overly broad allocations of 'org.apache.lucene.search.DocIdSetIterator': 418 matches across 149 containers (exceeds compact threshold 60/20)]
+
+[Note: 'docID' is not declared directly on org.apache.lucene.facet.DrillSidewaysScorer; showing 1 nested inner class(es) declaring 'docID']
+
+=== METHOD INSPECTION FACT ===
+Signature: <org.apache.lucene.facet.DrillSidewaysScorer$ScoreAndDoc: int docID()>
+Declaring Class: org.apache.lucene.facet.DrillSidewaysScorer$ScoreAndDoc
+Outer Class: DrillSidewaysScorer
+Source File: /task_cache/classes/lucene/facet/build/classes/java/main/org/apache/lucene/facet/DrillSidewaysScorer$ScoreAndDoc.class
+
+Jimple Body:
+[Line 768] this := @this: org.apache.lucene.facet.DrillSidewaysScorer$ScoreAndDoc
+[Line 768] $stack1 = this.<org.apache.lucene.facet.DrillSidewaysScorer$ScoreAndDoc: org.apache.lucene.facet.DrillSidewaysScorer this$0>
+[Line 768] $stack2 = $stack1.<org.apache.lucene.facet.DrillSidewaysScorer: int collectDocID>
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <org.apache.lucene.search.DocIdSetIterator: int nextDoc()>
+Declaring Class: org.apache.lucene.search.DocIdSetIterator
+Source File: /task_cache/classes/lucene/core/build/classes/java/main/org/apache/lucene/search/DocIdSetIterator.class
+
+Jimple Body:
+<No body available>
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.search.BulkScorer
+Method Override Filter: nextDoc
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 11 subclasses across 9 declaring files/containers):
+ Declaring outer files/classes: org.apache.lucene.facet.DrillSidewaysScorer, org.apache.lucene.search.BooleanScorer, org.apache.lucene.search.BooleanWeight, org.apache.lucene.search.ConstantScoreQuery, org.apache.lucene.search.MatchAllDocsQuery, org.apache.lucene.search.ReqExclBulkScorer, org.apache.lucene.search.TimeLimitingBulkScorer, org.apache.lucene.search.Weight, org.apache.lucene.search.suggest.document.CompletionScorer
+
+ [Declared in file/class: org.apache.lucene.facet.DrillSidewaysScorer] (1 subclasses, 0 declaring nextDoc):
+   - org.apache.lucene.facet.DrillSidewaysScorer
+
+ [Declared in file/class: org.apache.lucene.search.BooleanScorer] (1 subclasses, 0 declaring nextDoc):
+   - org.apache.lucene.search.BooleanScorer
+
+ [Declared in file/class: org.apache.lucene.search.BooleanWeight] (2 subclasses, 0 declaring nextDoc):
+   - org.apache.lucene.search.BooleanWeight$1 (instantiated in method: disableScoring)
+   - org.apache.lucene.search.BooleanWeight$2 (instantiated in method: optionalBulkScorer)
+
+ [Declared in file/class: org.apache.lucene.search.ConstantScoreQuery] (1 subclasses, 0 declaring nextDoc):
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader$BlockDocsEnum: int nextDoc()>
+Declaring Class: org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader$BlockDocsEnum
+Outer Class: Lucene50PostingsReader
+Source File: /task_cache/classes/lucene/backward-codecs/build/classes/java/main/org/apache/lucene/backward_codecs/lucene50/Lucene50PostingsReader$BlockDocsEnum.class
+
+Jimple Body:
+[Line 447] this := @this: org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader$BlockDocsEnum
+[Line 447] $stack2 = this.<org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader$BlockDocsEnum: int docUpto>
+[Line 447] $stack1 = this.<org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader$BlockDocsEnum: int docFreq>
+[Line 447] if $stack2 != $stack1
+[Line 448] this.<org.apache.lucene.backward_codecs.lucene50.Lucene50PostingsReader$BlockDocsEnum: int doc> = 2147483647
+  ... (truncated for conciseness)

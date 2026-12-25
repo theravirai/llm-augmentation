@@ -1,0 +1,188 @@
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.index.SegmentInfos
+Method Override Filter: asList
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+NOTE: 'org.apache.lucene.index.SegmentInfos' is a container class with no direct subclasses.
+Subclasses of base class 'org.apache.lucene.index.SegmentInfo':
+ (Found 0 subclasses across 0 declaring files/containers):
+
+Implemented Interfaces:
+ - java.lang.Cloneable
+ - java.lang.Iterable
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.lucene.util.Version
+Method Override Filter: asList
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== INVOCATION SITE FACT ===
+Target Method: *.replace
+Total Matches: 14 across 13 declaring files/containers
+Containers summary: org.apache.lucene.analysis.hunspell.RepEntry (1), org.apache.lucene.analysis.icu.ICUTransformFilter (1), org.apache.lucene.analysis.morph.BinaryDictionaryWriter (1), org.apache.lucene.analysis.morph.CharacterDefinitionWriter (1), org.apache.lucene.analysis.morph.ConnectionCostsWriter (1), org.apache.lucene.analysis.pt.RSLPStemmerBase (1), org.apache.lucene.analysis.synonym.WordnetSynonymParser (1), org.apache.lucene.analysis.util.CSVUtil (2), org.apache.lucene.expressions.js.JavascriptCompiler (1), org.apache.lucene.gradle.GradlePropertiesGenerator (1), org.apache.lucene.index.CheckIndex (1), org.apache.lucene.index.IndexWriter (1), org.apache.lucene.spatial3d.geom.GeoPolygonFactory (1)
+Container sites overview:
+ - org.apache.lucene.analysis.hunspell.RepEntry: <init>:34 [String.replace]
+ - org.apache.lucene.analysis.icu.ICUTransformFilter: copy (via <init>):140 [ICUTransformFilter$ReplaceableTermAttribute.replace]
+ - org.apache.lucene.analysis.morph.BinaryDictionaryWriter: getBaseFileName:115 [String.replace]
+ - org.apache.lucene.analysis.morph.CharacterDefinitionWriter: getBaseFileName:80 [String.replace]
+ - org.apache.lucene.analysis.morph.ConnectionCostsWriter: getBaseFileName:53 [String.replace]
+ - org.apache.lucene.analysis.pt.RSLPStemmerBase: apply (via parseStep):234 [RSLPStemmerBase$Rule.replace]
+ - org.apache.lucene.analysis.synonym.WordnetSynonymParser: parseSynonym:87 [String.replace]
+ - org.apache.lucene.analysis.util.CSVUtil: unQuoteUnEscape:87, quoteEscape:99 [String.replace]
+ - org.apache.lucene.expressions.js.JavascriptCompiler: <clinit>:101 [String.replace]
+ - org.apache.lucene.gradle.GradlePropertiesGenerator: run:67 [String.replace]
+ - org.apache.lucene.index.CheckIndex: checkFields:2370 [String.replace]
+ - org.apache.lucene.index.IndexWriter: <init>:1101 [SegmentInfos.replace]
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.rollbackSegmentInfos
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: org.apache.lucene.index.IndexWriter (1), org.apache.lucene.index.SegmentInfos (1)
+Container sites overview:
+ - org.apache.lucene.index.IndexWriter: rollbackInternalNoCommit:2516 [SegmentInfos.rollbackSegmentInfos]
+ - org.apache.lucene.index.SegmentInfos: replace:1011 [SegmentInfos.rollbackSegmentInfos]
+
+--- Container: org.apache.lucene.index.IndexWriter (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.lucene.index.SegmentInfos: void rollbackSegmentInfos(java.util.List)>
+ - Enclosing Method: <org.apache.lucene.index.IndexWriter: void rollbackInternalNoCommit()>
+ - Source Line: 2516
+ - Jimple Stmt: virtualinvoke $stack23.<org.apache.lucene.index.SegmentInfos: void rollbackSegmentInfos(java.util.List)>($stack22)
+
+--- Container: org.apache.lucene.index.SegmentInfos (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.lucene.index.SegmentInfos: void rollbackSegmentInfos(java.util.List)>
+ - Enclosing Method: <org.apache.lucene.index.SegmentInfos: void replace(org.apache.lucene.index.SegmentInfos)>
+ - Source Line: 1011
+ - Jimple Stmt: virtualinvoke this.<org.apache.lucene.index.SegmentInfos: void rollbackSegmentInfos(java.util.List)>($stack2)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.lucene.analysis.util.CSVUtil.parse
+Total Matches: 9 across 7 declaring files/containers
+Containers summary: org.apache.lucene.analysis.ja.dict.TokenInfoDictionaryBuilder (1), org.apache.lucene.analysis.ja.dict.TokenInfoDictionaryEntryWriter (1), org.apache.lucene.analysis.ja.dict.UnknownDictionaryBuilder (2), org.apache.lucene.analysis.ja.dict.UserDictionary (1), org.apache.lucene.analysis.ko.dict.TokenInfoDictionaryBuilder (1), org.apache.lucene.analysis.ko.dict.TokenInfoDictionaryEntryWriter (1), org.apache.lucene.analysis.ko.dict.UnknownDictionaryBuilder (2)
+Container sites overview:
+ - org.apache.lucene.analysis.ja.dict.TokenInfoDictionaryBuilder: buildDictionary:77 [CSVUtil.parse]
+ - org.apache.lucene.analysis.ja.dict.TokenInfoDictionaryEntryWriter: writePosDict:226 [CSVUtil.parse]
+ - org.apache.lucene.analysis.ja.dict.UnknownDictionaryBuilder: readDictionaryFile:58, readDictionaryFile:66 [CSVUtil.parse]
+ - org.apache.lucene.analysis.ja.dict.UserDictionary: open:66 [CSVUtil.parse]
+ - org.apache.lucene.analysis.ko.dict.TokenInfoDictionaryBuilder: buildDictionary:72 [CSVUtil.parse]
+ - org.apache.lucene.analysis.ko.dict.TokenInfoDictionaryEntryWriter: writePosDict:181 [CSVUtil.parse]
+ - org.apache.lucene.analysis.ko.dict.UnknownDictionaryBuilder: readDictionaryFile:58, readDictionaryFile:66 [CSVUtil.parse]
+
+--- Container: org.apache.lucene.analysis.ja.dict.TokenInfoDictionaryBuilder (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.lucene.analysis.util.CSVUtil: java.lang.String[] parse(java.lang.String)>
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.lucene.analysis.util.CSVUtil.quoteEscape
+Total Matches: 5 across 2 declaring files/containers
+Containers summary: org.apache.lucene.analysis.ja.dict.TokenInfoDictionaryEntryWriter (3), org.apache.lucene.analysis.ja.dict.UserMorphData (2)
+Container sites overview:
+ - org.apache.lucene.analysis.ja.dict.TokenInfoDictionaryEntryWriter: putEntry:76, putEntry:79, putEntry:83 [CSVUtil.quoteEscape]
+ - org.apache.lucene.analysis.ja.dict.UserMorphData: getFeature:99, getFeature:105 [CSVUtil.quoteEscape]
+
+--- Container: org.apache.lucene.analysis.ja.dict.TokenInfoDictionaryEntryWriter (3 matches) ---
+Match Found:
+ - Invokes: <org.apache.lucene.analysis.util.CSVUtil: java.lang.String quoteEscape(java.lang.String)>
+ - Enclosing Method: <org.apache.lucene.analysis.ja.dict.TokenInfoDictionaryEntryWriter: int putEntry(java.lang.String[])>
+ - Source Line: 76
+ - Jimple Stmt: $stack24 = staticinvoke <org.apache.lucene.analysis.util.CSVUtil: java.lang.String quoteEscape(java.lang.String)>(posData)
+
+Match Found:
+ - Invokes: <org.apache.lucene.analysis.util.CSVUtil: java.lang.String quoteEscape(java.lang.String)>
+ - Enclosing Method: <org.apache.lucene.analysis.ja.dict.TokenInfoDictionaryEntryWriter: int putEntry(java.lang.String[])>
+ - Source Line: 79
+ - Jimple Stmt: $stack122 = staticinvoke <org.apache.lucene.analysis.util.CSVUtil: java.lang.String quoteEscape(java.lang.String)>($stack121)
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.lucene.analysis.util.CSVUtil.unQuoteUnEscape
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: org.apache.lucene.analysis.util.CSVUtil (1)
+Container sites overview:
+ - org.apache.lucene.analysis.util.CSVUtil: parse:56 [CSVUtil.unQuoteUnEscape]
+
+--- Container: org.apache.lucene.analysis.util.CSVUtil (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.lucene.analysis.util.CSVUtil: java.lang.String unQuoteUnEscape(java.lang.String)>
+ - Enclosing Method: <org.apache.lucene.analysis.util.CSVUtil: java.lang.String[] parse(java.lang.String)>
+ - Source Line: 56
+ - Jimple Stmt: value = staticinvoke <org.apache.lucene.analysis.util.CSVUtil: java.lang.String unQuoteUnEscape(java.lang.String)>(value)
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.lucene.index.SegmentInfos
+Total Matches: 15 across 10 declaring files/containers
+Containers summary: org.apache.lucene.backward_codecs.lucene70.Lucene70SegmentInfoFormat (1), org.apache.lucene.backward_codecs.lucene86.Lucene86SegmentInfoFormat (1), org.apache.lucene.backward_codecs.lucene90.Lucene90SegmentInfoFormat (1), org.apache.lucene.codecs.lucene99.Lucene99SegmentInfoFormat (1), org.apache.lucene.codecs.simpletext.SimpleTextSegmentInfoFormat (1), org.apache.lucene.index.DocumentsWriterPerThread (1), org.apache.lucene.index.IndexWriter (5), org.apache.lucene.index.SegmentInfos (1), org.apache.lucene.misc.index.IndexSplitter (2), org.apache.lucene.replicator.nrt.ReplicaNode (1)
+Container sites overview:
+ - org.apache.lucene.backward_codecs.lucene70.Lucene70SegmentInfoFormat: parseSegmentInfo:302 [new SegmentInfo]
+ - org.apache.lucene.backward_codecs.lucene86.Lucene86SegmentInfoFormat: parseSegmentInfo:159 [new SegmentInfo]
+ - org.apache.lucene.backward_codecs.lucene90.Lucene90SegmentInfoFormat: parseSegmentInfo:157 [new SegmentInfo]
+  ... (truncated for budget)
+
+=== METHOD INSPECTION FACT ===
+Signature: <org.apache.lucene.index.SegmentInfos: java.util.List asList()>
+Declaring Class: org.apache.lucene.index.SegmentInfos
+Source File: /task_cache/classes/lucene/core/build/classes/java/main/org/apache/lucene/index/SegmentInfos.class
+
+Jimple Body:
+[Line 1108] this := @this: org.apache.lucene.index.SegmentInfos
+[Line 1108] $stack1 = this.<org.apache.lucene.index.SegmentInfos: java.util.List segments>
+[Line 1108] $stack2 = staticinvoke <java.util.Collections: java.util.List unmodifiableList(java.util.List)>($stack1)
+[Line 1108] return $stack2
+
+=== METHOD INSPECTION FACT ===
+Signature: <org.apache.lucene.index.SegmentInfos: void replace(org.apache.lucene.index.SegmentInfos)>
+Declaring Class: org.apache.lucene.index.SegmentInfos
+Source File: /task_cache/classes/lucene/core/build/classes/java/main/org/apache/lucene/index/SegmentInfos.class
+
+Jimple Body:
+[Line 1011] this := @this: org.apache.lucene.index.SegmentInfos
+[Line 1011] other := @parameter0: org.apache.lucene.index.SegmentInfos
+[Line 1011] $stack2 = virtualinvoke other.<org.apache.lucene.index.SegmentInfos: java.util.List asList()>()
+  ... (truncated for budget)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.lucene.analysis.pt.RSLPStemmerBase.parseStep
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: org.apache.lucene.analysis.pt.RSLPStemmerBase (1)
+Container sites overview:
+ - org.apache.lucene.analysis.pt.RSLPStemmerBase: parse:255 [RSLPStemmerBase.parseStep]
+
+--- Container: org.apache.lucene.analysis.pt.RSLPStemmerBase (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.lucene.analysis.pt.RSLPStemmerBase: org.apache.lucene.analysis.pt.RSLPStemmerBase$Step parseStep(java.io.LineNumberReader,java.lang.String)>
+ - Enclosing Method: <org.apache.lucene.analysis.pt.RSLPStemmerBase: java.util.Map parse(java.lang.Class,java.lang.String)>
+ - Source Line: 255
+ - Jimple Stmt: s = staticinvoke <org.apache.lucene.analysis.pt.RSLPStemmerBase: org.apache.lucene.analysis.pt.RSLPStemmerBase$Step parseStep(java.io.LineNumberReader,java.lang.String)>(r, step)
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.lucene.util.Version
+Total Matches: 15 across 1 declaring files/containers
+Containers summary: org.apache.lucene.util.Version (15)
+Container sites overview:
+ - org.apache.lucene.util.Version: parse:255, fromBits:308, <clinit>:39, <clinit>:46, <clinit>:53, <clinit>:60, ... [new Version]
+
+--- Container: org.apache.lucene.util.Version (15 matches) ---
+Match Found:
+ - Allocates: org.apache.lucene.util.Version
+ - Enclosing Method: <org.apache.lucene.util.Version: org.apache.lucene.util.Version parse(java.lang.String)>
+ - Source Line: 255
+ - Jimple Stmt: $stack13 = new org.apache.lucene.util.Version
+
+Match Found:
+ - Allocates: org.apache.lucene.util.Version
+  ... (truncated for conciseness)

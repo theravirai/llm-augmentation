@@ -1,0 +1,17 @@
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/Polygon2D.java b/lucene/core/src/java/org/apache/lucene/geo/Polygon2D.java
+index d42459a..85720b2 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/Polygon2D.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/Polygon2D.java
+@@ -122,6 +122,12 @@ final class Polygon2D implements Component2D {
+       return Relation.CELL_OUTSIDE_QUERY;
+     }
+     if (Component2D.within(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY)) {
++      // The query cell is completely inside the polygon's bounding box.
++      // If the polygon also contains both corners of the cell we can safely report the cell as fully inside.
++      if (contains(minX, minY) && contains(maxX, maxY)) {
++        return Relation.CELL_INSIDE_QUERY;
++      }
++      // Otherwise we cannot guarantee full containment; treat as crossing.
+       return Relation.CELL_CROSSES_QUERY;
+     }
+     // check any holes

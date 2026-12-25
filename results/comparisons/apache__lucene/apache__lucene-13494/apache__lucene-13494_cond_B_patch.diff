@@ -1,0 +1,39 @@
+diff --git a/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java b/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
+index 67ce953..53b766d 100644
+--- a/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
++++ b/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
+@@ -147,6 +147,9 @@ public class StringValueFacetCounts extends Facets {
+     validateDimAndPathForGetChildren(dim, path);
+ 
+     List<LabelAndValue> labelValues = new ArrayList<>();
++    if (sparseCounts == null && denseCounts == null) {
++      return new FacetResult(field, new String[0], totalDocCount, new LabelAndValue[0], 0);
++    }
+ 
+     if (sparseCounts != null) {
+       for (IntIntHashMap.IntIntCursor sparseCount : sparseCounts) {
+@@ -178,6 +181,9 @@ public class StringValueFacetCounts extends Facets {
+     validateDimAndPathForGetChildren(dim, path);
+ 
+     topN = Math.min(topN, cardinality);
++    if (sparseCounts == null && denseCounts == null) {
++      return new FacetResult(field, new String[0], totalDocCount, new LabelAndValue[0], 0);
++    }
+     TopOrdAndIntQueue q = null;
+     TopOrdAndIntQueue.OrdAndInt reuse = null;
+     int bottomCount = 0;
+@@ -256,7 +262,13 @@ public class StringValueFacetCounts extends Facets {
+       return -1;
+     }
+ 
+-    return sparseCounts != null ? sparseCounts.get(ord) : denseCounts[ord];
++    if (sparseCounts != null) {
++      return sparseCounts.get(ord);
++    } else if (denseCounts != null) {
++      return denseCounts[ord];
++    } else {
++      return -1;
++    }
+   }
+ 
+   @Override
