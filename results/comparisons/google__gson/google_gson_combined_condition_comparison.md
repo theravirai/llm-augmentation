@@ -31,7 +31,8 @@ Core **RQ1a** evaluates **Fault Localization (FL)**—identifying *which files, 
 - **File Recall ($\text{Recall}_{\text{file}}$):** The percentage of ground-truth modified Java files ($F_{\text{gold}}$) that were correctly identified in the model's diagnosis ($F_{\text{pred}}$). A recall of $100\%$ indicates that all defect files were successfully located.
 - **File Precision ($\text{Precision}_{\text{file}}$):** The proportion of model-predicted files that actually contained the defect ($|F_{\text{pred}} \cap F_{\text{gold}}| / |F_{\text{pred}}|$). A precision of $100\%$ indicates zero false-positive or irrelevant files were flagged.
 - **File F1-Score ($\text{F1}_{\text{file}}$):** The harmonic mean of File Recall and File Precision ($2 \times \frac{\text{Recall} \times \text{Precision}}{\text{Recall} + \text{Precision}}$).
-- **Exact File Match:** A strict binary indicator (✅ Yes / ❌ No). True if and only if the model predicted the exact set of modified files with zero omissions and zero extraneous files ($\text{Recall} = 100\%$ and $\text{Precision} = 100\%$).
+- **Exact File Match (`exact_file_match`):** A binary indicator (✅ Yes / ❌ No) checking whether **all gold files were recovered** ($\text{Recall} = 100\%$, zero missed files, per `metrics.py` and `docs/06_evaluation_and_metrics.md`). It does *not* penalize extraneous predicted files; see **File Precision** and **Strict Exact Set Match** below.
+- **Strict Exact Set Match (R=100% & P=100%):** A stricter binary indicator requiring zero missed files *and* zero extraneous files ($\text{Recall} = 100\% \land \text{Precision} = 100\%$).
 - **Method Hit:** A binary indicator (✅ Yes / ❌ No). Evaluates whether at least one of the model's localized method signatures matches the enclosing method modified in the developer's gold patch hunk headers (`@@ ... @@ methodSignature`).
 - **Min Line Proximity (Line Distance):** The minimum absolute distance (in lines) between the model's localized lines and the ground-truth patch edit hunks ($L_{\text{gold}}$). A distance of `0.0 lines` represents an exact hit inside or on the boundary of the defect edit hunk.
 - **All Files + Fault Region (Method or ≤25L):** A binary indicator (✅ Yes / ❌ No) equal to `Exact File Match AND (Method Hit OR Exact Line Hit OR d_min ≤ 25)`. Replaces legacy `Fault Window Localized` / `patch_resolved` labels.
@@ -51,7 +52,8 @@ Core **RQ1a** evaluates **Fault Localization (FL)**—identifying *which files, 
 | **Mean File Recall** | **88.9%** | **100.0%** | **94.4%** |
 | **Mean File Precision** | **100.0%** | **100.0%** | **75.9%** |
 | **Mean File F1-Score** | **92.6%** | **100.0%** | **81.5%** |
-| **Exact File Match Rate** | **77.8%** (7/9) | **100.0%** (9/9) | **88.9%** (8/9) |
+| **Exact File Match Rate (Recall = 100%)** | **77.8%** (7/9) | **100.0%** (9/9) | **88.9%** (8/9) |
+| **Strict Exact Set Match (R=100% & P=100%)** | **77.8%** (7/9) | **100.0%** (9/9) | **55.6%** (5/9) |
 | **Method Hit Rate** | **66.7%** (6/9) | **66.7%** (6/9) | **66.7%** (6/9) |
 | **All Files + Fault Region (Method or ≤25L)** | **77.8%** (7/9) | **100.0%** (9/9) | **88.9%** (8/9) |
 | **Average Total Tokens / Task** | 20,468 tokens | 43,037 tokens | 150,834 tokens |

@@ -47,6 +47,7 @@ def generate_report(repo_slug: str = "google__gson"):
                 "precision": rq1["file_precision"],
                 "f1": rq1["file_f1"],
                 "exact_match": rq1["exact_file_match"],
+                "strict_exact_match": rq1["file_recall"] == 1.0 and rq1["file_precision"] == 1.0,
                 "method_hit": rq1["method_hit"],
                 "line_dist": rq1["min_line_distance"],
                 "window_localized": rq1["fault_window_localized"],
@@ -108,6 +109,7 @@ def generate_report(repo_slug: str = "google__gson"):
             "mean_precision": sum(d["precision"] for d in data[cond]) / N * 100,
             "mean_f1": sum(d["f1"] for d in data[cond]) / N * 100,
             "exact_count": sum(1 for d in data[cond] if d["exact_match"]),
+            "strict_exact_count": sum(1 for d in data[cond] if d["strict_exact_match"]),
             "method_count": sum(1 for d in data[cond] if d["method_hit"]),
             "window_count": sum(1 for d in data[cond] if d["window_localized"]),
             "avg_tokens": sum(d["total_tokens"] for d in data[cond]) / N,
@@ -145,7 +147,8 @@ def generate_report(repo_slug: str = "google__gson"):
     out.append("- **File Recall ($\\text{Recall}_{\\text{file}}$):** The percentage of ground-truth modified Java files ($F_{\\text{gold}}$) that were correctly identified in the model's diagnosis ($F_{\\text{pred}}$). A recall of $100\\%$ indicates that all defect files were successfully located.")
     out.append("- **File Precision ($\\text{Precision}_{\\text{file}}$):** The proportion of model-predicted files that actually contained the defect ($|F_{\\text{pred}} \\cap F_{\\text{gold}}| / |F_{\\text{pred}}|$). A precision of $100\\%$ indicates zero false-positive or irrelevant files were flagged.")
     out.append("- **File F1-Score ($\\text{F1}_{\\text{file}}$):** The harmonic mean of File Recall and File Precision ($2 \\times \\frac{\\text{Recall} \\times \\text{Precision}}{\\text{Recall} + \\text{Precision}}$).")
-    out.append("- **Exact File Match:** A strict binary indicator (✅ Yes / ❌ No). True if and only if the model predicted the exact set of modified files with zero omissions and zero extraneous files ($\\text{Recall} = 100\\%$ and $\\text{Precision} = 100\\%$).")
+    out.append("- **Exact File Match (`exact_file_match`):** A binary indicator (✅ Yes / ❌ No) checking whether **all gold files were recovered** ($\\text{Recall} = 100\\%$, zero missed files, per `metrics.py` and `docs/06_evaluation_and_metrics.md`). It does *not* penalize extraneous predicted files; see **File Precision** and **Strict Exact Set Match** below.")
+    out.append("- **Strict Exact Set Match (R=100% & P=100%):** A stricter binary indicator requiring zero missed files *and* zero extraneous files ($\\text{Recall} = 100\\% \\land \\text{Precision} = 100\\%$).")
     out.append("- **Method Hit:** A binary indicator (✅ Yes / ❌ No). Evaluates whether at least one of the model's localized method signatures matches the enclosing method modified in the developer's gold patch hunk headers (`@@ ... @@ methodSignature`).")
     out.append("- **Min Line Proximity (Line Distance):** The minimum absolute distance (in lines) between the model's localized lines and the ground-truth patch edit hunks ($L_{\\text{gold}}$). A distance of `0.0 lines` represents an exact hit inside or on the boundary of the defect edit hunk.")
     out.append("- **All Files + Fault Region (Method or ≤25L):** A binary indicator (✅ Yes / ❌ No) equal to `Exact File Match AND (Method Hit OR Exact Line Hit OR d_min ≤ 25)`. Replaces legacy `Fault Window Localized` / `patch_resolved` labels.\n")
@@ -168,7 +171,8 @@ def generate_report(repo_slug: str = "google__gson"):
     out.append(f"| **Mean File Recall** | **{sA['mean_recall']:.1f}%** | **{sB['mean_recall']:.1f}%** | **{sC['mean_recall']:.1f}%** |")
     out.append(f"| **Mean File Precision** | **{sA['mean_precision']:.1f}%** | **{sB['mean_precision']:.1f}%** | **{sC['mean_precision']:.1f}%** |")
     out.append(f"| **Mean File F1-Score** | **{sA['mean_f1']:.1f}%** | **{sB['mean_f1']:.1f}%** | **{sC['mean_f1']:.1f}%** |")
-    out.append(f"| **Exact File Match Rate** | **{sA['exact_count']/N*100:.1f}%** ({sA['exact_count']}/{N}) | **{sB['exact_count']/N*100:.1f}%** ({sB['exact_count']}/{N}) | **{sC['exact_count']/N*100:.1f}%** ({sC['exact_count']}/{N}) |")
+    out.append(f"| **Exact File Match Rate (Recall = 100%)** | **{sA['exact_count']/N*100:.1f}%** ({sA['exact_count']}/{N}) | **{sB['exact_count']/N*100:.1f}%** ({sB['exact_count']}/{N}) | **{sC['exact_count']/N*100:.1f}%** ({sC['exact_count']}/{N}) |")
+    out.append(f"| **Strict Exact Set Match (R=100% & P=100%)** | **{sA['strict_exact_count']/N*100:.1f}%** ({sA['strict_exact_count']}/{N}) | **{sB['strict_exact_count']/N*100:.1f}%** ({sB['strict_exact_count']}/{N}) | **{sC['strict_exact_count']/N*100:.1f}%** ({sC['strict_exact_count']}/{N}) |")
     out.append(f"| **Method Hit Rate** | **{sA['method_count']/N*100:.1f}%** ({sA['method_count']}/{N}) | **{sB['method_count']/N*100:.1f}%** ({sB['method_count']}/{N}) | **{sC['method_count']/N*100:.1f}%** ({sC['method_count']}/{N}) |")
     out.append(f"| **All Files + Fault Region (Method or ≤25L)** | **{sA['window_count']/N*100:.1f}%** ({sA['window_count']}/{N}) | **{sB['window_count']/N*100:.1f}%** ({sB['window_count']}/{N}) | **{sC['window_count']/N*100:.1f}%** ({sC['window_count']}/{N}) |")
     out.append(f"| **Average Total Tokens / Task** | {sA['avg_tokens']:,.0f} tokens | {sB['avg_tokens']:,.0f} tokens | {sC['avg_tokens']:,.0f} tokens |")
