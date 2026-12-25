@@ -219,6 +219,47 @@ public class SootUpAnalyzer {
         return classType;
     }
 
+    /**
+     * When a simple class name (no package dot) resolves to multiple production classes
+     * (e.g., parallel compiler/backend packages like eclipse vs javac), returns all matching
+     * FQCNs so callers are explicitly warned instead of silently seeing only one twin.
+     */
+    private List<String> findAmbiguousSimpleNameMatches(String targetClassName) {
+        if (targetClassName == null) {
+            return Collections.emptyList();
+        }
+        String trimmed = targetClassName.trim();
+        if (trimmed.isEmpty() || trimmed.equals("*") || trimmed.contains(".") || trimmed.contains("$")) {
+            return Collections.emptyList();
+        }
+        if (safeGetClass(factory.getClassType(trimmed)).isPresent()) {
+            return Collections.emptyList();
+        }
+        String suffix = "." + trimmed;
+        List<String> matches = applicationClassNames.stream()
+                .filter(n -> n.endsWith(suffix) && isProductionClass(n))
+                .distinct()
+                .sorted()
+                .collect(java.util.stream.Collectors.toList());
+        return matches.size() > 1 ? matches : Collections.emptyList();
+    }
+
+    private void appendAmbiguousSimpleNameNote(StringBuilder sb, String targetClassName, String resolvedFqn) {
+        List<String> matches = findAmbiguousSimpleNameMatches(targetClassName);
+        if (matches.size() <= 1) {
+            return;
+        }
+        int limit = Math.min(matches.size(), 8);
+        sb.append("[Note: Simple class name '").append(targetClassName.trim())
+          .append("' matches ").append(matches.size()).append(" classes: ")
+          .append(String.join(", ", matches.subList(0, limit)));
+        if (matches.size() > limit) {
+            sb.append(", ... (+").append(matches.size() - limit).append(" more)");
+        }
+        sb.append(". Showing ").append(resolvedFqn)
+          .append("; query by FQCN to inspect the other(s).]\n");
+    }
+
     private String findAllocatingMethod(String innerClassName, String outerClassName) {
         JavaClassType outerType = resolveClassType(outerClassName);
         Optional<JavaSootClass> outerOpt = safeGetClass(outerType);
@@ -498,6 +539,7 @@ public class SootUpAnalyzer {
         String targetName = classType.getFullyQualifiedName();
         sb.append("=== CLASS HIERARCHY FACT ===\n");
         sb.append("Target: ").append(targetName).append("\n");
+        appendAmbiguousSimpleNameNote(sb, targetClassName, targetName);
         if (targetMethod != null && !targetMethod.trim().isEmpty()) {
             sb.append("Method Override Filter: ").append(targetMethod.trim()).append("\n");
         }
@@ -608,6 +650,7 @@ public class SootUpAnalyzer {
         }
 
         JavaSootClass sc = scOpt.get();
+        appendAmbiguousSimpleNameNote(sb, targetClass, sc.getName());
         Set<? extends SootMethod> directMethods = sc.getMethodsByName(targetMethod);
 
         List<JavaSootClass> innerMatches = Collections.emptyList();
@@ -877,6 +920,7 @@ public class SootUpAnalyzer {
             String trimmedTarget = targetClass.trim();
             targetTypeNames.add(trimmedTarget);
             JavaClassType resolvedTarget = resolveClassType(trimmedTarget);
+            appendAmbiguousSimpleNameNote(sb, trimmedTarget, resolvedTarget.getFullyQualifiedName());
             targetTypeNames.add(resolvedTarget.getFullyQualifiedName());
             targetTypeNames.add(resolvedTarget.getClassName());
             if (trimmedTarget.contains(".")) {
@@ -1026,6 +1070,7 @@ public class SootUpAnalyzer {
 
         sb.append("=== CALL GRAPH FACT ===\n");
         sb.append("Target: ").append(entrySignature).append("\n");
+        appendAmbiguousSimpleNameNote(sb, entryClass, classType.getFullyQualifiedName());
         sb.append("Algorithm: ").append(algoUpper).append(" | Max Depth: ").append(depth).append("\n");
         sb.append("Total Reachable Methods: ").append(cg.getMethodSignatures().size()).append("\n");
 
@@ -1111,31 +1156,67 @@ public class SootUpAnalyzer {
 
         int emitted = 0;
         int omitted = 0;
+        int omittedJdk = 0;
+        int maxJdkFallback = 5;
+        int emittedJdk = 0;
         while (!queue.isEmpty()) {
             MethodSignature cur = queue.poll();
             int curDepth = visited.get(cur);
             if (curDepth >= maxDepth) continue;
 
             Iterable<MethodSignature> neighbors = outgoing ? cg.callTargetsFrom(cur) : cg.callSourcesTo(cur);
+            List<MethodSignature> prodEdges = new ArrayList<>();
+            List<MethodSignature> otherEdges = new ArrayList<>();
+            List<MethodSignature> jdkEdges = new ArrayList<>();
             for (MethodSignature nb : neighbors) {
                 if (visited.containsKey(nb)) continue;
+                String clsName = nb.getDeclClassType().getFullyQualifiedName();
+                if (isJdkOrInternalRuntimeClass(clsName)) {
+                    jdkEdges.add(nb);
+                } else if (isProductionClass(clsName)) {
+                    prodEdges.add(nb);
+                } else {
+                    otherEdges.add(nb);
+                }
+            }
+            prodEdges.sort(Comparator.comparing(MethodSignature::toString));
+            otherEdges.sort(Comparator.comparing(MethodSignature::toString));
+            jdkEdges.sort(Comparator.comparing(MethodSignature::toString));
+
+            List<MethodSignature> ordered = new ArrayList<>(prodEdges.size() + otherEdges.size() + jdkEdges.size());
+            ordered.addAll(prodEdges);
+            ordered.addAll(otherEdges);
+            ordered.addAll(jdkEdges);
+
+            for (MethodSignature nb : ordered) {
+                if (visited.containsKey(nb)) continue;
                 visited.put(nb, curDepth + 1);
+                boolean isJdk = isJdkOrInternalRuntimeClass(nb.getDeclClassType().getFullyQualifiedName());
+                if (isJdk && (emitted >= MAX_CALLGRAPH_EDGES || emittedJdk >= maxJdkFallback || !prodEdges.isEmpty())) {
+                    omittedJdk++;
+                    continue;
+                }
                 if (emitted < MAX_CALLGRAPH_EDGES) {
                     String indent = " ".repeat(curDepth + 1);
                     sb.append(indent).append(arrow).append(nb).append("\n");
                     emitted++;
+                    if (isJdk) emittedJdk++;
                 } else {
                     omitted++;
                 }
-                if (curDepth + 1 < maxDepth && queue.size() < MAX_CALLGRAPH_EDGES * 2) {
+                if (!isJdk && curDepth + 1 < maxDepth && queue.size() < MAX_CALLGRAPH_EDGES * 2) {
                     queue.add(nb);
                 }
             }
         }
         if (emitted == 0) {
             sb.append(" (None)\n");
-        } else if (omitted > 0) {
-            sb.append(" ... (+").append(omitted).append(" more edges omitted)\n");
+        }
+        if (omitted > 0) {
+            sb.append(" ... (+").append(omitted).append(" more application/library edges omitted)\n");
+        }
+        if (omittedJdk > 0) {
+            sb.append(" ... (+").append(omittedJdk).append(" JDK/runtime edges omitted)\n");
         }
     }
 

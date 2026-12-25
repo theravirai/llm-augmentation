@@ -698,6 +698,78 @@ def test_condition_c_normalizes_sootup_prefix_typos():
     assert res.predicted_files == ["src/A.java", "src/B.java"]
 
 
+def test_condition_c_unlocks_tools_and_verifies_unread_localized_file(tmp_path: Path):
+    from unittest.mock import patch
+    from llm_augmentation.benchmark.repo_manager import RepoContext
+
+    loader = TaskLoader()
+    task = loader.get_task("google__gson-2158")
+    repo_dir = tmp_path / "repo"
+    (repo_dir / "src" / "a").mkdir(parents=True)
+    (repo_dir / "src" / "b").mkdir(parents=True)
+    (repo_dir / "src" / "a" / "Foo.java").write_text("class Foo {}\n")
+    (repo_dir / "src" / "b" / "Foo.java").write_text("class Foo {}\n")
+    repo_context = RepoContext(repo_path=repo_dir, task_id=task.instance_id, base_commit=task.base_commit)
+
+    class UnlockMcp:
+        def __init__(self, *args, **kwargs):
+            pass
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            pass
+        def call_tool(self, tool_name, arguments):
+            return "=== INVOCATION SITE FACT ===\nTotal Matches: 1 across 1 declaring files/containers\nContainers summary: a.Foo (1)\n"
+
+    with patch("llm_augmentation.agents.condition_c_agent.McpClient", UnlockMcp):
+        gw = MagicMock()
+        gw.chat_completion.side_effect = [
+            LLMResponse(
+                tool_calls=[
+                    ToolCall(id="r1", name="read_source_file", arguments={"file_path": "src/a/Foo.java", "start_line": 1, "end_line": 10}),
+                    ToolCall(id="s1", name="find_files", arguments={"file_pattern": "*1*"}),
+                    ToolCall(id="s2", name="find_files", arguments={"file_pattern": "*2*"}),
+                    ToolCall(id="s3", name="find_files", arguments={"file_pattern": "*3*"}),
+                ],
+                usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            ),
+            LLMResponse(
+                tool_calls=[ToolCall(id="s4", name="search_source_code", arguments={"query": "x"})],
+                usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            ),
+            LLMResponse(
+                tool_calls=[ToolCall(id="s5", name="search_source_code", arguments={"query": "y"})],
+                usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            ),
+            # Turn 4: forced cross-file SootUp turn succeeds -> must append [Tools unlocked: ...]
+            LLMResponse(
+                tool_calls=[ToolCall(id="m1", name="sootup_find_invocations", arguments={"target_class": "Foo", "target_method": "bar"})],
+                usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            ),
+            # Turn 5: model lists src/b/Foo.java without reading it -> must trigger SOURCE VERIFICATION STEP
+            LLMResponse(
+                content='```json\n{"localized_files":["src/a/Foo.java","src/b/Foo.java"],"localized_classes":[],"localized_methods":[],"localized_lines":{},"root_cause_explanation":"guessed b"}\n```',
+                usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            ),
+            # Turn 6: model reads src/b/Foo.java then finalizes
+            LLMResponse(
+                tool_calls=[ToolCall(id="r2", name="read_source_file", arguments={"file_path": "src/b/Foo.java", "start_line": 1, "end_line": 10})],
+                usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            ),
+            LLMResponse(
+                content='```json\n{"localized_files":["src/a/Foo.java","src/b/Foo.java"],"localized_classes":[],"localized_methods":[],"localized_lines":{},"root_cause_explanation":"verified both"}\n```',
+                usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            ),
+        ]
+        res = ConditionCAgent(model="gpt-oss-120b", gateway=gw, max_iterations=10, token_budget=10000).run(task, repo_context)
+
+    assert res.predicted_files == ["src/a/Foo.java", "src/b/Foo.java"]
+    turn5_tool_msgs = [m.get("content", "") for m in gw.chat_completion.call_args_list[4].kwargs["messages"] if m.get("role") == "tool"]
+    assert any("[Tools unlocked:" in m for m in turn5_tool_msgs)
+    turn6_user_msgs = [m.get("content", "") for m in gw.chat_completion.call_args_list[5].kwargs["messages"] if m.get("role") == "user"]
+    assert any("SOURCE VERIFICATION STEP:" in m and "src/b/Foo.java" in m for m in turn6_user_msgs)
+
+
 if __name__ == "__main__":
     test_json_extraction()
     test_condition_a_mock()

@@ -546,3 +546,58 @@ def test_sootup_production_filter_and_large_hierarchy_cap(tmp_path: Path):
         # Ensure unfiltered BaseNode hierarchy explicitly counts LatestContestEntry and ShortestPathNode (21 of 23)
         assert "across 21 declaring files/containers" in h_all
         assert "com.acme.LatestContestEntry" in h_all
+
+
+def test_sootup_ambiguous_simple_name_and_callgraph_app_priority(tmp_path: Path):
+    engine_dir = PROJECT_ROOT / "sootup_engine"
+    src_dir = tmp_path / "src"
+    cls_dir = tmp_path / "classes"
+    pkg_a = src_dir / "com" / "acme" / "alpha"
+    pkg_b = src_dir / "com" / "acme" / "beta"
+    pkg_a.mkdir(parents=True)
+    pkg_b.mkdir(parents=True)
+    cls_dir.mkdir(parents=True)
+
+    (pkg_a / "Helper.java").write_text("package com.acme.alpha;\npublic class Helper { public void work() {} }\n")
+    (pkg_a / "Worker.java").write_text(
+        "package com.acme.alpha;\n"
+        "import java.util.Iterator;\n"
+        "import java.util.List;\n"
+        "public class Worker {\n"
+        "  public void run(List<String> items, Helper h) {\n"
+        "    Iterator<String> it = items.iterator();\n"
+        "    while (it.hasNext()) { it.next(); }\n"
+        "    h.work();\n"
+        "  }\n"
+        "}\n"
+    )
+    (pkg_b / "Worker.java").write_text(
+        "package com.acme.beta;\n"
+        "public class Worker { public void run() {} }\n"
+    )
+
+    runner = SootUpContainerRunner(engine_dir)
+    runner.ensure_ready()
+    subprocess.run(
+        [
+            "docker", "run", "--rm", "-v", f"{tmp_path}:/work", runner.docker_image,
+            "sh", "-c", "javac -g -d /work/classes /work/src/com/acme/alpha/*.java /work/src/com/acme/beta/*.java",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    with McpClient(sootup_engine_dir=engine_dir, default_target_dir=cls_dir, cache_dir=cls_dir) as client:
+        h = client.call_tool("sootup_hierarchy", {"target_class": "Worker"})
+        assert "matches 2 classes" in h
+        assert "com.acme.alpha.Worker" in h
+        assert "com.acme.beta.Worker" in h
+
+        cg = client.call_tool(
+            "sootup_callgraph",
+            {"algorithm": "cha", "entry_class": "com.acme.alpha.Worker", "entry_method": "run", "max_depth": 1},
+        )
+        assert "=== CALL GRAPH FACT ===" in cg
+        assert "com.acme.alpha.Helper: void work()" in cg
+        assert "JDK/runtime edges omitted" in cg

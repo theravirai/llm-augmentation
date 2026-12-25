@@ -85,7 +85,9 @@ Systematic Multi-File Investigation Protocol:
         self._companion_check_prompted = False
         self._subclass_check_prompted = False
         self._dead_end_hierarchy_prompted = False
+        self._unread_localized_prompted = False
         self._forced_sootup_attempts = 0
+        self._tools_unlocked_notified = False
         self._cross_file_grace_pending = False
         self._read_ranges: Dict[str, List[tuple]] = {}
         cross_file_tools = [t for t in SOOTUP_TOOLS if t["name"] != "sootup_inspect_method"]
@@ -100,6 +102,7 @@ Systematic Multi-File Investigation Protocol:
         seen_wildcard_inv_alloc: Set[str] = set()
         checked_stems: Set[str] = set()
         source_checked_stems: Set[str] = set()
+        source_checked_paths: Set[str] = set()
         total_tokens = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
 
         user_content = f"""### Target Repository: {task.repo}
@@ -169,7 +172,7 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
                         "role": "user",
                         "content": (
                             "REQUIRED CROSS-FILE STATIC ANALYSIS STEP: You have not invoked any cross-file SootUp MCP tool yet. "
-                            "For this turn, ONLY cross-file SootUp tools are enabled (source tools and single-class inspection are BLOCKED). "
+                            "For this turn, ONLY cross-file SootUp tools are enabled (source tools and single-class inspection are temporarily paused for this single turn only and will be re-enabled immediately after you make one cross-file SootUp call). "
                             "Call `sootup_hierarchy`, `sootup_find_invocations` (optionally with `signature_filter`), "
                             "`sootup_find_allocations`, or `sootup_callgraph` on the key class/method "
                             "you discovered so far to map all companion files in one step."
@@ -254,11 +257,15 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
                                 if tool_name == "read_source_file" and tool_result and not tool_result.startswith("Error:"):
                                     fp = str(call_args.get("file_path", "") or "").strip()
                                     if fp:
+                                        norm_fp = fp.lstrip("./").replace("\\", "/")
                                         stem = Path(fp).stem
                                         checked_stems.add(stem)
                                         source_checked_stems.add(stem)
+                                        source_checked_paths.add(norm_fp)
                                         m_hdr = re.search(r"=== File: (.+?) \(Lines (\d+)-(\d+) of \d+\) ===", tool_result)
                                         if m_hdr:
+                                            hdr_fp = m_hdr.group(1).strip().lstrip("./").replace("\\", "/")
+                                            source_checked_paths.add(hdr_fp)
                                             self._record_read_range(m_hdr.group(1).strip(), int(m_hdr.group(2)), int(m_hdr.group(3)))
                         elif not tool_name.startswith("sootup_"):
                             print(f"  -> [Condition C] Unknown non-SootUp tool '{tool_name}' requested; returning tool-name hint...", flush=True)
@@ -274,6 +281,14 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
                                 tool_result = mcp_client.call_tool(tool_name, call_args)
                             except Exception as e:
                                 tool_result = f"Error executing SootUp tool {tool_name}: {e}"
+                            if tool_name in cross_file_names and self._forced_sootup_attempts > 0 and not self._tools_unlocked_notified:
+                                self._tools_unlocked_notified = True
+                                tool_result = (tool_result or "") + (
+                                    "\n\n[Tools unlocked: All source navigation tools "
+                                    "(read_source_file, search_source_code, find_files, list_directory) "
+                                    "and sootup_inspect_method are now re-enabled. Use read_source_file "
+                                    "to verify exact source code and line numbers before finalizing.]"
+                                )
                             if tool_name == "sootup_hierarchy" and tool_result:
                                 extracted_subs = self._extract_hierarchy_subclass_stems(tool_result)
                                 for sub_stem in extracted_subs:
@@ -428,8 +443,26 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
                             and not has_cross_file_query
                             and not self._inv_audit_prompted
                         )
+                        unread_existing_localized = []
+                        if repo_context.repo_path and not self._unread_localized_prompted:
+                            for lf in localized_files:
+                                if not lf:
+                                    continue
+                                norm_lf = str(lf).strip().lstrip("./").replace("\\", "/")
+                                if not norm_lf:
+                                    continue
+                                is_read = norm_lf in source_checked_paths or any(
+                                    p.endswith("/" + norm_lf) or norm_lf.endswith("/" + p)
+                                    for p in source_checked_paths
+                                )
+                                if not is_read and (Path(repo_context.repo_path) / norm_lf).is_file():
+                                    unread_existing_localized.append(norm_lf)
+                        need_source_verify = (
+                            bool(unread_existing_localized)
+                            and not self._unread_localized_prompted
+                        )
 
-                        if (need_subclass_check or need_companion_check or need_dead_end_followup or need_inv_query) and iteration < self.max_iterations:
+                        if (need_subclass_check or need_companion_check or need_dead_end_followup or need_inv_query or need_source_verify) and iteration < self.max_iterations:
                             if need_subclass_check:
                                 self._subclass_check_prompted = True
                                 preview_subs = ", ".join(unchecked_subclasses[:6])
@@ -485,7 +518,7 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
                                     "AST/model helpers, or upstream callers) that may hold the actual root cause.\n"
                                     "2. Inspect any relevant companion files via `read_source_file` before deciding the final `localized_files`."
                                 )
-                            else:
+                            elif need_inv_query:
                                 self._inv_audit_prompted = True
                                 print(f"  -> [Condition C] Single-file diagnosis without cross-file invocation/allocation audit. Prompting verification...", flush=True)
                                 prompt_msg = (
@@ -493,6 +526,19 @@ Follow the Systematic Multi-File Investigation Protocol using SootUp MCP static 
                                     "1. Call `sootup_find_invocations` (with `target_class='*'` or the callee/API class, checking sibling overloads if needed) on the buggy call pattern inside your localized file to inspect `Container sites overview` across other production files.\n"
                                     "2. If `sootup_hierarchy` or `sootup_find_invocations` surfaces companion containers, inspect them via `sootup_inspect_method` or `read_source_file`.\n"
                                     "If verified evidence confirms the bug is isolated to a single file, keep ONLY that single file in `localized_files`; otherwise include all affected files."
+                                )
+                            else:
+                                self._unread_localized_prompted = True
+                                preview_unread = ", ".join(unread_existing_localized[:6])
+                                print(
+                                    f"  -> [Condition C] Localized file(s) [{preview_unread}] were never read via read_source_file. Prompting source verification...",
+                                    flush=True,
+                                )
+                                prompt_msg = (
+                                    f"SOURCE VERIFICATION STEP: Before finalizing, you listed [{preview_unread}] in `localized_files` "
+                                    f"without reading those exact Java source file(s) via `read_source_file` (note: source tools are enabled).\n"
+                                    f"Read the relevant section(s) of {preview_unread} now to confirm the exact root cause and line numbers "
+                                    f"(drop any file that does not actually contain the bug, and include any companion file you discover)."
                                 )
                             messages.append({"role": "assistant", "content": resp.content or ""})
                             messages.append({"role": "user", "content": prompt_msg})
