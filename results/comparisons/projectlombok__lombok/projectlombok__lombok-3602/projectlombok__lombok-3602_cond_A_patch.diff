@@ -1,0 +1,30 @@
+diff --git a/src/core/lombok/bytecode/PreventNullAnalysisRemover.java b/src/core/lombok/bytecode/PreventNullAnalysisRemover.java
+index 8ae7af5..43d75a5 100644
+--- a/src/core/lombok/bytecode/PreventNullAnalysisRemover.java
++++ b/src/core/lombok/bytecode/PreventNullAnalysisRemover.java
+@@ -43,8 +43,8 @@ public class PreventNullAnalysisRemover implements PostCompilerTransformation {
+ 		
+ 		byte[] fixedByteCode = fixJSRInlining(original);
+ 		
+-		ClassReader reader = new ClassReader(fixedByteCode);
+-		ClassWriter writer = new FixedClassWriter(reader, 0);
++	ClassReader reader = new ClassReader(fixedByteCode);
++	ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+ 		
+ 		final AtomicBoolean changesMade = new AtomicBoolean();
+ 		
+diff --git a/src/core/lombok/bytecode/SneakyThrowsRemover.java b/src/core/lombok/bytecode/SneakyThrowsRemover.java
+index ea1c3ce..c1379b7 100644
+--- a/src/core/lombok/bytecode/SneakyThrowsRemover.java
++++ b/src/core/lombok/bytecode/SneakyThrowsRemover.java
+@@ -45,8 +45,8 @@ public class SneakyThrowsRemover implements PostCompilerTransformation {
+ 		
+ 		byte[] fixedByteCode = fixJSRInlining(original);
+ 		
+-		ClassReader reader = new ClassReader(fixedByteCode);
+-		ClassWriter writer = new ClassWriter(reader, 0);
++	ClassReader reader = new ClassReader(fixedByteCode);
++	ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+ 
+ 		final AtomicBoolean changesMade = new AtomicBoolean();
+ 		

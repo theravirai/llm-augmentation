@@ -1,0 +1,173 @@
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.JavacAnnotationHandler
+Method Override Filter: sneakyThrow
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 43 subclasses across 33 declaring files/containers; 0 declaring sneakyThrow):
+ Declaring outer files/classes: lombok.javac.handlers.HandleAccessors, lombok.javac.handlers.HandleBuilder, lombok.javac.handlers.HandleBuilderDefault, lombok.javac.handlers.HandleBuilderDefaultRemove, lombok.javac.handlers.HandleBuilderRemove, lombok.javac.handlers.HandleCleanup, lombok.javac.handlers.HandleConstructor, lombok.javac.handlers.HandleData, lombok.javac.handlers.HandleDelegate, lombok.javac.handlers.HandleEqualsAndHashCode, lombok.javac.handlers.HandleExtensionMethod, lombok.javac.handlers.HandleFieldNameConstants, lombok.javac.handlers.HandleGetter, lombok.javac.handlers.HandleHelper, lombok.javac.handlers.HandleJacksonized, ... (+18 more)
+ (No subclasses directly declare 'sneakyThrow'; omitted 33 detailed entries)
+
+Implemented Interfaces:
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.eclipse.EclipseAnnotationHandler
+Method Override Filter: sneakyThrow
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 39 subclasses across 29 declaring files/containers; 0 declaring sneakyThrow):
+ Declaring outer files/classes: lombok.eclipse.handlers.HandleAccessors, lombok.eclipse.handlers.HandleBuilder, lombok.eclipse.handlers.HandleBuilderDefault, lombok.eclipse.handlers.HandleCleanup, lombok.eclipse.handlers.HandleConstructor, lombok.eclipse.handlers.HandleData, lombok.eclipse.handlers.HandleDelegate, lombok.eclipse.handlers.HandleEqualsAndHashCode, lombok.eclipse.handlers.HandleExtensionMethod, lombok.eclipse.handlers.HandleFieldNameConstants, lombok.eclipse.handlers.HandleGetter, lombok.eclipse.handlers.HandleHelper, lombok.eclipse.handlers.HandleJacksonized, lombok.eclipse.handlers.HandleLocked, lombok.eclipse.handlers.HandleLockedRead, ... (+14 more)
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleAccessors] (1 subclasses):
+   - lombok.eclipse.handlers.HandleAccessors
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleBuilder] (1 subclasses):
+   - lombok.eclipse.handlers.HandleBuilder
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleBuilderDefault] (1 subclasses):
+   - lombok.eclipse.handlers.HandleBuilderDefault
+
+ [Declared in file/class: lombok.eclipse.handlers.HandleCleanup] (1 subclasses):
+   - lombok.eclipse.handlers.HandleCleanup
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.Lombok.sneakyThrow
+Total Matches: 43 across 13 declaring files/containers
+Containers summary: lombok.core.AST (2), lombok.delombok.Delombok (2), lombok.eclipse.HandlerLibrary (2), lombok.eclipse.agent.PatchExtensionMethodCompletionProposalPortal (2), lombok.eclipse.agent.PatchVal (2), lombok.eclipse.agent.PatchValEclipse (10), lombok.eclipse.agent.PatchValEclipsePortal (8), lombok.eclipse.handlers.EclipseHandlerUtil (3), lombok.eclipse.handlers.HandlePrintAST (3), lombok.installer.Installer (1), lombok.javac.Javac6BasedLombokOptions (1), lombok.javac.apt.LombokProcessor (4), lombok.javac.handlers.HandlePrintAST (3)
+Container sites overview:
+ - lombok.core.AST: buildWithField0:402, replaceStatementInField:327 [Lombok.sneakyThrow]
+ - lombok.delombok.Delombok: callAttributeMethodOnJavaCompiler:867, callFlowMethodOnJavaCompiler:885 [Lombok.sneakyThrow]
+ - lombok.eclipse.HandlerLibrary: loadAnnotationHandlers:176, loadVisitorHandlers:187 [Lombok.sneakyThrow]
+ - lombok.eclipse.agent.PatchExtensionMethodCompletionProposalPortal: getJavaCompletionProposals:46, getJavaCompletionProposals:44 [Lombok.sneakyThrow]
+ - lombok.eclipse.agent.PatchVal: getField:458, setValue:450 [Lombok.sneakyThrow]
+ - lombok.eclipse.agent.PatchValEclipse: addFinalAndValAnnotationToModifierList:179, addFinalAndValAnnotationToModifierList:177, addFinalAndValAnnotationToModifierList:192, addFinalAndValAnnotationToModifierList:190, createModifier:203, createModifier:207, ... [Lombok.sneakyThrow]
+ - lombok.eclipse.agent.PatchValEclipsePortal: addFinalAndValAnnotationToVariableDeclarationStatement:85, addFinalAndValAnnotationToVariableDeclarationStatement:83, copyInitializationOfLocalDeclaration:65, copyInitializationOfLocalDeclaration:63, copyInitializationOfForEachIterable:45, copyInitializationOfForEachIterable:43, ... [Lombok.sneakyThrow]
+ - lombok.eclipse.handlers.EclipseHandlerUtil: makeCastExpression:2363, makeCastExpression:2359, makeCastExpression:2361 [Lombok.sneakyThrow]
+ - lombok.eclipse.handlers.HandlePrintAST: handle:53, handle:62 [Lombok.sneakyThrow]
+ - lombok.installer.Installer: <clinit>:68 [Lombok.sneakyThrow]
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.info
+Total Matches: 5 across 2 declaring files/containers
+Containers summary: lombok.core.debug.HistogramTracker (3), lombok.core.debug.ProblemReporter (2)
+Container sites overview:
+ - lombok.core.debug.HistogramTracker: printInit:40, printInit:43, printReport:129 [ProblemReporter.info]
+ - lombok.core.debug.ProblemReporter: info:37, info:40 [ProblemReporter$ErrorLogger.info]
+
+--- Container: lombok.core.debug.HistogramTracker (3 matches) ---
+Match Found:
+ - Invokes: <lombok.core.debug.ProblemReporter: void info(java.lang.String,java.lang.Throwable)>
+ - Enclosing Method: <lombok.core.debug.HistogramTracker: void printInit()>
+ - Source Line: 40
+ - Jimple Stmt: staticinvoke <lombok.core.debug.ProblemReporter: void info(java.lang.String,java.lang.Throwable)>("Initialized histogram", null)
+
+Match Found:
+ - Invokes: <lombok.core.debug.ProblemReporter: void info(java.lang.String,java.lang.Throwable)>
+ - Enclosing Method: <lombok.core.debug.HistogramTracker: void printInit()>
+ - Source Line: 43
+ - Jimple Stmt: staticinvoke <lombok.core.debug.ProblemReporter: void info(java.lang.String,java.lang.Throwable)>($stack8, null)
+
+Match Found:
+ - Invokes: <lombok.core.debug.ProblemReporter: void info(java.lang.String,java.lang.Throwable)>
+ - Enclosing Method: <lombok.core.debug.HistogramTracker: void printReport(int,long[])>
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.eclipse.handlers.EclipseHandlerUtil.makeCastExpression
+Total Matches: 6 across 3 declaring files/containers
+Containers summary: lombok.eclipse.handlers.HandleEqualsAndHashCode (3), lombok.eclipse.handlers.HandleGetter (2), lombok.eclipse.handlers.HandleWithBy (1)
+Container sites overview:
+ - lombok.eclipse.handlers.HandleEqualsAndHashCode: createEquals:715, createEquals:731, longToIntForHashCode:961 [EclipseHandlerUtil.makeCastExpression]
+ - lombok.eclipse.handlers.HandleGetter: createLazyGetterBody:480, createLazyGetterBody:493 [EclipseHandlerUtil.makeCastExpression]
+ - lombok.eclipse.handlers.HandleWithBy: createWithBy:349 [EclipseHandlerUtil.makeCastExpression]
+
+--- Container: lombok.eclipse.handlers.HandleEqualsAndHashCode (3 matches) ---
+Match Found:
+ - Invokes: <lombok.eclipse.handlers.EclipseHandlerUtil: org.eclipse.jdt.internal.compiler.ast.CastExpression makeCastExpression(org.eclipse.jdt.internal.compiler.ast.Expression,org.eclipse.jdt.internal.compiler.ast.TypeReference,org.eclipse.jdt.internal.compiler.ast.ASTNode)>
+ - Enclosing Method: <lombok.eclipse.handlers.HandleEqualsAndHashCode: org.eclipse.jdt.internal.compiler.ast.MethodDeclaration createEquals(lombok.eclipse.EclipseNode,java.util.Collection,boolean,org.eclipse.jdt.internal.compiler.ast.ASTNode,lombok.core.handlers.HandlerUtil$FieldAccess,boolean,java.util.List)>
+ - Source Line: 715
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.core.AST.buildWithField
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: lombok.eclipse.EclipseAST (1), lombok.javac.JavacAST (1)
+Container sites overview:
+ - lombok.eclipse.EclipseAST: drill:532 [EclipseAST.buildWithField]
+ - lombok.javac.JavacAST: drill:531 [JavacAST.buildWithField]
+
+--- Container: lombok.eclipse.EclipseAST (1 matches) ---
+Match Found:
+ - Invokes: <lombok.eclipse.EclipseAST: java.util.Collection buildWithField(java.lang.Class,java.lang.Object,lombok.core.AST$FieldAccess)>
+ - Enclosing Method: <lombok.eclipse.EclipseAST: lombok.eclipse.EclipseNode drill(org.eclipse.jdt.internal.compiler.ast.Statement)>
+ - Source Line: 532
+ - Jimple Stmt: $stack9 = virtualinvoke this.<lombok.eclipse.EclipseAST: java.util.Collection buildWithField(java.lang.Class,java.lang.Object,lombok.core.AST$FieldAccess)>(class "Llombok/eclipse/EclipseNode;", statement, fa)
+
+--- Container: lombok.javac.JavacAST (1 matches) ---
+Match Found:
+ - Invokes: <lombok.javac.JavacAST: java.util.Collection buildWithField(java.lang.Class,java.lang.Object,lombok.core.AST$FieldAccess)>
+ - Enclosing Method: <lombok.javac.JavacAST: lombok.javac.JavacNode drill(com.sun.tools.javac.tree.JCTree)>
+ - Source Line: 531
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.core.AST.buildWithField0
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: lombok.core.AST (1)
+Container sites overview:
+ - lombok.core.AST: buildWithField:292 [AST.buildWithField0]
+
+--- Container: lombok.core.AST (1 matches) ---
+Match Found:
+ - Invokes: <lombok.core.AST: void buildWithField0(java.lang.Class,java.lang.Object,lombok.core.AST$FieldAccess,java.util.Collection)>
+ - Enclosing Method: <lombok.core.AST: java.util.Collection buildWithField(java.lang.Class,java.lang.Object,lombok.core.AST$FieldAccess)>
+ - Source Line: 292
+ - Jimple Stmt: specialinvoke this.<lombok.core.AST: void buildWithField0(java.lang.Class,java.lang.Object,lombok.core.AST$FieldAccess,java.util.Collection)>(nodeType, statement, fa, list)
+
+=== METHOD INSPECTION FACT ===
+Signature: <lombok.Lombok: java.lang.RuntimeException sneakyThrow(java.lang.Throwable)>
+Declaring Class: lombok.Lombok
+Source File: /task_cache/classes/build/lombok-main/lombok/Lombok.class
+
+Jimple Body:
+[Line 50] t := @parameter0: java.lang.Throwable
+[Line 50] if t != null
+[Line 50] $stack3 = new java.lang.NullPointerException
+[Line 50] specialinvoke $stack3.<java.lang.NullPointerException: void <init>(java.lang.String)>("t")
+[Line 50] throw $stack3
+[Line 51] $stack1 = staticinvoke <lombok.Lombok: java.lang.Throwable sneakyThrow0(java.lang.Throwable)>(t)
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: lombok.javac.handlers.HandleSneakyThrows
+Method Override Filter: sneakyThrow
+
+Superclasses:
+ - lombok.javac.JavacAnnotationHandler
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== INVOCATION SITE FACT ===
+Target Method: lombok.core.AST.replaceStatementInField
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: lombok.core.AST (1)
+Container sites overview:
+ - lombok.core.AST: replaceStatementInNode:301 [AST.replaceStatementInField]
+
+--- Container: lombok.core.AST (1 matches) ---
+Match Found:
+ - Invokes: <lombok.core.AST: boolean replaceStatementInField(lombok.core.AST$FieldAccess,java.lang.Object,java.lang.Object,java.lang.Object)>
+ - Enclosing Method: <lombok.core.AST: boolean replaceStatementInNode(java.lang.Object,java.lang.Object,java.lang.Object)>
+ - Source Line: 301
+ - Jimple Stmt: $stack9 = specialinvoke this.<lombok.core.AST: boolean replaceStatementInField(lombok.core.AST$FieldAccess,java.lang.Object,java.lang.Object,java.lang.Object)>(fa, statement, oldN, newN)
