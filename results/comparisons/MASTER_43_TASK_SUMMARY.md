@@ -55,12 +55,12 @@
 
 | Repository | `N` | Recall (A / B / C) | Precision (A / B / C) | Strict Exact (A / B / C) | `Pass@1` (A / B / C) | Final (A / B / C) | Avg Tok (A / B / C) | Reports |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `apache/druid` | 5 | 86.7% / 86.7% / 86.7% | 100.0% / 100.0% / 100.0% | 4/5 / 4/5 / 4/5 | 3/5 / **4/5** / 3/5 | **4/5** / **4/5** / 3/5 | 49.3k / 93.7k / 178.5k | [combined](apache__druid/apache_druid_combined_condition_comparison.md) |
+| `apache/druid` | 5 | 86.7% / 86.7% / 86.7% | 100.0% / 100.0% / 100.0% | 4/5 / 4/5 / 4/5 | 3/5 / **4/5** / 3/5 | **4/5** / **4/5** / 3/5 | 49.3k / 93.7k / 178.5k | [combined](apache__druid/apache_druid_combined_condition_comparison.md) · [notes](apache__druid/apache_druid_analysis_and_notes.md) |
 | `apache/lucene` | 9 | 71.1% / 71.1% / **82.2%** | **77.8%** / **77.8%** / 73.0% | 6/9 / 6/9 / 6/9 | 5/9 / 5/9 / 5/9 | 6/9 / 6/9 / **7/9** | 96.6k / 115.1k / 221.6k | [combined](apache__lucene/apache_lucene_combined_condition_comparison.md) · [notes](apache__lucene/apache_lucene_analysis_and_notes.md) |
 | `google/gson` | 9 | 88.9% / **100.0%** / 94.4% | **100.0%** / **100.0%** / 75.9% | 7/9 / **9/9** / 5/9 | 5/9 / **7/9** / 5/9 | 6/9 / **8/9** / 7/9 | 20.5k / 43.0k / 150.8k | [combined](google__gson/google_gson_combined_condition_comparison.md) · [notes](google__gson/google_gson_analysis_and_notes.md) |
-| `javaparser/javaparser` | 2 | 100.0% / 100.0% / 100.0% | **100.0%** / 75.0% / **100.0%** | **2/2** / 1/2 / **2/2** | 2/2 / 2/2 / 2/2 | 2/2 / 2/2 / 2/2 | 73.0k / **64.9k** / 192.9k | [combined](javaparser__javaparser/javaparser_javaparser_combined_condition_comparison.md) |
+| `javaparser/javaparser` | 2 | 100.0% / 100.0% / 100.0% | **100.0%** / 75.0% / **100.0%** | **2/2** / 1/2 / **2/2** | 2/2 / 2/2 / 2/2 | 2/2 / 2/2 / 2/2 | 73.0k / **64.9k** / 192.9k | [combined](javaparser__javaparser/javaparser_javaparser_combined_condition_comparison.md) · [notes](javaparser__javaparser/javaparser_javaparser_analysis_and_notes.md) |
 | `projectlombok/lombok` | 17 | 64.2% / **74.5%** / 72.1% | 79.4% / **97.1%** / 75.8% | 7/17 / **9/17** / 7/17 | 5/17 / 5/17 / 5/17 | **8/17** / 5/17 / 7/17 | 130.1k / **119.1k** / 219.2k | [combined](projectlombok__lombok/projectlombok_lombok_combined_condition_comparison.md) · [notes](projectlombok__lombok/projectlombok_lombok_analysis_and_notes.md) |
-| `reactivex/rxjava` | 1 | 100.0% / 100.0% / 100.0% | 100.0% / 100.0% / 100.0% | 1/1 / 1/1 / 1/1 | 1/1 / 1/1 / 1/1 | 1/1 / 1/1 / 1/1 | 124.5k / **32.6k** / 238.9k | [combined](reactivex__rxjava/reactivex_rxjava_combined_condition_comparison.md) |
+| `reactivex/rxjava` | 1 | 100.0% / 100.0% / 100.0% | 100.0% / 100.0% / 100.0% | 1/1 / 1/1 / 1/1 | 1/1 / 1/1 / 1/1 | 1/1 / 1/1 / 1/1 | 124.5k / **32.6k** / 238.9k | [combined](reactivex__rxjava/reactivex_rxjava_combined_condition_comparison.md) · [notes](reactivex__rxjava/reactivex_rxjava_analysis_and_notes.md) |
 
 ---
 
