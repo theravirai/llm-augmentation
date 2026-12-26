@@ -1,0 +1,19 @@
+diff --git a/src/main/java/io/reactivex/rxjava3/internal/operators/observable/ObservableSwitchMap.java b/src/main/java/io/reactivex/rxjava3/internal/operators/observable/ObservableSwitchMap.java
+index e213352..3679ad1 100644
+--- a/src/main/java/io/reactivex/rxjava3/internal/operators/observable/ObservableSwitchMap.java
++++ b/src/main/java/io/reactivex/rxjava3/internal/operators/observable/ObservableSwitchMap.java
+@@ -351,9 +351,12 @@ public final class ObservableSwitchMap<T, R> extends AbstractObservableWithUpstr
+         public void onNext(R t) {
+             if (index == parent.unique) {
+                 if (t != null) {
+-                    queue.offer(t);
++                    SimpleQueue<R> q = queue;
++                    if (q != null) {
++                        q.offer(t);
++                        parent.drain();
++                    }
+                 }
+-                parent.drain();
+             }
+         }
+ 

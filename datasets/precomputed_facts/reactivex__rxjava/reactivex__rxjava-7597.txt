@@ -1,0 +1,134 @@
+=== CLASS HIERARCHY FACT ===
+Target: io.reactivex.rxjava3.core.Observable
+Method Override Filter: onNext
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 156 subclasses across 153 declaring files/containers; 9 declaring onNext):
+ Declaring outer files/classes: io.reactivex.rxjava3.internal.operators.observable.ObservableCache, io.reactivex.rxjava3.internal.operators.observable.ObservableGroupBy, io.reactivex.rxjava3.internal.operators.observable.ObservableWindowBoundarySelector, io.reactivex.rxjava3.subjects.AsyncSubject, io.reactivex.rxjava3.subjects.BehaviorSubject, io.reactivex.rxjava3.subjects.PublishSubject, io.reactivex.rxjava3.subjects.ReplaySubject, io.reactivex.rxjava3.subjects.SerializedSubject, io.reactivex.rxjava3.subjects.UnicastSubject
+
+ [Declared in file/class: io.reactivex.rxjava3.internal.operators.observable.ObservableCache] (1 subclasses, 1 declaring onNext):
+   - io.reactivex.rxjava3.internal.operators.observable.ObservableCache [declares onNext]
+
+ [Declared in file/class: io.reactivex.rxjava3.internal.operators.observable.ObservableGroupBy] (2 subclasses, 1 declaring onNext):
+   - io.reactivex.rxjava3.internal.operators.observable.ObservableGroupBy
+   - io.reactivex.rxjava3.internal.operators.observable.ObservableGroupBy$GroupedUnicast [declares onNext]
+
+ [Declared in file/class: io.reactivex.rxjava3.internal.operators.observable.ObservableWindowBoundarySelector] (2 subclasses, 1 declaring onNext):
+   - io.reactivex.rxjava3.internal.operators.observable.ObservableWindowBoundarySelector
+   - io.reactivex.rxjava3.internal.operators.observable.ObservableWindowBoundarySelector$WindowBoundaryMainObserver$WindowEndObserverIntercept [declares onNext]
+
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed
+Method Override Filter: onNext
+
+Superclasses:
+ - io.reactivex.rxjava3.internal.operators.observable.AbstractObservableWithUpstream
+ - io.reactivex.rxjava3.core.Observable
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+ - io.reactivex.rxjava3.internal.fuseable.HasUpstreamObservableSource
+ - io.reactivex.rxjava3.core.ObservableSource
+
+=== CLASS HIERARCHY FACT ===
+Target: io.reactivex.rxjava3.subjects.BehaviorSubject
+Method Override Filter: onNext
+
+Superclasses:
+ - io.reactivex.rxjava3.subjects.Subject
+ - io.reactivex.rxjava3.core.Observable
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+ - io.reactivex.rxjava3.core.Observer [declares onNext]
+ - io.reactivex.rxjava3.core.ObservableSource
+
+=== INVOCATION SITE FACT ===
+Target Method: *.subscribeActual
+Total Matches: 13 across 9 declaring files/containers
+Containers summary: io.reactivex.rxjava3.core.Completable (1), io.reactivex.rxjava3.core.Flowable (1), io.reactivex.rxjava3.core.Maybe (1), io.reactivex.rxjava3.core.Observable (1), io.reactivex.rxjava3.core.Single (1), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMap (3), io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMapScheduler (3), io.reactivex.rxjava3.internal.operators.flowable.FlowableWithLatestFromMany (1), io.reactivex.rxjava3.internal.operators.observable.ObservableWithLatestFromMany (1)
+Container sites overview:
+ - io.reactivex.rxjava3.core.Completable: subscribe:2860 [Completable.subscribeActual]
+ - io.reactivex.rxjava3.core.Flowable: subscribe:16144 [Flowable.subscribeActual]
+ - io.reactivex.rxjava3.core.Maybe: subscribe:5377 [Maybe.subscribeActual]
+ - io.reactivex.rxjava3.core.Observable: subscribe:13262 [Observable.subscribeActual]
+ - io.reactivex.rxjava3.core.Single: subscribe:4855 [Single.subscribeActual]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMap: onSubscribe:122, onSubscribe:131, onSubscribe:140 [FlowableConcatMap$BaseConcatMapSubscriber.subscribeActual]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableConcatMapScheduler: onSubscribe:121, onSubscribe:130, onSubscribe:139 [FlowableConcatMapScheduler$BaseConcatMapSubscriber.subscribeActual]
+ - io.reactivex.rxjava3.internal.operators.flowable.FlowableWithLatestFromMany: subscribeActual:86 [FlowableMap.subscribeActual]
+ - io.reactivex.rxjava3.internal.operators.observable.ObservableWithLatestFromMany: subscribeActual:86 [ObservableMap.subscribeActual]
+
+--- Container: io.reactivex.rxjava3.core.Completable (1 matches) ---
+Match Found:
+ - Invokes: <io.reactivex.rxjava3.core.Completable: void subscribeActual(io.reactivex.rxjava3.core.CompletableObserver)>
+  ... (truncated for conciseness)
+
+[Omitted overly broad invocations of io.reactivex.rxjava3.operators.SimpleQueue.offer: 125 matches across 75 containers (exceeds compact threshold 90/30)]
+
+[Omitted overly broad callers of io.reactivex.rxjava3.core.Completable.subscribe: 72 matches across 57 containers (exceeds compact threshold 60/20)]
+
+[Omitted overly broad callers of io.reactivex.rxjava3.core.Flowable.subscribe: 269 matches across 180 containers (exceeds compact threshold 60/20)]
+
+[Omitted overly broad callers of io.reactivex.rxjava3.core.Maybe.subscribe: 101 matches across 76 containers (exceeds compact threshold 60/20)]
+
+[Omitted overly broad allocations of 'io.reactivex.rxjava3.core.Observable': 219 matches across 35 containers (exceeds compact threshold 60/20)]
+
+=== ALLOCATION SITE FACT ===
+Target Class: io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: io.reactivex.rxjava3.core.Observable (1)
+Container sites overview:
+ - io.reactivex.rxjava3.core.Observable: scanWith:12430 [new ObservableScanSeed]
+
+--- Container: io.reactivex.rxjava3.core.Observable (1 matches) ---
+Match Found:
+ - Allocates: io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed
+ - Enclosing Method: <io.reactivex.rxjava3.core.Observable: io.reactivex.rxjava3.core.Observable scanWith(io.reactivex.rxjava3.functions.Supplier,io.reactivex.rxjava3.functions.BiFunction)>
+ - Source Line: 12430
+ - Jimple Stmt: $stack3 = new io.reactivex.rxjava3.internal.operators.observable.ObservableScanSeed
+
+=== METHOD INSPECTION FACT ===
+Signature: <io.reactivex.rxjava3.core.Observable: io.reactivex.rxjava3.disposables.Disposable subscribe(io.reactivex.rxjava3.functions.Consumer)>
+Declaring Class: io.reactivex.rxjava3.core.Observable
+
+Jimple Body:
+[Line 13145] this := @this: io.reactivex.rxjava3.core.Observable
+[Line 13145] onNext := @parameter0: io.reactivex.rxjava3.functions.Consumer
+[Line 13145] $stack3 = <io.reactivex.rxjava3.internal.functions.Functions: io.reactivex.rxjava3.functions.Consumer ON_ERROR_MISSING>
+[Line 13145] $stack2 = <io.reactivex.rxjava3.internal.functions.Functions: io.reactivex.rxjava3.functions.Action EMPTY_ACTION>
+[Line 13145] $stack4 = virtualinvoke this.<io.reactivex.rxjava3.core.Observable: io.reactivex.rxjava3.disposables.Disposable subscribe(io.reactivex.rxjava3.functions.Consumer,io.reactivex.rxjava3.functions.Consumer,io.reactivex.rxjava3.functions.Action)>(onNext, $stack3, $stack2)
+[Line 13145] return $stack4
+
+  ... (truncated for conciseness)
+
+=== METHOD INSPECTION FACT ===
+Signature: <io.reactivex.rxjava3.core.Observable: void subscribeActual(io.reactivex.rxjava3.core.Observer)>
+Declaring Class: io.reactivex.rxjava3.core.Observable
+Source File: /task_cache/classes/build/classes/java/main/io/reactivex/rxjava3/core/Observable.class
+
+Jimple Body:
+<No body available>
+
+=== METHOD INSPECTION FACT ===
+Signature: <io.reactivex.rxjava3.internal.operators.observable.ObservableGroupBy$GroupedUnicast: void onNext(java.lang.Object)>
+Declaring Class: io.reactivex.rxjava3.internal.operators.observable.ObservableGroupBy$GroupedUnicast
+Outer Class: ObservableGroupBy
+Source File: /task_cache/classes/build/classes/java/main/io/reactivex/rxjava3/internal/operators/observable/ObservableGroupBy$GroupedUnicast.class
+
+Jimple Body:
+[Line 209] this := @this: io.reactivex.rxjava3.internal.operators.observable.ObservableGroupBy$GroupedUnicast
+[Line 209] t := @parameter0: java.lang.Object
+[Line 209] $stack2 = this.<io.reactivex.rxjava3.internal.operators.observable.ObservableGroupBy$GroupedUnicast: io.reactivex.rxjava3.internal.operators.observable.ObservableGroupBy$State state>
+[Line 209] virtualinvoke $stack2.<io.reactivex.rxjava3.internal.operators.observable.ObservableGroupBy$State: void onNext(java.lang.Object)>(t)
+[Line 210] return
