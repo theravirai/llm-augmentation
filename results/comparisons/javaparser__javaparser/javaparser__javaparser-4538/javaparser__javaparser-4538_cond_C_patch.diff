@@ -1,0 +1,17 @@
+diff --git a/javaparser-core/src/main/java/com/github/javaparser/ast/Node.java b/javaparser-core/src/main/java/com/github/javaparser/ast/Node.java
+index 1728e7e..9135829 100644
+--- a/javaparser-core/src/main/java/com/github/javaparser/ast/Node.java
++++ b/javaparser-core/src/main/java/com/github/javaparser/ast/Node.java
+@@ -1161,7 +1161,11 @@ public abstract class Node
+ 
+         @Override
+         public Node next() {
+-            final List<Node> nodes = nodesStack.peek();
++                if (nodesStack.empty()) {
++                    hasNext = false;
++                    return root;
++                }
++                final List<Node> nodes = nodesStack.peek();
+             final int cursor = cursorStack.peek();
+             final boolean levelHasNext = cursor < nodes.size();
+             if (levelHasNext) {

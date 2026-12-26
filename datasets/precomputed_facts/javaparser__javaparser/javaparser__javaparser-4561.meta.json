@@ -1,0 +1,13 @@
+{
+  "schema_version": 4,
+  "task_id": "javaparser__javaparser-4561",
+  "base_commit": "5be2e76b62e43b3c524b94463afe2294ac419fc8",
+  "verified_head_commit": "5be2e76b62e43b3c524b94463afe2294ac419fc8",
+  "manifest_sha256": "c409e54d481ae8ce5bfdc01231c2efc288b115a7c040ad9379d66579cefe4bd5",
+  "build_system": "mvnw",
+  "jdk_version": "openjdk version \"17.0.18\" 2026-01-20",
+  "sootup_docker_image": "eclipse-temurin:17-jdk",
+  "target_classes_arg": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/javaparser__javaparser/javaparser__javaparser-4561/5be2e76b62e43b3c524b94463afe2294ac419fc8/classes/javaparser-core-generators/target/classes,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/javaparser__javaparser/javaparser__javaparser-4561/5be2e76b62e43b3c524b94463afe2294ac419fc8/classes/javaparser-core-metamodel-generator/target/classes,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/javaparser__javaparser/javaparser__javaparser-4561/5be2e76b62e43b3c524b94463afe2294ac419fc8/classes/javaparser-core-serialization/target/classes,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/javaparser__javaparser/javaparser__javaparser-4561/5be2e76b62e43b3c524b94463afe2294ac419fc8/classes/javaparser-core/target/classes,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/javaparser__javaparser/javaparser__javaparser-4561/5be2e76b62e43b3c524b94463afe2294ac419fc8/classes/javaparser-symbol-solver-core/target/classes",
+  "facts_sha256": "88237f2b5104bb09087ce2b3815b1fb9aaaf545cf2342fad79ba51db0e329ea9",
+  "created_at_utc": "2026-12-25T22:56:03.234298+00:00"
+}

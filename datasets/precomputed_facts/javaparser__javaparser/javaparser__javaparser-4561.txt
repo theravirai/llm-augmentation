@@ -1,0 +1,96 @@
+=== CLASS HIERARCHY FACT ===
+Target: com.github.javaparser.symbolsolver.resolution.typesolvers.ClassLoaderTypeSolver
+Method Override Filter: formatted
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 1 subclasses across 1 declaring files/containers):
+ Declaring outer files/classes: com.github.javaparser.symbolsolver.resolution.typesolvers.ReflectionTypeSolver
+
+ [Declared in file/class: com.github.javaparser.symbolsolver.resolution.typesolvers.ReflectionTypeSolver] (1 subclasses, 0 declaring formatted):
+   - com.github.javaparser.symbolsolver.resolution.typesolvers.ReflectionTypeSolver
+
+Implemented Interfaces:
+ - com.github.javaparser.resolution.TypeSolver
+
+=== CLASS HIERARCHY FACT ===
+Target: com.github.javaparser.resolution.TypeSolver
+Method Override Filter: formatted
+
+Type: Interface
+
+Extended Interfaces:
+ (None)
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 7 subclasses across 7 declaring files/containers):
+ Declaring outer files/classes: com.github.javaparser.symbolsolver.resolution.typesolvers.AarTypeSolver, com.github.javaparser.symbolsolver.resolution.typesolvers.ClassLoaderTypeSolver, com.github.javaparser.symbolsolver.resolution.typesolvers.CombinedTypeSolver, com.github.javaparser.symbolsolver.resolution.typesolvers.JarTypeSolver, com.github.javaparser.symbolsolver.resolution.typesolvers.JavaParserTypeSolver, com.github.javaparser.symbolsolver.resolution.typesolvers.MemoryTypeSolver, com.github.javaparser.symbolsolver.resolution.typesolvers.ReflectionTypeSolver
+
+ [Declared in file/class: com.github.javaparser.symbolsolver.resolution.typesolvers.AarTypeSolver] (1 subclasses, 0 declaring formatted):
+   - com.github.javaparser.symbolsolver.resolution.typesolvers.AarTypeSolver
+
+ [Declared in file/class: com.github.javaparser.symbolsolver.resolution.typesolvers.ClassLoaderTypeSolver] (1 subclasses, 0 declaring formatted):
+   - com.github.javaparser.symbolsolver.resolution.typesolvers.ClassLoaderTypeSolver
+
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade
+Method Override Filter: formatted
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+[Omitted overly broad invocations of com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade.get: 69 matches across 35 containers (exceeds compact threshold 90/30)]
+
+[Omitted overly broad wildcard '*.visit': 1619 matches across 125 containers (exceeds compact threshold 60/20)]
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.github.javaparser.symbolsolver.resolution.typesolvers.ReflectionTypeSolver
+Total Matches: 6 across 4 declaring files/containers
+Containers summary: com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade (1), com.github.javaparser.symbolsolver.resolution.typeinference.constraintformulas.TypeCompatibleWithType (2), com.github.javaparser.symbolsolver.resolution.typesolvers.TypeSolverBuilder (2), com.github.javaparser.symbolsolver.utils.SymbolSolverCollectionStrategy (1)
+Container sites overview:
+ - com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade: classToResolvedType:763 [new ReflectionTypeSolver]
+ - com.github.javaparser.symbolsolver.resolution.typeinference.constraintformulas.TypeCompatibleWithType: reduce:68, reduce:78 [new ReflectionTypeSolver]
+ - com.github.javaparser.symbolsolver.resolution.typesolvers.TypeSolverBuilder: withCurrentJRE:102, withCurrentClassloader:126 [new ReflectionTypeSolver]
+ - com.github.javaparser.symbolsolver.utils.SymbolSolverCollectionStrategy: <init>:47 [new ReflectionTypeSolver]
+  ... (truncated for budget)
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade: com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade get(com.github.javaparser.resolution.TypeSolver)>
+Declaring Class: com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade
+Source File: /task_cache/classes/javaparser-symbol-solver-core/target/classes/com/github/javaparser/symbolsolver/javaparsermodel/JavaParserFacade.class
+
+Jimple Body:
+[Line 83] typeSolver := @parameter0: com.github.javaparser.resolution.TypeSolver
+[Line 83] $stack1 = <com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade: java.util.Map instances>
+[Line 83] $stack3 = interfaceinvoke typeSolver.<com.github.javaparser.resolution.TypeSolver: com.github.javaparser.resolution.TypeSolver getRoot()>()
+  ... (truncated for conciseness)
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.github.javaparser.JavaParser
+Total Matches: 6 across 5 declaring files/containers
+Containers summary: com.github.javaparser.StaticJavaParser (1), com.github.javaparser.symbolsolver.resolution.typesolvers.JavaParserTypeSolver (1), com.github.javaparser.utils.CollectionStrategy (1), com.github.javaparser.utils.SourceRoot (2), com.github.javaparser.utils.SourceZip (1)
+Container sites overview:
+ - com.github.javaparser.StaticJavaParser: newParser:539 [new JavaParser]
+ - com.github.javaparser.symbolsolver.resolution.typesolvers.JavaParserTypeSolver: <init>:113 [new JavaParser]
+ - com.github.javaparser.utils.CollectionStrategy: getRoot:46 [new JavaParser]
+ - com.github.javaparser.utils.SourceRoot: tryToParse:133, callback:279 [new JavaParser]
+ - com.github.javaparser.utils.SourceZip: parse:100 [new JavaParser]
+
+--- Container: com.github.javaparser.StaticJavaParser (1 matches) ---
+Match Found:
+ - Allocates: com.github.javaparser.JavaParser
+ - Enclosing Method: <com.github.javaparser.StaticJavaParser: com.github.javaparser.JavaParser newParser()>
+ - Source Line: 539
+  ... (truncated for conciseness)

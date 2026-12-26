@@ -1,0 +1,185 @@
+=== CLASS HIERARCHY FACT ===
+Target: com.github.javaparser.ast.Node
+Method Override Filter: next
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 113 subclasses across 113 declaring files/containers; 0 declaring next):
+ Declaring outer files/classes: com.github.javaparser.ast.ArrayCreationLevel, com.github.javaparser.ast.CompilationUnit, com.github.javaparser.ast.ImportDeclaration, com.github.javaparser.ast.Modifier, com.github.javaparser.ast.PackageDeclaration, com.github.javaparser.ast.body.AnnotationDeclaration, com.github.javaparser.ast.body.AnnotationMemberDeclaration, com.github.javaparser.ast.body.BodyDeclaration, com.github.javaparser.ast.body.CallableDeclaration, com.github.javaparser.ast.body.ClassOrInterfaceDeclaration, com.github.javaparser.ast.body.CompactConstructorDeclaration, com.github.javaparser.ast.body.ConstructorDeclaration, com.github.javaparser.ast.body.EnumConstantDeclaration, com.github.javaparser.ast.body.EnumDeclaration, com.github.javaparser.ast.body.FieldDeclaration, ... (+98 more)
+ (No subclasses directly declare 'next'; omitted 113 detailed entries)
+
+Implemented Interfaces:
+ - com.github.javaparser.HasParentNode
+ - com.github.javaparser.ast.visitor.Visitable
+ - com.github.javaparser.ast.nodeTypes.NodeWithRange
+ - com.github.javaparser.ast.nodeTypes.NodeWithTokenRange
+ - java.lang.Cloneable
+ - com.github.javaparser.ast.observer.Observable
+
+=== CLASS HIERARCHY FACT ===
+Target: com.github.javaparser.HasParentNode
+Method Override Filter: next
+
+Type: Interface
+
+Extended Interfaces:
+ - com.github.javaparser.ast.observer.Observable
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 115 subclasses across 115 declaring files/containers; 0 declaring next):
+ Declaring outer files/classes: com.github.javaparser.ast.ArrayCreationLevel, com.github.javaparser.ast.CompilationUnit, com.github.javaparser.ast.ImportDeclaration, com.github.javaparser.ast.Modifier, com.github.javaparser.ast.Node, com.github.javaparser.ast.NodeList, com.github.javaparser.ast.PackageDeclaration, com.github.javaparser.ast.body.AnnotationDeclaration, com.github.javaparser.ast.body.AnnotationMemberDeclaration, com.github.javaparser.ast.body.BodyDeclaration, com.github.javaparser.ast.body.CallableDeclaration, com.github.javaparser.ast.body.ClassOrInterfaceDeclaration, com.github.javaparser.ast.body.CompactConstructorDeclaration, com.github.javaparser.ast.body.ConstructorDeclaration, com.github.javaparser.ast.body.EnumConstantDeclaration, ... (+100 more)
+ (No subclasses directly declare 'next'; omitted 115 detailed entries)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.findAll
+Total Matches: 12 across 9 declaring files/containers
+Containers summary: com.github.javaparser.ast.CompilationUnit (1), com.github.javaparser.ast.validator.SingleNodeTypeValidator (1), com.github.javaparser.ast.validator.postprocessors.Java10PostProcessor (1), com.github.javaparser.generator.AbstractGenerator (1), com.github.javaparser.generator.core.other.TokenKindGenerator (1), com.github.javaparser.generator.core.quality.NotNullGenerator (3), com.github.javaparser.symbolsolver.javaparsermodel.TypeExtractor (1), com.github.javaparser.symbolsolver.javaparsermodel.contexts.AbstractMethodLikeDeclarationContext (1), com.github.javaparser.symbolsolver.resolution.typeinference.constraintformulas.ExpressionCompatibleWithType (2)
+Container sites overview:
+ - com.github.javaparser.ast.CompilationUnit: getLocalDeclarationFromClassname:563 [CompilationUnit.findAll]
+ - com.github.javaparser.ast.validator.SingleNodeTypeValidator: accept:44 [Node.findAll]
+ - com.github.javaparser.ast.validator.postprocessors.Java10PostProcessor: lambda$postProcess$1 (via <init>):52 [Node.findAll]
+ - com.github.javaparser.generator.AbstractGenerator: removeAnnotationImportIfUnused:213 [CompilationUnit.findAll]
+ - com.github.javaparser.generator.core.other.TokenKindGenerator: generate:67 [SwitchStmt.findAll]
+ - com.github.javaparser.generator.core.quality.NotNullGenerator: getSimilarAssertionInBlock:190, generateCompilationUnit:58, generateCompilationUnit:59 [BlockStmt.findAll, CompilationUnit.findAll]
+ - com.github.javaparser.symbolsolver.javaparsermodel.TypeExtractor: resolveLambda:570 [BlockStmt.findAll]
+ - com.github.javaparser.symbolsolver.javaparsermodel.contexts.AbstractMethodLikeDeclarationContext: solveType:112 [Node.findAll]
+ - com.github.javaparser.symbolsolver.resolution.typeinference.constraintformulas.ExpressionCompatibleWithType: isValueCompatibleBlock:346, getAllReturnExpressions:332 [Statement.findAll, BlockStmt.findAll]
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.walk
+Total Matches: 8 across 4 declaring files/containers
+Containers summary: com.github.javaparser.ParserConfiguration (1), com.github.javaparser.ast.Node (5), com.github.javaparser.generator.core.other.BndGenerator (1), com.github.javaparser.symbolsolver.SourceFileInfoExtractor (1)
+Container sites overview:
+ - com.github.javaparser.ParserConfiguration: lambda$postProcess$2 (via lambda$new$0):281 [Node.walk]
+ - com.github.javaparser.ast.Node: findAll:929, findAll:920, findAll:942, walk:908, walk:901 [Node.walk]
+ - com.github.javaparser.generator.core.other.BndGenerator: generate:50 [Files.walk]
+ - com.github.javaparser.symbolsolver.SourceFileInfoExtractor: collectAllNodes:184 [Node.walk]
+
+--- Container: com.github.javaparser.ParserConfiguration (1 matches) ---
+Match Found:
+ - Invokes: <com.github.javaparser.ast.Node: void walk(java.util.function.Consumer)>
+ - Enclosing Method: <com.github.javaparser.ParserConfiguration$UnicodeEscapeProcessor: void lambda$postProcess$2(com.github.javaparser.ast.Node)>
+ - Source Line: 281
+ - Jimple Stmt: virtualinvoke root.<com.github.javaparser.ast.Node: void walk(java.util.function.Consumer)>($stack5)
+
+--- Container: com.github.javaparser.ast.Node (5 matches) ---
+Match Found:
+ - Invokes: <com.github.javaparser.ast.Node: void walk(com.github.javaparser.ast.Node$TreeTraversal,java.util.function.Consumer)>
+ - Enclosing Method: <com.github.javaparser.ast.Node: java.util.List findAll(java.lang.Class,com.github.javaparser.ast.Node$TreeTraversal)>
+ - Source Line: 929
+ - Jimple Stmt: virtualinvoke this.<com.github.javaparser.ast.Node: void walk(com.github.javaparser.ast.Node$TreeTraversal,java.util.function.Consumer)>(traversal, $stack5)
+
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: com.github.javaparser.generator.AbstractGenerator.removeAnnotationImportIfUnused
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: com.github.javaparser.generator.AbstractGenerator (1)
+Container sites overview:
+ - com.github.javaparser.generator.AbstractGenerator: lambda$removeAnnotation$4:203 [AbstractGenerator.removeAnnotationImportIfUnused]
+
+--- Container: com.github.javaparser.generator.AbstractGenerator (1 matches) ---
+Match Found:
+ - Invokes: <com.github.javaparser.generator.AbstractGenerator: void removeAnnotationImportIfUnused(com.github.javaparser.ast.CompilationUnit,java.lang.Class)>
+ - Enclosing Method: <com.github.javaparser.generator.AbstractGenerator: void lambda$removeAnnotation$4(java.lang.Class,com.github.javaparser.ast.CompilationUnit)>
+ - Source Line: 203
+ - Jimple Stmt: virtualinvoke this.<com.github.javaparser.generator.AbstractGenerator: void removeAnnotationImportIfUnused(com.github.javaparser.ast.CompilationUnit,java.lang.Class)>(compilationUnit, annotation)
+
+=== INVOCATION SITE FACT ===
+Target Method: com.github.javaparser.generator.core.other.BndGenerator.generate
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: com.github.javaparser.generator.core.CoreGenerator (1)
+Container sites overview:
+ - com.github.javaparser.generator.core.CoreGenerator: run:99 [BndGenerator.generate]
+
+--- Container: com.github.javaparser.generator.core.CoreGenerator (1 matches) ---
+Match Found:
+ - Invokes: <com.github.javaparser.generator.core.other.BndGenerator: void generate()>
+ - Enclosing Method: <com.github.javaparser.generator.core.CoreGenerator: void run(com.github.javaparser.utils.SourceRoot,com.github.javaparser.utils.SourceRoot)>
+ - Source Line: 99
+ - Jimple Stmt: virtualinvoke $stack28.<com.github.javaparser.generator.core.other.BndGenerator: void generate()>()
+
+=== INVOCATION SITE FACT ===
+Target Method: com.github.javaparser.generator.core.other.TokenKindGenerator.generate
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: com.github.javaparser.generator.core.CoreGenerator (1)
+Container sites overview:
+ - com.github.javaparser.generator.core.CoreGenerator: run:98 [TokenKindGenerator.generate]
+
+--- Container: com.github.javaparser.generator.core.CoreGenerator (1 matches) ---
+Match Found:
+ - Invokes: <com.github.javaparser.generator.core.other.TokenKindGenerator: void generate()>
+ - Enclosing Method: <com.github.javaparser.generator.core.CoreGenerator: void run(com.github.javaparser.utils.SourceRoot,com.github.javaparser.utils.SourceRoot)>
+ - Source Line: 98
+ - Jimple Stmt: virtualinvoke $stack27.<com.github.javaparser.generator.core.other.TokenKindGenerator: void generate()>()
+
+[Omitted overly broad allocations of 'com.github.javaparser.ast.Node': 540 matches across 106 containers (exceeds compact threshold 60/20)]
+
+=== ALLOCATION SITE FACT ===
+Target Class: com.github.javaparser.ast.CompilationUnit
+Total Matches: 4 across 3 declaring files/containers
+Containers summary: com.github.javaparser.GeneratedJavaParser (2), com.github.javaparser.ast.visitor.CloneVisitor (1), com.github.javaparser.generator.metamodel.NodeMetaModelGenerator (1)
+Container sites overview:
+ - com.github.javaparser.GeneratedJavaParser: CompilationUnit:214, CompilationUnit:211 [new CompilationUnit]
+ - com.github.javaparser.ast.visitor.CloneVisitor: visit:48 [new CompilationUnit]
+ - com.github.javaparser.generator.metamodel.NodeMetaModelGenerator: generate:101 [new CompilationUnit]
+
+--- Container: com.github.javaparser.GeneratedJavaParser (2 matches) ---
+Match Found:
+ - Allocates: com.github.javaparser.ast.CompilationUnit
+ - Enclosing Method: <com.github.javaparser.GeneratedJavaParser: com.github.javaparser.ast.CompilationUnit CompilationUnit()>
+ - Source Line: 214
+ - Jimple Stmt: $stack43 = new com.github.javaparser.ast.CompilationUnit
+
+  ... (truncated for conciseness)
+
+[Note: 'next' is not declared directly on com.github.javaparser.ast.Node; showing 5 nested inner class(es) declaring 'next']
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.github.javaparser.ast.Node$BreadthFirstIterator: com.github.javaparser.ast.Node next()>
+Declaring Class: com.github.javaparser.ast.Node$BreadthFirstIterator
+Outer Class: Node
+
+Jimple Body:
+[Line 1044] this := @this: com.github.javaparser.ast.Node$BreadthFirstIterator
+[Line 1044] $stack2 = this.<com.github.javaparser.ast.Node$BreadthFirstIterator: java.util.Queue queue>
+[Line 1044] $stack3 = interfaceinvoke $stack2.<java.util.Queue: java.lang.Object remove()>()
+[Line 1044] next = (com.github.javaparser.ast.Node) $stack3
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: com.github.javaparser.ast.visitor.Visitable
+Method Override Filter: next
+
+Type: Interface
+
+Extended Interfaces:
+ (None)
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 118 subclasses across 118 declaring files/containers; 0 declaring next):
+ Declaring outer files/classes: com.github.javaparser.ast.ArrayCreationLevel, com.github.javaparser.ast.CompilationUnit, com.github.javaparser.ast.ImportDeclaration, com.github.javaparser.ast.Modifier, com.github.javaparser.ast.Node, com.github.javaparser.ast.NodeList, com.github.javaparser.ast.PackageDeclaration, com.github.javaparser.ast.body.AnnotationDeclaration, com.github.javaparser.ast.body.AnnotationMemberDeclaration, com.github.javaparser.ast.body.BodyDeclaration, com.github.javaparser.ast.body.CallableDeclaration, com.github.javaparser.ast.body.ClassOrInterfaceDeclaration, com.github.javaparser.ast.body.CompactConstructorDeclaration, com.github.javaparser.ast.body.ConstructorDeclaration, com.github.javaparser.ast.body.EnumConstantDeclaration, ... (+103 more)
+ (No subclasses directly declare 'next'; omitted 118 detailed entries)
+
+=== METHOD INSPECTION FACT ===
+Signature: <com.github.javaparser.ast.Node: java.util.List findAll(java.lang.Class)>
+Declaring Class: com.github.javaparser.ast.Node
+Source File: /task_cache/classes/javaparser-core/target/classes/com/github/javaparser/ast/Node.class
+
+Jimple Body:
+[Line 919] this := @this: com.github.javaparser.ast.Node
+[Line 919] nodeType := @parameter0: java.lang.Class
+[Line 919] $stack3 = new java.util.ArrayList
+[Line 919] specialinvoke $stack3.<java.util.ArrayList: void <init>()>()
+[Line 919] found = $stack3
+[Line 920] staticinvoke <java.util.Objects: java.lang.Object requireNonNull(java.lang.Object)>(found)
+  ... (truncated for conciseness)
