@@ -9,14 +9,15 @@
 | **Exact Match** | ❌ No | ❌ No | ❌ No |
 | **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Min Line Distance** | 12.0 lines | 12.0 lines | 12.0 lines |
-| **Fault Window Localized (≤25 lines)** | ❌ No | ❌ No | ❌ No |
-| **Tool Calls Breakdown** | 7 (7 Source, 0 SootUp MCP) | 6 (6 Source, 0 SootUp MCP) | 15 (12 Source, 3 SootUp MCP) |
-| **Total Tokens** | 52905 | 50049 | 163356 |
-| **Latency** | 52.5s | 38.9s | 48.4s |
+| **All Files + Fault Region (Method or ≤25L)** | ❌ No | ❌ No | ❌ No |
+| **Tool Calls Breakdown** | 7 (7 Source, 0 SootUp MCP) | 8 (8 Source, 0 SootUp MCP) | 10 (8 Source, 2 SootUp MCP) |
+| **Total Tokens** | 62134 | 72825 | 94555 |
+| **Latency** | 43.6s | 48.1s | 62.3s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **FAIL_TO_PASS** | 0/3 | 3/3 | 1/3 |
-| **PASS_TO_PASS** | 0/2 | 2/2 | 0/2 |
-| **Initial Resolved (Pass@1)** | ❌ No | ❌ No | ❌ No |
-| **Verification Attempts** | 3 | 2 | 3 |
-| **SWE-bench Resolved** | ❌ No | ✅ Yes | ❌ No |
+| **Baseline Smoke Test** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **FAIL_TO_PASS** | 3/3 | 3/3 | 0/3 |
+| **PASS_TO_PASS** | 2/2 | 2/2 | 0/2 |
+| **Initial Resolved (Pass@1)** | ❌ No | ✅ Yes | ❌ No |
+| **Verification Attempts** | 2 | 1 | 3 |
+| **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ❌ No |

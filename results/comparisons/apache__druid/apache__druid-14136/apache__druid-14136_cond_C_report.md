@@ -5,7 +5,7 @@
 **Target Commit:** `a7d4162195a630c380d75516c24229cc23e25271` (Compaction: Block input specs not aligned with segmentGranularity. (#14127)) [Verified Faulty Base Commit]  
 **Compilation Status:** OK  
 **Exact File Match:** ❌ No  
-**Fault Window Localized (≤25 lines):** ❌ No  
+**All Files + Fault Region (Method or ≤25L):** ❌ No  
 
 ## RQ1: Localization Accuracy
 | Metric | Value |
@@ -15,38 +15,39 @@
 | File F1-Score | 50.0% |
 | Method Hit | ✅ Yes (lookup) |
 | Min Line Proximity | 12.0 lines |
-| Fault Window Localized | ❌ No |
+| All Files + Fault Region (Method or ≤25L) | ❌ No |
 
 ### File Identification Details
 - **Gold Files (3):** `processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java, processing/src/main/java/org/apache/druid/query/spec/MultipleIntervalSegmentSpec.java, processing/src/main/java/org/apache/druid/java/util/common/JodaUtils.java`
 - **Predicted Files (1):** `processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java`
 - **Matched Files (1):** `processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java`
-- **Missed Files (2):** `processing/src/main/java/org/apache/druid/java/util/common/JodaUtils.java, processing/src/main/java/org/apache/druid/query/spec/MultipleIntervalSegmentSpec.java`
+- **Missed Files (2):** `processing/src/main/java/org/apache/druid/query/spec/MultipleIntervalSegmentSpec.java, processing/src/main/java/org/apache/druid/java/util/common/JodaUtils.java`
 
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 15 (12 Source, 3 SootUp MCP) |
-| Prompt Tokens | 160929 |
-| Completion Tokens | 2427 |
-| Total Tokens | 163356 |
-| Execution Latency | 48.41s |
+| Tool Calls Count | 10 (8 Source, 2 SootUp MCP) |
+| Prompt Tokens | 92388 |
+| Completion Tokens | 2167 |
+| Total Tokens | 94555 |
+| Execution Latency | 62.31s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
-| Patch Generated | ✅ Yes (6 attempt(s)) |
+| Patch Generated | ✅ Yes (5 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 3 (feedback: `sanitized`) |
 | Initial SWE-bench Resolved (Pass@1) | ❌ No (0/3 F2P) |
 | Patch Applied cleanly | ✅ Yes |
-| FAIL_TO_PASS | 1/3 |
+| FAIL_TO_PASS | 0/3 |
 | PASS_TO_PASS | 0/2 |
 | SWE-bench Resolved | ❌ No |
-| Resolution Notes | Failed 2/3 FAIL_TO_PASS test(s) |
-| Repair Tokens | 70093 |
-| Repair Latency | 775.56s |
-| Verification Latency | 597.60s |
+| Resolution Notes | Failed 3/3 FAIL_TO_PASS test(s) |
+| Repair Tokens | 54940 |
+| Repair Latency | 857.08s |
+| Verification Latency | 635.45s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
@@ -56,46 +57,57 @@
 | 3 | Source Tool | `search_source_code` | `{"query": "lookup(", "path": "processing/src/main/java/org/apache/druid/timel...` | === Search Results for 'lookup(' (7 matches) === processing/src/main/java/org/apache/druid/timeli... |
 | 4 | Source Tool | `read_source_file` | `{"file_path": "processing/src/main/java/org/apache/druid/timeline/VersionedIn...` | === File: processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java (Line... |
 | 5 | Source Tool | `read_source_file` | `{"file_path": "processing/src/main/java/org/apache/druid/timeline/VersionedIn...` | BLOCKED: 'read_source_file' is disabled on this turn because you have not called a cross-file Soo... |
-| 6 | SootUp MCP | `sootup_hierarchy` | `{"target_class": "VersionedIntervalTimeline"}` | === CLASS HIERARCHY FACT === Target: org.apache.druid.timeline.VersionedIntervalTimeline  Supercl... |
-| 7 | SootUp MCP | `sootup_find_invocations` | `{"target_method": "lookup", "signature_filter": "org.joda.time.Interval"}` | === INVOCATION SITE FACT === Target Method: *.lookup Signature Filter: org.joda.time.Interval Tot... |
-| 8 | SootUp MCP | `sootup_inspect_method` | `{"target_class": "VersionedIntervalTimeline", "target_method": "lookup", "inc...` | === METHOD INSPECTION FACT === Signature: <org.apache.druid.timeline.VersionedIntervalTimeline: j... |
-| 9 | Source Tool | `search_source_code` | `{"query": ".overlaps(", "path": "", "file_pattern": "*.java", "max_results": 20}` | === Search Results for '.overlaps(' (20 matches) === server/src/main/java/org/apache/druid/server... |
+| 6 | SootUp MCP | `sootup_find_invocations` | `{"target_class": "org.apache.druid.timeline.VersionedIntervalTimeline", "targ...` | === INVOCATION SITE FACT === Target Method: org.apache.druid.timeline.VersionedIntervalTimeline.l... |
+| 7 | SootUp MCP | `sootup_inspect_method` | `{"target_class": "org.apache.druid.timeline.VersionedIntervalTimeline", "targ...` | === METHOD INSPECTION FACT === Signature: <org.apache.druid.timeline.VersionedIntervalTimeline: j... |
+| 8 | Source Tool | `search_source_code` | `{"query": ".overlaps(", "path": "", "max_results": 20}` | === Search Results for '.overlaps(' (20 matches) === server/src/main/java/org/apache/druid/server... |
+| 9 | Source Tool | `read_source_file` | `{"file_path": "processing/src/main/java/org/apache/druid/timeline/VersionedIn...` | === File: processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java (Line... |
 | 10 | Source Tool | `read_source_file` | `{"file_path": "processing/src/main/java/org/apache/druid/timeline/VersionedIn...` | === File: processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java (Line... |
-| 11 | Source Tool | `read_source_file` | `{"file_path": "processing/src/main/java/org/apache/druid/timeline/VersionedIn...` | === File: processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java (Line... |
-| 12 | Source Tool | `read_source_file` | `{"file_path": "processing/src/main/java/org/apache/druid/timeline/VersionedIn...` | === File: processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java (Line... |
-| 13 | Source Tool | `read_source_file` | `{"file_path": "processing/src/main/java/org/apache/druid/timeline/VersionedIn...` | === File: processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java (Line... |
-| 14 | Source Tool | `read_source_file` | `{"file_path": "processing/src/main/java/org/apache/druid/timeline/VersionedIn...` | Already read lines 460-500 of 'processing/src/main/java/org/apache/druid/timeline/VersionedInterv... |
-| 15 | Source Tool | `read_source_file` | `{"file_path": "processing/src/main/java/org/apache/druid/timeline/VersionedIn...` | Already read lines 560-590 of 'processing/src/main/java/org/apache/druid/timeline/VersionedInterv... |
 
 ## LLM Model Final Diagnosis
 ```json
-Thus affected lines: 739, 756, 757? Actually condition includes line 756 and 757 combined. Overlaps check at line 756. Also line 770. Also line 475. Also line 568 and 572 (overlaps in while condition). So list lines: 475, 568, 572, 739, 756, 770.
+The overlaps check at line 568 also suffers zero-length issue. Also earlier at 475. So bug may be multiple places. Need to identify all locations where overlaps used to adjust intervals in lookup: lines 739, 756, 770. Those are the problematic ones. Also other uses may need similar fix but the issue description mentions lookup method. So we will localize those lines.
+
+We need to provide localized_files list: the file is processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java.
+
+Potential other files using similar pattern? The description says "There may be other places that overlaps is used in a similar way, so we should check those too." We saw other overlaps in same class: lower.overlaps(interval) at line 475, and addAtKey uses overlaps at 568 and loop condition 572. Those may also be affected for zero-length intervals. Should we include them as bug locations? Likely yes.
+
+Thus we list lines: 739 (overlaps check for entry), 756 (overlaps check for firstEntry), 770 (overlaps check for lastEntry), 475, 568, 572 (loop condition). Provide lines numbers.
 
 Now produce JSON.
 {
-  "localized_files": ["processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java"],
-  "localized_classes": ["org.apache.druid.timeline.VersionedIntervalTimeline"],
+  "localized_files": [
+    "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java"
+  ],
+  "localized_classes": [
+    "org.apache.druid.timeline.VersionedIntervalTimeline"
+  ],
   "localized_methods": [
     "org.apache.druid.timeline.VersionedIntervalTimeline.lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)",
-    "org.apache.druid.timeline.VersionedIntervalTimeline.isOvershadowed(org.joda.time.Interval,java.lang.Object,java.lang.Object)",
-    "org.apache.druid.timeline.VersionedIntervalTimeline.addAtKey(org.apache.druid.timeline.VersionedIntervalTimeline$TimelineEntry,org.joda.time.Interval,org.apache.druid.timeline.VersionedIntervalTimeline$TimelineEntry)"
+    "org.apache.druid.timeline.VersionedIntervalTimeline.isOvershadowed(org.joda.time.Interval,VersionType,ObjectType)",
+    "org.apache.druid.timeline.VersionedIntervalTimeline.addAtKey(java.util.NavigableMap,org.joda.time.Interval,org.apache.druid.timeline.VersionedIntervalTimeline$TimelineEntry)"
   ],
   "localized_lines": {
-    "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java": [475, 568, 572, 739, 756, 770]
+    "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java": [
+      475,
+      568,
+      572,
+      739,
+      756,
+      770
+    ]
   },
-  "root_cause_explanation": "The `VersionedIntervalTimeline` class relies on `org.joda.time.Interval.overlaps(ReadableInterval)` to decide whether a stored interval should be considered a match for a query interval. Joda's `overlaps` returns **false** when either interval has zero length (start == end) even if the zero‑length interval lies exactly on the other interval's start or end. Queries that request a zero‑length interval (e.g., `2016-06-27T00:00:11.080Z/2016-06-27T00:00:11.080Z`) therefore bypass the overlap checks in several places:\n\n1. In `lookup(Interval, Partitions)` (line 739) the code skips adding a holder when `timelineInterval.overlaps(interval)` is false, causing the zero‑length interval to be ignored.\n2. After building the result list, the code adjusts the first and last entries based on `interval.overlaps(firstEntry.getInterval())` (line 756) and `interval.overlaps(lastEntry.getInterval())` (line 770). For a zero‑length interval these conditions are false, so the timeline's end is never trimmed, leading to an over‑inclusive result set.\n3. In `isOvershadowed` (line 475) the method checks `lower.overlaps(interval)` to decide if a lower key could shadow the interval; a zero‑length interval fails this test, potentially mis‑reporting shadowing status.\n4. In `addAtKey` (lines 568 and 572) the method uses `currKey.overlaps(entryInterval)` both to reject non‑overlapping keys and as the loop condition. Zero‑length intervals are treated as non‑overlapping, preventing correct merging of interval boundaries.\n\nBecause the same `overlaps` logic is used in multiple code paths, any zero‑length interval query incorrectly matches data beyond the intended point in time. The fix is to replace the raw `overlaps` checks with a helper that treats zero‑length intervals as overlapping when the start instant is contained in the other interval, e.g.:\n```\nprivate static boolean overlapsOrZeroLength(Interval a, Interval b) {\n    return a.overlaps(b) || (a.toDurationMillis() == 0 && b.contains(a.getStart()))\n           || (b.toDurationMillis() == 0 && a.contains(b.getStart()));\n}\n```\nand use this method in all the identified locations. This ensures zero‑length intervals are correctly considered overlapping, fixing the over‑matching bug for queries like the Wikipedia example."
+  "root_cause_explanation": "The `VersionedIntervalTimeline.lookup` method (and related helper logic) uses `Interval.overlaps(ReadableInterval)` to decide whether a timeline entry should be considered for a query interval. Joda‑Time's `overlaps` returns **false** when either interval has zero length, even if they share the same start (or end) instant. Consequently, zero‑length query intervals (e.g., \"2016-06-27T00:00:11.080Z/2016-06-27T00:00:11.080Z\") are treated as non‑overlapping with matching timeline entries. This prevents the code that expands the first and last holder intervals (lines 756‑770) from adjusting the interval bounds, leading to the lookup returning all later data instead of none. The same overlap logic is also used in `isOvershadowed` (line 475) and in `addAtKey` (lines 568‑572) where zero‑length intervals are incorrectly ignored. The root cause is the reliance on `Interval.overlaps` for zero‑length intervals; a correct check should also consider containment (`interval.contains(other)` or `interval.equals(other)`) or use `!interval.isEmpty() && interval.overlaps(other)` to treat zero‑length intervals that share an instant as overlapping."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 7518 | 343.02s |
-| 2 | 2 | `compile_failed` | ❌ Failed | 10213 | 37.60s |
-| 3 | 2 | `compile_failed` | ❌ Failed | 10978 | 82.08s |
-| 4 | 2 | `compile_failed` | ❌ Failed | 12749 | 40.67s |
-| 5 | 3 | `compile_failed` | ❌ Failed | 13836 | 140.68s |
-| 6 | 3 | `compile_passed` | ✅ Passed | 14799 | 131.09s |
+| 1 | 1 | `compile_failed` | ❌ Failed | 7002 | 283.10s |
+| 2 | 1 | `compile_failed` | ❌ Failed | 8714 | 21.41s |
+| 3 | 1 | `compile_passed` | ✅ Passed | 11222 | 230.75s |
+| 4 | 2 | `compile_passed` | ✅ Passed | 12255 | 157.65s |
+| 5 | 3 | `compile_passed` | ✅ Passed | 15747 | 163.59s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -104,7 +116,7 @@ Now produce JSON.
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
 When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
 Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
@@ -125,7 +137,7 @@ Return STRICT JSON in this exact format:
 ```
 </details>
 
-### Repair Attempt 1 (`compile_passed`)
+### Repair Attempt 1 (`compile_failed`)
 <details>
 <summary><b>Attempt 1: User Prompt</b></summary>
 
@@ -160,22 +172,8 @@ There may be other places that `overlaps` is used in a similar way, so we should
 
 ### Stage-1 Fault Localization (Condition C):
 - Localized files: ['processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java']
-- Localized methods: ['org.apache.druid.timeline.VersionedIntervalTimeline.lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)', 'org.apache.druid.timeline.VersionedIntervalTimeline.isOvershadowed(org.joda.time.Interval,java.lang.Object,java.lang.Object)', 'org.apache.druid.timeline.VersionedIntervalTimeline.addAtKey(org.apache.druid.timeline.VersionedIntervalTimeline$TimelineEntry,org.joda.time.Interval,org.apache.druid.timeline.VersionedIntervalTimeline$TimelineEntry)']
-- Diagnosis summary: The `VersionedIntervalTimeline` class relies on `org.joda.time.Interval.overlaps(ReadableInterval)` to decide whether a stored interval should be considered a match for a query interval. Joda's `overlaps` returns **false** when either interval has zero length (start == end) even if the zero‑length interval lies exactly on the other interval's start or end. Queries that request a zero‑length interval (e.g., `2016-06-27T00:00:11.080Z/2016-06-27T00:00:11.080Z`) therefore bypass the overlap checks in several places:
-
-1. In `lookup(Interval, Partitions)` (line 739) the code skips adding a holder when `timelineInterval.overlaps(interval)` is false, causing the zero‑length interval to be ignored.
-2. After building the result list, the code adjusts the first and last entries based on `interval.overlaps(firstEntry.getInterval())` (line 756) and `interval.overlaps(lastEntry.getInterval())` (line 770). For a zero‑length interval these conditions are false, so the timeline's end is never trimmed, leading to an over‑inclusive result set.
-3. In `isOvershadowed` (line 475) the method checks `lower.overlaps(interval)` to decide if a lower key could shadow the interval; a zero‑length interval fails this test, potentially mis‑reporting shadowing status.
-4. In `addAtKey` (lines 568 and 572) the method uses `currKey.overlaps(entryInterval)` both to reject non‑overlapping keys and as the loop condition. Zero‑length intervals are treated as non‑overlapping, preventing correct merging of interval boundaries.
-
-Because the same `overlaps` logic is used in multiple code paths, any zero‑length interval query incorrectly matches data beyond the intended point in time. The fix is to replace the raw `overlaps` checks with a helper that treats zero‑length intervals as overlapping when the start instant is contained in the other interval, e.g.:
-```
-private static boolean overlapsOrZeroLength(Interval a, Interval b) {
-    return a.overlaps(b) || (a.toDurationMillis() == 0 && b.contains(a.getStart()))
-           || (b.toDurationMillis() == 0 && a.contains(b.getStart()));
-}
-```
-and use this method in all the identified locations. This ensures zero‑length intervals are correctly considered overlapping, fixing the over‑matching bug for queries like the Wikipedia example.
+- Localized methods: ['org.apache.druid.timeline.VersionedIntervalTimeline.lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)', 'org.apache.druid.timeline.VersionedIntervalTimeline.isOvershadowed(org.joda.time.Interval,VersionType,ObjectType)', 'org.apache.druid.timeline.VersionedIntervalTimeline.addAtKey(java.util.NavigableMap,org.joda.time.Interval,org.apache.druid.timeline.VersionedIntervalTimeline$TimelineEntry)']
+- Diagnosis summary: The `VersionedIntervalTimeline.lookup` method (and related helper logic) uses `Interval.overlaps(ReadableInterval)` to decide whether a timeline entry should be considered for a query interval. Joda‑Time's `overlaps` returns **false** when either interval has zero length, even if they share the same start (or end) instant. Consequently, zero‑length query intervals (e.g., "2016-06-27T00:00:11.080Z/2016-06-27T00:00:11.080Z") are treated as non‑overlapping with matching timeline entries. This prevents the code that expands the first and last holder intervals (lines 756‑770) from adjusting the interval bounds, leading to the lookup returning all later data instead of none. The same overlap logic is also used in `isOvershadowed` (line 475) and in `addAtKey` (lines 568‑572) where zero‑length intervals are incorrectly ignored. The root cause is the reliance on `Interval.overlaps` for zero‑length intervals; a correct check should also consider containment (`interval.contains(other)` or `interval.equals(other)`) or use `!interval.isEmpty() && interval.overlaps(other)` to treat zero‑length intervals that share an instant as overlapping.
 
 ### Source Code (strictly scoped to localized files):
 ### File: `processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java` (localized lines: [475, 568, 572, 739, 756, 770])
@@ -766,37 +764,32 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
       "search": "if (lower == null || !lower.overlaps(interval)) {",
-      "replace": "if (lower == null || !overlapsOrZeroLength(lower, interval)) {"
+      "replace": "if (lower == null || !(lower.overlaps(interval) || (interval.isEmpty() && lower.contains(interval)))) {"
     },
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
       "search": "if (!currKey.overlaps(entryInterval)) {",
-      "replace": "if (!overlapsOrZeroLength(currKey, entryInterval)) {"
+      "replace": "if (!(currKey.overlaps(entryInterval) || (entryInterval.isEmpty() && currKey.contains(entryInterval)))) {"
     },
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
       "search": "while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {",
-      "replace": "while (entryInterval != null && currKey != null && overlapsOrZeroLength(currKey, entryInterval)) {"
+      "replace": "while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.isEmpty() && currKey.contains(entryInterval)))) {"
     },
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
       "search": "if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {",
-      "replace": "if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && overlapsOrZeroLength(timelineInterval, interval)) {"
+      "replace": "if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.isEmpty() && timelineInterval.contains(interval)))) {"
     },
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
       "search": "if (interval.overlaps(firstEntry.getInterval()) &&",
-      "replace": "if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&"
+      "replace": "if ((interval.overlaps(firstEntry.getInterval()) || (interval.isEmpty() && firstEntry.getInterval().contains(interval))) &&"
     },
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
       "search": "if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {",
-      "replace": "if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {"
-    },
-    {
-      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "  private void addIntervalToTimeline(\n      Interval interval,\n      TimelineEntry entry,\n      NavigableMap<Interval, TimelineEntry> timeline\n  )\n  {\n    if (interval != null && interval.toDurationMillis() > 0) {\n      timeline.put(interval, entry);\n    }\n  }",
-      "replace": "  private void addIntervalToTimeline(\n      Interval interval,\n      TimelineEntry entry,\n      NavigableMap<Interval, TimelineEntry> timeline\n  )\n  {\n    if (interval != null && interval.toDurationMillis() > 0) {\n      timeline.put(interval, entry);\n    }\n  }\n\n  /**\n   * Overlap check that treats zero‑length intervals as overlapping when their start instant lies within the other interval.\n   */\n  private static boolean overlapsOrZeroLength(Interval a, Interval b)\n  {\n    return a.overlaps(b)\n        || (a.toDurationMillis() == 0 && b.contains(a.getStart()))\n        || (b.toDurationMillis() == 0 && a.contains(b.getStart()));\n  }"
+      "replace": "if ((interval.overlaps(lastEntry.getInterval()) || (interval.isEmpty() && lastEntry.getInterval().contains(interval))) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {"
     }
   ]
 }
@@ -808,7 +801,7 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 
 ```diff
 diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-index dc7c252..bd5842f 100644
+index dc7c252..02ab54b 100644
 --- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 +++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 @@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
@@ -816,7 +809,7 @@ index dc7c252..bd5842f 100644
        );
  
 -      if (lower == null || !lower.overlaps(interval)) {
-+      if (lower == null || !overlapsOrZeroLength(lower, interval)) {
++      if (lower == null || !(lower.overlaps(interval) || (interval.isEmpty() && lower.contains(interval)))) {
          return false;
        }
  
@@ -825,59 +818,99 @@ index dc7c252..bd5842f 100644
      Interval entryInterval = entry.getTrueInterval();
  
 -    if (!currKey.overlaps(entryInterval)) {
-+    if (!overlapsOrZeroLength(currKey, entryInterval)) {
++    if (!(currKey.overlaps(entryInterval) || (entryInterval.isEmpty() && currKey.contains(entryInterval)))) {
        return false;
      }
  
 -    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
-+    while (entryInterval != null && currKey != null && overlapsOrZeroLength(currKey, entryInterval)) {
++    while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.isEmpty() && currKey.contains(entryInterval)))) {
        final Interval nextKey = timeline.higherKey(currKey);
  
        final int versionCompare = versionComparator.compare(
-@@ -665,6 +665,16 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
-   }
- 
-+  /**
-+   * Overlap check that treats zero‑length intervals as overlapping when their start instant lies within the other interval.
-+   */
-+  private static boolean overlapsOrZeroLength(Interval a, Interval b)
-+  {
-+    return a.overlaps(b)
-+        || (a.toDurationMillis() == 0 && b.contains(a.getStart()))
-+        || (b.toDurationMillis() == 0 && a.contains(b.getStart()));
-+  }
-+
-   @GuardedBy("lock")
-   private void remove(
-       NavigableMap<Interval, TimelineEntry> timeline,
-@@ -736,7 +746,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
  
        // exclude empty partition holders (i.e. tombstones) since they do not add value
        // for higher level code...they have no data rows...
 -      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
-+      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && overlapsOrZeroLength(timelineInterval, interval)) {
++      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.isEmpty() && timelineInterval.contains(interval)))) {
          retVal.add(
              new TimelineObjectHolder<>(
                  timelineInterval,
-@@ -753,7 +763,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -753,7 +753,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
 -    if (interval.overlaps(firstEntry.getInterval()) &&
-+    if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&
++    if ((interval.overlaps(firstEntry.getInterval()) || (interval.isEmpty() && firstEntry.getInterval().contains(interval))) &&
          interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
        retVal.set(
            0,
-@@ -767,7 +777,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -767,7 +767,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
 -    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-+    if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
++    if ((interval.overlaps(lastEntry.getInterval()) || (interval.isEmpty() && lastEntry.getInterval().contains(interval))) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
        retVal.set(
            retVal.size() - 1,
            new TimelineObjectHolder<>(
+```
+</details>
+
+<details>
+<summary><b>Attempt 1: Compile / Test Error</b></summary>
+
+```text
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[739,121] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,66] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,65] cannot find symbol
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project druid-processing: Compilation failure: Compilation failure: 
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[475,67] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[568,60] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable entryInterval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[572,106] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable entryInterval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[739,121] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,66] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,65] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -r
+[ERROR] COMPILATION ERROR : 
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[475,67] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[568,60] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[572,106] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[739,121] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,66] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,65] cannot find symbol
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project druid-processing: Compilation failure: Compilation failure: 
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[475,67] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[568,60] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable entryInterval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[572,106] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable entryInterval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[739,121] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,66] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,65] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
 ```
 </details>
 
@@ -886,110 +919,61 @@ index dc7c252..bd5842f 100644
 <summary><b>Attempt 2: User Prompt</b></summary>
 
 ```text
-Your previous patch failed Stage-3 SWE-bench verification tests.
-Previous patch that was evaluated:
-```diff
-diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-index dc7c252..bd5842f 100644
---- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-+++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-@@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-           new Interval(interval.getStart(), DateTimes.MAX)
-       );
- 
--      if (lower == null || !lower.overlaps(interval)) {
-+      if (lower == null || !overlapsOrZeroLength(lower, interval)) {
-         return false;
-       }
- 
-@@ -565,11 +565,11 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     Interval currKey = key;
-     Interval entryInterval = entry.getTrueInterval();
- 
--    if (!currKey.overlaps(entryInterval)) {
-+    if (!overlapsOrZeroLength(currKey, entryInterval)) {
-       return false;
-     }
- 
--    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
-+    while (entryInterval != null && currKey != null && overlapsOrZeroLength(currKey, entryInterval)) {
-       final Interval nextKey = timeline.higherKey(currKey);
- 
-       final int versionCompare = versionComparator.compare(
-@@ -665,6 +665,16 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
-   }
- 
-+  /**
-+   * Overlap check that treats zero‑length intervals as overlapping when their start instant lies within the other interval.
-+   */
-+  private static boolean overlapsOrZeroLength(Interval a, Interval b)
-+  {
-+    return a.overlaps(b)
-+        || (a.toDurationMillis() == 0 && b.contains(a.getStart()))
-+        || (b.toDurationMillis() == 0 && a.contains(b.getStart()));
-+  }
-+
-   @GuardedBy("lock")
-   private void remove(
-       NavigableMap<Interval, TimelineEntry> timeline,
-@@ -736,7 +746,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
- 
-       // exclude empty partition holders (i.e. tombstones) since they do not add value
-       // for higher level code...they have no data rows...
--      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
-+      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && overlapsOrZeroLength(timelineInterval, interval)) {
-         retVal.add(
-             new TimelineObjectHolder<>(
-                 timelineInterval,
-@@ -753,7 +763,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
- 
-     TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
--    if (interval.overlaps(firstEntry.getInterval()) &&
-+    if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&
-         interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
-       retVal.set(
-           0,
-@@ -767,7 +777,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
- 
-     TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
--    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-+    if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-       retVal.set(
-           retVal.size() - 1,
-           new TimelineObjectHolder<>(
-```
-Verification feedback (sanitized):
+Your patch failed repository compilation / Checkstyle verification inside the target build environment.
+Build error output:
 ```text
-Stage-3 SWE-bench Verification Failed:
-- Patch applied cleanly: Yes
-- FAIL_TO_PASS: 0/3 passed
-- PASS_TO_PASS: 0/2 passed (runner may abort remaining tests with `&&` after first failure)
-- Summary: Failed 3/3 FAIL_TO_PASS test(s)
-- Failing FAIL_TO_PASS entries: org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval2, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval3
-- Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.412 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
-  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.371 s  <<< FAILURE!
-  java.lang.AssertionError (assertion expectation details redacted in sanitized mode)
-  	at org.apache.druid.timeline.VersionedIntervalTimelineTestBase.assertValues(VersionedIntervalTimelineTestBase.java:57)
-  	at org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval(VersionedIntervalTimelineTest.java:482)
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.502 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
-  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.001 s  <<< FAILURE!
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.514 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
-  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0 s  <<< FAILURE!
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.521 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
-  [ERROR] Failures:
-  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval
-  [ERROR]   Run 1: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
-  [ERROR]   Run 2: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
-  [ERROR]   Run 3: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
-  [ERROR]   Run 4: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[739,121] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,66] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,65] cannot find symbol
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project druid-processing: Compilation failure: Compilation failure: 
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[475,67] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[568,60] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable entryInterval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[572,106] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable entryInterval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[739,121] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,66] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,65] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -r
+[ERROR] COMPILATION ERROR : 
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[475,67] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[568,60] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[572,106] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[739,121] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,66] cannot find symbol
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,65] cannot find symbol
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project druid-processing: Compilation failure: Compilation failure: 
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[475,67] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[568,60] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable entryInterval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[572,106] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable entryInterval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[739,121] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,66] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,65] cannot find symbol
+[ERROR]   symbol:   method isEmpty()
+[ERROR]   location: variable interval of type org.joda.time.Interval
 ```
-Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
-Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
+Fix all compiler, API, and Checkstyle issues while editing ONLY the localized files, and return a complete updated JSON `edits` list against the original unpatched file contents.
 ```
 </details>
 
@@ -1001,13 +985,33 @@ Keep any edits from your previous patch that are still required, add/revise edit
   "edits": [
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "if (!currKey.overlaps(entryInterval)) {",
-      "replace": "if (!currKey.overlaps(entryInterval)) {"
+      "search": "      if (lower == null || !lower.overlaps(interval)) {",
+      "replace": "      if (lower == null || !(lower.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && lower.contains(interval)))) {"
     },
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {",
-      "replace": "while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {"
+      "search": "        if (!currKey.overlaps(entryInterval)) {",
+      "replace": "        if (!(currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval)))) {"
+    },
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "        while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {",
+      "replace": "        while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval)))) {"
+    },
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {",
+      "replace": "      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && timelineInterval.contains(interval)))) {"
+    },
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "      if (interval.overlaps(firstEntry.getInterval()) &&",
+      "replace": "      if ((interval.overlaps(firstEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && firstEntry.getInterval().contains(interval))) &&"
+    },
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "      if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {",
+      "replace": "      if ((interval.overlaps(lastEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && lastEntry.getInterval().contains(interval))) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {"
     }
   ]
 }
@@ -1015,15 +1019,94 @@ Keep any edits from your previous patch that are still required, add/revise edit
 </details>
 
 <details>
-<summary><b>Attempt 2: Compile / Test Error</b></summary>
+<summary><b>Attempt 2: Generated Patch</b></summary>
 
-```text
-/root/.bashrc: line 1: /opt/miniconda3/etc/profile.d/conda.sh: No such file or directory
-error: No valid patches in input (allow with "--allow-empty")
+```diff
+diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+index dc7c252..9360aa0 100644
+--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
++++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+@@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+           new Interval(interval.getStart(), DateTimes.MAX)
+       );
+ 
+-      if (lower == null || !lower.overlaps(interval)) {
++      if (lower == null || !(lower.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && lower.contains(interval)))) {
+         return false;
+       }
+ 
+@@ -565,11 +565,11 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     Interval currKey = key;
+     Interval entryInterval = entry.getTrueInterval();
+ 
+-    if (!currKey.overlaps(entryInterval)) {
++        if (!(currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval)))) {
+       return false;
+     }
+ 
+-    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
++        while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval)))) {
+       final Interval nextKey = timeline.higherKey(currKey);
+ 
+       final int versionCompare = versionComparator.compare(
+@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+ 
+       // exclude empty partition holders (i.e. tombstones) since they do not add value
+       // for higher level code...they have no data rows...
+-      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
++      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && timelineInterval.contains(interval)))) {
+         retVal.add(
+             new TimelineObjectHolder<>(
+                 timelineInterval,
+@@ -753,7 +753,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     }
+ 
+     TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
+-    if (interval.overlaps(firstEntry.getInterval()) &&
++      if ((interval.overlaps(firstEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && firstEntry.getInterval().contains(interval))) &&
+         interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
+       retVal.set(
+           0,
+@@ -767,7 +767,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     }
+ 
+     TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
+-    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
++      if ((interval.overlaps(lastEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && lastEntry.getInterval().contains(interval))) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
+       retVal.set(
+           retVal.size() - 1,
+           new TimelineObjectHolder<>(
 ```
 </details>
 
-### Repair Attempt 3 (`compile_failed`)
+<details>
+<summary><b>Attempt 2: Compile / Test Error</b></summary>
+
+```text
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:568: 'if' has incorrect indentation level 8, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:572: 'while' has incorrect indentation level 8, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:756: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:757: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:770: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 5 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:568: 'if' has incorrect indentation level 8, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:572: 'while' has incorrect indentation level 8, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:756: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:757: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:770: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 5 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -r
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:568: 'if' has incorrect indentation level 8, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:572: 'while' has incorrect indentation level 8, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:756: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:757: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:770: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 5 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
+```
+</details>
+
+### Repair Attempt 3 (`compile_passed`)
 <details>
 <summary><b>Attempt 3: User Prompt</b></summary>
 
@@ -1031,8 +1114,26 @@ error: No valid patches in input (allow with "--allow-empty")
 Your patch failed repository compilation / Checkstyle verification inside the target build environment.
 Build error output:
 ```text
-/root/.bashrc: line 1: /opt/miniconda3/etc/profile.d/conda.sh: No such file or directory
-error: No valid patches in input (allow with "--allow-empty")
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:568: 'if' has incorrect indentation level 8, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:572: 'while' has incorrect indentation level 8, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:756: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:757: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:770: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 5 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:568: 'if' has incorrect indentation level 8, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:572: 'while' has incorrect indentation level 8, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:756: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:757: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:770: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 5 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -r
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:568: 'if' has incorrect indentation level 8, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:572: 'while' has incorrect indentation level 8, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:756: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:757: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
+[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:770: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 5 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
 ```
 Fix all compiler, API, and Checkstyle issues while editing ONLY the localized files, and return a complete updated JSON `edits` list against the original unpatched file contents.
 ```
@@ -1047,37 +1148,32 @@ Fix all compiler, API, and Checkstyle issues while editing ONLY the localized fi
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
       "search": "      if (lower == null || !lower.overlaps(interval)) {",
-      "replace": "      if (lower == null || !overlapsOrZeroLength(lower, interval)) {"
+      "replace": "      if (lower == null || !(lower.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && lower.contains(interval)))) {"
     },
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "      if (!currKey.overlaps(entryInterval)) {",
-      "replace": "      if (!overlapsOrZeroLength(currKey, entryInterval)) {"
+      "search": "    if (!currKey.overlaps(entryInterval)) {",
+      "replace": "    if (!(currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval)))) {"
     },
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "      while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {",
-      "replace": "      while (entryInterval != null && currKey != null && overlapsOrZeroLength(currKey, entryInterval)) {"
+      "search": "    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {",
+      "replace": "    while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval)))) {"
     },
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
       "search": "      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {",
-      "replace": "      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && overlapsOrZeroLength(timelineInterval, interval)) {"
+      "replace": "      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && timelineInterval.contains(interval)))) {"
     },
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "      if (interval.overlaps(firstEntry.getInterval()) &&",
-      "replace": "      if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&"
+      "search": "    if (interval.overlaps(firstEntry.getInterval()) &&",
+      "replace": "    if ((interval.overlaps(firstEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && firstEntry.getInterval().contains(interval))) &&"
     },
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "      if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {",
-      "replace": "      if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {"
-    },
-    {
-      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "  private void addIntervalToTimeline(\n      Interval interval,\n      TimelineEntry entry,\n      NavigableMap<Interval, TimelineEntry> timeline\n  )\n  {\n    if (interval != null && interval.toDurationMillis() > 0) {\n      timeline.put(interval, entry);\n    }\n  }",
-      "replace": "  private void addIntervalToTimeline(\n      Interval interval,\n      TimelineEntry entry,\n      NavigableMap<Interval, TimelineEntry> timeline\n  )\n  {\n    if (interval != null && interval.toDurationMillis() > 0) {\n      timeline.put(interval, entry);\n    }\n  }\n\n  /**\n   * Overlap check that treats zero‑length intervals as overlapping when their start instant lies within the other interval.\n   */\n  private static boolean overlapsOrZeroLength(Interval a, Interval b)\n  {\n    return a.overlaps(b)\n        || (a.toDurationMillis() == 0 && b.contains(a.getStart()))\n        || (b.toDurationMillis() == 0 && a.contains(b.getStart()));\n  }"
+      "search": "    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {",
+      "replace": "    if ((interval.overlaps(lastEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && lastEntry.getInterval().contains(interval))) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {"
     }
   ]
 }
@@ -1089,7 +1185,7 @@ Fix all compiler, API, and Checkstyle issues while editing ONLY the localized fi
 
 ```diff
 diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-index dc7c252..c40a2f9 100644
+index dc7c252..3f027f8 100644
 --- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 +++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 @@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
@@ -1097,7 +1193,7 @@ index dc7c252..c40a2f9 100644
        );
  
 -      if (lower == null || !lower.overlaps(interval)) {
-+      if (lower == null || !overlapsOrZeroLength(lower, interval)) {
++      if (lower == null || !(lower.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && lower.contains(interval)))) {
          return false;
        }
  
@@ -1106,277 +1202,55 @@ index dc7c252..c40a2f9 100644
      Interval entryInterval = entry.getTrueInterval();
  
 -    if (!currKey.overlaps(entryInterval)) {
-+      if (!overlapsOrZeroLength(currKey, entryInterval)) {
++    if (!(currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval)))) {
        return false;
      }
  
 -    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
-+      while (entryInterval != null && currKey != null && overlapsOrZeroLength(currKey, entryInterval)) {
++    while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval)))) {
        final Interval nextKey = timeline.higherKey(currKey);
  
        final int versionCompare = versionComparator.compare(
-@@ -665,6 +665,16 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
-   }
- 
-+  /**
-+   * Overlap check that treats zero‑length intervals as overlapping when their start instant lies within the other interval.
-+   */
-+  private static boolean overlapsOrZeroLength(Interval a, Interval b)
-+  {
-+    return a.overlaps(b)
-+        || (a.toDurationMillis() == 0 && b.contains(a.getStart()))
-+        || (b.toDurationMillis() == 0 && a.contains(b.getStart()));
-+  }
-+
-   @GuardedBy("lock")
-   private void remove(
-       NavigableMap<Interval, TimelineEntry> timeline,
-@@ -736,7 +746,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
  
        // exclude empty partition holders (i.e. tombstones) since they do not add value
        // for higher level code...they have no data rows...
 -      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
-+      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && overlapsOrZeroLength(timelineInterval, interval)) {
++      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && timelineInterval.contains(interval)))) {
          retVal.add(
              new TimelineObjectHolder<>(
                  timelineInterval,
-@@ -753,7 +763,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -753,7 +753,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
 -    if (interval.overlaps(firstEntry.getInterval()) &&
-+      if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&
++    if ((interval.overlaps(firstEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && firstEntry.getInterval().contains(interval))) &&
          interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
        retVal.set(
            0,
-@@ -767,7 +777,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -767,7 +767,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
 -    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-+      if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
++    if ((interval.overlaps(lastEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && lastEntry.getInterval().contains(interval))) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
        retVal.set(
            retVal.size() - 1,
            new TimelineObjectHolder<>(
 ```
 </details>
 
-<details>
-<summary><b>Attempt 3: Compile / Test Error</b></summary>
-
-```text
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:568: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:572: 'while' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:766: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:767: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:780: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 5 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:568: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:572: 'while' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:766: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:767: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:780: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 5 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
-[ERROR] After correcting the problems, you can resume the build with the command
-[ERROR]   mvn <args> -r
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:568: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:572: 'while' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:766: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:767: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:780: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 5 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
-```
-</details>
-
-### Repair Attempt 4 (`compile_failed`)
+### Repair Attempt 4 (`compile_passed`)
 <details>
 <summary><b>Attempt 4: User Prompt</b></summary>
-
-```text
-Your patch failed repository compilation / Checkstyle verification inside the target build environment.
-Build error output:
-```text
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:568: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:572: 'while' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:766: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:767: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:780: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 5 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:568: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:572: 'while' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:766: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:767: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:780: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 5 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
-[ERROR] After correcting the problems, you can resume the build with the command
-[ERROR]   mvn <args> -r
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:568: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:572: 'while' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:766: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:767: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:780: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 5 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
-```
-Fix all compiler, API, and Checkstyle issues while editing ONLY the localized files, and return a complete updated JSON `edits` list against the original unpatched file contents.
-```
-</details>
-
-<details>
-<summary><b>Attempt 4: Raw LLM Response</b></summary>
-
-```text
-{
-  "edits": [
-    {
-      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "      if (lower == null || !lower.overlaps(interval)) {",
-      "replace": "      if (lower == null || !overlapsOrZeroLength(lower, interval)) {"
-    },
-    {
-      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "    if (!currKey.overlaps(entryInterval)) {",
-      "replace": "    if (!overlapsOrZeroLength(currKey, entryInterval)) {"
-    },
-    {
-      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {",
-      "replace": "    while (entryInterval != null && currKey != null && overlapsOrZeroLength(currKey, entryInterval)) {"
-    },
-    {
-      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {",
-      "replace": "      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && overlapsOrZeroLength(timelineInterval, interval)) {"
-    },
-    {
-      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "      if (interval.overlaps(firstEntry.getInterval()) &&",
-      "replace": "      if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&"
-    },
-    {
-      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "      if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {",
-      "replace": "      if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {"
-    },
-    {
-      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "  @GuardedBy(\"lock\")\n  private void addIntervalToTimeline(\n      Interval interval,\n      TimelineEntry entry,\n      NavigableMap<Interval, TimelineEntry> timeline\n  )\n  {\n    if (interval != null && interval.toDurationMillis() > 0) {\n      timeline.put(interval, entry);\n    }\n  }",
-      "replace": "  @GuardedBy(\"lock\")\n  private void addIntervalToTimeline(\n      Interval interval,\n      TimelineEntry entry,\n      NavigableMap<Interval, TimelineEntry> timeline\n  )\n  {\n    if (interval != null && interval.toDurationMillis() > 0) {\n      timeline.put(interval, entry);\n    }\n  }\n\n  /**\n   * Overlap check that treats zero‑length intervals as overlapping when their start instant lies within the other interval.\n   */\n  private static boolean overlapsOrZeroLength(Interval a, Interval b)\n  {\n    return a.overlaps(b)\n        || (a.toDurationMillis() == 0 && b.contains(a.getStart()))\n        || (b.toDurationMillis() == 0 && a.contains(b.getStart()));\n  }"
-    }
-  ]
-}
-```
-</details>
-
-<details>
-<summary><b>Attempt 4: Generated Patch</b></summary>
-
-```diff
-diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-index dc7c252..06400b0 100644
---- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-+++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-@@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-           new Interval(interval.getStart(), DateTimes.MAX)
-       );
- 
--      if (lower == null || !lower.overlaps(interval)) {
-+      if (lower == null || !overlapsOrZeroLength(lower, interval)) {
-         return false;
-       }
- 
-@@ -565,11 +565,11 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     Interval currKey = key;
-     Interval entryInterval = entry.getTrueInterval();
- 
--    if (!currKey.overlaps(entryInterval)) {
-+    if (!overlapsOrZeroLength(currKey, entryInterval)) {
-       return false;
-     }
- 
--    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
-+    while (entryInterval != null && currKey != null && overlapsOrZeroLength(currKey, entryInterval)) {
-       final Interval nextKey = timeline.higherKey(currKey);
- 
-       final int versionCompare = versionComparator.compare(
-@@ -665,6 +665,16 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
-   }
- 
-+  /**
-+   * Overlap check that treats zero‑length intervals as overlapping when their start instant lies within the other interval.
-+   */
-+  private static boolean overlapsOrZeroLength(Interval a, Interval b)
-+  {
-+    return a.overlaps(b)
-+        || (a.toDurationMillis() == 0 && b.contains(a.getStart()))
-+        || (b.toDurationMillis() == 0 && a.contains(b.getStart()));
-+  }
-+
-   @GuardedBy("lock")
-   private void remove(
-       NavigableMap<Interval, TimelineEntry> timeline,
-@@ -736,7 +746,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
- 
-       // exclude empty partition holders (i.e. tombstones) since they do not add value
-       // for higher level code...they have no data rows...
--      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
-+      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && overlapsOrZeroLength(timelineInterval, interval)) {
-         retVal.add(
-             new TimelineObjectHolder<>(
-                 timelineInterval,
-@@ -753,7 +763,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
- 
-     TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
--    if (interval.overlaps(firstEntry.getInterval()) &&
-+      if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&
-         interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
-       retVal.set(
-           0,
-@@ -767,7 +777,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
- 
-     TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
--    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-+      if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-       retVal.set(
-           retVal.size() - 1,
-           new TimelineObjectHolder<>(
-```
-</details>
-
-<details>
-<summary><b>Attempt 4: Compile / Test Error</b></summary>
-
-```text
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:766: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:767: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:780: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 3 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:766: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:767: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:780: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 3 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
-[ERROR] After correcting the problems, you can resume the build with the command
-[ERROR]   mvn <args> -r
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:766: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:767: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:780: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 3 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
-```
-</details>
-
-### Repair Attempt 5 (`compile_failed`)
-<details>
-<summary><b>Attempt 5: User Prompt</b></summary>
 
 ```text
 Your previous patch failed Stage-3 SWE-bench verification tests.
 Previous patch that was evaluated:
 ```diff
 diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-index dc7c252..06400b0 100644
+index dc7c252..3f027f8 100644
 --- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 +++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 @@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
@@ -1384,7 +1258,7 @@ index dc7c252..06400b0 100644
        );
  
 -      if (lower == null || !lower.overlaps(interval)) {
-+      if (lower == null || !overlapsOrZeroLength(lower, interval)) {
++      if (lower == null || !(lower.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && lower.contains(interval)))) {
          return false;
        }
  
@@ -1393,56 +1267,39 @@ index dc7c252..06400b0 100644
      Interval entryInterval = entry.getTrueInterval();
  
 -    if (!currKey.overlaps(entryInterval)) {
-+    if (!overlapsOrZeroLength(currKey, entryInterval)) {
++    if (!(currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval)))) {
        return false;
      }
  
 -    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
-+    while (entryInterval != null && currKey != null && overlapsOrZeroLength(currKey, entryInterval)) {
++    while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval)))) {
        final Interval nextKey = timeline.higherKey(currKey);
  
        final int versionCompare = versionComparator.compare(
-@@ -665,6 +665,16 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
-   }
- 
-+  /**
-+   * Overlap check that treats zero‑length intervals as overlapping when their start instant lies within the other interval.
-+   */
-+  private static boolean overlapsOrZeroLength(Interval a, Interval b)
-+  {
-+    return a.overlaps(b)
-+        || (a.toDurationMillis() == 0 && b.contains(a.getStart()))
-+        || (b.toDurationMillis() == 0 && a.contains(b.getStart()));
-+  }
-+
-   @GuardedBy("lock")
-   private void remove(
-       NavigableMap<Interval, TimelineEntry> timeline,
-@@ -736,7 +746,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
  
        // exclude empty partition holders (i.e. tombstones) since they do not add value
        // for higher level code...they have no data rows...
 -      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
-+      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && overlapsOrZeroLength(timelineInterval, interval)) {
++      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && timelineInterval.contains(interval)))) {
          retVal.add(
              new TimelineObjectHolder<>(
                  timelineInterval,
-@@ -753,7 +763,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -753,7 +753,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
 -    if (interval.overlaps(firstEntry.getInterval()) &&
-+      if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&
++    if ((interval.overlaps(firstEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && firstEntry.getInterval().contains(interval))) &&
          interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
        retVal.set(
            0,
-@@ -767,7 +777,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -767,7 +767,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
 -    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-+      if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
++    if ((interval.overlaps(lastEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && lastEntry.getInterval().contains(interval))) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
        retVal.set(
            retVal.size() - 1,
            new TimelineObjectHolder<>(
@@ -1456,10 +1313,220 @@ Stage-3 SWE-bench Verification Failed:
 - Summary: Failed 3/3 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval2, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval3
 - Sanitized failure diagnostics:
-  [ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:766: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-  [ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:767: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
-  [ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:780: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-  [ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 3 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.338 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.315 s  <<< FAILURE!
+  java.lang.AssertionError (assertion expectation details redacted in sanitized mode)
+  	at org.apache.druid.timeline.VersionedIntervalTimelineTestBase.assertValues(VersionedIntervalTimelineTestBase.java:57)
+  	at org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval(VersionedIntervalTimelineTest.java:482)
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.377 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0 s  <<< FAILURE!
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.398 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.001 s  <<< FAILURE!
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.406 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] Failures:
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval
+  [ERROR]   Run 1: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
+  [ERROR]   Run 2: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
+  [ERROR]   Run 3: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
+  [ERROR]   Run 4: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+```
+Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
+Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
+```
+</details>
+
+<details>
+<summary><b>Attempt 4: Raw LLM Response</b></summary>
+
+```text
+{
+  "edits": [
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "      if (lower == null || !lower.overlaps(interval)) {",
+      "replace": "      if (lower == null || !(lower.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && lower.contains(interval.getStart())))) {"
+    },
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "    if (!currKey.overlaps(entryInterval)) {",
+      "replace": "    if (!(currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval.getStart())))) {"
+    },
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {",
+      "replace": "    while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval.getStart())))) {"
+    },
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {",
+      "replace": "      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && timelineInterval.contains(interval.getStart())))) {"
+    },
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "    if (interval.overlaps(firstEntry.getInterval()) &&",
+      "replace": "    if ((interval.overlaps(firstEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && firstEntry.getInterval().contains(interval.getStart()))) &&"
+    },
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {",
+      "replace": "    if ((interval.overlaps(lastEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && lastEntry.getInterval().contains(interval.getStart()))) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {"
+    }
+  ]
+}
+```
+</details>
+
+<details>
+<summary><b>Attempt 4: Generated Patch</b></summary>
+
+```diff
+diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+index dc7c252..10e02df 100644
+--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
++++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+@@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+           new Interval(interval.getStart(), DateTimes.MAX)
+       );
+ 
+-      if (lower == null || !lower.overlaps(interval)) {
++      if (lower == null || !(lower.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && lower.contains(interval.getStart())))) {
+         return false;
+       }
+ 
+@@ -565,11 +565,11 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     Interval currKey = key;
+     Interval entryInterval = entry.getTrueInterval();
+ 
+-    if (!currKey.overlaps(entryInterval)) {
++    if (!(currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval.getStart())))) {
+       return false;
+     }
+ 
+-    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
++    while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval.getStart())))) {
+       final Interval nextKey = timeline.higherKey(currKey);
+ 
+       final int versionCompare = versionComparator.compare(
+@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+ 
+       // exclude empty partition holders (i.e. tombstones) since they do not add value
+       // for higher level code...they have no data rows...
+-      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
++      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && timelineInterval.contains(interval.getStart())))) {
+         retVal.add(
+             new TimelineObjectHolder<>(
+                 timelineInterval,
+@@ -753,7 +753,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     }
+ 
+     TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
+-    if (interval.overlaps(firstEntry.getInterval()) &&
++    if ((interval.overlaps(firstEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && firstEntry.getInterval().contains(interval.getStart()))) &&
+         interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
+       retVal.set(
+           0,
+@@ -767,7 +767,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     }
+ 
+     TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
+-    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
++    if ((interval.overlaps(lastEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && lastEntry.getInterval().contains(interval.getStart()))) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
+       retVal.set(
+           retVal.size() - 1,
+           new TimelineObjectHolder<>(
+```
+</details>
+
+### Repair Attempt 5 (`compile_passed`)
+<details>
+<summary><b>Attempt 5: User Prompt</b></summary>
+
+```text
+Your previous patch failed Stage-3 SWE-bench verification tests.
+Previous patch that was evaluated:
+```diff
+diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+index dc7c252..10e02df 100644
+--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
++++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+@@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+           new Interval(interval.getStart(), DateTimes.MAX)
+       );
+ 
+-      if (lower == null || !lower.overlaps(interval)) {
++      if (lower == null || !(lower.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && lower.contains(interval.getStart())))) {
+         return false;
+       }
+ 
+@@ -565,11 +565,11 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     Interval currKey = key;
+     Interval entryInterval = entry.getTrueInterval();
+ 
+-    if (!currKey.overlaps(entryInterval)) {
++    if (!(currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval.getStart())))) {
+       return false;
+     }
+ 
+-    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
++    while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval.getStart())))) {
+       final Interval nextKey = timeline.higherKey(currKey);
+ 
+       final int versionCompare = versionComparator.compare(
+@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+ 
+       // exclude empty partition holders (i.e. tombstones) since they do not add value
+       // for higher level code...they have no data rows...
+-      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
++      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && timelineInterval.contains(interval.getStart())))) {
+         retVal.add(
+             new TimelineObjectHolder<>(
+                 timelineInterval,
+@@ -753,7 +753,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     }
+ 
+     TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
+-    if (interval.overlaps(firstEntry.getInterval()) &&
++    if ((interval.overlaps(firstEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && firstEntry.getInterval().contains(interval.getStart()))) &&
+         interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
+       retVal.set(
+           0,
+@@ -767,7 +767,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     }
+ 
+     TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
+-    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
++    if ((interval.overlaps(lastEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && lastEntry.getInterval().contains(interval.getStart()))) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
+       retVal.set(
+           retVal.size() - 1,
+           new TimelineObjectHolder<>(
+```
+Verification feedback (sanitized):
+```text
+Stage-3 SWE-bench Verification Failed:
+- Patch applied cleanly: Yes
+- FAIL_TO_PASS: 0/3 passed
+- PASS_TO_PASS: 0/2 passed (runner may abort remaining tests with `&&` after first failure)
+- Summary: Failed 3/3 FAIL_TO_PASS test(s)
+- Failing FAIL_TO_PASS entries: org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval2, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval3
+- Sanitized failure diagnostics:
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.329 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.306 s  <<< FAILURE!
+  java.lang.AssertionError (assertion expectation details redacted in sanitized mode)
+  	at org.apache.druid.timeline.VersionedIntervalTimelineTestBase.assertValues(VersionedIntervalTimelineTestBase.java:57)
+  	at org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval(VersionedIntervalTimelineTest.java:482)
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.366 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0 s  <<< FAILURE!
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.39 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.002 s  <<< FAILURE!
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.4 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] Failures:
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval
+  [ERROR]   Run 1: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
+  [ERROR]   Run 2: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
+  [ERROR]   Run 3: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
+  [ERROR]   Run 4: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
 ```
 Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
 Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
@@ -1474,13 +1541,33 @@ Keep any edits from your previous patch that are still required, add/revise edit
   "edits": [
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "    if (interval.overlaps(firstEntry.getInterval()) &&\n        interval.getStart().isAfter(firstEntry.getInterval().getStart())) {",
-      "replace": "    if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&\n        interval.getStart().isAfter(firstEntry.getInterval().getStart())) {"
+      "search": "      if (lower == null || !lower.overlaps(interval)) {",
+      "replace": "      if (lower == null || !(lower.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && lower.getStartMillis() <= interval.getStartMillis() && interval.getStartMillis() <= lower.getEndMillis()))) {"
+    },
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "    if (!currKey.overlaps(entryInterval)) {",
+      "replace": "    if (!(currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.getStartMillis() <= entryInterval.getStartMillis() && entryInterval.getStartMillis() <= currKey.getEndMillis()))) {"
+    },
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {",
+      "replace": "    while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.getStartMillis() <= entryInterval.getStartMillis() && entryInterval.getStartMillis() <= currKey.getEndMillis()))) {"
+    },
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {",
+      "replace": "      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && timelineInterval.getStartMillis() <= interval.getStartMillis() && interval.getStartMillis() <= timelineInterval.getEndMillis()))) {"
+    },
+    {
+      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
+      "search": "    if (interval.overlaps(firstEntry.getInterval()) &&",
+      "replace": "    if ((interval.overlaps(firstEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && firstEntry.getInterval().getStartMillis() <= interval.getStartMillis() && interval.getStartMillis() <= firstEntry.getInterval().getEndMillis())) &&"
     },
     {
       "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
       "search": "    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {",
-      "replace": "    if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {"
+      "replace": "    if ((interval.overlaps(lastEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && lastEntry.getInterval().getStartMillis() <= interval.getStartMillis() && interval.getStartMillis() <= lastEntry.getInterval().getEndMillis())) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {"
     }
   ]
 }
@@ -1492,15 +1579,47 @@ Keep any edits from your previous patch that are still required, add/revise edit
 
 ```diff
 diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-index dc7c252..3b8d5c5 100644
+index dc7c252..42d38cc 100644
 --- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 +++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+@@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+           new Interval(interval.getStart(), DateTimes.MAX)
+       );
+ 
+-      if (lower == null || !lower.overlaps(interval)) {
++      if (lower == null || !(lower.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && lower.getStartMillis() <= interval.getStartMillis() && interval.getStartMillis() <= lower.getEndMillis()))) {
+         return false;
+       }
+ 
+@@ -565,11 +565,11 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     Interval currKey = key;
+     Interval entryInterval = entry.getTrueInterval();
+ 
+-    if (!currKey.overlaps(entryInterval)) {
++    if (!(currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.getStartMillis() <= entryInterval.getStartMillis() && entryInterval.getStartMillis() <= currKey.getEndMillis()))) {
+       return false;
+     }
+ 
+-    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
++    while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.getStartMillis() <= entryInterval.getStartMillis() && entryInterval.getStartMillis() <= currKey.getEndMillis()))) {
+       final Interval nextKey = timeline.higherKey(currKey);
+ 
+       final int versionCompare = versionComparator.compare(
+@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+ 
+       // exclude empty partition holders (i.e. tombstones) since they do not add value
+       // for higher level code...they have no data rows...
+-      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
++      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && timelineInterval.getStartMillis() <= interval.getStartMillis() && interval.getStartMillis() <= timelineInterval.getEndMillis()))) {
+         retVal.add(
+             new TimelineObjectHolder<>(
+                 timelineInterval,
 @@ -753,7 +753,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
 -    if (interval.overlaps(firstEntry.getInterval()) &&
-+    if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&
++    if ((interval.overlaps(firstEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && firstEntry.getInterval().getStartMillis() <= interval.getStartMillis() && interval.getStartMillis() <= firstEntry.getInterval().getEndMillis())) &&
          interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
        retVal.set(
            0,
@@ -1509,163 +1628,7 @@ index dc7c252..3b8d5c5 100644
  
      TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
 -    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-+    if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-       retVal.set(
-           retVal.size() - 1,
-           new TimelineObjectHolder<>(
-```
-</details>
-
-<details>
-<summary><b>Attempt 5: Compile / Test Error</b></summary>
-
-```text
-[ERROR] COMPILATION ERROR : 
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,9] cannot find symbol
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,9] cannot find symbol
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project druid-processing: Compilation failure: Compilation failure: 
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,9] cannot find symbol
-[ERROR]   symbol:   method overlapsOrZeroLength(org.joda.time.Interval,org.joda.time.Interval)
-[ERROR]   location: class org.apache.druid.timeline.VersionedIntervalTimeline<VersionType,ObjectType>
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,9] cannot find symbol
-[ERROR]   symbol:   method overlapsOrZeroLength(org.joda.time.Interval,org.joda.time.Interval)
-[ERROR]   location: class org.apache.druid.timeline.VersionedIntervalTimeline<VersionType,ObjectType>
-[ERROR] COMPILATION ERROR : 
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,9] cannot find symbol
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,9] cannot find symbol
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project druid-processing: Compilation failure: Compilation failure: 
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,9] cannot find symbol
-[ERROR]   symbol:   method overlapsOrZeroLength(org.joda.time.Interval,org.joda.time.Interval)
-[ERROR]   location: class org.apache.druid.timeline.VersionedIntervalTimeline<VersionType,ObjectType>
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,9] cannot find symbol
-[ERROR]   symbol:   method overlapsOrZeroLength(org.joda.time.Interval,org.joda.time.Interval)
-[ERROR]   location: class org.apache.druid.timeline.VersionedIntervalTimeline<VersionType,ObjectType>
-[ERROR] After correcting the problems, you can resume the build with the command
-[ERROR]   mvn <args> -r
-[ERROR] COMPILATION ERROR : 
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,9] cannot find symbol
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,9] cannot find symbol
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project druid-processing: Compilation failure: Compilation failure: 
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,9] cannot find symbol
-[ERROR]   symbol:   method overlapsOrZeroLength(org.joda.time.Interval,org.joda.time.Interval)
-[ERROR]   location: class org.apache.druid.timeline.VersionedIntervalTimeline<VersionType,ObjectType>
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,9] cannot find symbol
-[ERROR]   symbol:   method overlapsOrZeroLength(org.joda.time.Interval,org.joda.time.Interval)
-[ERROR]   location: class org.apache.druid.timeline.VersionedIntervalTimeline<VersionType,ObjectType>
-```
-</details>
-
-### Repair Attempt 6 (`compile_passed`)
-<details>
-<summary><b>Attempt 6: User Prompt</b></summary>
-
-```text
-Your patch failed repository compilation / Checkstyle verification inside the target build environment.
-Build error output:
-```text
-[ERROR] COMPILATION ERROR : 
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,9] cannot find symbol
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,9] cannot find symbol
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project druid-processing: Compilation failure: Compilation failure: 
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,9] cannot find symbol
-[ERROR]   symbol:   method overlapsOrZeroLength(org.joda.time.Interval,org.joda.time.Interval)
-[ERROR]   location: class org.apache.druid.timeline.VersionedIntervalTimeline<VersionType,ObjectType>
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,9] cannot find symbol
-[ERROR]   symbol:   method overlapsOrZeroLength(org.joda.time.Interval,org.joda.time.Interval)
-[ERROR]   location: class org.apache.druid.timeline.VersionedIntervalTimeline<VersionType,ObjectType>
-[ERROR] COMPILATION ERROR : 
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,9] cannot find symbol
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,9] cannot find symbol
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project druid-processing: Compilation failure: Compilation failure: 
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,9] cannot find symbol
-[ERROR]   symbol:   method overlapsOrZeroLength(org.joda.time.Interval,org.joda.time.Interval)
-[ERROR]   location: class org.apache.druid.timeline.VersionedIntervalTimeline<VersionType,ObjectType>
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,9] cannot find symbol
-[ERROR]   symbol:   method overlapsOrZeroLength(org.joda.time.Interval,org.joda.time.Interval)
-[ERROR]   location: class org.apache.druid.timeline.VersionedIntervalTimeline<VersionType,ObjectType>
-[ERROR] After correcting the problems, you can resume the build with the command
-[ERROR]   mvn <args> -r
-[ERROR] COMPILATION ERROR : 
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,9] cannot find symbol
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,9] cannot find symbol
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project druid-processing: Compilation failure: Compilation failure: 
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[756,9] cannot find symbol
-[ERROR]   symbol:   method overlapsOrZeroLength(org.joda.time.Interval,org.joda.time.Interval)
-[ERROR]   location: class org.apache.druid.timeline.VersionedIntervalTimeline<VersionType,ObjectType>
-[ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:[770,9] cannot find symbol
-[ERROR]   symbol:   method overlapsOrZeroLength(org.joda.time.Interval,org.joda.time.Interval)
-[ERROR]   location: class org.apache.druid.timeline.VersionedIntervalTimeline<VersionType,ObjectType>
-```
-Fix all compiler, API, and Checkstyle issues while editing ONLY the localized files, and return a complete updated JSON `edits` list against the original unpatched file contents.
-```
-</details>
-
-<details>
-<summary><b>Attempt 6: Raw LLM Response</b></summary>
-
-```text
-{
-  "edits": [
-    {
-      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "if (interval.overlaps(firstEntry.getInterval()) &&",
-      "replace": "if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&"
-    },
-    {
-      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {",
-      "replace": "if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {"
-    },
-    {
-      "file": "processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java",
-      "search": "  @GuardedBy(\"lock\")\n  private void addIntervalToTimeline(\n      Interval interval,\n      TimelineEntry entry,\n      NavigableMap<Interval, TimelineEntry> timeline\n  )\n  {\n    if (interval != null && interval.toDurationMillis() > 0) {\n      timeline.put(interval, entry);\n    }\n  }",
-      "replace": "  @GuardedBy(\"lock\")\n  private void addIntervalToTimeline(\n      Interval interval,\n      TimelineEntry entry,\n      NavigableMap<Interval, TimelineEntry> timeline\n  )\n  {\n    if (interval != null && interval.toDurationMillis() > 0) {\n      timeline.put(interval, entry);\n    }\n  }\n\n  /**\n   * Overlap check that treats zero‑length intervals as overlapping when their start instant lies within the other interval.\n   */\n  private static boolean overlapsOrZeroLength(Interval a, Interval b)\n  {\n    return a.overlaps(b)\n        || (a.toDurationMillis() == 0 && b.contains(a.getStart()))\n        || (b.toDurationMillis() == 0 && a.contains(b.getStart()));\n  }"
-    }
-  ]
-}
-```
-</details>
-
-<details>
-<summary><b>Attempt 6: Generated Patch</b></summary>
-
-```diff
-diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-index dc7c252..ab85400 100644
---- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-+++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-@@ -665,6 +665,16 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
-   }
- 
-+  /**
-+   * Overlap check that treats zero‑length intervals as overlapping when their start instant lies within the other interval.
-+   */
-+  private static boolean overlapsOrZeroLength(Interval a, Interval b)
-+  {
-+    return a.overlaps(b)
-+        || (a.toDurationMillis() == 0 && b.contains(a.getStart()))
-+        || (b.toDurationMillis() == 0 && a.contains(b.getStart()));
-+  }
-+
-   @GuardedBy("lock")
-   private void remove(
-       NavigableMap<Interval, TimelineEntry> timeline,
-@@ -753,7 +763,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
- 
-     TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
--    if (interval.overlaps(firstEntry.getInterval()) &&
-+    if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&
-         interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
-       retVal.set(
-           0,
-@@ -767,7 +777,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
- 
-     TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
--    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-+    if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
++    if ((interval.overlaps(lastEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && lastEntry.getInterval().getStartMillis() <= interval.getStartMillis() && interval.getStartMillis() <= lastEntry.getInterval().getEndMillis())) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
        retVal.set(
            retVal.size() - 1,
            new TimelineObjectHolder<>(
@@ -1675,9 +1638,9 @@ index dc7c252..ab85400 100644
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 0/3 | 0/2 | ❌ No | 233.98s |
-| 2 | `sanitized` | ✅ Yes | 0/3 | 0/2 | ❌ No | 129.42s |
-| 3 | `sanitized` | ✅ Yes | 1/3 | 0/2 | ❌ No | 234.19s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 0/3 | 0/2 | ❌ No | 206.36s |
+| 2 | `sanitized` | ✅ Yes | 0/3 | 0/2 | ❌ No | 203.40s |
+| 3 | `sanitized` | ✅ Yes | 0/3 | 0/2 | ❌ No | 225.70s |
 
 ### Verification Attempt 1 (Failed)
 - **Failure Reason:** Failed 3/3 FAIL_TO_PASS test(s)
@@ -1686,7 +1649,7 @@ index dc7c252..ab85400 100644
 
 ```diff
 diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-index dc7c252..bd5842f 100644
+index dc7c252..3f027f8 100644
 --- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 +++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 @@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
@@ -1694,7 +1657,7 @@ index dc7c252..bd5842f 100644
        );
  
 -      if (lower == null || !lower.overlaps(interval)) {
-+      if (lower == null || !overlapsOrZeroLength(lower, interval)) {
++      if (lower == null || !(lower.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && lower.contains(interval)))) {
          return false;
        }
  
@@ -1703,56 +1666,39 @@ index dc7c252..bd5842f 100644
      Interval entryInterval = entry.getTrueInterval();
  
 -    if (!currKey.overlaps(entryInterval)) {
-+    if (!overlapsOrZeroLength(currKey, entryInterval)) {
++    if (!(currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval)))) {
        return false;
      }
  
 -    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
-+    while (entryInterval != null && currKey != null && overlapsOrZeroLength(currKey, entryInterval)) {
++    while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval)))) {
        final Interval nextKey = timeline.higherKey(currKey);
  
        final int versionCompare = versionComparator.compare(
-@@ -665,6 +665,16 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
-   }
- 
-+  /**
-+   * Overlap check that treats zero‑length intervals as overlapping when their start instant lies within the other interval.
-+   */
-+  private static boolean overlapsOrZeroLength(Interval a, Interval b)
-+  {
-+    return a.overlaps(b)
-+        || (a.toDurationMillis() == 0 && b.contains(a.getStart()))
-+        || (b.toDurationMillis() == 0 && a.contains(b.getStart()));
-+  }
-+
-   @GuardedBy("lock")
-   private void remove(
-       NavigableMap<Interval, TimelineEntry> timeline,
-@@ -736,7 +746,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
  
        // exclude empty partition holders (i.e. tombstones) since they do not add value
        // for higher level code...they have no data rows...
 -      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
-+      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && overlapsOrZeroLength(timelineInterval, interval)) {
++      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && timelineInterval.contains(interval)))) {
          retVal.add(
              new TimelineObjectHolder<>(
                  timelineInterval,
-@@ -753,7 +763,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -753,7 +753,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
 -    if (interval.overlaps(firstEntry.getInterval()) &&
-+    if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&
++    if ((interval.overlaps(firstEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && firstEntry.getInterval().contains(interval))) &&
          interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
        retVal.set(
            0,
-@@ -767,7 +777,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -767,7 +767,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
 -    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-+    if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
++    if ((interval.overlaps(lastEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && lastEntry.getInterval().contains(interval))) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
        retVal.set(
            retVal.size() - 1,
            new TimelineObjectHolder<>(
@@ -1772,16 +1718,16 @@ Stage-3 SWE-bench Verification Failed:
 - Summary: Failed 3/3 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval2, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval3
 - Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.412 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
-  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.371 s  <<< FAILURE!
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.338 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.315 s  <<< FAILURE!
   java.lang.AssertionError (assertion expectation details redacted in sanitized mode)
   	at org.apache.druid.timeline.VersionedIntervalTimelineTestBase.assertValues(VersionedIntervalTimelineTestBase.java:57)
   	at org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval(VersionedIntervalTimelineTest.java:482)
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.502 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
-  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.001 s  <<< FAILURE!
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.514 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.377 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
   [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0 s  <<< FAILURE!
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.521 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.398 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.001 s  <<< FAILURE!
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.406 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
   [ERROR] Failures:
   [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval
   [ERROR]   Run 1: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
@@ -1797,7 +1743,7 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-index dc7c252..06400b0 100644
+index dc7c252..10e02df 100644
 --- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 +++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 @@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
@@ -1805,7 +1751,7 @@ index dc7c252..06400b0 100644
        );
  
 -      if (lower == null || !lower.overlaps(interval)) {
-+      if (lower == null || !overlapsOrZeroLength(lower, interval)) {
++      if (lower == null || !(lower.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && lower.contains(interval.getStart())))) {
          return false;
        }
  
@@ -1814,56 +1760,39 @@ index dc7c252..06400b0 100644
      Interval entryInterval = entry.getTrueInterval();
  
 -    if (!currKey.overlaps(entryInterval)) {
-+    if (!overlapsOrZeroLength(currKey, entryInterval)) {
++    if (!(currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval.getStart())))) {
        return false;
      }
  
 -    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
-+    while (entryInterval != null && currKey != null && overlapsOrZeroLength(currKey, entryInterval)) {
++    while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.contains(entryInterval.getStart())))) {
        final Interval nextKey = timeline.higherKey(currKey);
  
        final int versionCompare = versionComparator.compare(
-@@ -665,6 +665,16 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
-   }
- 
-+  /**
-+   * Overlap check that treats zero‑length intervals as overlapping when their start instant lies within the other interval.
-+   */
-+  private static boolean overlapsOrZeroLength(Interval a, Interval b)
-+  {
-+    return a.overlaps(b)
-+        || (a.toDurationMillis() == 0 && b.contains(a.getStart()))
-+        || (b.toDurationMillis() == 0 && a.contains(b.getStart()));
-+  }
-+
-   @GuardedBy("lock")
-   private void remove(
-       NavigableMap<Interval, TimelineEntry> timeline,
-@@ -736,7 +746,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
  
        // exclude empty partition holders (i.e. tombstones) since they do not add value
        // for higher level code...they have no data rows...
 -      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
-+      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && overlapsOrZeroLength(timelineInterval, interval)) {
++      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && timelineInterval.contains(interval.getStart())))) {
          retVal.add(
              new TimelineObjectHolder<>(
                  timelineInterval,
-@@ -753,7 +763,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -753,7 +753,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
 -    if (interval.overlaps(firstEntry.getInterval()) &&
-+      if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&
++    if ((interval.overlaps(firstEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && firstEntry.getInterval().contains(interval.getStart()))) &&
          interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
        retVal.set(
            0,
-@@ -767,7 +777,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -767,7 +767,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
 -    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-+      if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
++    if ((interval.overlaps(lastEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && lastEntry.getInterval().contains(interval.getStart()))) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
        retVal.set(
            retVal.size() - 1,
            new TimelineObjectHolder<>(
@@ -1871,7 +1800,7 @@ index dc7c252..06400b0 100644
 </details>
 
 ### Verification Attempt 3 (Failed)
-- **Failure Reason:** Failed 2/3 FAIL_TO_PASS test(s)
+- **Failure Reason:** Failed 3/3 FAIL_TO_PASS test(s)
 <details>
 <summary><b>Verification Attempt 3: Feedback Sent to LLM</b></summary>
 
@@ -1883,10 +1812,23 @@ Stage-3 SWE-bench Verification Failed:
 - Summary: Failed 3/3 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval2, org.apache.druid.timeline.VersionedIntervalTimelineTest#testOverlapSecondContainsFirstZeroLengthInterval3
 - Sanitized failure diagnostics:
-  [ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:766: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-  [ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:767: 'interval' has incorrect indentation level 8, expected level should be 10. [Indentation]
-  [ERROR] /testbed/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java:780: 'if' has incorrect indentation level 6, expected level should be 4. [Indentation]
-  [ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.0.0:check (validate) on project druid-processing: Failed during checkstyle execution: There are 3 errors reported by Checkstyle 8.21 with codestyle/checkstyle.xml ruleset. -> [Help 1]
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.329 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.306 s  <<< FAILURE!
+  java.lang.AssertionError (assertion expectation details redacted in sanitized mode)
+  	at org.apache.druid.timeline.VersionedIntervalTimelineTestBase.assertValues(VersionedIntervalTimelineTestBase.java:57)
+  	at org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval(VersionedIntervalTimelineTest.java:482)
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.366 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0 s  <<< FAILURE!
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.39 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval  Time elapsed: 0.002 s  <<< FAILURE!
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.4 s <<< FAILURE! - in org.apache.druid.timeline.VersionedIntervalTimelineTest
+  [ERROR] Failures:
+  [ERROR] org.apache.druid.timeline.VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval
+  [ERROR]   Run 1: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
+  [ERROR]   Run 2: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
+  [ERROR]   Run 3: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
+  [ERROR]   Run 4: VersionedIntervalTimelineTest.testOverlapSecondContainsFirstZeroLengthInterval:482->VersionedIntervalTimelineTestBase.assertValues:57
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
 ```
 </details>
 
@@ -1895,41 +1837,56 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-index dc7c252..ab85400 100644
+index dc7c252..42d38cc 100644
 --- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
 +++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
-@@ -665,6 +665,16 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
-     }
-   }
+@@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+           new Interval(interval.getStart(), DateTimes.MAX)
+       );
  
-+  /**
-+   * Overlap check that treats zero‑length intervals as overlapping when their start instant lies within the other interval.
-+   */
-+  private static boolean overlapsOrZeroLength(Interval a, Interval b)
-+  {
-+    return a.overlaps(b)
-+        || (a.toDurationMillis() == 0 && b.contains(a.getStart()))
-+        || (b.toDurationMillis() == 0 && a.contains(b.getStart()));
-+  }
-+
-   @GuardedBy("lock")
-   private void remove(
-       NavigableMap<Interval, TimelineEntry> timeline,
-@@ -753,7 +763,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+-      if (lower == null || !lower.overlaps(interval)) {
++      if (lower == null || !(lower.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && lower.getStartMillis() <= interval.getStartMillis() && interval.getStartMillis() <= lower.getEndMillis()))) {
+         return false;
+       }
+ 
+@@ -565,11 +565,11 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     Interval currKey = key;
+     Interval entryInterval = entry.getTrueInterval();
+ 
+-    if (!currKey.overlaps(entryInterval)) {
++    if (!(currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.getStartMillis() <= entryInterval.getStartMillis() && entryInterval.getStartMillis() <= currKey.getEndMillis()))) {
+       return false;
+     }
+ 
+-    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
++    while (entryInterval != null && currKey != null && (currKey.overlaps(entryInterval) || (entryInterval.getStartMillis() == entryInterval.getEndMillis() && currKey.getStartMillis() <= entryInterval.getStartMillis() && entryInterval.getStartMillis() <= currKey.getEndMillis()))) {
+       final Interval nextKey = timeline.higherKey(currKey);
+ 
+       final int versionCompare = versionComparator.compare(
+@@ -736,7 +736,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+ 
+       // exclude empty partition holders (i.e. tombstones) since they do not add value
+       // for higher level code...they have no data rows...
+-      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
++      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && (timelineInterval.overlaps(interval) || (interval.getStartMillis() == interval.getEndMillis() && timelineInterval.getStartMillis() <= interval.getStartMillis() && interval.getStartMillis() <= timelineInterval.getEndMillis()))) {
+         retVal.add(
+             new TimelineObjectHolder<>(
+                 timelineInterval,
+@@ -753,7 +753,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
 -    if (interval.overlaps(firstEntry.getInterval()) &&
-+    if (overlapsOrZeroLength(interval, firstEntry.getInterval()) &&
++    if ((interval.overlaps(firstEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && firstEntry.getInterval().getStartMillis() <= interval.getStartMillis() && interval.getStartMillis() <= firstEntry.getInterval().getEndMillis())) &&
          interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
        retVal.set(
            0,
-@@ -767,7 +777,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+@@ -767,7 +767,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
      }
  
      TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
 -    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
-+    if (overlapsOrZeroLength(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
++    if ((interval.overlaps(lastEntry.getInterval()) || (interval.getStartMillis() == interval.getEndMillis() && lastEntry.getInterval().getStartMillis() <= interval.getStartMillis() && interval.getStartMillis() <= lastEntry.getInterval().getEndMillis())) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
        retVal.set(
            retVal.size() - 1,
            new TimelineObjectHolder<>(
@@ -1968,7 +1925,7 @@ Systematic Multi-File Investigation Protocol:
    - Follow 1-hop pipeline callers: when `Container sites overview` reveals a utility/helper method in another file calling the problematic API, run `sootup_find_invocations(helper_class, helper_method)` to discover upstream callers (e.g. spec/builder/config classes) whose inputs need filtering or normalization too.
    - Run sootup_find_allocations on the base type or factory-created subtype to locate all factory registration/instantiation sites across other files.
    - AVOID SEQUENTIAL INNER-CLASS LOOPS: Never loop sootup_inspect_method over numbered anonymous subclasses ($1, $2, $3, ...) one by one. Pass `include_inner=true` on the outer class in a SINGLE call, or use `sootup_find_invocations` (with `scope_class` if needed) to scan all inner call sites at once.
-   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Containers summary:` / `Container sites overview:`), or sootup_find_allocations reports companion outer files besides the first file you read, you MUST inspect those companion containers using `read_source_file` or `sootup_inspect_method`. Do NOT stop after finding a defect in one file when other containers share the same faulty pattern; conversely, if verified evidence shows sibling files are clean, include ONLY genuinely buggy files in localized_files.
+   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Containers summary:` / `Container sites overview:`), or sootup_find_allocations reports companion outer files besides the first file you read, you MUST inspect those companion containers using `read_source_file` or `sootup_inspect_method`. In particular, do NOT dismiss a companion container listed under a matching `signature_filter` overload without verifying the actual reported line(s) / method body (e.g., via `sootup_inspect_method` with `include_inner=true` or `read_source_file` at the exact reported line). Do NOT stop after finding a defect in one file when other containers share the same faulty pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
 3. Verify Intended Semantics & Inspect Source: Use read_source_file to confirm exact line numbers across every affected file, and double-check whether the issue expects boundary/empty inputs to be excluded/rejected vs. included.
 4. Conclude with your structured diagnosis JSON block containing ALL localized files:
 

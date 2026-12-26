@@ -1,0 +1,13 @@
+diff --git a/server/src/main/java/org/apache/druid/server/metrics/WorkerTaskCountStatsMonitor.java b/server/src/main/java/org/apache/druid/server/metrics/WorkerTaskCountStatsMonitor.java
+index bc09e95..b229346 100644
+--- a/server/src/main/java/org/apache/druid/server/metrics/WorkerTaskCountStatsMonitor.java
++++ b/server/src/main/java/org/apache/druid/server/metrics/WorkerTaskCountStatsMonitor.java
+@@ -45,7 +45,7 @@ public class WorkerTaskCountStatsMonitor extends AbstractMonitor
+       @Self Set<NodeRole> nodeRoles
+   )
+   {
+-    this.isMiddleManager = nodeRoles.contains(NodeRole.MIDDLE_MANAGER);
++    this.isMiddleManager = nodeRoles.contains(NodeRole.MIDDLE_MANAGER) || nodeRoles.contains(NodeRole.PEON);
+     if (isMiddleManager) {
+       this.statsProvider = injector.getInstance(WorkerTaskCountStatsProvider.class);
+       this.indexerStatsProvider = null;

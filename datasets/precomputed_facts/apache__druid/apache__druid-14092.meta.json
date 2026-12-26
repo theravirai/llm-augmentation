@@ -1,0 +1,13 @@
+{
+  "schema_version": 4,
+  "task_id": "apache__druid-14092",
+  "base_commit": "4fffee17761286996a8c43154b72db4bcaafb16d",
+  "verified_head_commit": "4fffee17761286996a8c43154b72db4bcaafb16d",
+  "manifest_sha256": "a7100ef63c63d61386d2030c858b2d6f9dda6709e3e51df0aa8d24b87669fb4a",
+  "build_system": "mvnd",
+  "jdk_version": "openjdk version \"11.0.30\" 2026-01-20",
+  "sootup_docker_image": "eclipse-temurin:17-jdk",
+  "target_classes_arg": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/apache__druid/apache__druid-14092/4fffee17761286996a8c43154b72db4bcaafb16d/classes/cloud/aws-common/target/classes,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/apache__druid/apache__druid-14092/4fffee17761286996a8c43154b72db4bcaafb16d/classes/cloud/gcp-common/target/classes,/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/apache__druid/apache__druid-14092/4fffee17761286996a8c43154b72db4bcaafb16d/classes/processing/target/classes",
+  "facts_sha256": "6b866fd104ed525dbe0018f3ee9c8bf181a1931bb0fc5a8698d6af5d80815790",
+  "created_at_utc": "2026-12-25T23:40:09.440314+00:00"
+}

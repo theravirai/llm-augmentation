@@ -1,0 +1,149 @@
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.druid.java.util.metrics.AbstractMonitor
+Method Override Filter: getMonitorScheduler
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 30 subclasses across 6 declaring files/containers):
+ Declaring outer files/classes: org.apache.druid.client.cache.CacheMonitor, org.apache.druid.client.cache.MemcachedCache, org.apache.druid.curator.DruidConnectionStateListener, org.apache.druid.query.ExecutorServiceMonitor, org.apache.druid.server.emitter.HttpEmittingMonitor, org.apache.druid.server.initialization.jetty.JettyServerModule
+
+ [Declared in file/class: org.apache.druid.client.cache.CacheMonitor] (1 subclasses, 0 declaring getMonitorScheduler):
+   - org.apache.druid.client.cache.CacheMonitor
+
+ [Declared in file/class: org.apache.druid.client.cache.MemcachedCache] (1 subclasses, 0 declaring getMonitorScheduler):
+   - org.apache.druid.client.cache.MemcachedCache$2 (instantiated in method: create)
+
+ [Declared in file/class: org.apache.druid.curator.DruidConnectionStateListener] (1 subclasses, 0 declaring getMonitorScheduler):
+   - org.apache.druid.curator.DruidConnectionStateListener
+
+ [Declared in file/class: org.apache.druid.query.ExecutorServiceMonitor] (1 subclasses, 0 declaring getMonitorScheduler):
+   - org.apache.druid.query.ExecutorServiceMonitor
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.druid.java.util.metrics.Monitor
+Method Override Filter: getMonitorScheduler
+
+Type: Interface
+
+Extended Interfaces:
+ (None)
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 33 subclasses across 6 declaring files/containers):
+ Declaring outer files/classes: org.apache.druid.client.cache.CacheMonitor, org.apache.druid.client.cache.MemcachedCache, org.apache.druid.curator.DruidConnectionStateListener, org.apache.druid.query.ExecutorServiceMonitor, org.apache.druid.server.emitter.HttpEmittingMonitor, org.apache.druid.server.initialization.jetty.JettyServerModule
+
+ [Declared in file/class: org.apache.druid.client.cache.CacheMonitor] (1 subclasses, 0 declaring getMonitorScheduler):
+   - org.apache.druid.client.cache.CacheMonitor
+
+ [Declared in file/class: org.apache.druid.client.cache.MemcachedCache] (1 subclasses, 0 declaring getMonitorScheduler):
+   - org.apache.druid.client.cache.MemcachedCache$2 (instantiated in method: create)
+
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.configure
+Total Matches: 19 across 9 declaring files/containers
+Containers summary: org.apache.druid.data.input.impl.JSONParseSpec (1), org.apache.druid.data.input.impl.JsonInputFormat (1), org.apache.druid.guice.QueryRunnerFactoryModule (1), org.apache.druid.guice.StartupInjectorBuilder (3), org.apache.druid.initialization.ServerInjectorBuilder (1), org.apache.druid.jackson.DefaultObjectMapper (9), org.apache.druid.jackson.JacksonModule (1), org.apache.druid.metadata.storage.derby.DerbyMetadataStorageDruidModule (1), org.apache.druid.segment.nested.NestedDataComplexTypeSerde (1)
+Container sites overview:
+ - org.apache.druid.data.input.impl.JSONParseSpec: <init>:57 [ObjectMapper.configure]
+ - org.apache.druid.data.input.impl.JsonInputFormat: <init>:104 [ObjectMapper.configure]
+ - org.apache.druid.guice.QueryRunnerFactoryModule: configure:74 [QueryToolChestModule.configure]
+ - org.apache.druid.guice.StartupInjectorBuilder: withProperties:61, <init>:49, forTests:94 [InvokeDynamic.configure]
+ - org.apache.druid.initialization.ServerInjectorBuilder: registerNodeRoleModule:123 [InvokeDynamic.configure]
+ - org.apache.druid.jackson.DefaultObjectMapper: <init>:73, <init>:74, <init>:77, <init>:78, <init>:79, <init>:80, ... [DefaultObjectMapper.configure]
+ - org.apache.druid.jackson.JacksonModule: smileMapper:68 [SmileFactory.configure]
+ - org.apache.druid.metadata.storage.derby.DerbyMetadataStorageDruidModule: configure:48 [SQLMetadataStorageDruidModule.configure]
+ - org.apache.druid.segment.nested.NestedDataComplexTypeSerde: <clinit>:61 [SmileFactory.configure]
+
+--- Container: org.apache.druid.data.input.impl.JSONParseSpec (1 matches) ---
+Match Found:
+ - Invokes: <com.fasterxml.jackson.databind.ObjectMapper: com.fasterxml.jackson.databind.ObjectMapper configure(com.fasterxml.jackson.core.JsonParser$Feature,boolean)>
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.druid.guice.QueryRunnerFactoryModule.configure
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: org.apache.druid.guice.QueryRunnerFactoryModule (1)
+Container sites overview:
+ - org.apache.druid.guice.QueryRunnerFactoryModule: configure:74 [QueryToolChestModule.configure]
+
+--- Container: org.apache.druid.guice.QueryRunnerFactoryModule (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.druid.guice.QueryToolChestModule: void configure(com.google.inject.Binder)>
+ - Enclosing Method: <org.apache.druid.guice.QueryRunnerFactoryModule: void configure(com.google.inject.Binder)>
+ - Source Line: 74
+ - Jimple Stmt: specialinvoke this.<org.apache.druid.guice.QueryToolChestModule: void configure(com.google.inject.Binder)>(binder)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.druid.guice.StartupInjectorBuilder.withProperties
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: org.apache.druid.guice.StartupInjectorBuilder (1)
+Container sites overview:
+ - org.apache.druid.guice.StartupInjectorBuilder: withEmptyProperties:67 [StartupInjectorBuilder.withProperties]
+
+--- Container: org.apache.druid.guice.StartupInjectorBuilder (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.druid.guice.StartupInjectorBuilder: org.apache.druid.guice.StartupInjectorBuilder withProperties(java.util.Properties)>
+ - Enclosing Method: <org.apache.druid.guice.StartupInjectorBuilder: org.apache.druid.guice.StartupInjectorBuilder withEmptyProperties()>
+ - Source Line: 67
+ - Jimple Stmt: $stack2 = virtualinvoke this.<org.apache.druid.guice.StartupInjectorBuilder: org.apache.druid.guice.StartupInjectorBuilder withProperties(java.util.Properties)>($stack1)
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.druid.server.metrics.MetricsModule
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: org.apache.druid.initialization.CoreInjectorBuilder (1)
+Container sites overview:
+ - org.apache.druid.initialization.CoreInjectorBuilder: forServer:105 [new MetricsModule]
+
+--- Container: org.apache.druid.initialization.CoreInjectorBuilder (1 matches) ---
+Match Found:
+ - Allocates: org.apache.druid.server.metrics.MetricsModule
+ - Enclosing Method: <org.apache.druid.initialization.CoreInjectorBuilder: org.apache.druid.initialization.CoreInjectorBuilder forServer()>
+ - Source Line: 105
+ - Jimple Stmt: $stack9 = new org.apache.druid.server.metrics.MetricsModule
+
+=== METHOD INSPECTION FACT ===
+Signature: <org.apache.druid.server.metrics.MetricsModule: org.apache.druid.java.util.metrics.MonitorScheduler getMonitorScheduler(com.google.common.base.Supplier,org.apache.druid.server.metrics.MonitorsConfig,java.util.Set,org.apache.druid.java.util.emitter.service.ServiceEmitter,com.google.inject.Injector)>
+Declaring Class: org.apache.druid.server.metrics.MetricsModule
+Source File: /task_cache/classes/server/target/classes/org/apache/druid/server/metrics/MetricsModule.class
+
+Jimple Body:
+[Line 112] this := @this: org.apache.druid.server.metrics.MetricsModule
+[Line 112] config := @parameter0: com.google.common.base.Supplier
+[Line 112] monitorsConfig := @parameter1: org.apache.druid.server.metrics.MonitorsConfig
+[Line 112] monitorSet := @parameter2: java.util.Set
+[Line 112] emitter := @parameter3: org.apache.druid.java.util.emitter.service.ServiceEmitter
+[Line 112] injector := @parameter4: com.google.inject.Injector
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.druid.server.metrics.MetricsModule
+Method Override Filter: getMonitorScheduler
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+ - com.google.inject.Module
+
+=== METHOD INSPECTION FACT ===
+Signature: <org.apache.druid.server.metrics.MetricsModule: void configure(com.google.inject.Binder)>
+Declaring Class: org.apache.druid.server.metrics.MetricsModule
+Source File: /task_cache/classes/server/target/classes/org/apache/druid/server/metrics/MetricsModule.class
+
+Jimple Body:
+[Line 87] this := @this: org.apache.druid.server.metrics.MetricsModule
+[Line 87] binder := @parameter0: com.google.inject.Binder
+[Line 87] staticinvoke <org.apache.druid.guice.JsonConfigProvider: void bind(com.google.inject.Binder,java.lang.String,java.lang.Class)>(binder, "druid.monitoring", class "Lorg/apache/druid/java/util/metrics/DruidMonitorSchedulerConfig;")
+[Line 88] staticinvoke <org.apache.druid.guice.JsonConfigProvider: void bind(com.google.inject.Binder,java.lang.String,java.lang.Class)>(binder, "druid.monitoring", class "Lorg/apache/druid/server/metrics/MonitorsConfig;")
+[Line 90] staticinvoke <org.apache.druid.guice.DruidBinders: com.google.inject.multibindings.Multibinder metricMonitorBinder(com.google.inject.Binder)>(binder)
+  ... (truncated for conciseness)

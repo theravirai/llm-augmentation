@@ -1,0 +1,47 @@
+diff --git a/server/src/main/java/org/apache/druid/server/metrics/WorkerTaskCountStatsMonitor.java b/server/src/main/java/org/apache/druid/server/metrics/WorkerTaskCountStatsMonitor.java
+index bc09e95..9d7f011 100644
+--- a/server/src/main/java/org/apache/druid/server/metrics/WorkerTaskCountStatsMonitor.java
++++ b/server/src/main/java/org/apache/druid/server/metrics/WorkerTaskCountStatsMonitor.java
+@@ -43,20 +43,29 @@ public class WorkerTaskCountStatsMonitor extends AbstractMonitor
+   public WorkerTaskCountStatsMonitor(
+       Injector injector,
+       @Self Set<NodeRole> nodeRoles
+-  )
+-  {
+-    this.isMiddleManager = nodeRoles.contains(NodeRole.MIDDLE_MANAGER);
+-    if (isMiddleManager) {
+-      this.statsProvider = injector.getInstance(WorkerTaskCountStatsProvider.class);
+-      this.indexerStatsProvider = null;
+-      this.workerCategory = statsProvider.getWorkerCategory();
+-      this.workerVersion = statsProvider.getWorkerVersion();
+-    } else {
+-      this.indexerStatsProvider = injector.getInstance(IndexerTaskCountStatsProvider.class);
+-      this.statsProvider = null;
+-      this.workerCategory = null;
+-      this.workerVersion = null;
++  ) {
++    // Determine whether to use the worker stats provider (middle manager or peon).
++    boolean useWorkerProvider = nodeRoles.contains(NodeRole.MIDDLE_MANAGER) ||
++                               nodeRoles.contains(NodeRole.PEON);
++    if (useWorkerProvider) {
++      try {
++        this.statsProvider = injector.getInstance(WorkerTaskCountStatsProvider.class);
++        this.indexerStatsProvider = null;
++        this.isMiddleManager = true;
++        this.workerCategory = statsProvider.getWorkerCategory();
++        this.workerVersion = statsProvider.getWorkerVersion();
++        return;
++      }
++      catch (Exception ignored) {
++        // Worker provider not bound; fall back to indexer provider.
++      }
+     }
++    // Fallback to indexer stats provider.
++    this.isMiddleManager = false;
++    this.indexerStatsProvider = injector.getInstance(IndexerTaskCountStatsProvider.class);
++    this.statsProvider = null;
++    this.workerCategory = null;
++    this.workerVersion = null;
+   }
+ 
+   @Override

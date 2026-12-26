@@ -40,16 +40,26 @@ Implementing Classes:
   ... (truncated for conciseness)
 
 === CLASS HIERARCHY FACT ===
-Target: org.apache.druid.java.util.common.Intervals
+Target: org.apache.druid.timeline.TimelineLookup
 Method Override Filter: overlaps
 
-Superclasses:
- - java.lang.Object
+Type: Interface
 
-Subclasses:
+Extended Interfaces:
  (None)
 
-Implemented Interfaces:
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 2 subclasses across 2 declaring files/containers):
+ Declaring outer files/classes: org.apache.druid.timeline.SegmentTimeline, org.apache.druid.timeline.VersionedIntervalTimeline
+
+ [Declared in file/class: org.apache.druid.timeline.SegmentTimeline] (1 subclasses, 0 declaring overlaps):
+   - org.apache.druid.timeline.SegmentTimeline
+
+ [Declared in file/class: org.apache.druid.timeline.VersionedIntervalTimeline] (1 subclasses, 0 declaring overlaps):
+   - org.apache.druid.timeline.VersionedIntervalTimeline
 
 === INVOCATION SITE FACT ===
 Target Method: *.overlaps
@@ -145,13 +155,6 @@ Match Found:
  - Source Line: 39
  - Jimple Stmt: $stack2 = new org.apache.druid.timeline.SegmentTimeline
 
-=== ALLOCATION SITE FACT ===
-Target Class: org.apache.druid.query.Query
-Total Matches: 11 across 5 declaring files/containers
-Containers summary: org.apache.druid.query.Druids (6), org.apache.druid.query.groupby.GroupByQuery (1), org.apache.druid.query.groupby.strategy.GroupByStrategyV2 (1), org.apache.druid.query.operator.WindowOperatorQuery (2), org.apache.druid.query.topn.TopNQueryBuilder (1)
-Container sites overview:
-  ... (truncated for budget)
-
 === METHOD INSPECTION FACT ===
 Signature: <org.apache.druid.timeline.VersionedIntervalTimeline: java.util.List lookup(org.joda.time.Interval,org.apache.druid.timeline.Partitions)>
 Declaring Class: org.apache.druid.timeline.VersionedIntervalTimeline
@@ -166,13 +169,6 @@ Jimple Body:
 [Line 725] retVal = $stack9
   ... (truncated for conciseness)
 
-[Note: 'getInterval' is not declared directly on org.apache.druid.timeline.VersionedIntervalTimeline; showing 1 nested inner class(es) declaring 'getInterval']
-
-=== METHOD INSPECTION FACT ===
-Signature: <org.apache.druid.timeline.VersionedIntervalTimeline$PartitionChunkEntry: org.joda.time.Interval getInterval()>
-Declaring Class: org.apache.druid.timeline.VersionedIntervalTimeline$PartitionChunkEntry
-  ... (truncated for budget)
-
 === INVOCATION SITE FACT ===
 Target Method: org.apache.druid.java.util.common.JodaUtils.condensedIntervalsIterator
 Total Matches: 1 across 1 declaring files/containers
@@ -186,3 +182,17 @@ Match Found:
  - Enclosing Method: <org.apache.druid.java.util.common.JodaUtils: java.util.List condenseIntervals(java.lang.Iterable)>
  - Source Line: 68
  - Jimple Stmt: $stack9 = staticinvoke <org.apache.druid.java.util.common.JodaUtils: java.util.Iterator condensedIntervalsIterator(java.util.Iterator)>($stack8)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.druid.java.util.common.ByteBufferUtils.lookupUnmapMethodHandle
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: org.apache.druid.java.util.common.ByteBufferUtils (1)
+Container sites overview:
+ - org.apache.druid.java.util.common.ByteBufferUtils: <clinit>:56 [ByteBufferUtils.lookupUnmapMethodHandle]
+
+--- Container: org.apache.druid.java.util.common.ByteBufferUtils (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.druid.java.util.common.ByteBufferUtils: java.lang.invoke.MethodHandle lookupUnmapMethodHandle()>
+ - Enclosing Method: <org.apache.druid.java.util.common.ByteBufferUtils: void <clinit>()>
+ - Source Line: 56
+ - Jimple Stmt: unmap = staticinvoke <org.apache.druid.java.util.common.ByteBufferUtils: java.lang.invoke.MethodHandle lookupUnmapMethodHandle()>()

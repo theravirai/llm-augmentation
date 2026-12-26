@@ -1,0 +1,31 @@
+diff --git a/server/src/main/java/org/apache/druid/server/metrics/WorkerTaskCountStatsMonitor.java b/server/src/main/java/org/apache/druid/server/metrics/WorkerTaskCountStatsMonitor.java
+index bc09e95..da6f342 100644
+--- a/server/src/main/java/org/apache/druid/server/metrics/WorkerTaskCountStatsMonitor.java
++++ b/server/src/main/java/org/apache/druid/server/metrics/WorkerTaskCountStatsMonitor.java
+@@ -45,13 +45,21 @@ public class WorkerTaskCountStatsMonitor extends AbstractMonitor
+       @Self Set<NodeRole> nodeRoles
+   )
+   {
+-    this.isMiddleManager = nodeRoles.contains(NodeRole.MIDDLE_MANAGER);
+-    if (isMiddleManager) {
+-      this.statsProvider = injector.getInstance(WorkerTaskCountStatsProvider.class);
++    // Attempt to obtain a WorkerTaskCountStatsProvider; if unavailable, fall back to IndexerTaskCountStatsProvider.
++    WorkerTaskCountStatsProvider wProvider = null;
++    try {
++      wProvider = injector.getInstance(WorkerTaskCountStatsProvider.class);
++    } catch (Exception ignored) {
++      // No binding for WorkerTaskCountStatsProvider.
++    }
++    if (wProvider != null) {
++      this.isMiddleManager = true;
++      this.statsProvider = wProvider;
+       this.indexerStatsProvider = null;
+-      this.workerCategory = statsProvider.getWorkerCategory();
+-      this.workerVersion = statsProvider.getWorkerVersion();
++      this.workerCategory = wProvider.getWorkerCategory();
++      this.workerVersion = wProvider.getWorkerVersion();
+     } else {
++      this.isMiddleManager = false;
+       this.indexerStatsProvider = injector.getInstance(IndexerTaskCountStatsProvider.class);
+       this.statsProvider = null;
+       this.workerCategory = null;

@@ -1,0 +1,70 @@
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.druid.query.Query
+
+Type: Interface
+
+Extended Interfaces:
+ (None)
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 11 subclasses across 11 declaring files/containers):
+ Declaring outer files/classes: org.apache.druid.query.BaseQuery, org.apache.druid.query.datasourcemetadata.DataSourceMetadataQuery, org.apache.druid.query.groupby.GroupByQuery, org.apache.druid.query.metadata.metadata.SegmentMetadataQuery, org.apache.druid.query.operator.WindowOperatorQuery, org.apache.druid.query.scan.ScanQuery, org.apache.druid.query.search.SearchQuery, org.apache.druid.query.select.SelectQuery, org.apache.druid.query.timeboundary.TimeBoundaryQuery, org.apache.druid.query.timeseries.TimeseriesQuery, org.apache.druid.query.topn.TopNQuery
+
+ [Declared in file/class: org.apache.druid.query.BaseQuery] (1 subclasses):
+   - org.apache.druid.query.BaseQuery
+
+ [Declared in file/class: org.apache.druid.query.datasourcemetadata.DataSourceMetadataQuery] (1 subclasses):
+   - org.apache.druid.query.datasourcemetadata.DataSourceMetadataQuery
+
+ [Declared in file/class: org.apache.druid.query.groupby.GroupByQuery] (1 subclasses):
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.druid.query.Result
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+ - java.lang.Comparable
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.druid.query.Queries
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.druid.query.Query
+Total Matches: 13 across 5 declaring files/containers
+Containers summary: org.apache.druid.query.Druids (6), org.apache.druid.query.groupby.GroupByQuery (1), org.apache.druid.query.groupby.GroupingEngine (1), org.apache.druid.query.operator.WindowOperatorQuery (4), org.apache.druid.query.topn.TopNQueryBuilder (1)
+Container sites overview:
+ - org.apache.druid.query.Druids: build:1011, build:832, build:343, build:682, build:556, build:134 [new DataSourceMetadataQuery, new ScanQuery]
+ - org.apache.druid.query.groupby.GroupByQuery: build:1241 [new GroupByQuery]
+ - org.apache.druid.query.groupby.GroupingEngine: prepareGroupByQuery:252 [new GroupByQuery]
+ - org.apache.druid.query.operator.WindowOperatorQuery: withDataSource:215, withQuerySegmentSpec:202, withOverriddenContext:189, withOperators:227 [new WindowOperatorQuery]
+ - org.apache.druid.query.topn.TopNQueryBuilder: build:118 [new TopNQuery]
+
+--- Container: org.apache.druid.query.Druids (6 matches) ---
+Match Found:
+ - Allocates: org.apache.druid.query.datasourcemetadata.DataSourceMetadataQuery
+  ... (truncated for budget)
+
+=== ALLOCATION SITE FACT ===
+Target Class: org.apache.druid.query.Result
+Total Matches: 32 across 17 declaring files/containers
+Containers summary: org.apache.druid.query.BySegmentQueryRunner (1), org.apache.druid.query.FinalizeResultsQueryRunner (1), org.apache.druid.query.Result (1), org.apache.druid.query.TimewarpOperator (1), org.apache.druid.query.datasourcemetadata.DataSourceMetadataQuery (1), org.apache.druid.query.search.SearchBinaryFn (1), org.apache.druid.query.search.SearchQueryQueryToolChest (5), org.apache.druid.query.search.SearchQueryRunner (1), org.apache.druid.query.timeboundary.TimeBoundaryQuery (1), org.apache.druid.query.timeboundary.TimeBoundaryQueryQueryToolChest (1), org.apache.druid.query.timeboundary.TimeBoundaryQueryRunnerFactory (1), org.apache.druid.query.timeseries.TimeseriesBinaryFn (2), org.apache.druid.query.timeseries.TimeseriesQueryQueryToolChest (3), org.apache.druid.query.timeseries.TimeseriesResultBuilder (1), org.apache.druid.query.topn.TopNLexicographicResultBuilder (1), org.apache.druid.query.topn.TopNNumericResultBuilder (1), org.apache.druid.query.topn.TopNQueryQueryToolChest (9)
+Container sites overview:
+ - org.apache.druid.query.BySegmentQueryRunner: run:61 [new Result]
+  ... (truncated for conciseness)

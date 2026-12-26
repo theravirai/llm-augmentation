@@ -1,0 +1,24 @@
+=== INVOCATION SITE FACT ===
+Target Method: *.with
+Total Matches: 7 across 6 declaring files/containers
+Containers summary: org.apache.druid.math.expr.ApplyFunctionExpr (2), org.apache.druid.math.expr.BinaryOpExprBase (1), org.apache.druid.math.expr.Expr (1), org.apache.druid.math.expr.ExprMacroTable (1), org.apache.druid.math.expr.FunctionExpr (1), org.apache.druid.query.expression.TrimExprMacro (1)
+Container sites overview:
+ - org.apache.druid.math.expr.ApplyFunctionExpr: <init>:283, <init>:288 [Expr$BindingAnalysis.with]
+ - org.apache.druid.math.expr.BinaryOpExprBase: analyzeInputs:82 [Expr$BindingAnalysis.with]
+ - org.apache.druid.math.expr.Expr: with:569 [Expr$BindingAnalysis.with]
+ - org.apache.druid.math.expr.ExprMacroTable: supplyAnalyzeInputs:237 [Expr$BindingAnalysis.with]
+ - org.apache.druid.math.expr.FunctionExpr: analyzeInputs:216 [Expr$BindingAnalysis.with]
+ - org.apache.druid.query.expression.TrimExprMacro: analyzeInputs (via apply):312 [Expr$BindingAnalysis.with]
+
+--- Container: org.apache.druid.math.expr.ApplyFunctionExpr (2 matches) ---
+Match Found:
+ - Invokes: <org.apache.druid.math.expr.Expr$BindingAnalysis: org.apache.druid.math.expr.Expr$BindingAnalysis with(org.apache.druid.math.expr.Expr$BindingAnalysis)>
+ - Enclosing Method: <org.apache.druid.math.expr.ApplyFunctionExpr: void <init>(org.apache.druid.math.expr.ApplyFunction,java.lang.String,org.apache.druid.math.expr.LambdaExpr,java.util.List)>
+ - Source Line: 283
+ - Jimple Stmt: accumulator = virtualinvoke accumulator.<org.apache.druid.math.expr.Expr$BindingAnalysis: org.apache.druid.math.expr.Expr$BindingAnalysis with(org.apache.druid.math.expr.Expr$BindingAnalysis)>(argDetails)
+
+Match Found:
+ - Invokes: <org.apache.druid.math.expr.Expr$BindingAnalysis: org.apache.druid.math.expr.Expr$BindingAnalysis with(org.apache.druid.math.expr.Expr$BindingAnalysis)>
+  ... (truncated for conciseness)
+
+[Omitted overly broad callers of org.apache.druid.math.expr.BinaryOpExprBase.analyzeInputs: 31 matches across 24 containers (exceeds compact threshold 60/20)]

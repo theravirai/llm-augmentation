@@ -1,0 +1,49 @@
+diff --git a/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java b/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
+index 0679ac3..27dd327 100644
+--- a/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
++++ b/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
+@@ -214,7 +214,43 @@ public class DruidLeaderClient
+ 
+         request = withUrl(request, redirectUrl);
+       } else {
+-        return fullResponseHolder;
++        // If response is not OK (200), treat it as a failure, refresh cache and retry
++        if (fullResponseHolder.getResponse().getStatus().getCode() != HttpResponseStatus.OK.getCode()) {
++          log.warn(
++              "Non-OK response [%s] from [%s], refreshing cache and retrying.",
++              fullResponseHolder.getResponse().getStatus(),
++              request.getUrl()
++          );
++          try {
++            if (request.getUrl().getQuery() == null) {
++              request = withUrl(
++                  request,
++                  new URL(StringUtils.format("%s%s", getCurrentKnownLeader(false), request.getUrl().getPath()))
++              );
++            } else {
++              request = withUrl(
++                  request,
++                  new URL(StringUtils.format(
++                      "%s%s?%s",
++                      getCurrentKnownLeader(false),
++                      request.getUrl().getPath(),
++                      request.getUrl().getQuery()
++                  ))
++              );
++            }
++            continue;
++          }
++          catch (MalformedURLException e) {
++            throw new ISE(
++                e,
++                "failed to build url with path[%s] and query string [%s].",
++                request.getUrl().getPath(),
++                request.getUrl().getQuery()
++            );
++          }
++        } else {
++          return fullResponseHolder;
++        }
+       }
+     }
+ 

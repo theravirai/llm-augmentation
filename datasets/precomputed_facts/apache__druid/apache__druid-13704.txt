@@ -1,0 +1,156 @@
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.druid.math.expr.Function
+Method Override Filter: pow
+
+Type: Interface
+
+Extended Interfaces:
+ - org.apache.druid.math.expr.NamedFunction
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 109 subclasses across 1 declaring files/containers):
+ Declaring outer files/classes: org.apache.druid.math.expr.Function
+
+ [Declared in file/class: org.apache.druid.math.expr.Function] (109 subclasses, 0 declaring pow):
+   - [109 anonymous inner subclasses collapsed: org.apache.druid.math.expr.Function$Abs .. org.apache.druid.math.expr.Function$UpperFunc]
+
+=== CLASS HIERARCHY FACT ===
+Target: org.apache.druid.query.aggregation.Aggregator
+Method Override Filter: pow
+
+Type: Interface
+
+Extended Interfaces:
+ - java.io.Closeable
+
+Subinterfaces:
+ (None)
+
+Implementing Classes:
+ (Found 57 subclasses across 51 declaring files/containers; 0 declaring pow):
+ Declaring outer files/classes: org.apache.druid.query.aggregation.CountAggregator, org.apache.druid.query.aggregation.DelegatingAggregator, org.apache.druid.query.aggregation.DoubleMaxAggregator, org.apache.druid.query.aggregation.DoubleMinAggregator, org.apache.druid.query.aggregation.DoubleSumAggregator, org.apache.druid.query.aggregation.ExpressionLambdaAggregator, org.apache.druid.query.aggregation.FilteredAggregator, org.apache.druid.query.aggregation.FloatMaxAggregator, org.apache.druid.query.aggregation.FloatMinAggregator, org.apache.druid.query.aggregation.FloatSumAggregator, org.apache.druid.query.aggregation.HistogramAggregator, org.apache.druid.query.aggregation.JavaScriptAggregator, org.apache.druid.query.aggregation.LongMaxAggregator, org.apache.druid.query.aggregation.LongMinAggregator, org.apache.druid.query.aggregation.LongSumAggregator, ... (+36 more)
+ (No subclasses directly declare 'pow'; omitted 51 detailed entries)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.pow
+Total Matches: 20 across 7 declaring files/containers
+Containers summary: org.apache.druid.collections.spatial.search.RadiusBound (2), org.apache.druid.frame.channel.ReadableInputStreamFrameChannel (1), org.apache.druid.hll.HyperLogLogCollector (8), org.apache.druid.java.util.common.RetryUtils (1), org.apache.druid.math.expr.BinPowExpr (2), org.apache.druid.math.expr.Function (1), org.apache.druid.math.expr.vector.VectorMathProcessors (5)
+Container sites overview:
+ - org.apache.druid.collections.spatial.search.RadiusBound: contains:94, contains:97 [Math.pow]
+ - org.apache.druid.frame.channel.ReadableInputStreamFrameChannel: nextRetrySleepMillis:236 [Math.pow]
+ - org.apache.druid.hll.HyperLogLogCollector: estimateSparse:191, estimateDense:225, <clinit>:60, <clinit>:70, <clinit>:79, ... [Math.pow]
+ - org.apache.druid.java.util.common.RetryUtils: nextRetrySleepMillis:212 [Math.pow]
+ - org.apache.druid.math.expr.BinPowExpr: evalLong:220, evalDouble:226 [LongMath.pow, Math.pow]
+ - org.apache.druid.math.expr.Function: eval:1880 [Math.pow]
+ - org.apache.druid.math.expr.vector.VectorMathProcessors: apply (via lambda$power$26):649, apply (via lambda$power$27):661, apply (via lambda$power$28):673, apply (via lambda$power$29):685, apply (via doublePower):711 [LongMath.pow, Math.pow]
+
+--- Container: org.apache.druid.collections.spatial.search.RadiusBound (2 matches) ---
+Match Found:
+ - Invokes: <java.lang.Math: double pow(double,double)>
+ - Enclosing Method: <org.apache.druid.collections.spatial.search.RadiusBound: boolean contains(float[])>
+ - Source Line: 94
+ - Jimple Stmt: $stack17 = staticinvoke <java.lang.Math: double pow(double,double)>($stack16, 2.0)
+
+Match Found:
+ - Invokes: <java.lang.Math: double pow(double,double)>
+ - Enclosing Method: <org.apache.druid.collections.spatial.search.RadiusBound: boolean contains(float[])>
+ - Source Line: 97
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: *.power
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: org.apache.druid.math.expr.BinPowExpr (1), org.apache.druid.math.expr.vector.VectorMathProcessors (1)
+Container sites overview:
+ - org.apache.druid.math.expr.BinPowExpr: buildVectorized:238 [VectorMathProcessors.power]
+ - org.apache.druid.math.expr.vector.VectorMathProcessors: doublePower:719 [VectorMathProcessors.power]
+
+--- Container: org.apache.druid.math.expr.BinPowExpr (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.druid.math.expr.vector.VectorMathProcessors: org.apache.druid.math.expr.vector.ExprVectorProcessor power(org.apache.druid.math.expr.Expr$VectorInputBindingInspector,org.apache.druid.math.expr.Expr,org.apache.druid.math.expr.Expr)>
+ - Enclosing Method: <org.apache.druid.math.expr.BinPowExpr: org.apache.druid.math.expr.vector.ExprVectorProcessor buildVectorized(org.apache.druid.math.expr.Expr$VectorInputBindingInspector)>
+ - Source Line: 238
+ - Jimple Stmt: $stack4 = staticinvoke <org.apache.druid.math.expr.vector.VectorMathProcessors: org.apache.druid.math.expr.vector.ExprVectorProcessor power(org.apache.druid.math.expr.Expr$VectorInputBindingInspector,org.apache.druid.math.expr.Expr,org.apache.druid.math.expr.Expr)>(inspector, $stack3, $stack2)
+
+--- Container: org.apache.druid.math.expr.vector.VectorMathProcessors (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.druid.math.expr.vector.VectorMathProcessors: org.apache.druid.math.expr.vector.ExprVectorProcessor power(org.apache.druid.math.expr.Expr$VectorInputBindingInspector,org.apache.druid.math.expr.Expr,org.apache.druid.math.expr.Expr)>
+ - Enclosing Method: <org.apache.druid.math.expr.vector.VectorMathProcessors: org.apache.druid.math.expr.vector.ExprVectorProcessor doublePower(org.apache.druid.math.expr.Expr$VectorInputBindingInspector,org.apache.druid.math.expr.Expr,org.apache.druid.math.expr.Expr)>
+ - Source Line: 719
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.druid.java.util.common.RetryUtils.awaitNextRetry
+Total Matches: 2 across 2 declaring files/containers
+Containers summary: org.apache.druid.data.input.impl.RetryingInputStream (1), org.apache.druid.java.util.common.RetryUtils (1)
+Container sites overview:
+ - org.apache.druid.data.input.impl.RetryingInputStream: waitOrThrow:117 [RetryUtils.awaitNextRetry]
+ - org.apache.druid.java.util.common.RetryUtils: retry:137 [RetryUtils.awaitNextRetry]
+
+--- Container: org.apache.druid.data.input.impl.RetryingInputStream (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.druid.java.util.common.RetryUtils: void awaitNextRetry(java.lang.Throwable,java.lang.String,int,int,boolean)>
+ - Enclosing Method: <org.apache.druid.data.input.impl.RetryingInputStream: void waitOrThrow(java.lang.Throwable,int)>
+ - Source Line: 117
+ - Jimple Stmt: staticinvoke <org.apache.druid.java.util.common.RetryUtils: void awaitNextRetry(java.lang.Throwable,java.lang.String,int,int,boolean)>(t, message, nextTry, $stack22, 0)
+
+--- Container: org.apache.druid.java.util.common.RetryUtils (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.druid.java.util.common.RetryUtils: void awaitNextRetry(java.lang.Throwable,java.lang.String,int,int,boolean)>
+ - Enclosing Method: <org.apache.druid.java.util.common.RetryUtils: java.lang.Object retry(org.apache.druid.java.util.common.RetryUtils$Task,com.google.common.base.Predicate,int,int,org.apache.druid.java.util.common.RetryUtils$CleanupAfterFailure,java.lang.String,boolean)>
+ - Source Line: 137
+  ... (truncated for conciseness)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.druid.collections.spatial.search.RadiusBound.contains
+Total Matches: 5 across 4 declaring files/containers
+Containers summary: org.apache.druid.collections.spatial.search.GutmanSearchStrategy (2), org.apache.druid.collections.spatial.search.RadiusBound (1), org.apache.druid.collections.spatial.search.RectangularBound (1), org.apache.druid.segment.filter.SpatialFilter (1)
+Container sites overview:
+ - org.apache.druid.collections.spatial.search.GutmanSearchStrategy: apply (via breadthFirstSearch):119, apply:158 [Bound.contains]
+ - org.apache.druid.collections.spatial.search.RadiusBound: apply (via filter):110 [RadiusBound.contains]
+ - org.apache.druid.collections.spatial.search.RectangularBound: apply (via filter):131 [RectangularBound.contains]
+ - org.apache.druid.segment.filter.SpatialFilter: lambda$makeStringPredicate$0 (via makeMatcher):175 [Bound.contains]
+
+--- Container: org.apache.druid.collections.spatial.search.GutmanSearchStrategy (2 matches) ---
+Match Found:
+ - Invokes: <org.apache.druid.collections.spatial.search.Bound: boolean contains(float[])>
+ - Enclosing Method: <org.apache.druid.collections.spatial.search.GutmanSearchStrategy$6: boolean apply(org.apache.druid.collections.spatial.ImmutableNode)>
+ - Source Line: 119
+ - Jimple Stmt: $stack4 = interfaceinvoke $stack2.<org.apache.druid.collections.spatial.search.Bound: boolean contains(float[])>($stack3)
+
+Match Found:
+ - Invokes: <org.apache.druid.collections.spatial.search.Bound: boolean contains(float[])>
+  ... (truncated for conciseness)
+
+[Omitted overly broad allocations of 'org.apache.druid.query.aggregation.Aggregator': 53 matches across 36 containers (exceeds compact threshold 60/20)]
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.druid.java.util.common.RetryUtils.nextRetrySleepMillis
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: org.apache.druid.java.util.common.RetryUtils (1)
+Container sites overview:
+ - org.apache.druid.java.util.common.RetryUtils: awaitNextRetry:185 [RetryUtils.nextRetrySleepMillis]
+
+--- Container: org.apache.druid.java.util.common.RetryUtils (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.druid.java.util.common.RetryUtils: long nextRetrySleepMillis(int)>
+ - Enclosing Method: <org.apache.druid.java.util.common.RetryUtils: void awaitNextRetry(java.lang.Throwable,java.lang.String,int,int,boolean)>
+ - Source Line: 185
+ - Jimple Stmt: sleepMillis = staticinvoke <org.apache.druid.java.util.common.RetryUtils: long nextRetrySleepMillis(int)>(nTry)
+
+=== INVOCATION SITE FACT ===
+Target Method: org.apache.druid.math.expr.vector.VectorMathProcessors.doublePower
+Total Matches: 1 across 1 declaring files/containers
+Containers summary: org.apache.druid.math.expr.Function (1)
+Container sites overview:
+ - org.apache.druid.math.expr.Function: asVectorProcessor:1886 [VectorMathProcessors.doublePower]
+
+--- Container: org.apache.druid.math.expr.Function (1 matches) ---
+Match Found:
+ - Invokes: <org.apache.druid.math.expr.vector.VectorMathProcessors: org.apache.druid.math.expr.vector.ExprVectorProcessor doublePower(org.apache.druid.math.expr.Expr$VectorInputBindingInspector,org.apache.druid.math.expr.Expr,org.apache.druid.math.expr.Expr)>
+ - Enclosing Method: <org.apache.druid.math.expr.Function$Pow: org.apache.druid.math.expr.vector.ExprVectorProcessor asVectorProcessor(org.apache.druid.math.expr.Expr$VectorInputBindingInspector,java.util.List)>
+ - Source Line: 1886
+ - Jimple Stmt: $stack7 = staticinvoke <org.apache.druid.math.expr.vector.VectorMathProcessors: org.apache.druid.math.expr.vector.ExprVectorProcessor doublePower(org.apache.druid.math.expr.Expr$VectorInputBindingInspector,org.apache.druid.math.expr.Expr,org.apache.druid.math.expr.Expr)>(inspector, $stack6, $stack5)
