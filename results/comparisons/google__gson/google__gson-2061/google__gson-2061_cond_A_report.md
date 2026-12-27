@@ -4,78 +4,98 @@
 **Model:** gpt-oss-120b  
 **Target Commit:** `be0a1f4ff74bcd01580887cc9f3ec592d773f24c` (Remove Gradle build support (#2063)) [Verified Faulty Base Commit]  
 **Compilation Status:** OK  
-**Exact File Match:** ❌ No  
-**All Files + Fault Region (Method or ≤25L):** ❌ No  
+**Exact File Match:** ✅ Yes  
+**All Files + Fault Region (Method or ≤25L):** ✅ Yes  
 
 ## RQ1: Localization Accuracy
 | Metric | Value |
 | :--- | :--- |
-| File Recall | 50.0% |
+| File Recall | 100.0% |
 | File Precision | 100.0% |
-| File F1-Score | 66.7% |
-| Method Hit | ✅ Yes (hasNext) |
+| File F1-Score | 100.0% |
+| Method Hit | ✅ Yes (hasNext, hasNext) |
 | Min Line Proximity | 0.0 lines |
-| All Files + Fault Region (Method or ≤25L) | ❌ No |
+| All Files + Fault Region (Method or ≤25L) | ✅ Yes |
 
 ### File Identification Details
 - **Gold Files (2):** `gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java, gson/src/main/java/com/google/gson/stream/JsonReader.java`
-- **Predicted Files (1):** `gson/src/main/java/com/google/gson/stream/JsonReader.java`
-- **Matched Files (1):** `gson/src/main/java/com/google/gson/stream/JsonReader.java`
-- **Missed Files (1):** `gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java`
+- **Predicted Files (2):** `gson/src/main/java/com/google/gson/stream/JsonReader.java, gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java`
+- **Matched Files (2):** `gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java, gson/src/main/java/com/google/gson/stream/JsonReader.java`
 
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 5 (5 Source, 0 SootUp MCP) |
-| Prompt Tokens | 20916 |
-| Completion Tokens | 595 |
-| Total Tokens | 21511 |
-| Execution Latency | 11.49s |
+| Tool Calls Count | 9 (9 Source, 0 SootUp MCP) |
+| Prompt Tokens | 51791 |
+| Completion Tokens | 1152 |
+| Total Tokens | 52943 |
+| Execution Latency | 14.20s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
-| Patch Generated | ✅ Yes (3 attempt(s)) |
+| Patch Generated | ✅ Yes (1 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
-| Verification Attempts | 3 (feedback: `sanitized`) |
-| Initial SWE-bench Resolved (Pass@1) | ❌ No (1/2 F2P) |
+| Baseline Smoke Test | ✅ Passed |
+| Verification Attempts | 1 (feedback: `sanitized`) |
+| Initial SWE-bench Resolved (Pass@1) | ✅ Yes (2/2 F2P) |
 | Patch Applied cleanly | ✅ Yes |
-| FAIL_TO_PASS | 1/2 |
-| PASS_TO_PASS | 0/4 |
-| SWE-bench Resolved | ❌ No |
-| Resolution Notes | Failed 1/2 FAIL_TO_PASS test(s) |
-| Repair Tokens | 14649 |
-| Repair Latency | 123.80s |
-| Verification Latency | 176.06s |
+| FAIL_TO_PASS | 2/2 |
+| PASS_TO_PASS | 4/4 |
+| SWE-bench Resolved | ✅ Yes |
+| Repair Tokens | 5726 |
+| Repair Latency | 54.91s |
+| Verification Latency | 91.53s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Source Tool | `list_directory` | `{"path": "", "max_depth": 3}` | === Directory Listing: / (max depth: 3) === [DIR]  codegen/   [DIR]  codegen/src/     [DIR]  code... |
-| 2 | Source Tool | `search_source_code` | `{"query": "class JsonReader", "path": "gson/src/main/java", "file_pattern": "...` | === Search Results for 'class JsonReader' (2 matches) === gson/src/main/java/com/google/gson/stre... |
+| 1 | Source Tool | `list_directory` | `{"path": "", "max_depth": 2}` | === Directory Listing: / (max depth: 2) === [DIR]  codegen/   [DIR]  codegen/src/   [FILE] codege... |
+| 2 | Source Tool | `search_source_code` | `{"query": "class JsonReader", "path": "gson/src", "file_pattern": "*.java", "...` | === Search Results for 'class JsonReader' (4 matches) === gson/src/main/java/com/google/gson/stre... |
 | 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/stream/JsonReader.java", "s...` | === File: gson/src/main/java/com/google/gson/stream/JsonReader.java (Lines 1-250 of 1646) ===    ... |
 | 4 | Source Tool | `search_source_code` | `{"query": "hasNext()", "path": "gson/src/main/java/com/google/gson/stream/Jso...` | === Search Results for 'hasNext()' (5 matches) === gson/src/main/java/com/google/gson/stream/Json... |
-| 5 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/stream/JsonReader.java", "s...` | === File: gson/src/main/java/com/google/gson/stream/JsonReader.java (Lines 400-460 of 1646) ===  ... |
+| 5 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/stream/JsonReader.java", "s...` | === File: gson/src/main/java/com/google/gson/stream/JsonReader.java (Lines 380-460 of 1646) ===  ... |
+| 6 | Source Tool | `search_source_code` | `{"query": "hasNext() throws IOException", "path": "gson/src/main/java/com/goo...` | === Search Results for 'hasNext() throws IOException' (2 matches) === gson/src/main/java/com/goog... |
+| 7 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReade...` | === File: gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java (Lines 80-140 of 3... |
+| 8 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/stream/JsonReader.java", "s...` | === File: gson/src/main/java/com/google/gson/stream/JsonReader.java (Lines 408-420 of 1646) ===  ... |
+| 9 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReade...` | === File: gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java (Lines 100-108 of ... |
 
 ## LLM Model Final Diagnosis
 ```json
+Lines 102-105.
+
+Now root cause explanation: missing check for END_DOCUMENT (PEEKED_EOF) leading to true at end.
+
+Potential other companion: maybe JsonReaderInternalAccess? Not needed.
+
+Thus final JSON.
+
+
 {
-  "localized_files": ["gson/src/main/java/com/google/gson/stream/JsonReader.java"],
-  "localized_classes": ["com.google.gson.stream.JsonReader"],
-  "localized_methods": ["com.google.gson.stream.JsonReader.hasNext"],
+  "localized_files": [
+    "gson/src/main/java/com/google/gson/stream/JsonReader.java",
+    "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java"
+  ],
+  "localized_classes": [
+    "com.google.gson.stream.JsonReader",
+    "com.google.gson.internal.bind.JsonTreeReader"
+  ],
+  "localized_methods": [
+    "com.google.gson.stream.JsonReader.hasNext",
+    "com.google.gson.internal.bind.JsonTreeReader.hasNext"
+  ],
   "localized_lines": {
-    "gson/src/main/java/com/google/gson/stream/JsonReader.java": [411, 417]
+    "gson/src/main/java/com/google/gson/stream/JsonReader.java": [411, 416],
+    "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java": [102, 105]
   },
-  "root_cause_explanation": "The hasNext() method determines whether there are more elements in the current array or object by checking the peeked token. It currently returns true for any token that is not END_OBJECT or END_ARRAY. When the reader reaches the end of the JSON document, peek() returns END_DOCUMENT (PEEKED_EOF). Since END_DOCUMENT is not excluded, hasNext() incorrectly returns true at END_DOCUMENT, causing callers to think more tokens are available. The method should also treat END_DOCUMENT as a termination condition, i.e., return false when the peeked token is END_DOCUMENT."
+  "root_cause_explanation": "Both JsonReader.hasNext() and JsonTreeReader.hasNext() determine whether more elements exist by checking the peeked token. They only exclude END_OBJECT and END_ARRAY, but they forget to also exclude END_DOCUMENT (PEEKED_EOF / JsonToken.END_DOCUMENT). Consequently, when the reader reaches the end of the JSON stream, peek() returns END_DOCUMENT, yet hasNext() still returns true because the condition does not consider this case. This causes callers that loop while (reader.hasNext()) to enter an extra iteration at the end of the document, leading to unexpected behavior. The fix is to modify the return condition to also return false when the token is END_DOCUMENT."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 3559 | 49.34s |
-| 2 | 2 | `compile_passed` | ✅ Passed | 5319 | 36.68s |
-| 3 | 3 | `compile_passed` | ✅ Passed | 5771 | 37.58s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 5726 | 54.91s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -84,7 +104,7 @@
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
 When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
 Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
@@ -118,15 +138,15 @@ JsonReader.hasNext() will return true if we are at the end of the document
 
 
 ### Stage-1 Fault Localization (Condition A):
-- Localized files: ['gson/src/main/java/com/google/gson/stream/JsonReader.java']
-- Localized methods: ['com.google.gson.stream.JsonReader.hasNext']
-- Diagnosis summary: The hasNext() method determines whether there are more elements in the current array or object by checking the peeked token. It currently returns true for any token that is not END_OBJECT or END_ARRAY. When the reader reaches the end of the JSON document, peek() returns END_DOCUMENT (PEEKED_EOF). Since END_DOCUMENT is not excluded, hasNext() incorrectly returns true at END_DOCUMENT, causing callers to think more tokens are available. The method should also treat END_DOCUMENT as a termination condition, i.e., return false when the peeked token is END_DOCUMENT.
+- Localized files: ['gson/src/main/java/com/google/gson/stream/JsonReader.java', 'gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java']
+- Localized methods: ['com.google.gson.stream.JsonReader.hasNext', 'com.google.gson.internal.bind.JsonTreeReader.hasNext']
+- Diagnosis summary: Both JsonReader.hasNext() and JsonTreeReader.hasNext() determine whether more elements exist by checking the peeked token. They only exclude END_OBJECT and END_ARRAY, but they forget to also exclude END_DOCUMENT (PEEKED_EOF / JsonToken.END_DOCUMENT). Consequently, when the reader reaches the end of the JSON stream, peek() returns END_DOCUMENT, yet hasNext() still returns true because the condition does not consider this case. This causes callers that loop while (reader.hasNext()) to enter an extra iteration at the end of the document, leading to unexpected behavior. The fix is to modify the return condition to also return false when the token is END_DOCUMENT.
 
 ### Source Code (strictly scoped to localized files):
-### File: `gson/src/main/java/com/google/gson/stream/JsonReader.java` (localized lines: [411, 417])
+### File: `gson/src/main/java/com/google/gson/stream/JsonReader.java` (localized lines: [411, 416])
 Localized line anchors:
 - Line 411: `public boolean hasNext() throws IOException {` [in `public void endObject() throws IOException {`]
-- Line 417: `}` [in `public boolean hasNext() throws IOException {`]
+- Line 416: `return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;` [in `public boolean hasNext() throws IOException {`]
 ```java
 // --- Lines 1-45 ---
 /*
@@ -175,7 +195,7 @@ import java.util.Arrays;
  *       while loop that accumulates values, terminating when {@link #hasNext}
  *       is false. Finally, read the array's closing bracket by calling {@link
 
-// --- Lines 301-527 ---
+// --- Lines 301-526 ---
    *
    * <ul>
    *   <li>Streams that start with the <a href="#nonexecuteprefix">non-execute
@@ -402,7 +422,229 @@ import java.util.Arrays;
         checkLenient();
         if ((pos < limit || fillBuffer(1)) && buffer[pos] == '>') {
           pos++;
+```
+
+### File: `gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java` (localized lines: [102, 105])
+Localized line anchors:
+- Line 102: `@Override public boolean hasNext() throws IOException {` [in `@Override public void endObject() throws IOException {`]
+- Line 105: `}` [in `@Override public boolean hasNext() throws IOException {`]
+```java
+// --- Lines 1-215 ---
+/*
+ * Copyright (C) 2011 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.google.gson.internal.bind;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import java.io.IOException;
+import java.io.Reader;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Arrays;
+
+/**
+ * This reader walks the elements of a JsonElement as if it was coming from a
+ * character stream.
+ *
+ * @author Jesse Wilson
+ */
+public final class JsonTreeReader extends JsonReader {
+  private static final Reader UNREADABLE_READER = new Reader() {
+    @Override public int read(char[] buffer, int offset, int count) throws IOException {
+      throw new AssertionError();
+    }
+    @Override public void close() throws IOException {
+      throw new AssertionError();
+    }
+  };
+  private static final Object SENTINEL_CLOSED = new Object();
+
+  /*
+   * The nesting stack. Using a manual array rather than an ArrayList saves 20%.
+   */
+  private Object[] stack = new Object[32];
+  private int stackSize = 0;
+
+  /*
+   * The path members. It corresponds directly to stack: At indices where the
+   * stack contains an object (EMPTY_OBJECT, DANGLING_NAME or NONEMPTY_OBJECT),
+   * pathNames contains the name at this scope. Where it contains an array
+   * (EMPTY_ARRAY, NONEMPTY_ARRAY) pathIndices contains the current index in
+   * that array. Otherwise the value is undefined, and we take advantage of that
+   * by incrementing pathIndices when doing so isn't useful.
+   */
+  private String[] pathNames = new String[32];
+  private int[] pathIndices = new int[32];
+
+  public JsonTreeReader(JsonElement element) {
+    super(UNREADABLE_READER);
+    push(element);
+  }
+
+  @Override public void beginArray() throws IOException {
+    expect(JsonToken.BEGIN_ARRAY);
+    JsonArray array = (JsonArray) peekStack();
+    push(array.iterator());
+    pathIndices[stackSize - 1] = 0;
+  }
+
+  @Override public void endArray() throws IOException {
+    expect(JsonToken.END_ARRAY);
+    popStack(); // empty iterator
+    popStack(); // array
+    if (stackSize > 0) {
+      pathIndices[stackSize - 1]++;
+    }
+  }
+
+  @Override public void beginObject() throws IOException {
+    expect(JsonToken.BEGIN_OBJECT);
+    JsonObject object = (JsonObject) peekStack();
+    push(object.entrySet().iterator());
+  }
+
+  @Override public void endObject() throws IOException {
+    expect(JsonToken.END_OBJECT);
+    popStack(); // empty iterator
+    popStack(); // object
+    if (stackSize > 0) {
+      pathIndices[stackSize - 1]++;
+    }
+  }
+
+  @Override public boolean hasNext() throws IOException {
+    JsonToken token = peek();
+    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;
+  }
+
+  @Override public JsonToken peek() throws IOException {
+    if (stackSize == 0) {
+      return JsonToken.END_DOCUMENT;
+    }
+
+    Object o = peekStack();
+    if (o instanceof Iterator) {
+      boolean isObject = stack[stackSize - 2] instanceof JsonObject;
+      Iterator<?> iterator = (Iterator<?>) o;
+      if (iterator.hasNext()) {
+        if (isObject) {
+          return JsonToken.NAME;
+        } else {
+          push(iterator.next());
+          return peek();
         }
+      } else {
+        return isObject ? JsonToken.END_OBJECT : JsonToken.END_ARRAY;
+      }
+    } else if (o instanceof JsonObject) {
+      return JsonToken.BEGIN_OBJECT;
+    } else if (o instanceof JsonArray) {
+      return JsonToken.BEGIN_ARRAY;
+    } else if (o instanceof JsonPrimitive) {
+      JsonPrimitive primitive = (JsonPrimitive) o;
+      if (primitive.isString()) {
+        return JsonToken.STRING;
+      } else if (primitive.isBoolean()) {
+        return JsonToken.BOOLEAN;
+      } else if (primitive.isNumber()) {
+        return JsonToken.NUMBER;
+      } else {
+        throw new AssertionError();
+      }
+    } else if (o instanceof JsonNull) {
+      return JsonToken.NULL;
+    } else if (o == SENTINEL_CLOSED) {
+      throw new IllegalStateException("JsonReader is closed");
+    } else {
+      throw new AssertionError();
+    }
+  }
+
+  private Object peekStack() {
+    return stack[stackSize - 1];
+  }
+
+  private Object popStack() {
+    Object result = stack[--stackSize];
+    stack[stackSize] = null;
+    return result;
+  }
+
+  private void expect(JsonToken expected) throws IOException {
+    if (peek() != expected) {
+      throw new IllegalStateException(
+          "Expected " + expected + " but was " + peek() + locationString());
+    }
+  }
+
+  @Override public String nextName() throws IOException {
+    expect(JsonToken.NAME);
+    Iterator<?> i = (Iterator<?>) peekStack();
+    Map.Entry<?, ?> entry = (Map.Entry<?, ?>) i.next();
+    String result = (String) entry.getKey();
+    pathNames[stackSize - 1] = result;
+    push(entry.getValue());
+    return result;
+  }
+
+  @Override public String nextString() throws IOException {
+    JsonToken token = peek();
+    if (token != JsonToken.STRING && token != JsonToken.NUMBER) {
+      throw new IllegalStateException(
+          "Expected " + JsonToken.STRING + " but was " + token + locationString());
+    }
+    String result = ((JsonPrimitive) popStack()).getAsString();
+    if (stackSize > 0) {
+      pathIndices[stackSize - 1]++;
+    }
+    return result;
+  }
+
+  @Override public boolean nextBoolean() throws IOException {
+    expect(JsonToken.BOOLEAN);
+    boolean result = ((JsonPrimitive) popStack()).getAsBoolean();
+    if (stackSize > 0) {
+      pathIndices[stackSize - 1]++;
+    }
+    return result;
+  }
+
+  @Override public void nextNull() throws IOException {
+    expect(JsonToken.NULL);
+    popStack();
+    if (stackSize > 0) {
+      pathIndices[stackSize - 1]++;
+    }
+  }
+
+  @Override public double nextDouble() throws IOException {
+    JsonToken token = peek();
+    if (token != JsonToken.NUMBER && token != JsonToken.STRING) {
+      throw new IllegalStateException(
+          "Expected " + JsonToken.NUMBER + " but was " + token + locationString());
+    }
+    double result = ((JsonPrimitive) peekStack()).getAsDouble();
+    if (!isLenient() && (Double.isNaN(result) || Double.isInfinite(result))) {
+      throw new NumberFormatException("JSON forbids NaN and infinities: " + result);
 ```
 
 Generate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).
@@ -419,6 +661,11 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
       "file": "gson/src/main/java/com/google/gson/stream/JsonReader.java",
       "search": "return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;",
       "replace": "return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;"
+    },
+    {
+      "file": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java",
+      "search": "return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;",
+      "replace": "return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;"
     }
   ]
 }
@@ -429,178 +676,19 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 <summary><b>Attempt 1: Generated Patch</b></summary>
 
 ```diff
-diff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-index a8cb22a..3eb38b7 100644
---- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
-+++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-@@ -413,7 +413,7 @@ public class JsonReader implements Closeable {
-     if (p == PEEKED_NONE) {
-       p = doPeek();
-     }
--    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;
-+    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
+index f8238bc..a753402 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
+@@ -101,7 +101,7 @@ public final class JsonTreeReader extends JsonReader {
+ 
+   @Override public boolean hasNext() throws IOException {
+     JsonToken token = peek();
+-    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;
++    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;
    }
  
-   /**
-```
-</details>
-
-### Repair Attempt 2 (`compile_passed`)
-- **Warnings:** Skipped edit targeting non-localized file: gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
-<details>
-<summary><b>Attempt 2: User Prompt</b></summary>
-
-```text
-Your previous patch failed Stage-3 SWE-bench verification tests.
-Previous patch that was evaluated:
-```diff
-diff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-index a8cb22a..3eb38b7 100644
---- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
-+++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-@@ -413,7 +413,7 @@ public class JsonReader implements Closeable {
-     if (p == PEEKED_NONE) {
-       p = doPeek();
-     }
--    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;
-+    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;
-   }
- 
-   /**
-```
-Verification feedback (sanitized):
-```text
-Stage-3 SWE-bench Verification Failed:
-- Patch applied cleanly: Yes
-- FAIL_TO_PASS: 1/2 passed
-- PASS_TO_PASS: 0/4 passed (runner may abort remaining tests with `&&` after first failure)
-- Summary: Failed 1/2 FAIL_TO_PASS test(s)
-- Failing FAIL_TO_PASS entries: com.google.gson.internal.bind.JsonTreeReaderTest#testHasNext_endOfDocument
-- Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.086 s <<< FAILURE! - in com.google.gson.internal.bind.JsonTreeReaderTest
-  [ERROR] com.google.gson.internal.bind.JsonTreeReaderTest.testHasNext_endOfDocument  Time elapsed: 0.022 s  <<< FAILURE!
-  	at com.google.gson.internal.bind.JsonTreeReaderTest.testHasNext_endOfDocument(JsonTreeReaderTest.java:55)
-  [ERROR] Failures:
-  [ERROR]   JsonTreeReaderTest.testHasNext_endOfDocument:55
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
-  [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M5:test (default-test) on project gson: There are test failures.
-```
-Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
-Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
-```
-</details>
-
-<details>
-<summary><b>Attempt 2: Raw LLM Response</b></summary>
-
-```text
-{
-  "edits": [
-    {
-      "file": "gson/src/main/java/com/google/gson/stream/JsonReader.java",
-      "search": "return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;",
-      "replace": "return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;"
-    },
-    {
-      "file": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java",
-      "search": "public boolean hasNext() throws IOException {\n    JsonToken token = peek();\n    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;\n  }",
-      "replace": "public boolean hasNext() throws IOException {\n    JsonToken token = peek();\n    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;\n  }"
-    }
-  ]
-}
-```
-</details>
-
-<details>
-<summary><b>Attempt 2: Generated Patch</b></summary>
-
-```diff
-diff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-index a8cb22a..3eb38b7 100644
---- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
-+++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-@@ -413,7 +413,7 @@ public class JsonReader implements Closeable {
-     if (p == PEEKED_NONE) {
-       p = doPeek();
-     }
--    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;
-+    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;
-   }
- 
-   /**
-```
-</details>
-
-### Repair Attempt 3 (`compile_passed`)
-- **Warnings:** Skipped edit targeting non-localized file: gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
-<details>
-<summary><b>Attempt 3: User Prompt</b></summary>
-
-```text
-Your previous patch failed Stage-3 SWE-bench verification tests.
-Previous patch that was evaluated:
-```diff
-diff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-index a8cb22a..3eb38b7 100644
---- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
-+++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-@@ -413,7 +413,7 @@ public class JsonReader implements Closeable {
-     if (p == PEEKED_NONE) {
-       p = doPeek();
-     }
--    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;
-+    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;
-   }
- 
-   /**
-```
-Verification feedback (sanitized):
-```text
-Stage-3 SWE-bench Verification Failed:
-- Patch applied cleanly: Yes
-- FAIL_TO_PASS: 1/2 passed
-- PASS_TO_PASS: 0/4 passed (runner may abort remaining tests with `&&` after first failure)
-- Summary: Failed 1/2 FAIL_TO_PASS test(s)
-- Failing FAIL_TO_PASS entries: com.google.gson.internal.bind.JsonTreeReaderTest#testHasNext_endOfDocument
-- Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.088 s <<< FAILURE! - in com.google.gson.internal.bind.JsonTreeReaderTest
-  [ERROR] com.google.gson.internal.bind.JsonTreeReaderTest.testHasNext_endOfDocument  Time elapsed: 0.03 s  <<< FAILURE!
-  	at com.google.gson.internal.bind.JsonTreeReaderTest.testHasNext_endOfDocument(JsonTreeReaderTest.java:55)
-  [ERROR] Failures:
-  [ERROR]   JsonTreeReaderTest.testHasNext_endOfDocument:55
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
-  [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M5:test (default-test) on project gson: There are test failures.
-```
-Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
-Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
-```
-</details>
-
-<details>
-<summary><b>Attempt 3: Raw LLM Response</b></summary>
-
-```text
-{
-  "edits": [
-    {
-      "file": "gson/src/main/java/com/google/gson/stream/JsonReader.java",
-      "search": "return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;",
-      "replace": "return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;"
-    },
-    {
-      "file": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java",
-      "search": "    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;",
-      "replace": "    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;"
-    }
-  ]
-}
-```
-</details>
-
-<details>
-<summary><b>Attempt 3: Generated Patch</b></summary>
-
-```diff
+   @Override public JsonToken peek() throws IOException {
 diff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java
 index a8cb22a..3eb38b7 100644
 --- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
@@ -620,102 +708,26 @@ index a8cb22a..3eb38b7 100644
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 1/2 | 0/4 | ❌ No | 58.60s |
-| 2 | `sanitized` | ✅ Yes | 1/2 | 0/4 | ❌ No | 59.48s |
-| 3 | `sanitized` | ✅ Yes | 1/2 | 0/4 | ❌ No | 57.99s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 2/2 | 4/4 | ✅ Yes | 91.53s |
 
-### Verification Attempt 1 (Failed)
-- **Failure Reason:** Failed 1/2 FAIL_TO_PASS test(s)
+### Verification Attempt 1 (Resolved)
 <details>
 <summary><b>Verification Attempt 1: Evaluated Patch</b></summary>
 
 ```diff
-diff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-index a8cb22a..3eb38b7 100644
---- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
-+++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-@@ -413,7 +413,7 @@ public class JsonReader implements Closeable {
-     if (p == PEEKED_NONE) {
-       p = doPeek();
-     }
--    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;
-+    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
+index f8238bc..a753402 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
+@@ -101,7 +101,7 @@ public final class JsonTreeReader extends JsonReader {
+ 
+   @Override public boolean hasNext() throws IOException {
+     JsonToken token = peek();
+-    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;
++    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;
    }
  
-   /**
-```
-</details>
-
-### Verification Attempt 2 (Failed)
-- **Failure Reason:** Failed 1/2 FAIL_TO_PASS test(s)
-<details>
-<summary><b>Verification Attempt 2: Feedback Sent to LLM</b></summary>
-
-```text
-Stage-3 SWE-bench Verification Failed:
-- Patch applied cleanly: Yes
-- FAIL_TO_PASS: 1/2 passed
-- PASS_TO_PASS: 0/4 passed (runner may abort remaining tests with `&&` after first failure)
-- Summary: Failed 1/2 FAIL_TO_PASS test(s)
-- Failing FAIL_TO_PASS entries: com.google.gson.internal.bind.JsonTreeReaderTest#testHasNext_endOfDocument
-- Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.086 s <<< FAILURE! - in com.google.gson.internal.bind.JsonTreeReaderTest
-  [ERROR] com.google.gson.internal.bind.JsonTreeReaderTest.testHasNext_endOfDocument  Time elapsed: 0.022 s  <<< FAILURE!
-  	at com.google.gson.internal.bind.JsonTreeReaderTest.testHasNext_endOfDocument(JsonTreeReaderTest.java:55)
-  [ERROR] Failures:
-  [ERROR]   JsonTreeReaderTest.testHasNext_endOfDocument:55
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
-  [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M5:test (default-test) on project gson: There are test failures.
-```
-</details>
-
-<details>
-<summary><b>Verification Attempt 2: Evaluated Patch</b></summary>
-
-```diff
-diff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-index a8cb22a..3eb38b7 100644
---- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
-+++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-@@ -413,7 +413,7 @@ public class JsonReader implements Closeable {
-     if (p == PEEKED_NONE) {
-       p = doPeek();
-     }
--    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;
-+    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;
-   }
- 
-   /**
-```
-</details>
-
-### Verification Attempt 3 (Failed)
-- **Failure Reason:** Failed 1/2 FAIL_TO_PASS test(s)
-<details>
-<summary><b>Verification Attempt 3: Feedback Sent to LLM</b></summary>
-
-```text
-Stage-3 SWE-bench Verification Failed:
-- Patch applied cleanly: Yes
-- FAIL_TO_PASS: 1/2 passed
-- PASS_TO_PASS: 0/4 passed (runner may abort remaining tests with `&&` after first failure)
-- Summary: Failed 1/2 FAIL_TO_PASS test(s)
-- Failing FAIL_TO_PASS entries: com.google.gson.internal.bind.JsonTreeReaderTest#testHasNext_endOfDocument
-- Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.088 s <<< FAILURE! - in com.google.gson.internal.bind.JsonTreeReaderTest
-  [ERROR] com.google.gson.internal.bind.JsonTreeReaderTest.testHasNext_endOfDocument  Time elapsed: 0.03 s  <<< FAILURE!
-  	at com.google.gson.internal.bind.JsonTreeReaderTest.testHasNext_endOfDocument(JsonTreeReaderTest.java:55)
-  [ERROR] Failures:
-  [ERROR]   JsonTreeReaderTest.testHasNext_endOfDocument:55
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
-  [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M5:test (default-test) on project gson: There are test failures.
-```
-</details>
-
-<details>
-<summary><b>Verification Attempt 3: Evaluated Patch</b></summary>
-
-```diff
+   @Override public JsonToken peek() throws IOException {
 diff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java
 index a8cb22a..3eb38b7 100644
 --- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
@@ -750,14 +762,18 @@ You have access to repository source code inspection and navigation tools:
 You MUST rely strictly on the provided problem statement and repository source code.
 Do not guess or hallucinate files or classes not present in the project. Always inspect the relevant code first.
 
+CRITICAL MULTI-FILE INSTRUCTION:
+Real-world Java defects frequently span multiple files (e.g., sibling classes, subclasses, parallel adapters/handlers, overloaded/shared API callers, or utility/helper methods and their upstream callers). Do NOT stop after finding a defect in the first file when companion files share the same faulty pattern or callee/API call. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
+
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
 {
-  "localized_files": ["path/to/FaultyFile.java"],
-  "localized_classes": ["fully.qualified.ClassName"],
-  "localized_methods": ["fully.qualified.ClassName.methodName"],
+  "localized_files": ["path/to/FaultyFile1.java", "path/to/FaultyFile2.java"],
+  "localized_classes": ["fully.qualified.ClassName1", "fully.qualified.ClassName2"],
+  "localized_methods": ["fully.qualified.ClassName1.methodName1", "fully.qualified.ClassName2.methodName2"],
   "localized_lines": {
-    "path/to/FaultyFile.java": [123, 124]
+    "path/to/FaultyFile1.java": [123, 124],
+    "path/to/FaultyFile2.java": [200, 205]
   },
   "root_cause_explanation": "Detailed explanation of the technical failure mechanism"
 }

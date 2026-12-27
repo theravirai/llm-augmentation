@@ -26,15 +26,15 @@
 | Metric | Value |
 | :--- | :--- |
 | Tool Calls Count | 5 (5 Source, 0 SootUp MCP) |
-| Prompt Tokens | 28499 |
-| Completion Tokens | 972 |
-| Total Tokens | 29471 |
-| Execution Latency | 10.21s |
+| Prompt Tokens | 29442 |
+| Completion Tokens | 923 |
+| Total Tokens | 30365 |
+| Execution Latency | 17.07s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
-| Patch Generated | ✅ Yes (4 attempt(s)) |
+| Patch Generated | ✅ Yes (3 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
 | Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 3 (feedback: `sanitized`) |
@@ -44,9 +44,9 @@
 | PASS_TO_PASS | 0/1 |
 | SWE-bench Resolved | ❌ No |
 | Resolution Notes | Failed 2/2 FAIL_TO_PASS test(s) |
-| Repair Tokens | 33042 |
-| Repair Latency | 240.13s |
-| Verification Latency | 231.39s |
+| Repair Tokens | 28307 |
+| Repair Latency | 261.06s |
+| Verification Latency | 234.93s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
@@ -59,6 +59,31 @@
 
 ## LLM Model Final Diagnosis
 ```json
+The methods currently do not check for Object or JsonElement. The issue: should throw exception when type is Object or JsonElement (or subclass) for registerTypeAdapter, and for registerTypeHierarchyAdapter when type is JsonElement or subclass.
+
+Thus bug is missing validation. Need to locate where built-in adapters for Object and JsonElement are registered. Possibly in Gson class default factories. But the bug is that builder allows overwriting them, which is not intended. So root cause: missing guard in registerTypeAdapter and registerTypeHierarchyAdapter.
+
+We need to identify exact lines where to add checks. Provide localization: file GsonBuilder.java lines 669-687 for registerTypeAdapter, and lines 724-736 for registerTypeHierarchyAdapter.
+
+Specifically, need to add before proceeding: if (type == Object.class || JsonElement.class.isAssignableFrom(type)) throw IllegalArgumentException.
+
+But for registerTypeAdapter, type is Type (java.lang.reflect.Type). Need to check if type is Class and assignable. So root cause: not checking for Object and JsonElement.
+
+Thus we localize both methods.
+
+Provide JSON with both files (same file) and methods.
+
+Localized files: ["gson/src/main/java/com/google/gson/GsonBuilder.java"]
+
+Localized classes: ["com.google.gson.GsonBuilder"]
+
+Localized methods: ["com.google.gson.GsonBuilder.registerTypeAdapter", "com.google.gson.GsonBuilder.registerTypeHierarchyAdapter"]
+
+Localized lines: need line ranges. For registerTypeAdapter method lines 669-687. For hierarchy method lines 724-736.
+
+Thus lines: 669-687 and 724-736.
+
+Provide explanation.
 {
   "localized_files": ["gson/src/main/java/com/google/gson/GsonBuilder.java"],
   "localized_classes": ["com.google.gson.GsonBuilder"],
@@ -67,19 +92,18 @@
     "com.google.gson.GsonBuilder.registerTypeHierarchyAdapter"
   ],
   "localized_lines": {
-    "gson/src/main/java/com/google/gson/GsonBuilder.java": [669, 687, 724, 737]
+    "gson/src/main/java/com/google/gson/GsonBuilder.java": [669, 687, 724, 736]
   },
-  "root_cause_explanation": "The builder methods that register custom adapters do not validate the type being overridden. As a result, users can register a TypeAdapter for the built‑in types `Object` and `JsonElement` (or any subclass), silently overwriting Gson's internal adapters. This violates the library contract and leads to unexpected behavior. The methods `registerTypeAdapter(Type, Object)` and `registerTypeHierarchyAdapter(Class<?>, Object)` lack checks that should reject `Object` and any `JsonElement` subclass (for the former) and any `JsonElement` subclass (for the latter). Adding explicit `IllegalArgumentException` checks for these prohibited types resolves the issue."
+  "root_cause_explanation": "The `GsonBuilder.registerTypeAdapter(Type, Object)` and `GsonBuilder.registerTypeHierarchyAdapter(Class<?>, Object)` methods do not validate the type being registered. As a result, callers can overwrite the built‑in adapters for `Object` and for `JsonElement` (and any subclass of `JsonElement`). The library’s core `Gson` class relies on these built‑in adapters for handling generic JSON values and raw objects; allowing them to be replaced can break internal serialization/deserialization logic. The fix is to add a guard at the start of each method that checks the supplied type: if the type is exactly `Object.class` or if it is a `JsonElement` (or subclass), the method should throw an `IllegalArgumentException` (or similar) to prevent overwriting these core adapters. The missing validation is the root cause of the defect."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 6009 | 72.70s |
-| 2 | 2 | `no_search_match` | Not run | 10822 | 56.90s |
-| 3 | 2 | `compile_passed` | ✅ Passed | 7466 | 53.89s |
-| 4 | 3 | `compile_passed` | ✅ Passed | 8745 | 56.45s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 7986 | 112.70s |
+| 2 | 2 | `compile_passed` | ✅ Passed | 9359 | 79.82s |
+| 3 | 3 | `compile_passed` | ✅ Passed | 10962 | 68.33s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -139,15 +163,15 @@ Or as proposed by #1177 let users overwrite the built-in adapters for these type
 ### Stage-1 Fault Localization (Condition A):
 - Localized files: ['gson/src/main/java/com/google/gson/GsonBuilder.java']
 - Localized methods: ['com.google.gson.GsonBuilder.registerTypeAdapter', 'com.google.gson.GsonBuilder.registerTypeHierarchyAdapter']
-- Diagnosis summary: The builder methods that register custom adapters do not validate the type being overridden. As a result, users can register a TypeAdapter for the built‑in types `Object` and `JsonElement` (or any subclass), silently overwriting Gson's internal adapters. This violates the library contract and leads to unexpected behavior. The methods `registerTypeAdapter(Type, Object)` and `registerTypeHierarchyAdapter(Class<?>, Object)` lack checks that should reject `Object` and any `JsonElement` subclass (for the former) and any `JsonElement` subclass (for the latter). Adding explicit `IllegalArgumentException` checks for these prohibited types resolves the issue.
+- Diagnosis summary: The `GsonBuilder.registerTypeAdapter(Type, Object)` and `GsonBuilder.registerTypeHierarchyAdapter(Class<?>, Object)` methods do not validate the type being registered. As a result, callers can overwrite the built‑in adapters for `Object` and for `JsonElement` (and any subclass of `JsonElement`). The library’s core `Gson` class relies on these built‑in adapters for handling generic JSON values and raw objects; allowing them to be replaced can break internal serialization/deserialization logic. The fix is to add a guard at the start of each method that checks the supplied type: if the type is exactly `Object.class` or if it is a `JsonElement` (or subclass), the method should throw an `IllegalArgumentException` (or similar) to prevent overwriting these core adapters. The missing validation is the root cause of the defect.
 
 ### Source Code (strictly scoped to localized files):
-### File: `gson/src/main/java/com/google/gson/GsonBuilder.java` (localized lines: [669, 687, 724, 737])
+### File: `gson/src/main/java/com/google/gson/GsonBuilder.java` (localized lines: [669, 687, 724, 736])
 Localized line anchors:
 - Line 669: `public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {` [in `public GsonBuilder setDateFormat(int dateStyle, int timeStyle) {`]
 - Line 687: `return this;` [in `public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {`]
 - Line 724: `public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {` [in `public GsonBuilder registerTypeAdapterFactory(TypeAdapterFactory factory) {`]
-- Line 737: `return this;` [in `public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {`]
+- Line 736: `}` [in `public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {`]
 ```java
 // --- Lines 1-45 ---
 /*
@@ -196,7 +220,7 @@ import com.google.gson.stream.JsonWriter;
 import java.lang.reflect.Type;
 import java.text.DateFormat;
 
-// --- Lines 559-847 ---
+// --- Lines 559-846 ---
    */
   @CanIgnoreReturnValue
   public GsonBuilder setStrictness(Strictness strictness) {
@@ -485,7 +509,6 @@ import java.text.DateFormat;
     boolean sqlTypesSupported = SqlTypesSupport.SUPPORTS_SQL_TYPES;
     TypeAdapterFactory sqlTimestampAdapterFactory = null;
     TypeAdapterFactory sqlDateAdapterFactory = null;
-
 ```
 
 Generate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).
@@ -500,13 +523,18 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/GsonBuilder.java",
-      "search": "    Objects.requireNonNull(type);",
-      "replace": "    Objects.requireNonNull(type);\n    if (type == Object.class) {\n      throw new IllegalArgumentException(\"Cannot register a type adapter for java.lang.Object\");\n    }\n    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>)type)) {\n      throw new IllegalArgumentException(\"Cannot register a type adapter for JsonElement or its subtypes\");\n    }"
+      "search": "import java.text.DateFormat;",
+      "replace": "import java.text.DateFormat;\nimport com.google.gson.JsonElement;"
     },
     {
       "file": "gson/src/main/java/com/google/gson/GsonBuilder.java",
-      "search": "    Objects.requireNonNull(baseType);",
-      "replace": "    Objects.requireNonNull(baseType);\n    if (JsonElement.class.isAssignableFrom(baseType)) {\n      throw new IllegalArgumentException(\"Cannot register a type hierarchy adapter for JsonElement or its subtypes\");\n    }"
+      "search": "  @CanIgnoreReturnValue\n  public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {\n    Objects.requireNonNull(type);\n    $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>\n        || typeAdapter instanceof JsonDeserializer<?>\n        || typeAdapter instanceof InstanceCreator<?>\n        || typeAdapter instanceof TypeAdapter<?>);\n    if (typeAdapter instanceof InstanceCreator<?>) {\n      instanceCreators.put(type, (InstanceCreator<?>) typeAdapter);\n    }\n    if (typeAdapter instanceof JsonSerializer<?> || typeAdapter instanceof JsonDeserializer<?>) {\n      TypeToken<?> typeToken = TypeToken.get(type);\n      factories.add(TreeTypeAdapter.newFactoryWithMatchRawType(typeToken, typeAdapter));\n    }\n    if (typeAdapter instanceof TypeAdapter<?>) {\n      @SuppressWarnings({\"unchecked\", \"rawtypes\"})\n      TypeAdapterFactory factory = TypeAdapters.newFactory(TypeToken.get(type), (TypeAdapter)typeAdapter);\n      factories.add(factory);\n    }\n    return this;\n  }",
+      "replace": "  @CanIgnoreReturnValue\n  public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {\n    Objects.requireNonNull(type);\n    // Disallow overwriting built-in adapters for Object and JsonElement (including subclasses)\n    if (type == Object.class) {\n      throw new IllegalArgumentException(\"Cannot register type adapter for java.lang.Object\");\n    }\n    Class<?> rawType = TypeToken.get(type).getRawType();\n    if (JsonElement.class.isAssignableFrom(rawType)) {\n      throw new IllegalArgumentException(\"Cannot register type adapter for JsonElement or its subtypes\");\n    }\n    $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>\n        || typeAdapter instanceof JsonDeserializer<?>\n        || typeAdapter instanceof InstanceCreator<?>\n        || typeAdapter instanceof TypeAdapter<?>);\n    if (typeAdapter instanceof InstanceCreator<?>) {\n      instanceCreators.put(type, (InstanceCreator<?>) typeAdapter);\n    }\n    if (typeAdapter instanceof JsonSerializer<?> || typeAdapter instanceof JsonDeserializer<?>) {\n      TypeToken<?> typeToken = TypeToken.get(type);\n      factories.add(TreeTypeAdapter.newFactoryWithMatchRawType(typeToken, typeAdapter));\n    }\n    if (typeAdapter instanceof TypeAdapter<?>) {\n      @SuppressWarnings({\"unchecked\", \"rawtypes\"})\n      TypeAdapterFactory factory = TypeAdapters.newFactory(TypeToken.get(type), (TypeAdapter)typeAdapter);\n      factories.add(factory);\n    }\n    return this;\n  }"
+    },
+    {
+      "file": "gson/src/main/java/com/google/gson/GsonBuilder.java",
+      "search": "  @CanIgnoreReturnValue\n  public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {\n    Objects.requireNonNull(baseType);\n    $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>\n        || typeAdapter instanceof JsonDeserializer<?>\n        || typeAdapter instanceof TypeAdapter<?>);\n    if (typeAdapter instanceof JsonDeserializer || typeAdapter instanceof JsonSerializer) {\n      hierarchyFactories.add(TreeTypeAdapter.newTypeHierarchyFactory(baseType, typeAdapter));\n    }\n    if (typeAdapter instanceof TypeAdapter<?>) {\n      @SuppressWarnings({\"unchecked\", \"rawtypes\"})\n      TypeAdapterFactory factory = TypeAdapters.newTypeHierarchyFactory(baseType, (TypeAdapter)typeAdapter);\n      factories.add(factory);\n    }\n    return this;\n  }",
+      "replace": "  @CanIgnoreReturnValue\n  public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {\n    Objects.requireNonNull(baseType);\n    // Disallow overwriting built-in adapters for JsonElement hierarchy\n    if (JsonElement.class.isAssignableFrom(baseType)) {\n      throw new IllegalArgumentException(\"Cannot register type hierarchy adapter for JsonElement or its subtypes\");\n    }\n    $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>\n        || typeAdapter instanceof JsonDeserializer<?>\n        || typeAdapter instanceof TypeAdapter<?>);\n    if (typeAdapter instanceof JsonDeserializer || typeAdapter instanceof JsonSerializer) {\n      hierarchyFactories.add(TreeTypeAdapter.newTypeHierarchyFactory(baseType, typeAdapter));\n    }\n    if (typeAdapter instanceof TypeAdapter<?>) {\n      @SuppressWarnings({\"unchecked\", \"rawtypes\"})\n      TypeAdapterFactory factory = TypeAdapters.newTypeHierarchyFactory(baseType, (TypeAdapter)typeAdapter);\n      factories.add(factory);\n    }\n    return this;\n  }"
     }
   ]
 }
@@ -518,28 +546,39 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
-index 68eb7d7..bc0055d 100644
+index 68eb7d7..bdb0cc7 100644
 --- a/gson/src/main/java/com/google/gson/GsonBuilder.java
 +++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
-@@ -668,6 +668,12 @@ public final class GsonBuilder {
+@@ -43,6 +43,7 @@ import com.google.gson.stream.JsonReader;
+ import com.google.gson.stream.JsonWriter;
+ import java.lang.reflect.Type;
+ import java.text.DateFormat;
++import com.google.gson.JsonElement;
+ import java.util.ArrayDeque;
+ import java.util.ArrayList;
+ import java.util.Collections;
+@@ -668,6 +669,14 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {
      Objects.requireNonNull(type);
++    // Disallow overwriting built-in adapters for Object and JsonElement (including subclasses)
 +    if (type == Object.class) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for java.lang.Object");
++      throw new IllegalArgumentException("Cannot register type adapter for java.lang.Object");
 +    }
-+    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>)type)) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for JsonElement or its subtypes");
++    Class<?> rawType = TypeToken.get(type).getRawType();
++    if (JsonElement.class.isAssignableFrom(rawType)) {
++      throw new IllegalArgumentException("Cannot register type adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
          || typeAdapter instanceof InstanceCreator<?>
-@@ -723,6 +729,9 @@ public final class GsonBuilder {
+@@ -723,6 +732,10 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {
      Objects.requireNonNull(baseType);
++    // Disallow overwriting built-in adapters for JsonElement hierarchy
 +    if (JsonElement.class.isAssignableFrom(baseType)) {
-+      throw new IllegalArgumentException("Cannot register a type hierarchy adapter for JsonElement or its subtypes");
++      throw new IllegalArgumentException("Cannot register type hierarchy adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
@@ -547,8 +586,7 @@ index 68eb7d7..bc0055d 100644
 ```
 </details>
 
-### Repair Attempt 2 (`no_search_match`)
-- **Warnings:** Search block not matched in gson/src/main/java/com/google/gson/GsonBuilder.java, Search block not matched in gson/src/main/java/com/google/gson/GsonBuilder.java
+### Repair Attempt 2 (`compile_passed`)
 <details>
 <summary><b>Attempt 2: User Prompt</b></summary>
 
@@ -557,28 +595,39 @@ Your previous patch failed Stage-3 SWE-bench verification tests.
 Previous patch that was evaluated:
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
-index 68eb7d7..bc0055d 100644
+index 68eb7d7..bdb0cc7 100644
 --- a/gson/src/main/java/com/google/gson/GsonBuilder.java
 +++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
-@@ -668,6 +668,12 @@ public final class GsonBuilder {
+@@ -43,6 +43,7 @@ import com.google.gson.stream.JsonReader;
+ import com.google.gson.stream.JsonWriter;
+ import java.lang.reflect.Type;
+ import java.text.DateFormat;
++import com.google.gson.JsonElement;
+ import java.util.ArrayDeque;
+ import java.util.ArrayList;
+ import java.util.Collections;
+@@ -668,6 +669,14 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {
      Objects.requireNonNull(type);
++    // Disallow overwriting built-in adapters for Object and JsonElement (including subclasses)
 +    if (type == Object.class) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for java.lang.Object");
++      throw new IllegalArgumentException("Cannot register type adapter for java.lang.Object");
 +    }
-+    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>)type)) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for JsonElement or its subtypes");
++    Class<?> rawType = TypeToken.get(type).getRawType();
++    if (JsonElement.class.isAssignableFrom(rawType)) {
++      throw new IllegalArgumentException("Cannot register type adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
          || typeAdapter instanceof InstanceCreator<?>
-@@ -723,6 +729,9 @@ public final class GsonBuilder {
+@@ -723,6 +732,10 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {
      Objects.requireNonNull(baseType);
++    // Disallow overwriting built-in adapters for JsonElement hierarchy
 +    if (JsonElement.class.isAssignableFrom(baseType)) {
-+      throw new IllegalArgumentException("Cannot register a type hierarchy adapter for JsonElement or its subtypes");
++      throw new IllegalArgumentException("Cannot register type hierarchy adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
@@ -593,11 +642,11 @@ Stage-3 SWE-bench Verification Failed:
 - Summary: Failed 2/2 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: com.google.gson.GsonBuilderTest#testRegisterTypeAdapterForObjectAndJsonElements, com.google.gson.GsonBuilderTest#testRegisterTypeHierarchyAdapterJsonElements
 - Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.348 s <<< FAILURE! -- in com.google.gson.GsonBuilderTest
-  [ERROR] com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements -- Time elapsed: 0.209 s <<< FAILURE!
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.358 s <<< FAILURE! -- in com.google.gson.GsonBuilderTest
+  [ERROR] com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements -- Time elapsed: 0.213 s <<< FAILURE!
   	at com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements(GsonBuilderTest.java:271)
-  Caused by: java.lang.IllegalArgumentException: Cannot register a type adapter for java.lang.Object
-  	at com.google.gson.GsonBuilder.registerTypeAdapter(GsonBuilder.java:672)
+  Caused by: java.lang.IllegalArgumentException: Cannot register type adapter for java.lang.Object
+  	at com.google.gson.GsonBuilder.registerTypeAdapter(GsonBuilder.java:674)
   	at com.google.gson.GsonBuilderTest.lambda$testRegisterTypeAdapterForObjectAndJsonElements$0(GsonBuilderTest.java:270)
   	at com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements(GsonBuilderTest.java:269)
   [ERROR] Failures:
@@ -617,16 +666,63 @@ Keep any edits from your previous patch that are still required, add/revise edit
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/GsonBuilder.java",
-      "search": "    Objects.requireNonNull(type);\n+    if (type == Object.class) {\n+      throw new IllegalArgumentException(\"Cannot register a type adapter for java.lang.Object\");\n+    }\n+    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>)type)) {\n+      throw new IllegalArgumentException(\"Cannot register a type adapter for JsonElement or its subtypes\");\n+    }",
-      "replace": "    Objects.requireNonNull(type);\n+    if (type == Object.class) {\n+      throw new IllegalStateException(\"Cannot register a type adapter for java.lang.Object\");\n+    }\n+    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>)type)) {\n+      throw new IllegalStateException(\"Cannot register a type adapter for JsonElement or its subtypes\");\n+    }"
+      "search": "import java.text.DateFormat;",
+      "replace": "import java.text.DateFormat;\nimport com.google.gson.JsonElement;"
     },
     {
       "file": "gson/src/main/java/com/google/gson/GsonBuilder.java",
-      "search": "    Objects.requireNonNull(baseType);\n+    if (JsonElement.class.isAssignableFrom(baseType)) {\n+      throw new IllegalArgumentException(\"Cannot register a type hierarchy adapter for JsonElement or its subtypes\");\n+    }",
-      "replace": "    Objects.requireNonNull(baseType);\n+    if (JsonElement.class.isAssignableFrom(baseType)) {\n+      throw new IllegalStateException(\"Cannot register a type hierarchy adapter for JsonElement or its subtypes\");\n+    }"
+      "search": "  @CanIgnoreReturnValue\n  public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {\n    Objects.requireNonNull(type);\n    $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>\n        || typeAdapter instanceof JsonDeserializer<?>\n        || typeAdapter instanceof InstanceCreator<?>\n        || typeAdapter instanceof TypeAdapter<?>);\n    if (typeAdapter instanceof InstanceCreator<?>) {\n      instanceCreators.put(type, (InstanceCreator<?>) typeAdapter);\n    }\n    if (typeAdapter instanceof JsonSerializer<?> || typeAdapter instanceof JsonDeserializer<?>) {\n      TypeToken<?> typeToken = TypeToken.get(type);\n      factories.add(TreeTypeAdapter.newFactoryWithMatchRawType(typeToken, typeAdapter));\n    }\n    if (typeAdapter instanceof TypeAdapter<?>) {\n      @SuppressWarnings({\"unchecked\", \"rawtypes\"})\n      TypeAdapterFactory factory = TypeAdapters.newFactory(TypeToken.get(type), (TypeAdapter)typeAdapter);\n      factories.add(factory);\n    }\n    return this;\n  }",
+      "replace": "  @CanIgnoreReturnValue\n  public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {\n    Objects.requireNonNull(type);\n    // Disallow overwriting built-in adapters for JsonElement (including subclasses)\n    Class<?> rawType = TypeToken.get(type).getRawType();\n    if (JsonElement.class.isAssignableFrom(rawType)) {\n      throw new IllegalArgumentException(\"Cannot register type adapter for JsonElement or its subtypes\");\n    }\n    $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>\n        || typeAdapter instanceof JsonDeserializer<?>\n        || typeAdapter instanceof InstanceCreator<?>\n        || typeAdapter instanceof TypeAdapter<?>);\n    if (typeAdapter instanceof InstanceCreator<?>) {\n      instanceCreators.put(type, (InstanceCreator<?>) typeAdapter);\n    }\n    if (typeAdapter instanceof JsonSerializer<?> || typeAdapter instanceof JsonDeserializer<?>) {\n      TypeToken<?> typeToken = TypeToken.get(type);\n      factories.add(TreeTypeAdapter.newFactoryWithMatchRawType(typeToken, typeAdapter));\n    }\n    if (typeAdapter instanceof TypeAdapter<?>) {\n      @SuppressWarnings({\"unchecked\", \"rawtypes\"})\n      TypeAdapterFactory factory = TypeAdapters.newFactory(TypeToken.get(type), (TypeAdapter)typeAdapter);\n      factories.add(factory);\n    }\n    return this;\n  }"
+    },
+    {
+      "file": "gson/src/main/java/com/google/gson/GsonBuilder.java",
+      "search": "  @CanIgnoreReturnValue\n  public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {\n    Objects.requireNonNull(baseType);\n    $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>\n        || typeAdapter instanceof JsonDeserializer<?>\n        || typeAdapter instanceof TypeAdapter<?>);\n    if (typeAdapter instanceof JsonDeserializer || typeAdapter instanceof JsonSerializer) {\n      hierarchyFactories.add(TreeTypeAdapter.newTypeHierarchyFactory(baseType, typeAdapter));\n    }\n    if (typeAdapter instanceof TypeAdapter<?>) {\n      @SuppressWarnings({\"unchecked\", \"rawtypes\"})\n      TypeAdapterFactory factory = TypeAdapters.newTypeHierarchyFactory(baseType, (TypeAdapter)typeAdapter);\n      factories.add(factory);\n    }\n    return this;\n  }",
+      "replace": "  @CanIgnoreReturnValue\n  public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {\n    Objects.requireNonNull(baseType);\n    // Disallow overwriting built-in adapters for JsonElement hierarchy\n    if (JsonElement.class.isAssignableFrom(baseType)) {\n      throw new IllegalArgumentException(\"Cannot register type hierarchy adapter for JsonElement or its subtypes\");\n    }\n    $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>\n        || typeAdapter instanceof JsonDeserializer<?>\n        || typeAdapter instanceof TypeAdapter<?>);\n    if (typeAdapter instanceof JsonDeserializer || typeAdapter instanceof JsonSerializer) {\n      hierarchyFactories.add(TreeTypeAdapter.newTypeHierarchyFactory(baseType, typeAdapter));\n    }\n    if (typeAdapter instanceof TypeAdapter<?>) {\n      @SuppressWarnings({\"unchecked\", \"rawtypes\"})\n      TypeAdapterFactory factory = TypeAdapters.newTypeHierarchyFactory(baseType, (TypeAdapter)typeAdapter);\n      factories.add(factory);\n    }\n    return this;\n  }"
     }
   ]
 }
+```
+</details>
+
+<details>
+<summary><b>Attempt 2: Generated Patch</b></summary>
+
+```diff
+diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
+index 68eb7d7..6a1488d 100644
+--- a/gson/src/main/java/com/google/gson/GsonBuilder.java
++++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
+@@ -43,6 +43,7 @@ import com.google.gson.stream.JsonReader;
+ import com.google.gson.stream.JsonWriter;
+ import java.lang.reflect.Type;
+ import java.text.DateFormat;
++import com.google.gson.JsonElement;
+ import java.util.ArrayDeque;
+ import java.util.ArrayList;
+ import java.util.Collections;
+@@ -668,6 +669,11 @@ public final class GsonBuilder {
+   @CanIgnoreReturnValue
+   public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {
+     Objects.requireNonNull(type);
++    // Disallow overwriting built-in adapters for JsonElement (including subclasses)
++    Class<?> rawType = TypeToken.get(type).getRawType();
++    if (JsonElement.class.isAssignableFrom(rawType)) {
++      throw new IllegalArgumentException("Cannot register type adapter for JsonElement or its subtypes");
++    }
+     $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
+         || typeAdapter instanceof JsonDeserializer<?>
+         || typeAdapter instanceof InstanceCreator<?>
+@@ -723,6 +729,10 @@ public final class GsonBuilder {
+   @CanIgnoreReturnValue
+   public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {
+     Objects.requireNonNull(baseType);
++    // Disallow overwriting built-in adapters for JsonElement hierarchy
++    if (JsonElement.class.isAssignableFrom(baseType)) {
++      throw new IllegalArgumentException("Cannot register type hierarchy adapter for JsonElement or its subtypes");
++    }
+     $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
+         || typeAdapter instanceof JsonDeserializer<?>
+         || typeAdapter instanceof TypeAdapter<?>);
 ```
 </details>
 
@@ -635,96 +731,40 @@ Keep any edits from your previous patch that are still required, add/revise edit
 <summary><b>Attempt 3: User Prompt</b></summary>
 
 ```text
-One or more of your `search` blocks did not match verbatim. Unmatched edit warnings: Search block not matched in gson/src/main/java/com/google/gson/GsonBuilder.java; Search block not matched in gson/src/main/java/com/google/gson/GsonBuilder.java. Every `search` block MUST match verbatim against the ORIGINAL unpatched `base_commit` file contents provided above (NOT against your previous patches). Return a complete updated JSON `edits` list.
-```
-</details>
-
-<details>
-<summary><b>Attempt 3: Raw LLM Response</b></summary>
-
-```text
-{
-  "edits": [
-    {
-      "file": "gson/src/main/java/com/google/gson/GsonBuilder.java",
-      "search": "    Objects.requireNonNull(type);",
-      "replace": "    Objects.requireNonNull(type);\n    if (type == Object.class) {\n      throw new IllegalArgumentException(\"Cannot register a type adapter for java.lang.Object\");\n    }\n    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>) type)) {\n      throw new IllegalArgumentException(\"Cannot register a type adapter for JsonElement or its subtypes\");\n    }"
-    },
-    {
-      "file": "gson/src/main/java/com/google/gson/GsonBuilder.java",
-      "search": "    Objects.requireNonNull(baseType);",
-      "replace": "    Objects.requireNonNull(baseType);\n    if (JsonElement.class.isAssignableFrom(baseType)) {\n      throw new IllegalArgumentException(\"Cannot register a type hierarchy adapter for JsonElement or its subtypes\");\n    }"
-    }
-  ]
-}
-```
-</details>
-
-<details>
-<summary><b>Attempt 3: Generated Patch</b></summary>
-
-```diff
-diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
-index 68eb7d7..2f3fb50 100644
---- a/gson/src/main/java/com/google/gson/GsonBuilder.java
-+++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
-@@ -668,6 +668,12 @@ public final class GsonBuilder {
-   @CanIgnoreReturnValue
-   public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {
-     Objects.requireNonNull(type);
-+    if (type == Object.class) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for java.lang.Object");
-+    }
-+    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>) type)) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for JsonElement or its subtypes");
-+    }
-     $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
-         || typeAdapter instanceof JsonDeserializer<?>
-         || typeAdapter instanceof InstanceCreator<?>
-@@ -723,6 +729,9 @@ public final class GsonBuilder {
-   @CanIgnoreReturnValue
-   public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {
-     Objects.requireNonNull(baseType);
-+    if (JsonElement.class.isAssignableFrom(baseType)) {
-+      throw new IllegalArgumentException("Cannot register a type hierarchy adapter for JsonElement or its subtypes");
-+    }
-     $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
-         || typeAdapter instanceof JsonDeserializer<?>
-         || typeAdapter instanceof TypeAdapter<?>);
-```
-</details>
-
-### Repair Attempt 4 (`compile_passed`)
-<details>
-<summary><b>Attempt 4: User Prompt</b></summary>
-
-```text
 Your previous patch failed Stage-3 SWE-bench verification tests.
 Previous patch that was evaluated:
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
-index 68eb7d7..2f3fb50 100644
+index 68eb7d7..6a1488d 100644
 --- a/gson/src/main/java/com/google/gson/GsonBuilder.java
 +++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
-@@ -668,6 +668,12 @@ public final class GsonBuilder {
+@@ -43,6 +43,7 @@ import com.google.gson.stream.JsonReader;
+ import com.google.gson.stream.JsonWriter;
+ import java.lang.reflect.Type;
+ import java.text.DateFormat;
++import com.google.gson.JsonElement;
+ import java.util.ArrayDeque;
+ import java.util.ArrayList;
+ import java.util.Collections;
+@@ -668,6 +669,11 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {
      Objects.requireNonNull(type);
-+    if (type == Object.class) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for java.lang.Object");
-+    }
-+    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>) type)) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for JsonElement or its subtypes");
++    // Disallow overwriting built-in adapters for JsonElement (including subclasses)
++    Class<?> rawType = TypeToken.get(type).getRawType();
++    if (JsonElement.class.isAssignableFrom(rawType)) {
++      throw new IllegalArgumentException("Cannot register type adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
          || typeAdapter instanceof InstanceCreator<?>
-@@ -723,6 +729,9 @@ public final class GsonBuilder {
+@@ -723,6 +729,10 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {
      Objects.requireNonNull(baseType);
++    // Disallow overwriting built-in adapters for JsonElement hierarchy
 +    if (JsonElement.class.isAssignableFrom(baseType)) {
-+      throw new IllegalArgumentException("Cannot register a type hierarchy adapter for JsonElement or its subtypes");
++      throw new IllegalArgumentException("Cannot register type hierarchy adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
@@ -739,16 +779,14 @@ Stage-3 SWE-bench Verification Failed:
 - Summary: Failed 2/2 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: com.google.gson.GsonBuilderTest#testRegisterTypeAdapterForObjectAndJsonElements, com.google.gson.GsonBuilderTest#testRegisterTypeHierarchyAdapterJsonElements
 - Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.342 s <<< FAILURE! -- in com.google.gson.GsonBuilderTest
-  [ERROR] com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements -- Time elapsed: 0.205 s <<< FAILURE!
-  	at com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements(GsonBuilderTest.java:271)
-  Caused by: java.lang.IllegalArgumentException: Cannot register a type adapter for java.lang.Object
-  	at com.google.gson.GsonBuilder.registerTypeAdapter(GsonBuilder.java:672)
-  	at com.google.gson.GsonBuilderTest.lambda$testRegisterTypeAdapterForObjectAndJsonElements$0(GsonBuilderTest.java:270)
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.191 s <<< FAILURE! -- in com.google.gson.GsonBuilderTest
+  [ERROR] com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements -- Time elapsed: 0.042 s <<< FAILURE!
+  java.lang.AssertionError (assertion expectation details redacted in sanitized mode)
   	at com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements(GsonBuilderTest.java:269)
   [ERROR] Failures:
-  [ERROR]   GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements:271
+  [ERROR]   GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements:269
   [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+  [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.1.2:test (default-test) on project gson: There are test failures.
 ```
 Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
 Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
@@ -756,20 +794,25 @@ Keep any edits from your previous patch that are still required, add/revise edit
 </details>
 
 <details>
-<summary><b>Attempt 4: Raw LLM Response</b></summary>
+<summary><b>Attempt 3: Raw LLM Response</b></summary>
 
 ```text
 {
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/GsonBuilder.java",
-      "search": "    Objects.requireNonNull(type);",
-      "replace": "    Objects.requireNonNull(type);\n    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>) type)) {\n      throw new IllegalArgumentException(\"Cannot register a type adapter for JsonElement or its subtypes\");\n    }"
+      "search": "import java.text.DateFormat;",
+      "replace": "import java.text.DateFormat;\nimport com.google.gson.JsonElement;"
     },
     {
       "file": "gson/src/main/java/com/google/gson/GsonBuilder.java",
-      "search": "    Objects.requireNonNull(baseType);",
-      "replace": "    Objects.requireNonNull(baseType);\n    if (JsonElement.class.isAssignableFrom(baseType)) {\n      throw new IllegalArgumentException(\"Cannot register a type hierarchy adapter for JsonElement or its subtypes\");\n    }"
+      "search": "  @CanIgnoreReturnValue\n  public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {\n    Objects.requireNonNull(type);\n    $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>\n        || typeAdapter instanceof JsonDeserializer<?>\n        || typeAdapter instanceof InstanceCreator<?>\n        || typeAdapter instanceof TypeAdapter<?>);\n    if (typeAdapter instanceof InstanceCreator<?>) {\n      instanceCreators.put(type, (InstanceCreator<?>) typeAdapter);\n    }\n    if (typeAdapter instanceof JsonSerializer<?> || typeAdapter instanceof JsonDeserializer<?>) {\n      TypeToken<?> typeToken = TypeToken.get(type);\n      factories.add(TreeTypeAdapter.newFactoryWithMatchRawType(typeToken, typeAdapter));\n    }\n    if (typeAdapter instanceof TypeAdapter<?>) {\n      @SuppressWarnings({\"unchecked\", \"rawtypes\"})\n      TypeAdapterFactory factory = TypeAdapters.newFactory(TypeToken.get(type), (TypeAdapter)typeAdapter);\n      factories.add(factory);\n    }\n    return this;\n  }",
+      "replace": "  @CanIgnoreReturnValue\n  public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {\n    Objects.requireNonNull(type);\n    // Disallow overwriting built‑in adapters for java.lang.Object\n    if (type == Object.class) {\n      throw new IllegalArgumentException(\"Cannot register type adapter for java.lang.Object\");\n    }\n    // Disallow overwriting built‑in adapters for JsonElement (including subclasses)\n    Class<?> rawType = TypeToken.get(type).getRawType();\n    if (JsonElement.class.isAssignableFrom(rawType)) {\n      throw new IllegalArgumentException(\"Cannot register type adapter for JsonElement or its subtypes\");\n    }\n    $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>\n        || typeAdapter instanceof JsonDeserializer<?>\n        || typeAdapter instanceof InstanceCreator<?>\n        || typeAdapter instanceof TypeAdapter<?>);\n    if (typeAdapter instanceof InstanceCreator<?>) {\n      instanceCreators.put(type, (InstanceCreator<?>) typeAdapter);\n    }\n    if (typeAdapter instanceof JsonSerializer<?> || typeAdapter instanceof JsonDeserializer<?>) {\n      TypeToken<?> typeToken = TypeToken.get(type);\n      factories.add(TreeTypeAdapter.newFactoryWithMatchRawType(typeToken, typeAdapter));\n    }\n    if (typeAdapter instanceof TypeAdapter<?>) {\n      @SuppressWarnings({\"unchecked\", \"rawtypes\"})\n      TypeAdapterFactory factory = TypeAdapters.newFactory(TypeToken.get(type), (TypeAdapter)typeAdapter);\n      factories.add(factory);\n    }\n    return this;\n  }"
+    },
+    {
+      "file": "gson/src/main/java/com/google/gson/GsonBuilder.java",
+      "search": "  @CanIgnoreReturnValue\n  public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {\n    Objects.requireNonNull(baseType);\n    $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>\n        || typeAdapter instanceof JsonDeserializer<?>\n        || typeAdapter instanceof TypeAdapter<?>);\n    if (typeAdapter instanceof JsonDeserializer || typeAdapter instanceof JsonSerializer) {\n      hierarchyFactories.add(TreeTypeAdapter.newTypeHierarchyFactory(baseType, typeAdapter));\n    }\n    if (typeAdapter instanceof TypeAdapter<?>) {\n      @SuppressWarnings({\"unchecked\", \"rawtypes\"})\n      TypeAdapterFactory factory = TypeAdapters.newTypeHierarchyFactory(baseType, (TypeAdapter)typeAdapter);\n      factories.add(factory);\n    }\n    return this;\n  }",
+      "replace": "  @CanIgnoreReturnValue\n  public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {\n    Objects.requireNonNull(baseType);\n    // Disallow overwriting built‑in adapters for JsonElement hierarchy (including subclasses)\n    if (JsonElement.class.isAssignableFrom(baseType)) {\n      throw new IllegalArgumentException(\"Cannot register type hierarchy adapter for JsonElement or its subtypes\");\n    }\n    $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>\n        || typeAdapter instanceof JsonDeserializer<?>\n        || typeAdapter instanceof TypeAdapter<?>);\n    if (typeAdapter instanceof JsonDeserializer || typeAdapter instanceof JsonSerializer) {\n      hierarchyFactories.add(TreeTypeAdapter.newTypeHierarchyFactory(baseType, typeAdapter));\n    }\n    if (typeAdapter instanceof TypeAdapter<?>) {\n      @SuppressWarnings({\"unchecked\", \"rawtypes\"})\n      TypeAdapterFactory factory = TypeAdapters.newTypeHierarchyFactory(baseType, (TypeAdapter)typeAdapter);\n      factories.add(factory);\n    }\n    return this;\n  }"
     }
   ]
 }
@@ -777,29 +820,44 @@ Keep any edits from your previous patch that are still required, add/revise edit
 </details>
 
 <details>
-<summary><b>Attempt 4: Generated Patch</b></summary>
+<summary><b>Attempt 3: Generated Patch</b></summary>
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
-index 68eb7d7..c74e24f 100644
+index 68eb7d7..a3b0d6a 100644
 --- a/gson/src/main/java/com/google/gson/GsonBuilder.java
 +++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
-@@ -668,6 +668,9 @@ public final class GsonBuilder {
+@@ -43,6 +43,7 @@ import com.google.gson.stream.JsonReader;
+ import com.google.gson.stream.JsonWriter;
+ import java.lang.reflect.Type;
+ import java.text.DateFormat;
++import com.google.gson.JsonElement;
+ import java.util.ArrayDeque;
+ import java.util.ArrayList;
+ import java.util.Collections;
+@@ -668,6 +669,15 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {
      Objects.requireNonNull(type);
-+    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>) type)) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for JsonElement or its subtypes");
++    // Disallow overwriting built‑in adapters for java.lang.Object
++    if (type == Object.class) {
++      throw new IllegalArgumentException("Cannot register type adapter for java.lang.Object");
++    }
++    // Disallow overwriting built‑in adapters for JsonElement (including subclasses)
++    Class<?> rawType = TypeToken.get(type).getRawType();
++    if (JsonElement.class.isAssignableFrom(rawType)) {
++      throw new IllegalArgumentException("Cannot register type adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
          || typeAdapter instanceof InstanceCreator<?>
-@@ -723,6 +726,9 @@ public final class GsonBuilder {
+@@ -723,6 +733,10 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {
      Objects.requireNonNull(baseType);
++    // Disallow overwriting built‑in adapters for JsonElement hierarchy (including subclasses)
 +    if (JsonElement.class.isAssignableFrom(baseType)) {
-+      throw new IllegalArgumentException("Cannot register a type hierarchy adapter for JsonElement or its subtypes");
++      throw new IllegalArgumentException("Cannot register type hierarchy adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
@@ -810,9 +868,9 @@ index 68eb7d7..c74e24f 100644
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 0/2 | 0/1 | ❌ No | 77.60s |
-| 2 | `sanitized` | ✅ Yes | 0/2 | 0/1 | ❌ No | 75.81s |
-| 3 | `sanitized` | ✅ Yes | 0/2 | 0/1 | ❌ No | 77.98s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 0/2 | 0/1 | ❌ No | 77.88s |
+| 2 | `sanitized` | ✅ Yes | 0/2 | 0/1 | ❌ No | 78.29s |
+| 3 | `sanitized` | ✅ Yes | 0/2 | 0/1 | ❌ No | 78.76s |
 
 ### Verification Attempt 1 (Failed)
 - **Failure Reason:** Failed 2/2 FAIL_TO_PASS test(s)
@@ -821,28 +879,39 @@ index 68eb7d7..c74e24f 100644
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
-index 68eb7d7..bc0055d 100644
+index 68eb7d7..bdb0cc7 100644
 --- a/gson/src/main/java/com/google/gson/GsonBuilder.java
 +++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
-@@ -668,6 +668,12 @@ public final class GsonBuilder {
+@@ -43,6 +43,7 @@ import com.google.gson.stream.JsonReader;
+ import com.google.gson.stream.JsonWriter;
+ import java.lang.reflect.Type;
+ import java.text.DateFormat;
++import com.google.gson.JsonElement;
+ import java.util.ArrayDeque;
+ import java.util.ArrayList;
+ import java.util.Collections;
+@@ -668,6 +669,14 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {
      Objects.requireNonNull(type);
++    // Disallow overwriting built-in adapters for Object and JsonElement (including subclasses)
 +    if (type == Object.class) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for java.lang.Object");
++      throw new IllegalArgumentException("Cannot register type adapter for java.lang.Object");
 +    }
-+    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>)type)) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for JsonElement or its subtypes");
++    Class<?> rawType = TypeToken.get(type).getRawType();
++    if (JsonElement.class.isAssignableFrom(rawType)) {
++      throw new IllegalArgumentException("Cannot register type adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
          || typeAdapter instanceof InstanceCreator<?>
-@@ -723,6 +729,9 @@ public final class GsonBuilder {
+@@ -723,6 +732,10 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {
      Objects.requireNonNull(baseType);
++    // Disallow overwriting built-in adapters for JsonElement hierarchy
 +    if (JsonElement.class.isAssignableFrom(baseType)) {
-+      throw new IllegalArgumentException("Cannot register a type hierarchy adapter for JsonElement or its subtypes");
++      throw new IllegalArgumentException("Cannot register type hierarchy adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
@@ -863,11 +932,11 @@ Stage-3 SWE-bench Verification Failed:
 - Summary: Failed 2/2 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: com.google.gson.GsonBuilderTest#testRegisterTypeAdapterForObjectAndJsonElements, com.google.gson.GsonBuilderTest#testRegisterTypeHierarchyAdapterJsonElements
 - Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.348 s <<< FAILURE! -- in com.google.gson.GsonBuilderTest
-  [ERROR] com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements -- Time elapsed: 0.209 s <<< FAILURE!
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.358 s <<< FAILURE! -- in com.google.gson.GsonBuilderTest
+  [ERROR] com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements -- Time elapsed: 0.213 s <<< FAILURE!
   	at com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements(GsonBuilderTest.java:271)
-  Caused by: java.lang.IllegalArgumentException: Cannot register a type adapter for java.lang.Object
-  	at com.google.gson.GsonBuilder.registerTypeAdapter(GsonBuilder.java:672)
+  Caused by: java.lang.IllegalArgumentException: Cannot register type adapter for java.lang.Object
+  	at com.google.gson.GsonBuilder.registerTypeAdapter(GsonBuilder.java:674)
   	at com.google.gson.GsonBuilderTest.lambda$testRegisterTypeAdapterForObjectAndJsonElements$0(GsonBuilderTest.java:270)
   	at com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements(GsonBuilderTest.java:269)
   [ERROR] Failures:
@@ -881,28 +950,36 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
-index 68eb7d7..2f3fb50 100644
+index 68eb7d7..6a1488d 100644
 --- a/gson/src/main/java/com/google/gson/GsonBuilder.java
 +++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
-@@ -668,6 +668,12 @@ public final class GsonBuilder {
+@@ -43,6 +43,7 @@ import com.google.gson.stream.JsonReader;
+ import com.google.gson.stream.JsonWriter;
+ import java.lang.reflect.Type;
+ import java.text.DateFormat;
++import com.google.gson.JsonElement;
+ import java.util.ArrayDeque;
+ import java.util.ArrayList;
+ import java.util.Collections;
+@@ -668,6 +669,11 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {
      Objects.requireNonNull(type);
-+    if (type == Object.class) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for java.lang.Object");
-+    }
-+    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>) type)) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for JsonElement or its subtypes");
++    // Disallow overwriting built-in adapters for JsonElement (including subclasses)
++    Class<?> rawType = TypeToken.get(type).getRawType();
++    if (JsonElement.class.isAssignableFrom(rawType)) {
++      throw new IllegalArgumentException("Cannot register type adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
          || typeAdapter instanceof InstanceCreator<?>
-@@ -723,6 +729,9 @@ public final class GsonBuilder {
+@@ -723,6 +729,10 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {
      Objects.requireNonNull(baseType);
++    // Disallow overwriting built-in adapters for JsonElement hierarchy
 +    if (JsonElement.class.isAssignableFrom(baseType)) {
-+      throw new IllegalArgumentException("Cannot register a type hierarchy adapter for JsonElement or its subtypes");
++      throw new IllegalArgumentException("Cannot register type hierarchy adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
@@ -923,16 +1000,14 @@ Stage-3 SWE-bench Verification Failed:
 - Summary: Failed 2/2 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: com.google.gson.GsonBuilderTest#testRegisterTypeAdapterForObjectAndJsonElements, com.google.gson.GsonBuilderTest#testRegisterTypeHierarchyAdapterJsonElements
 - Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.342 s <<< FAILURE! -- in com.google.gson.GsonBuilderTest
-  [ERROR] com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements -- Time elapsed: 0.205 s <<< FAILURE!
-  	at com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements(GsonBuilderTest.java:271)
-  Caused by: java.lang.IllegalArgumentException: Cannot register a type adapter for java.lang.Object
-  	at com.google.gson.GsonBuilder.registerTypeAdapter(GsonBuilder.java:672)
-  	at com.google.gson.GsonBuilderTest.lambda$testRegisterTypeAdapterForObjectAndJsonElements$0(GsonBuilderTest.java:270)
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.191 s <<< FAILURE! -- in com.google.gson.GsonBuilderTest
+  [ERROR] com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements -- Time elapsed: 0.042 s <<< FAILURE!
+  java.lang.AssertionError (assertion expectation details redacted in sanitized mode)
   	at com.google.gson.GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements(GsonBuilderTest.java:269)
   [ERROR] Failures:
-  [ERROR]   GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements:271
+  [ERROR]   GsonBuilderTest.testRegisterTypeAdapterForObjectAndJsonElements:269
   [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+  [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.1.2:test (default-test) on project gson: There are test failures.
 ```
 </details>
 
@@ -941,25 +1016,40 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
-index 68eb7d7..c74e24f 100644
+index 68eb7d7..a3b0d6a 100644
 --- a/gson/src/main/java/com/google/gson/GsonBuilder.java
 +++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
-@@ -668,6 +668,9 @@ public final class GsonBuilder {
+@@ -43,6 +43,7 @@ import com.google.gson.stream.JsonReader;
+ import com.google.gson.stream.JsonWriter;
+ import java.lang.reflect.Type;
+ import java.text.DateFormat;
++import com.google.gson.JsonElement;
+ import java.util.ArrayDeque;
+ import java.util.ArrayList;
+ import java.util.Collections;
+@@ -668,6 +669,15 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeAdapter(Type type, Object typeAdapter) {
      Objects.requireNonNull(type);
-+    if (type instanceof Class && JsonElement.class.isAssignableFrom((Class<?>) type)) {
-+      throw new IllegalArgumentException("Cannot register a type adapter for JsonElement or its subtypes");
++    // Disallow overwriting built‑in adapters for java.lang.Object
++    if (type == Object.class) {
++      throw new IllegalArgumentException("Cannot register type adapter for java.lang.Object");
++    }
++    // Disallow overwriting built‑in adapters for JsonElement (including subclasses)
++    Class<?> rawType = TypeToken.get(type).getRawType();
++    if (JsonElement.class.isAssignableFrom(rawType)) {
++      throw new IllegalArgumentException("Cannot register type adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
          || typeAdapter instanceof InstanceCreator<?>
-@@ -723,6 +726,9 @@ public final class GsonBuilder {
+@@ -723,6 +733,10 @@ public final class GsonBuilder {
    @CanIgnoreReturnValue
    public GsonBuilder registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {
      Objects.requireNonNull(baseType);
++    // Disallow overwriting built‑in adapters for JsonElement hierarchy (including subclasses)
 +    if (JsonElement.class.isAssignableFrom(baseType)) {
-+      throw new IllegalArgumentException("Cannot register a type hierarchy adapter for JsonElement or its subtypes");
++      throw new IllegalArgumentException("Cannot register type hierarchy adapter for JsonElement or its subtypes");
 +    }
      $Gson$Preconditions.checkArgument(typeAdapter instanceof JsonSerializer<?>
          || typeAdapter instanceof JsonDeserializer<?>
@@ -985,14 +1075,18 @@ You have access to repository source code inspection and navigation tools:
 You MUST rely strictly on the provided problem statement and repository source code.
 Do not guess or hallucinate files or classes not present in the project. Always inspect the relevant code first.
 
+CRITICAL MULTI-FILE INSTRUCTION:
+Real-world Java defects frequently span multiple files (e.g., sibling classes, subclasses, parallel adapters/handlers, overloaded/shared API callers, or utility/helper methods and their upstream callers). Do NOT stop after finding a defect in the first file when companion files share the same faulty pattern or callee/API call. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
+
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
 {
-  "localized_files": ["path/to/FaultyFile.java"],
-  "localized_classes": ["fully.qualified.ClassName"],
-  "localized_methods": ["fully.qualified.ClassName.methodName"],
+  "localized_files": ["path/to/FaultyFile1.java", "path/to/FaultyFile2.java"],
+  "localized_classes": ["fully.qualified.ClassName1", "fully.qualified.ClassName2"],
+  "localized_methods": ["fully.qualified.ClassName1.methodName1", "fully.qualified.ClassName2.methodName2"],
   "localized_lines": {
-    "path/to/FaultyFile.java": [123, 124]
+    "path/to/FaultyFile1.java": [123, 124],
+    "path/to/FaultyFile2.java": [200, 205]
   },
   "root_cause_explanation": "Detailed explanation of the technical failure mechanism"
 }

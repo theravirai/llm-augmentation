@@ -11,41 +11,41 @@
 | Metric | Value |
 | :--- | :--- |
 | File Recall | 100.0% |
-| File Precision | 50.0% |
-| File F1-Score | 66.7% |
+| File Precision | 100.0% |
+| File F1-Score | 100.0% |
 | Method Hit | ❌ No (None) |
 | Min Line Proximity | 0.0 lines |
 | All Files + Fault Region (Method or ≤25L) | ✅ Yes |
 
 ### File Identification Details
 - **Gold Files (1):** `gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java`
-- **Predicted Files (2):** `gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java, gson/src/main/java/com/google/gson/internal/Excluder.java`
+- **Predicted Files (1):** `gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java`
 - **Matched Files (1):** `gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java`
-- **Spurious Files (1):** `gson/src/main/java/com/google/gson/internal/Excluder.java`
 
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 14 (12 Source, 2 SootUp MCP) |
-| Prompt Tokens | 153285 |
-| Completion Tokens | 3465 |
-| Total Tokens | 156750 |
-| Execution Latency | 81.60s |
+| Tool Calls Count | 12 (10 Source, 2 SootUp MCP) |
+| Prompt Tokens | 124912 |
+| Completion Tokens | 2929 |
+| Total Tokens | 127841 |
+| Execution Latency | 33.39s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
 | Patch Generated | ✅ Yes (1 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 1 (feedback: `sanitized`) |
 | Initial SWE-bench Resolved (Pass@1) | ✅ Yes (2/2 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 2/2 |
 | PASS_TO_PASS | 0/0 (none in task) |
 | SWE-bench Resolved | ✅ Yes |
-| Repair Tokens | 6359 |
-| Repair Latency | 27.52s |
-| Verification Latency | 50.30s |
+| Repair Tokens | 4410 |
+| Repair Latency | 42.31s |
+| Verification Latency | 51.04s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
@@ -53,45 +53,38 @@
 | 1 | Source Tool | `search_source_code` | `{"query": "class JsonTreeReader", "path": "", "file_pattern": "*.java", "max_...` | === Search Results for 'class JsonTreeReader' (1 matches) === gson/src/main/java/com/google/gson/... |
 | 2 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReade...` | === File: gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java (Lines 200-300 of ... |
 | 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReade...` | === File: gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java (Lines 1-120 of 31... |
-| 4 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReade...` | === File: gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java (Lines 110-180 of ... |
-| 5 | SootUp MCP | `sootup_find_invocations` | `{"target_class": "com.google.gson.internal.bind.JsonTreeReader", "target_meth...` | === INVOCATION SITE FACT === Target Method: com.google.gson.internal.bind.JsonTreeReader.skipValu... |
-| 6 | SootUp MCP | `sootup_hierarchy` | `{"target_class": "com.google.gson.stream.JsonReader"}` | === CLASS HIERARCHY FACT === Target: com.google.gson.stream.JsonReader  Superclasses:  - java.lan... |
-| 7 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/stream/JsonReader.java", "s...` | === File: gson/src/main/java/com/google/gson/stream/JsonReader.java (Lines 1-200 of 1608) ===    ... |
-| 8 | Source Tool | `search_source_code` | `{"query": "void skipValue()", "path": "gson/src/main/java/com/google/gson/str...` | === Search Results for 'void skipValue()' (1 matches) === gson/src/main/java/com/google/gson/stre... |
-| 9 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/stream/JsonReader.java", "s...` | === File: gson/src/main/java/com/google/gson/stream/JsonReader.java (Lines 1200-1240 of 1608) ===... |
-| 10 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/stream/JsonReader.java", "s...` | === File: gson/src/main/java/com/google/gson/stream/JsonReader.java (Lines 1240-1280 of 1608) ===... |
+| 4 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReade...` | === File: gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java (Lines 120-200 of ... |
+| 5 | SootUp MCP | `sootup_hierarchy` | `{"target_class": "JsonReader", "target_method": "skipValue"}` | === CLASS HIERARCHY FACT === Target: com.google.gson.stream.JsonReader Method Override Filter: sk... |
+| 6 | Source Tool | `search_source_code` | `{"query": "skipValue()", "path": "gson/src/main/java/com/google/gson/stream",...` | === Search Results for 'skipValue()' (5 matches) === gson/src/main/java/com/google/gson/stream/Js... |
+| 7 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/stream/JsonReader.java", "s...` | === File: gson/src/main/java/com/google/gson/stream/JsonReader.java (Lines 1190-1240 of 1608) ===... |
+| 8 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/stream/JsonReader.java", "s...` | === File: gson/src/main/java/com/google/gson/stream/JsonReader.java (Lines 1240-1280 of 1608) ===... |
+| 9 | Source Tool | `search_source_code` | `{"query": "pathNames[stackSize - 1] = \"null\"", "path": "", "file_pattern": ...` | === Search Results for 'pathNames[stackSize - 1] = "null"' (2 matches) === gson/src/main/java/com... |
+| 10 | SootUp MCP | `sootup_find_invocations` | `{"target_method": "skipValue", "target_class": "*"}` | === INVOCATION SITE FACT === Target Method: *.skipValue Total Matches: 2 across 2 declaring files... |
 | 11 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/Excluder.java", "s...` | === File: gson/src/main/java/com/google/gson/internal/Excluder.java (Lines 100-150 of 251) ===  1... |
 | 12 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/ReflectiveTyp...` | === File: gson/src/main/java/com/google/gson/internal/bind/ReflectiveTypeAdapterFactory.java (Lin... |
-| 13 | Source Tool | `search_source_code` | `{"query": ".skipValue()", "path": "gson/src/main/java", "file_pattern": "*.ja...` | === Search Results for '.skipValue()' (4 matches) === gson/src/main/java/com/google/gson/stream/J... |
-| 14 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/Excluder.java", "s...` | Already read lines 120-130 of 'gson/src/main/java/com/google/gson/internal/Excluder.java' earlier... |
 
 ## LLM Model Final Diagnosis
 ```json
+Again calling JsonReader.skipValue (stream). Not bug.
+
+Thus these containers are unrelated. So final answer remains single file.
+
+
 {
-  "localized_files": [
-    "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java",
-    "gson/src/main/java/com/google/gson/internal/Excluder.java"
-  ],
-  "localized_classes": [
-    "com.google.gson.internal.bind.JsonTreeReader",
-    "com.google.gson.internal.Excluder"
-  ],
-  "localized_methods": [
-    "com.google.gson.internal.bind.JsonTreeReader.skipValue",
-    "com.google.gson.internal.Excluder$1.read"
-  ],
+  "localized_files": ["gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java"],
+  "localized_classes": ["com.google.gson.internal.bind.JsonTreeReader"],
+  "localized_methods": ["com.google.gson.internal.bind.JsonTreeReader.skipValue"],
   "localized_lines": {
-    "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java": [256, 262, 264, 265],
-    "gson/src/main/java/com/google/gson/internal/Excluder.java": [124, 126, 127]
+    "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java": [256, 262]
   },
-  "root_cause_explanation": "`JsonTreeReader.skipValue()` assumes that the next token is either a field name or a primitive/value that can be discarded by a single `popStack()`. When the reader is positioned at the start of a JSON object or array (e.g., an empty `{}`), `peek()` returns `JsonToken.BEGIN_OBJECT` (or `BEGIN_ARRAY`). The method falls into the `else` branch, calls `popStack()` which reduces `stackSize` from 1 to 0, and then accesses `pathNames[stackSize - 1]`. With `stackSize` now 0 the index becomes -1, causing an `ArrayIndexOutOfBoundsException`. This bug is triggered by callers that invoke `skipValue()` directly on a `JsonTreeReader` without first consuming the beginning token, such as the `Excluder` type‑adapter (`Excluder.create(...).new TypeAdapter<T>() { public T read(JsonReader in) { if (skipDeserialize) { in.skipValue(); return null; } ... }`). The `ReflectiveTypeAdapterFactory` also calls `skipValue()`, but it does so after a `nextName()` call, leaving an iterator on the stack, so it does not underflow. The root cause is the missing handling of structural tokens (BEGIN_OBJECT/BEGIN_ARRAY) in `JsonTreeReader.skipValue()`, leading to stack underflow when the method is used to skip an entire root value."
+  "root_cause_explanation": "`JsonTreeReader.skipValue()` assumes that after `popStack()` the internal `stackSize` is still ≥ 1. When the reader is positioned at the top‑level element (e.g., a `JsonObject` supplied to the constructor), the stack initially contains only that element (`stackSize == 1`). Calling `skipValue()` triggers the `else` branch, `popStack()` reduces `stackSize` to 0, and the subsequent statements `pathNames[stackSize - 1] = \"null\"` and `pathIndices[stackSize - 1]++` access index ‑1, causing an `ArrayIndexOutOfBoundsException`. The fix is to guard these array updates: after `popStack()` check if `stackSize == 0` and, if so, skip the path‑array modifications (or reset the reader to a closed sentinel). This aligns the behavior with the streaming `JsonReader.skipValue()` implementation, which never lets the stack become empty before updating path information."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 6359 | 27.52s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 4410 | 42.31s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -100,7 +93,7 @@
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
 When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
 Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
@@ -156,17 +149,15 @@ The method `popStack()` is being called on line 261 with a `stackSize` of `1` an
 
 
 ### Stage-1 Fault Localization (Condition C):
-- Localized files: ['gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java', 'gson/src/main/java/com/google/gson/internal/Excluder.java']
-- Localized methods: ['com.google.gson.internal.bind.JsonTreeReader.skipValue', 'com.google.gson.internal.Excluder$1.read']
-- Diagnosis summary: `JsonTreeReader.skipValue()` assumes that the next token is either a field name or a primitive/value that can be discarded by a single `popStack()`. When the reader is positioned at the start of a JSON object or array (e.g., an empty `{}`), `peek()` returns `JsonToken.BEGIN_OBJECT` (or `BEGIN_ARRAY`). The method falls into the `else` branch, calls `popStack()` which reduces `stackSize` from 1 to 0, and then accesses `pathNames[stackSize - 1]`. With `stackSize` now 0 the index becomes -1, causing an `ArrayIndexOutOfBoundsException`. This bug is triggered by callers that invoke `skipValue()` directly on a `JsonTreeReader` without first consuming the beginning token, such as the `Excluder` type‑adapter (`Excluder.create(...).new TypeAdapter<T>() { public T read(JsonReader in) { if (skipDeserialize) { in.skipValue(); return null; } ... }`). The `ReflectiveTypeAdapterFactory` also calls `skipValue()`, but it does so after a `nextName()` call, leaving an iterator on the stack, so it does not underflow. The root cause is the missing handling of structural tokens (BEGIN_OBJECT/BEGIN_ARRAY) in `JsonTreeReader.skipValue()`, leading to stack underflow when the method is used to skip an entire root value.
+- Localized files: ['gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java']
+- Localized methods: ['com.google.gson.internal.bind.JsonTreeReader.skipValue']
+- Diagnosis summary: `JsonTreeReader.skipValue()` assumes that after `popStack()` the internal `stackSize` is still ≥ 1. When the reader is positioned at the top‑level element (e.g., a `JsonObject` supplied to the constructor), the stack initially contains only that element (`stackSize == 1`). Calling `skipValue()` triggers the `else` branch, `popStack()` reduces `stackSize` to 0, and the subsequent statements `pathNames[stackSize - 1] = "null"` and `pathIndices[stackSize - 1]++` access index ‑1, causing an `ArrayIndexOutOfBoundsException`. The fix is to guard these array updates: after `popStack()` check if `stackSize == 0` and, if so, skip the path‑array modifications (or reset the reader to a closed sentinel). This aligns the behavior with the streaming `JsonReader.skipValue()` implementation, which never lets the stack become empty before updating path information.
 
 ### Source Code (strictly scoped to localized files):
-### File: `gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java` (localized lines: [256, 262, 264, 265])
+### File: `gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java` (localized lines: [256, 262])
 Localized line anchors:
 - Line 256: `@Override public void skipValue() throws IOException {` [in `@Override public void close() throws IOException {`]
 - Line 262: `pathNames[stackSize - 1] = "null";` [in `@Override public void skipValue() throws IOException {`]
-- Line 264: `pathIndices[stackSize - 1]++;` [in `@Override public void skipValue() throws IOException {`]
-- Line 265: `}` [in `@Override public void skipValue() throws IOException {`]
 ```java
 // --- Lines 1-45 ---
 /*
@@ -389,252 +380,6 @@ public final class JsonTreeReader extends JsonReader {
 }
 ```
 
-### File: `gson/src/main/java/com/google/gson/internal/Excluder.java` (localized lines: [124, 126, 127])
-Localized line anchors:
-- Line 124: `@Override public T read(JsonReader in) throws IOException {` [in `public <T> TypeAdapter<T> create(final Gson gson, final TypeToken<T> type) {`]
-- Line 126: `in.skipValue();` [in `@Override public T read(JsonReader in) throws IOException {`]
-- Line 127: `return null;` [in `@Override public T read(JsonReader in) throws IOException {`]
-```java
-// --- Lines 1-237 ---
-/*
- * Copyright (C) 2008 Google Inc.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
-package com.google.gson.internal;
-
-import com.google.gson.ExclusionStrategy;
-import com.google.gson.FieldAttributes;
-import com.google.gson.Gson;
-import com.google.gson.TypeAdapter;
-import com.google.gson.TypeAdapterFactory;
-import com.google.gson.annotations.Expose;
-import com.google.gson.annotations.Since;
-import com.google.gson.annotations.Until;
-import com.google.gson.reflect.TypeToken;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
-/**
- * This class selects which fields and types to omit. It is configurable,
- * supporting version attributes {@link Since} and {@link Until}, modifiers,
- * synthetic fields, anonymous and local classes, inner classes, and fields with
- * the {@link Expose} annotation.
- *
- * <p>This class is a type adapter factory; types that are excluded will be
- * adapted to null. It may delegate to another type adapter if only one
- * direction is excluded.
- *
- * @author Joel Leitch
- * @author Jesse Wilson
- */
-public final class Excluder implements TypeAdapterFactory, Cloneable {
-  private static final double IGNORE_VERSIONS = -1.0d;
-  public static final Excluder DEFAULT = new Excluder();
-
-  private double version = IGNORE_VERSIONS;
-  private int modifiers = Modifier.TRANSIENT | Modifier.STATIC;
-  private boolean serializeInnerClasses = true;
-  private boolean requireExpose;
-  private List<ExclusionStrategy> serializationStrategies = Collections.emptyList();
-  private List<ExclusionStrategy> deserializationStrategies = Collections.emptyList();
-
-  @Override protected Excluder clone() {
-    try {
-      return (Excluder) super.clone();
-    } catch (CloneNotSupportedException e) {
-      throw new AssertionError(e);
-    }
-  }
-
-  public Excluder withVersion(double ignoreVersionsAfter) {
-    Excluder result = clone();
-    result.version = ignoreVersionsAfter;
-    return result;
-  }
-
-  public Excluder withModifiers(int... modifiers) {
-    Excluder result = clone();
-    result.modifiers = 0;
-    for (int modifier : modifiers) {
-      result.modifiers |= modifier;
-    }
-    return result;
-  }
-
-  public Excluder disableInnerClassSerialization() {
-    Excluder result = clone();
-    result.serializeInnerClasses = false;
-    return result;
-  }
-
-  public Excluder excludeFieldsWithoutExposeAnnotation() {
-    Excluder result = clone();
-    result.requireExpose = true;
-    return result;
-  }
-
-  public Excluder withExclusionStrategy(ExclusionStrategy exclusionStrategy,
-      boolean serialization, boolean deserialization) {
-    Excluder result = clone();
-    if (serialization) {
-      result.serializationStrategies = new ArrayList<ExclusionStrategy>(serializationStrategies);
-      result.serializationStrategies.add(exclusionStrategy);
-    }
-    if (deserialization) {
-      result.deserializationStrategies
-          = new ArrayList<ExclusionStrategy>(deserializationStrategies);
-      result.deserializationStrategies.add(exclusionStrategy);
-    }
-    return result;
-  }
-
-  public <T> TypeAdapter<T> create(final Gson gson, final TypeToken<T> type) {
-    Class<?> rawType = type.getRawType();
-    final boolean skipSerialize = excludeClass(rawType, true);
-    final boolean skipDeserialize = excludeClass(rawType, false);
-
-    if (!skipSerialize && !skipDeserialize) {
-      return null;
-    }
-
-    return new TypeAdapter<T>() {
-      /** The delegate is lazily created because it may not be needed, and creating it may fail. */
-      private TypeAdapter<T> delegate;
-
-      @Override public T read(JsonReader in) throws IOException {
-        if (skipDeserialize) {
-          in.skipValue();
-          return null;
-        }
-        return delegate().read(in);
-      }
-
-      @Override public void write(JsonWriter out, T value) throws IOException {
-        if (skipSerialize) {
-          out.nullValue();
-          return;
-        }
-        delegate().write(out, value);
-      }
-
-      private TypeAdapter<T> delegate() {
-        TypeAdapter<T> d = delegate;
-        return d != null
-            ? d
-            : (delegate = gson.getDelegateAdapter(Excluder.this, type));
-      }
-    };
-  }
-
-  public boolean excludeField(Field field, boolean serialize) {
-    if ((modifiers & field.getModifiers()) != 0) {
-      return true;
-    }
-
-    if (version != Excluder.IGNORE_VERSIONS
-        && !isValidVersion(field.getAnnotation(Since.class), field.getAnnotation(Until.class))) {
-      return true;
-    }
-
-    if (field.isSynthetic()) {
-      return true;
-    }
-
-    if (requireExpose) {
-      Expose annotation = field.getAnnotation(Expose.class);
-      if (annotation == null || (serialize ? !annotation.serialize() : !annotation.deserialize())) {
-        return true;
-      }
-    }
-
-    if (!serializeInnerClasses && isInnerClass(field.getType())) {
-      return true;
-    }
-
-    if (isAnonymousOrLocal(field.getType())) {
-      return true;
-    }
-
-    List<ExclusionStrategy> list = serialize ? serializationStrategies : deserializationStrategies;
-    if (!list.isEmpty()) {
-      FieldAttributes fieldAttributes = new FieldAttributes(field);
-      for (ExclusionStrategy exclusionStrategy : list) {
-        if (exclusionStrategy.shouldSkipField(fieldAttributes)) {
-          return true;
-        }
-      }
-    }
-
-    return false;
-  }
-
-  public boolean excludeClass(Class<?> clazz, boolean serialize) {
-    if (version != Excluder.IGNORE_VERSIONS
-        && !isValidVersion(clazz.getAnnotation(Since.class), clazz.getAnnotation(Until.class))) {
-      return true;
-    }
-
-    if (!serializeInnerClasses && isInnerClass(clazz)) {
-      return true;
-    }
-
-    if (isAnonymousOrLocal(clazz)) {
-      return true;
-    }
-
-    List<ExclusionStrategy> list = serialize ? serializationStrategies : deserializationStrategies;
-    for (ExclusionStrategy exclusionStrategy : list) {
-      if (exclusionStrategy.shouldSkipClass(clazz)) {
-        return true;
-      }
-    }
-
-    return false;
-  }
-
-  private boolean isAnonymousOrLocal(Class<?> clazz) {
-    return !Enum.class.isAssignableFrom(clazz)
-        && (clazz.isAnonymousClass() || clazz.isLocalClass());
-  }
-
-  private boolean isInnerClass(Class<?> clazz) {
-    return clazz.isMemberClass() && !isStatic(clazz);
-  }
-
-  private boolean isStatic(Class<?> clazz) {
-    return (clazz.getModifiers() & Modifier.STATIC) != 0;
-  }
-
-  private boolean isValidVersion(Since since, Until until) {
-    return isValidSince(since) && isValidUntil(until);
-  }
-
-  private boolean isValidSince(Since annotation) {
-    if (annotation != null) {
-      double annotationVersion = annotation.value();
-      if (annotationVersion > version) {
-        return false;
-      }
-```
-
 Generate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).
 ```
 </details>
@@ -647,8 +392,8 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java",
-      "search": "@Override public void skipValue() throws IOException {\n    if (peek() == JsonToken.NAME) {\n      nextName();\n      pathNames[stackSize - 2] = \"null\";\n    } else {\n      popStack();\n      pathNames[stackSize - 1] = \"null\";\n    }\n    pathIndices[stackSize - 1]++;\n  }",
-      "replace": "@Override public void skipValue() throws IOException {\n    JsonToken token = peek();\n    if (token == JsonToken.NAME) {\n      // Skip a name/value pair: consume the name and then discard the value.\n      nextName();\n      if (stackSize > 0) {\n        pathNames[stackSize - 2] = \"null\";\n      }\n    } else {\n      // Skip a primitive, null, array, or object value.\n      popStack();\n      if (stackSize > 0) {\n        pathNames[stackSize - 1] = \"null\";\n      }\n    }\n    if (stackSize > 0) {\n      pathIndices[stackSize - 1]++;\n    }\n  }"
+      "search": "  @Override public void skipValue() throws IOException {\n    if (peek() == JsonToken.NAME) {\n      nextName();\n      pathNames[stackSize - 2] = \"null\";\n    } else {\n      popStack();\n      pathNames[stackSize - 1] = \"null\";\n    }\n    pathIndices[stackSize - 1]++;\n  }",
+      "replace": "  @Override public void skipValue() throws IOException {\n    if (peek() == JsonToken.NAME) {\n      nextName();\n      // Guard against unexpected stack sizes (e.g., when at top level)\n      if (stackSize >= 2) {\n        pathNames[stackSize - 2] = \"null\";\n      }\n    } else {\n      popStack();\n      if (stackSize > 0) {\n        pathNames[stackSize - 1] = \"null\";\n      }\n    }\n    if (stackSize > 0) {\n      pathIndices[stackSize - 1]++;\n    }\n  }"
     }
   ]
 }
@@ -660,24 +405,19 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
-index 0121231..867589e 100644
+index 0121231..cdbc46f 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
-@@ -254,14 +254,23 @@ public final class JsonTreeReader extends JsonReader {
-   }
- 
+@@ -256,12 +256,19 @@ public final class JsonTreeReader extends JsonReader {
    @Override public void skipValue() throws IOException {
--    if (peek() == JsonToken.NAME) {
-+    JsonToken token = peek();
-+    if (token == JsonToken.NAME) {
-+      // Skip a name/value pair: consume the name and then discard the value.
+     if (peek() == JsonToken.NAME) {
        nextName();
 -      pathNames[stackSize - 2] = "null";
-+      if (stackSize > 0) {
++      // Guard against unexpected stack sizes (e.g., when at top level)
++      if (stackSize >= 2) {
 +        pathNames[stackSize - 2] = "null";
 +      }
      } else {
-+      // Skip a primitive, null, array, or object value.
        popStack();
 -      pathNames[stackSize - 1] = "null";
 +      if (stackSize > 0) {
@@ -697,7 +437,7 @@ index 0121231..867589e 100644
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 2/2 | 0/0 | ✅ Yes | 50.30s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 2/2 | 0/0 | ✅ Yes | 51.04s |
 
 ### Verification Attempt 1 (Resolved)
 <details>
@@ -705,24 +445,19 @@ index 0121231..867589e 100644
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
-index 0121231..867589e 100644
+index 0121231..cdbc46f 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java
-@@ -254,14 +254,23 @@ public final class JsonTreeReader extends JsonReader {
-   }
- 
+@@ -256,12 +256,19 @@ public final class JsonTreeReader extends JsonReader {
    @Override public void skipValue() throws IOException {
--    if (peek() == JsonToken.NAME) {
-+    JsonToken token = peek();
-+    if (token == JsonToken.NAME) {
-+      // Skip a name/value pair: consume the name and then discard the value.
+     if (peek() == JsonToken.NAME) {
        nextName();
 -      pathNames[stackSize - 2] = "null";
-+      if (stackSize > 0) {
++      // Guard against unexpected stack sizes (e.g., when at top level)
++      if (stackSize >= 2) {
 +        pathNames[stackSize - 2] = "null";
 +      }
      } else {
-+      // Skip a primitive, null, array, or object value.
        popStack();
 -      pathNames[stackSize - 1] = "null";
 +      if (stackSize > 0) {
@@ -771,7 +506,7 @@ Systematic Multi-File Investigation Protocol:
    - Follow 1-hop pipeline callers: when `Container sites overview` reveals a utility/helper method in another file calling the problematic API, run `sootup_find_invocations(helper_class, helper_method)` to discover upstream callers (e.g. spec/builder/config classes) whose inputs need filtering or normalization too.
    - Run sootup_find_allocations on the base type or factory-created subtype to locate all factory registration/instantiation sites across other files.
    - AVOID SEQUENTIAL INNER-CLASS LOOPS: Never loop sootup_inspect_method over numbered anonymous subclasses ($1, $2, $3, ...) one by one. Pass `include_inner=true` on the outer class in a SINGLE call, or use `sootup_find_invocations` (with `scope_class` if needed) to scan all inner call sites at once.
-   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Containers summary:` / `Container sites overview:`), or sootup_find_allocations reports companion outer files besides the first file you read, you MUST inspect those companion containers using `read_source_file` or `sootup_inspect_method`. Do NOT stop after finding a defect in one file when other containers share the same faulty pattern; conversely, if verified evidence shows sibling files are clean, include ONLY genuinely buggy files in localized_files.
+   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Containers summary:` / `Container sites overview:`), or sootup_find_allocations reports companion outer files besides the first file you read, you MUST inspect those companion containers using `read_source_file` or `sootup_inspect_method`. In particular, do NOT dismiss a companion container listed under a matching `signature_filter` overload without verifying the actual reported line(s) / method body (e.g., via `sootup_inspect_method` with `include_inner=true` or `read_source_file` at the exact reported line). Do NOT stop after finding a defect in one file when other containers share the same faulty pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
 3. Verify Intended Semantics & Inspect Source: Use read_source_file to confirm exact line numbers across every affected file, and double-check whether the issue expects boundary/empty inputs to be excluded/rejected vs. included.
 4. Conclude with your structured diagnosis JSON block containing ALL localized files:
 

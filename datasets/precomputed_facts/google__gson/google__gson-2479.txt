@@ -1,16 +1,4 @@
 === CLASS HIERARCHY FACT ===
-Target: com.google.gson.GsonBuilder
-Method Override Filter: registerTypeAdapter
-
-Superclasses:
- - java.lang.Object
-
-Subclasses:
- (None)
-
-Implemented Interfaces:
-
-=== CLASS HIERARCHY FACT ===
 Target: com.google.gson.JsonElement
 Method Override Filter: registerTypeAdapter
 
@@ -33,6 +21,18 @@ Subclasses:
  [Declared in file/class: com.google.gson.JsonPrimitive] (1 subclasses, 0 declaring registerTypeAdapter):
    - com.google.gson.JsonPrimitive
   ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.GsonBuilder
+Method Override Filter: registerTypeAdapter
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
 
 === CLASS HIERARCHY FACT ===
 Target: com.google.gson.annotations.JsonAdapter

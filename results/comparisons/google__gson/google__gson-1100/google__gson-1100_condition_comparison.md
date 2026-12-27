@@ -10,11 +10,12 @@
 | **Method Hit** | ❌ No | ❌ No | ❌ No |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **All Files + Fault Region (Method or ≤25L)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 4 (4 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 15 (7 Source, 8 SootUp MCP) |
-| **Total Tokens** | 15624 | 13510 | 205041 |
-| **Latency** | 14.9s | 16.7s | 55.4s |
+| **Tool Calls Breakdown** | 15 (15 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 11 (10 Source, 1 SootUp MCP) |
+| **Total Tokens** | 101149 | 13096 | 132052 |
+| **Latency** | 30.8s | 12.1s | 37.3s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Baseline Smoke Test** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **FAIL_TO_PASS** | 1/1 | 1/1 | 1/1 |
 | **PASS_TO_PASS** | 2/2 | 2/2 | 2/2 |
 | **Initial Resolved (Pass@1)** | ❌ No | ❌ No | ❌ No |

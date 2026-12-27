@@ -23,18 +23,6 @@ Implemented Interfaces:
   ... (truncated for conciseness)
 
 === CLASS HIERARCHY FACT ===
-Target: com.google.gson.GsonBuilder
-Method Override Filter: translateName
-
-Superclasses:
- - java.lang.Object
-
-Subclasses:
- (None)
-
-Implemented Interfaces:
-
-=== CLASS HIERARCHY FACT ===
 Target: com.google.gson.FieldNamingStrategy
 Method Override Filter: translateName
 
@@ -57,6 +45,18 @@ Implementing Classes:
    - com.google.gson.FieldNamingPolicy$3 [declares translateName]
    - com.google.gson.FieldNamingPolicy$4 [declares translateName]
   ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.GsonBuilder
+Method Override Filter: translateName
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
 
 === INVOCATION SITE FACT ===
 Target Method: *.translateName

@@ -26,25 +26,26 @@
 | Metric | Value |
 | :--- | :--- |
 | Tool Calls Count | 2 (2 Source, 0 SootUp MCP) |
-| Prompt Tokens | 12858 |
-| Completion Tokens | 652 |
-| Total Tokens | 13510 |
-| Execution Latency | 16.69s |
+| Prompt Tokens | 12516 |
+| Completion Tokens | 580 |
+| Total Tokens | 13096 |
+| Execution Latency | 12.09s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
 | Patch Generated | ✅ Yes (2 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 2 (feedback: `sanitized`) |
 | Initial SWE-bench Resolved (Pass@1) | ❌ No (0/1 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 1/1 |
 | PASS_TO_PASS | 2/2 |
 | SWE-bench Resolved | ✅ Yes |
-| Repair Tokens | 7474 |
-| Repair Latency | 85.95s |
-| Verification Latency | 99.16s |
+| Repair Tokens | 7547 |
+| Repair Latency | 89.55s |
+| Verification Latency | 101.34s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
@@ -59,17 +60,17 @@
   "localized_classes": ["com.google.gson.DefaultDateTypeAdapter"],
   "localized_methods": ["com.google.gson.DefaultDateTypeAdapter.write"],
   "localized_lines": {
-    "gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java": [86, 87, 88, 89, 90]
+    "gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java": [86, 90]
   },
-  "root_cause_explanation": "When Gson is configured with a custom date format (via GsonBuilder.setDateFormat), it registers a DefaultDateTypeAdapter for java.util.Date. The adapter's write(JsonWriter out, Date value) method unconditionally calls enUsFormat.format(value) without checking whether the supplied Date instance is null. If a POJO contains a null Date field, the adapter receives a null value, and SimpleDateFormat.format(null) triggers a NullPointerException inside java.util.Calendar.setTime, as shown in the stack trace. The missing null‑check in DefaultDateTypeAdapter.write is the root cause of the failure."
+  "root_cause_explanation": "The DefaultDateTypeAdapter.write method (lines 86‑90) formats a Date value without checking for null. When Gson is configured with setDateFormat and encounters a null Date field, enUsFormat.format(value) is invoked with a null argument, causing a NullPointerException inside SimpleDateFormat (which calls Calendar.setTime). Adding a null check (e.g., if (value == null) out.nullValue(); else out.value(enUsFormat.format(value));) fixes the crash."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 2940 | 50.90s |
-| 2 | 2 | `compile_passed` | ✅ Passed | 4534 | 35.05s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 2845 | 51.01s |
+| 2 | 2 | `compile_passed` | ✅ Passed | 4702 | 38.54s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -78,7 +79,7 @@
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
 When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
 Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
@@ -143,15 +144,12 @@ Exception in thread "main" java.lang.NullPointerException
 ### Stage-1 Fault Localization (Condition B):
 - Localized files: ['gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java']
 - Localized methods: ['com.google.gson.DefaultDateTypeAdapter.write']
-- Diagnosis summary: When Gson is configured with a custom date format (via GsonBuilder.setDateFormat), it registers a DefaultDateTypeAdapter for java.util.Date. The adapter's write(JsonWriter out, Date value) method unconditionally calls enUsFormat.format(value) without checking whether the supplied Date instance is null. If a POJO contains a null Date field, the adapter receives a null value, and SimpleDateFormat.format(null) triggers a NullPointerException inside java.util.Calendar.setTime, as shown in the stack trace. The missing null‑check in DefaultDateTypeAdapter.write is the root cause of the failure.
+- Diagnosis summary: The DefaultDateTypeAdapter.write method (lines 86‑90) formats a Date value without checking for null. When Gson is configured with setDateFormat and encounters a null Date field, enUsFormat.format(value) is invoked with a null argument, causing a NullPointerException inside SimpleDateFormat (which calls Calendar.setTime). Adding a null check (e.g., if (value == null) out.nullValue(); else out.value(enUsFormat.format(value));) fixes the crash.
 
 ### Source Code (strictly scoped to localized files):
-### File: `gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java` (localized lines: [86, 87, 88, 89, 90])
+### File: `gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java` (localized lines: [86, 90])
 Localized line anchors:
 - Line 86: `public void write(JsonWriter out, Date value) throws IOException {` [in `public DefaultDateTypeAdapter(Class<? extends Date> dateType, int dateStyle, int timeStyle`]
-- Line 87: `synchronized (localFormat) {` [in `public void write(JsonWriter out, Date value) throws IOException {`]
-- Line 88: `String dateFormatAsString = enUsFormat.format(value);` [in `public void write(JsonWriter out, Date value) throws IOException {`]
-- Line 89: `out.value(dateFormatAsString);` [in `public void write(JsonWriter out, Date value) throws IOException {`]
 - Line 90: `}` [in `public void write(JsonWriter out, Date value) throws IOException {`]
 ```java
 // --- Lines 1-134 ---
@@ -304,7 +302,7 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
     {
       "file": "gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java",
       "search": "  @Override\n  public void write(JsonWriter out, Date value) throws IOException {\n    synchronized (localFormat) {\n      String dateFormatAsString = enUsFormat.format(value);\n      out.value(dateFormatAsString);\n    }\n  }",
-      "replace": "  @Override\n  public void write(JsonWriter out, Date value) throws IOException {\n    if (value == null) {\n      out.nullValue();\n      return;\n    }\n    synchronized (localFormat) {\n      String dateFormatAsString = enUsFormat.format(value);\n      out.value(dateFormatAsString);\n    }\n  }"
+      "replace": "  @Override\n  public void write(JsonWriter out, Date value) throws IOException {\n    synchronized (localFormat) {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        String dateFormatAsString = enUsFormat.format(value);\n        out.value(dateFormatAsString);\n      }\n    }\n  }"
     }
   ]
 }
@@ -316,20 +314,23 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
-index 95eb42b..1ab606c 100644
+index 95eb42b..14f1b03 100644
 --- a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
 +++ b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
-@@ -84,6 +84,10 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
-   // See issue 162
+@@ -85,8 +85,12 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
    @Override
    public void write(JsonWriter out, Date value) throws IOException {
-+    if (value == null) {
-+      out.nullValue();
-+      return;
-+    }
      synchronized (localFormat) {
-       String dateFormatAsString = enUsFormat.format(value);
-       out.value(dateFormatAsString);
+-      String dateFormatAsString = enUsFormat.format(value);
+-      out.value(dateFormatAsString);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        String dateFormatAsString = enUsFormat.format(value);
++        out.value(dateFormatAsString);
++      }
+     }
+   }
 ```
 </details>
 
@@ -342,20 +343,23 @@ Your previous patch failed Stage-3 SWE-bench verification tests.
 Previous patch that was evaluated:
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
-index 95eb42b..1ab606c 100644
+index 95eb42b..14f1b03 100644
 --- a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
 +++ b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
-@@ -84,6 +84,10 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
-   // See issue 162
+@@ -85,8 +85,12 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
    @Override
    public void write(JsonWriter out, Date value) throws IOException {
-+    if (value == null) {
-+      out.nullValue();
-+      return;
-+    }
      synchronized (localFormat) {
-       String dateFormatAsString = enUsFormat.format(value);
-       out.value(dateFormatAsString);
+-      String dateFormatAsString = enUsFormat.format(value);
+-      out.value(dateFormatAsString);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        String dateFormatAsString = enUsFormat.format(value);
++        out.value(dateFormatAsString);
++      }
+     }
+   }
 ```
 Verification feedback (sanitized):
 ```text
@@ -366,8 +370,8 @@ Stage-3 SWE-bench Verification Failed:
 - Summary: Failed 1/1 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: com.google.gson.DefaultDateTypeAdapterTest#testNullValue
 - Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.172 s <<< FAILURE! -- in com.google.gson.DefaultDateTypeAdapterTest
-  [ERROR] com.google.gson.DefaultDateTypeAdapterTest.testNullValue -- Time elapsed: 0.092 s <<< ERROR!
+  [ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.164 s <<< FAILURE! -- in com.google.gson.DefaultDateTypeAdapterTest
+  [ERROR] com.google.gson.DefaultDateTypeAdapterTest.testNullValue -- Time elapsed: 0.087 s <<< ERROR!
   com.google.gson.JsonParseException: The date should be a string value
   	at com.google.gson.DefaultDateTypeAdapter.read(DefaultDateTypeAdapter.java:100)
   	at com.google.gson.DefaultDateTypeAdapter.read(DefaultDateTypeAdapter.java:40)
@@ -393,7 +397,7 @@ Keep any edits from your previous patch that are still required, add/revise edit
     {
       "file": "gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java",
       "search": "  @Override\n  public void write(JsonWriter out, Date value) throws IOException {\n    synchronized (localFormat) {\n      String dateFormatAsString = enUsFormat.format(value);\n      out.value(dateFormatAsString);\n    }\n  }",
-      "replace": "  @Override\n  public void write(JsonWriter out, Date value) throws IOException {\n    if (value == null) {\n      out.nullValue();\n      return;\n    }\n    synchronized (localFormat) {\n      String dateFormatAsString = enUsFormat.format(value);\n      out.value(dateFormatAsString);\n    }\n  }"
+      "replace": "  @Override\n  public void write(JsonWriter out, Date value) throws IOException {\n    synchronized (localFormat) {\n      if (value == null) {\n        out.nullValue();\n      } else {\n        String dateFormatAsString = enUsFormat.format(value);\n        out.value(dateFormatAsString);\n      }\n    }\n  }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java",
@@ -410,21 +414,23 @@ Keep any edits from your previous patch that are still required, add/revise edit
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
-index 95eb42b..b5cf32c 100644
+index 95eb42b..c135844 100644
 --- a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
 +++ b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
-@@ -84,6 +84,10 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
-   // See issue 162
+@@ -85,14 +85,23 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
    @Override
    public void write(JsonWriter out, Date value) throws IOException {
-+    if (value == null) {
-+      out.nullValue();
-+      return;
-+    }
      synchronized (localFormat) {
-       String dateFormatAsString = enUsFormat.format(value);
-       out.value(dateFormatAsString);
-@@ -92,7 +96,12 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
+-      String dateFormatAsString = enUsFormat.format(value);
+-      out.value(dateFormatAsString);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        String dateFormatAsString = enUsFormat.format(value);
++        out.value(dateFormatAsString);
++      }
+     }
+   }
  
    @Override
    public Date read(JsonReader in) throws IOException {
@@ -444,8 +450,8 @@ index 95eb42b..b5cf32c 100644
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 0/2 | ❌ No | 43.85s |
-| 2 | `sanitized` | ✅ Yes | 1/1 | 2/2 | ✅ Yes | 55.31s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 0/2 | ❌ No | 44.60s |
+| 2 | `sanitized` | ✅ Yes | 1/1 | 2/2 | ✅ Yes | 56.74s |
 
 ### Verification Attempt 1 (Failed)
 - **Failure Reason:** Failed 1/1 FAIL_TO_PASS test(s)
@@ -454,20 +460,23 @@ index 95eb42b..b5cf32c 100644
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
-index 95eb42b..1ab606c 100644
+index 95eb42b..14f1b03 100644
 --- a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
 +++ b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
-@@ -84,6 +84,10 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
-   // See issue 162
+@@ -85,8 +85,12 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
    @Override
    public void write(JsonWriter out, Date value) throws IOException {
-+    if (value == null) {
-+      out.nullValue();
-+      return;
-+    }
      synchronized (localFormat) {
-       String dateFormatAsString = enUsFormat.format(value);
-       out.value(dateFormatAsString);
+-      String dateFormatAsString = enUsFormat.format(value);
+-      out.value(dateFormatAsString);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        String dateFormatAsString = enUsFormat.format(value);
++        out.value(dateFormatAsString);
++      }
+     }
+   }
 ```
 </details>
 
@@ -483,8 +492,8 @@ Stage-3 SWE-bench Verification Failed:
 - Summary: Failed 1/1 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: com.google.gson.DefaultDateTypeAdapterTest#testNullValue
 - Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.172 s <<< FAILURE! -- in com.google.gson.DefaultDateTypeAdapterTest
-  [ERROR] com.google.gson.DefaultDateTypeAdapterTest.testNullValue -- Time elapsed: 0.092 s <<< ERROR!
+  [ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.164 s <<< FAILURE! -- in com.google.gson.DefaultDateTypeAdapterTest
+  [ERROR] com.google.gson.DefaultDateTypeAdapterTest.testNullValue -- Time elapsed: 0.087 s <<< ERROR!
   com.google.gson.JsonParseException: The date should be a string value
   	at com.google.gson.DefaultDateTypeAdapter.read(DefaultDateTypeAdapter.java:100)
   	at com.google.gson.DefaultDateTypeAdapter.read(DefaultDateTypeAdapter.java:40)
@@ -503,21 +512,23 @@ Stage-3 SWE-bench Verification Failed:
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
-index 95eb42b..b5cf32c 100644
+index 95eb42b..c135844 100644
 --- a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
 +++ b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
-@@ -84,6 +84,10 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
-   // See issue 162
+@@ -85,14 +85,23 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
    @Override
    public void write(JsonWriter out, Date value) throws IOException {
-+    if (value == null) {
-+      out.nullValue();
-+      return;
-+    }
      synchronized (localFormat) {
-       String dateFormatAsString = enUsFormat.format(value);
-       out.value(dateFormatAsString);
-@@ -92,7 +96,12 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
+-      String dateFormatAsString = enUsFormat.format(value);
+-      out.value(dateFormatAsString);
++      if (value == null) {
++        out.nullValue();
++      } else {
++        String dateFormatAsString = enUsFormat.format(value);
++        out.value(dateFormatAsString);
++      }
+     }
+   }
  
    @Override
    public Date read(JsonReader in) throws IOException {
@@ -554,7 +565,7 @@ Do not ignore static evidence. Use the source code inspection tools to verify th
 
 CRITICAL MULTI-FILE INSTRUCTION:
 Real-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).
-When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern; conversely, exclude unrelated files once verified.
+When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
 
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
@@ -616,6 +627,30 @@ Exception in thread "main" java.lang.NullPointerException
 
 ### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):
 === CLASS HIERARCHY FACT ===
+Target: com.google.gson.TypeAdapter
+Method Override Filter: write
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 50 subclasses across 15 declaring files/containers; 15 declaring write):
+ Declaring outer files/classes: com.google.gson.DefaultDateTypeAdapter, com.google.gson.Gson, com.google.gson.TypeAdapter, com.google.gson.internal.Excluder, com.google.gson.internal.bind.ArrayTypeAdapter, com.google.gson.internal.bind.CollectionTypeAdapterFactory, com.google.gson.internal.bind.DateTypeAdapter, com.google.gson.internal.bind.MapTypeAdapterFactory, com.google.gson.internal.bind.ObjectTypeAdapter, com.google.gson.internal.bind.ReflectiveTypeAdapterFactory, com.google.gson.internal.bind.SqlDateTypeAdapter, com.google.gson.internal.bind.TimeTypeAdapter, com.google.gson.internal.bind.TreeTypeAdapter, com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper, com.google.gson.internal.bind.TypeAdapters
+
+ [Declared in file/class: com.google.gson.DefaultDateTypeAdapter] (1 subclasses, 1 declaring write):
+   - com.google.gson.DefaultDateTypeAdapter [declares write]
+
+ [Declared in file/class: com.google.gson.Gson] (6 subclasses, 6 declaring write):
+   - com.google.gson.Gson$1 [declares write] (instantiated in method: doubleAdapter)
+   - com.google.gson.Gson$2 [declares write] (instantiated in method: floatAdapter)
+   - com.google.gson.Gson$3 [declares write] (instantiated in method: longAdapter)
+   - com.google.gson.Gson$4 [declares write] (instantiated in method: atomicLongAdapter)
+   - com.google.gson.Gson$5 [declares write] (instantiated in method: atomicLongArrayAdapter)
+   - com.google.gson.Gson$FutureTypeAdapter [declares write] (instantiated in method: getAdapter)
+
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
 Target: com.google.gson.Gson
 Method Override Filter: write
 
@@ -629,19 +664,6 @@ Implemented Interfaces:
 
 === CLASS HIERARCHY FACT ===
 Target: com.google.gson.DefaultDateTypeAdapter
-Method Override Filter: write
-
-Superclasses:
- - com.google.gson.TypeAdapter [declares write]
- - java.lang.Object
-
-Subclasses:
- (None)
-
-Implemented Interfaces:
-
-=== CLASS HIERARCHY FACT ===
-Target: com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper
 Method Override Filter: write
 
 Superclasses:
@@ -678,40 +700,6 @@ Match Found:
  - Invokes: <com.google.gson.Gson: void toJson(com.google.gson.JsonElement,java.lang.Appendable)>
  - Enclosing Method: <com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>
   ... (truncated for conciseness)
-
-=== INVOCATION SITE FACT ===
-Target Method: *.setTime
-Total Matches: 1 across 1 declaring files/containers
-Containers summary: com.google.gson.internal.bind.util.ISO8601Utils (1)
-Container sites overview:
- - com.google.gson.internal.bind.util.ISO8601Utils: format:69 [Calendar.setTime]
-
---- Container: com.google.gson.internal.bind.util.ISO8601Utils (1 matches) ---
-Match Found:
- - Invokes: <java.util.Calendar: void setTime(java.util.Date)>
- - Enclosing Method: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>
- - Source Line: 69
- - Jimple Stmt: virtualinvoke calendar.<java.util.Calendar: void setTime(java.util.Date)>(date)
-
-=== INVOCATION SITE FACT ===
-Target Method: com.google.gson.internal.bind.util.ISO8601Utils.format
-Total Matches: 2 across 1 declaring files/containers
-Containers summary: com.google.gson.internal.bind.util.ISO8601Utils (2)
-Container sites overview:
- - com.google.gson.internal.bind.util.ISO8601Utils: format:56, format:45 [ISO8601Utils.format]
-
---- Container: com.google.gson.internal.bind.util.ISO8601Utils (2 matches) ---
-Match Found:
- - Invokes: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>
- - Enclosing Method: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean)>
- - Source Line: 56
- - Jimple Stmt: $stack3 = staticinvoke <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>(date, millis, $stack2)
-
-Match Found:
- - Invokes: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>
- - Enclosing Method: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date)>
- - Source Line: 45
- - Jimple Stmt: $stack2 = staticinvoke <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>(date, 0, $stack1)
 
 === INVOCATION SITE FACT ===
 Target Method: com.google.gson.TypeAdapter.toJson

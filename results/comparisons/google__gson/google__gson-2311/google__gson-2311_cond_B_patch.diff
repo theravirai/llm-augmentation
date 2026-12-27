@@ -1,57 +1,36 @@
 diff --git a/gson/src/main/java/com/google/gson/JsonPrimitive.java b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-index 66dacfe..21b3462 100644
+index 66dacfe..3ad45f6 100644
 --- a/gson/src/main/java/com/google/gson/JsonPrimitive.java
 +++ b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-@@ -253,13 +253,25 @@ public final class JsonPrimitive extends JsonElement {
-       return 31;
+@@ -254,8 +254,12 @@ public final class JsonPrimitive extends JsonElement {
      }
      // Using recommended hashing algorithm from Effective Java for longs and doubles
-+    // Special handling for BigInteger to avoid loss of information
-+    if (value instanceof BigInteger) {
-+      BigInteger bi = (BigInteger) value;
-+      // If the BigInteger fits in a signed long, hash based on its long value so that
-+      // JsonPrimitive(5) and JsonPrimitive(BigInteger.valueOf(5)) have the same hash.
-+      if (bi.bitLength() <= 63) {
-+        long v = bi.longValue();
-+        return (int) (v ^ (v >>> 32));
-+      }
-+      // Otherwise use BigInteger's own hashCode.
-+      return bi.hashCode();
-+    }
      if (isIntegral(this)) {
 -      long value = getAsNumber().longValue();
 -      return (int) (value ^ (value >>> 32));
++      if (value instanceof BigInteger) {
++        long v = ((BigInteger) value).longValue();
++        return (int) (v ^ (v >>> 32));
++      }
 +      long v = getAsNumber().longValue();
 +      return (int) (v ^ (v >>> 32));
      }
      if (value instanceof Number) {
--      long value = Double.doubleToLongBits(getAsNumber().doubleValue());
--      return (int) (value ^ (value >>> 32));
-+      long v = Double.doubleToLongBits(getAsNumber().doubleValue());
-+      return (int) (v ^ (v >>> 32));
-     }
-     return value.hashCode();
-   }
-@@ -277,11 +289,21 @@ public final class JsonPrimitive extends JsonElement {
-     if (obj == null || getClass() != obj.getClass()) {
-       return false;
-     }
--    JsonPrimitive other = (JsonPrimitive)obj;
-+    JsonPrimitive other = (JsonPrimitive) obj;
-     if (value == null) {
+       long value = Double.doubleToLongBits(getAsNumber().doubleValue());
+@@ -282,6 +286,16 @@ public final class JsonPrimitive extends JsonElement {
        return other.value == null;
      }
-+    // Integral numbers comparison – handle BigInteger specially
      if (isIntegral(this) && isIntegral(other)) {
-+      // If either side is a BigInteger, compare using BigInteger semantics
-+      if (value instanceof BigInteger || other.value instanceof BigInteger) {
-+        BigInteger left = (value instanceof BigInteger) ? (BigInteger) value
-+            : BigInteger.valueOf(getAsNumber().longValue());
-+        BigInteger right = (other.value instanceof BigInteger) ? (BigInteger) other.value
-+            : BigInteger.valueOf(other.getAsNumber().longValue());
-+        return left.equals(right);
++      // Both are integral types. Handle BigInteger specially to avoid precision loss.
++      if (value instanceof BigInteger && other.value instanceof BigInteger) {
++        return ((BigInteger) value).equals((BigInteger) other.value);
 +      }
-+      // Neither side is BigInteger – safe to compare as long
++      if (value instanceof BigInteger) {
++        return ((BigInteger) value).equals(BigInteger.valueOf(other.getAsNumber().longValue()));
++      }
++      if (other.value instanceof BigInteger) {
++        return BigInteger.valueOf(getAsNumber().longValue()).equals((BigInteger) other.value);
++      }
        return getAsNumber().longValue() == other.getAsNumber().longValue();
      }
      if (value instanceof Number && other.value instanceof Number) {

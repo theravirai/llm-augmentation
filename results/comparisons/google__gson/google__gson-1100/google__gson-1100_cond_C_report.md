@@ -25,75 +25,66 @@
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 15 (7 Source, 8 SootUp MCP) |
-| Prompt Tokens | 203051 |
-| Completion Tokens | 1990 |
-| Total Tokens | 205041 |
-| Execution Latency | 55.42s |
+| Tool Calls Count | 11 (10 Source, 1 SootUp MCP) |
+| Prompt Tokens | 130287 |
+| Completion Tokens | 1765 |
+| Total Tokens | 132052 |
+| Execution Latency | 37.25s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
 | Patch Generated | ✅ Yes (2 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 2 (feedback: `sanitized`) |
 | Initial SWE-bench Resolved (Pass@1) | ❌ No (0/1 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 1/1 |
 | PASS_TO_PASS | 2/2 |
 | SWE-bench Resolved | ✅ Yes |
-| Repair Tokens | 7579 |
-| Repair Latency | 81.03s |
-| Verification Latency | 98.28s |
+| Repair Tokens | 7901 |
+| Repair Latency | 89.17s |
+| Verification Latency | 103.72s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Source Tool | `search_source_code` | `{"query": "class DefaultDateTypeAdapter", "path": "", "file_pattern": "*.java...` | === Search Results for 'class DefaultDateTypeAdapter' (2 matches) === gson/src/main/java/com/goog... |
 | 2 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java...` | === File: gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java (Lines 1-134 of 134) ===... |
-| 3 | Source Tool | `search_source_code` | `{"query": "extends TypeAdapter<Date>", "path": "", "file_pattern": "*.java", ...` | === Search Results for 'extends TypeAdapter<Date>' (3 matches) === extras/src/main/java/com/googl... |
+| 3 | Source Tool | `search_source_code` | `{"query": "write(JsonWriter out, Date value)", "path": "", "file_pattern": "*...` | === Search Results for 'write(JsonWriter out, Date value)' (2 matches) === gson/src/main/java/com... |
 | 4 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/DateTypeAdapt...` | === File: gson/src/main/java/com/google/gson/internal/bind/DateTypeAdapter.java (Lines 1-88 of 88... |
-| 5 | SootUp MCP | `sootup_hierarchy` | `{"target_class": "DefaultDateTypeAdapter"}` | === CLASS HIERARCHY FACT === Target: com.google.gson.DefaultDateTypeAdapter  Superclasses:  - com... |
-| 6 | SootUp MCP | `sootup_find_invocations` | `{"target_class": "DefaultDateTypeAdapter", "target_method": "write"}` | === INVOCATION SITE FACT === Target Method: DefaultDateTypeAdapter.write Total Matches: 21 across... |
-| 7 | Source Tool | `search_source_code` | `{"query": "class UtcDateTypeAdapter", "path": "", "file_pattern": "*.java", "...` | === Search Results for 'class UtcDateTypeAdapter' (2 matches) === extras/src/main/java/com/google... |
-| 8 | Source Tool | `read_source_file` | `{"file_path": "extras/src/main/java/com/google/gson/typeadapters/UtcDateTypeA...` | === File: extras/src/main/java/com/google/gson/typeadapters/UtcDateTypeAdapter.java (Lines 1-200 ... |
-| 9 | SootUp MCP | `sootup_inspect_method` | `{"target_class": "Gson", "target_method": "toJson", "include_inner": false}` | === METHOD INSPECTION FACT === Signature: <com.google.gson.Gson: void toJson(com.google.gson.Json... |
-| 10 | SootUp MCP | `sootup_inspect_method` | `{"target_class": "TypeAdapter", "target_method": "write", "include_inner": fa...` | === METHOD INSPECTION FACT === Signature: <com.google.gson.TypeAdapter: void write(com.google.gso... |
-| 11 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/TypeAdapter.java", "start_l...` | === File: gson/src/main/java/com/google/gson/TypeAdapter.java (Lines 1-200 of 290) ===    1 \| /*... |
-| 12 | SootUp MCP | `sootup_inspect_method` | `{"target_class": "ArrayTypeAdapter", "target_method": "write", "include_inner...` | === METHOD INSPECTION FACT === Signature: <com.google.gson.internal.bind.ArrayTypeAdapter: void w... |
-| 13 | SootUp MCP | `sootup_inspect_method` | `{"target_class": "CollectionTypeAdapterFactory$Adapter", "target_method": "wr...` | === METHOD INSPECTION FACT === Signature: <com.google.gson.internal.bind.CollectionTypeAdapterFac... |
-| 14 | SootUp MCP | `sootup_inspect_method` | `{"target_class": "Excluder$1", "target_method": "write", "include_inner": false}` | === METHOD INSPECTION FACT === Signature: <com.google.gson.internal.Excluder$1: void write(com.go... |
-| 15 | SootUp MCP | `sootup_inspect_method` | `{"target_class": "Streams", "target_method": "write", "include_inner": false}` | === METHOD INSPECTION FACT === Signature: <com.google.gson.internal.Streams: void write(com.googl... |
+| 5 | SootUp MCP | `sootup_find_invocations` | `{"target_class": "DefaultDateTypeAdapter", "target_method": "write"}` | === INVOCATION SITE FACT === Target Method: DefaultDateTypeAdapter.write Total Matches: 21 across... |
+| 6 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/TypeAdapter.java", "start_l...` | === File: gson/src/main/java/com/google/gson/TypeAdapter.java (Lines 1-200 of 290) ===    1 \| /*... |
+| 7 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/Gson.java", "start_line": 6...` | === File: gson/src/main/java/com/google/gson/Gson.java (Lines 640-700 of 989) ===  640 \|    * </... |
+| 8 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/Excluder.java", "s...` | === File: gson/src/main/java/com/google/gson/internal/Excluder.java (Lines 120-160 of 251) ===  1... |
+| 9 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/Streams.java", "st...` | === File: gson/src/main/java/com/google/gson/internal/Streams.java (Lines 60-90 of 120) ===   60 ... |
+| 10 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/ArrayTypeAdap...` | === File: gson/src/main/java/com/google/gson/internal/bind/ArrayTypeAdapter.java (Lines 80-99 of ... |
+| 11 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/CollectionTyp...` | === File: gson/src/main/java/com/google/gson/internal/bind/CollectionTypeAdapterFactory.java (Lin... |
 
 ## LLM Model Final Diagnosis
 ```json
-Streams just delegates.
+All these correctly handle null. So only DefaultDateTypeAdapter lacks null check. Confirm that DateTypeAdapter (internal bind) handles null. Already seen it does.
 
-Thus only DefaultDateTypeAdapter is buggy.
+Thus only DefaultDateTypeAdapter is affected. No other containers have bug.
 
 Now produce final JSON.
 {
-  "localized_files": [
-    "gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java"
-  ],
-  "localized_classes": [
-    "com.google.gson.DefaultDateTypeAdapter"
-  ],
-  "localized_methods": [
-    "com.google.gson.DefaultDateTypeAdapter.write"
-  ],
+  "localized_files": ["gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java"],
+  "localized_classes": ["com.google.gson.DefaultDateTypeAdapter"],
+  "localized_methods": ["com.google.gson.DefaultDateTypeAdapter.write"],
   "localized_lines": {
     "gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java": [86, 87, 88, 89, 90]
   },
-  "root_cause_explanation": "The `DefaultDateTypeAdapter.write(JsonWriter, Date)` method formats the supplied `Date` value without first checking for `null`. When a POJO contains a `null` Date field and a `GsonBuilder` is configured with a custom date format (which creates a `DefaultDateTypeAdapter`), the call `enUsFormat.format(value)` receives `null` and triggers a `NullPointerException` inside `SimpleDateFormat.format`, as shown in the stack trace. Other adapters (e.g., `DateTypeAdapter`, `UtcDateTypeAdapter`, `ArrayTypeAdapter`, etc.) correctly handle `null` by writing a JSON `null` token. The bug is therefore isolated to `DefaultDateTypeAdapter.write`, which lacks the required null‑check, causing Gson to crash when serialising objects with null Date fields under a custom date format."
+  "root_cause_explanation": "The `DefaultDateTypeAdapter.write(JsonWriter out, Date value)` method formats the supplied `Date` without checking for `null`. When a POJO contains a `null` Date field and a `GsonBuilder` with a custom date format is used, the method calls `enUsFormat.format(value)`. `SimpleDateFormat.format(null)` internally invokes `Calendar.setTime(null)`, which throws a `NullPointerException`. Other adapters (e.g., `DateTypeAdapter`, `ArrayTypeAdapter`, `CollectionTypeAdapterFactory`) correctly handle `null` by writing a JSON `null` value. The missing null‑check in `DefaultDateTypeAdapter.write` is the sole source of the exception."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 2811 | 47.23s |
-| 2 | 2 | `compile_passed` | ✅ Passed | 4768 | 33.80s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 3084 | 52.42s |
+| 2 | 2 | `compile_passed` | ✅ Passed | 4817 | 36.75s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -102,7 +93,7 @@ Now produce final JSON.
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
 When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
 Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
@@ -167,7 +158,7 @@ Exception in thread "main" java.lang.NullPointerException
 ### Stage-1 Fault Localization (Condition C):
 - Localized files: ['gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java']
 - Localized methods: ['com.google.gson.DefaultDateTypeAdapter.write']
-- Diagnosis summary: The `DefaultDateTypeAdapter.write(JsonWriter, Date)` method formats the supplied `Date` value without first checking for `null`. When a POJO contains a `null` Date field and a `GsonBuilder` is configured with a custom date format (which creates a `DefaultDateTypeAdapter`), the call `enUsFormat.format(value)` receives `null` and triggers a `NullPointerException` inside `SimpleDateFormat.format`, as shown in the stack trace. Other adapters (e.g., `DateTypeAdapter`, `UtcDateTypeAdapter`, `ArrayTypeAdapter`, etc.) correctly handle `null` by writing a JSON `null` token. The bug is therefore isolated to `DefaultDateTypeAdapter.write`, which lacks the required null‑check, causing Gson to crash when serialising objects with null Date fields under a custom date format.
+- Diagnosis summary: The `DefaultDateTypeAdapter.write(JsonWriter out, Date value)` method formats the supplied `Date` without checking for `null`. When a POJO contains a `null` Date field and a `GsonBuilder` with a custom date format is used, the method calls `enUsFormat.format(value)`. `SimpleDateFormat.format(null)` internally invokes `Calendar.setTime(null)`, which throws a `NullPointerException`. Other adapters (e.g., `DateTypeAdapter`, `ArrayTypeAdapter`, `CollectionTypeAdapterFactory`) correctly handle `null` by writing a JSON `null` value. The missing null‑check in `DefaultDateTypeAdapter.write` is the sole source of the exception.
 
 ### Source Code (strictly scoped to localized files):
 ### File: `gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java` (localized lines: [86, 87, 88, 89, 90])
@@ -390,8 +381,8 @@ Stage-3 SWE-bench Verification Failed:
 - Summary: Failed 1/1 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: com.google.gson.DefaultDateTypeAdapterTest#testNullValue
 - Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.158 s <<< FAILURE! -- in com.google.gson.DefaultDateTypeAdapterTest
-  [ERROR] com.google.gson.DefaultDateTypeAdapterTest.testNullValue -- Time elapsed: 0.083 s <<< ERROR!
+  [ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.152 s <<< FAILURE! -- in com.google.gson.DefaultDateTypeAdapterTest
+  [ERROR] com.google.gson.DefaultDateTypeAdapterTest.testNullValue -- Time elapsed: 0.084 s <<< ERROR!
   com.google.gson.JsonParseException: The date should be a string value
   	at com.google.gson.DefaultDateTypeAdapter.read(DefaultDateTypeAdapter.java:100)
   	at com.google.gson.DefaultDateTypeAdapter.read(DefaultDateTypeAdapter.java:40)
@@ -468,8 +459,8 @@ index 95eb42b..b5cf32c 100644
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 0/2 | ❌ No | 44.01s |
-| 2 | `sanitized` | ✅ Yes | 1/1 | 2/2 | ✅ Yes | 54.27s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 0/2 | ❌ No | 46.92s |
+| 2 | `sanitized` | ✅ Yes | 1/1 | 2/2 | ✅ Yes | 56.81s |
 
 ### Verification Attempt 1 (Failed)
 - **Failure Reason:** Failed 1/1 FAIL_TO_PASS test(s)
@@ -507,8 +498,8 @@ Stage-3 SWE-bench Verification Failed:
 - Summary: Failed 1/1 FAIL_TO_PASS test(s)
 - Failing FAIL_TO_PASS entries: com.google.gson.DefaultDateTypeAdapterTest#testNullValue
 - Sanitized failure diagnostics:
-  [ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.158 s <<< FAILURE! -- in com.google.gson.DefaultDateTypeAdapterTest
-  [ERROR] com.google.gson.DefaultDateTypeAdapterTest.testNullValue -- Time elapsed: 0.083 s <<< ERROR!
+  [ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.152 s <<< FAILURE! -- in com.google.gson.DefaultDateTypeAdapterTest
+  [ERROR] com.google.gson.DefaultDateTypeAdapterTest.testNullValue -- Time elapsed: 0.084 s <<< ERROR!
   com.google.gson.JsonParseException: The date should be a string value
   	at com.google.gson.DefaultDateTypeAdapter.read(DefaultDateTypeAdapter.java:100)
   	at com.google.gson.DefaultDateTypeAdapter.read(DefaultDateTypeAdapter.java:40)
@@ -590,7 +581,7 @@ Systematic Multi-File Investigation Protocol:
    - Follow 1-hop pipeline callers: when `Container sites overview` reveals a utility/helper method in another file calling the problematic API, run `sootup_find_invocations(helper_class, helper_method)` to discover upstream callers (e.g. spec/builder/config classes) whose inputs need filtering or normalization too.
    - Run sootup_find_allocations on the base type or factory-created subtype to locate all factory registration/instantiation sites across other files.
    - AVOID SEQUENTIAL INNER-CLASS LOOPS: Never loop sootup_inspect_method over numbered anonymous subclasses ($1, $2, $3, ...) one by one. Pass `include_inner=true` on the outer class in a SINGLE call, or use `sootup_find_invocations` (with `scope_class` if needed) to scan all inner call sites at once.
-   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Containers summary:` / `Container sites overview:`), or sootup_find_allocations reports companion outer files besides the first file you read, you MUST inspect those companion containers using `read_source_file` or `sootup_inspect_method`. Do NOT stop after finding a defect in one file when other containers share the same faulty pattern; conversely, if verified evidence shows sibling files are clean, include ONLY genuinely buggy files in localized_files.
+   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Containers summary:` / `Container sites overview:`), or sootup_find_allocations reports companion outer files besides the first file you read, you MUST inspect those companion containers using `read_source_file` or `sootup_inspect_method`. In particular, do NOT dismiss a companion container listed under a matching `signature_filter` overload without verifying the actual reported line(s) / method body (e.g., via `sootup_inspect_method` with `include_inner=true` or `read_source_file` at the exact reported line). Do NOT stop after finding a defect in one file when other containers share the same faulty pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
 3. Verify Intended Semantics & Inspect Source: Use read_source_file to confirm exact line numbers across every affected file, and double-check whether the issue expects boundary/empty inputs to be excluded/rejected vs. included.
 4. Conclude with your structured diagnosis JSON block containing ALL localized files:
 

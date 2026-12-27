@@ -25,26 +25,27 @@
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 3 (3 Source, 0 SootUp MCP) |
-| Prompt Tokens | 22599 |
-| Completion Tokens | 888 |
-| Total Tokens | 23487 |
-| Execution Latency | 13.01s |
+| Tool Calls Count | 4 (4 Source, 0 SootUp MCP) |
+| Prompt Tokens | 32520 |
+| Completion Tokens | 1531 |
+| Total Tokens | 34051 |
+| Execution Latency | 22.93s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
 | Patch Generated | ✅ Yes (1 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 1 (feedback: `sanitized`) |
 | Initial SWE-bench Resolved (Pass@1) | ✅ Yes (2/2 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 2/2 |
 | PASS_TO_PASS | 1/1 |
 | SWE-bench Resolved | ✅ Yes |
-| Repair Tokens | 4287 |
-| Repair Latency | 44.73s |
-| Verification Latency | 64.55s |
+| Repair Tokens | 4268 |
+| Repair Latency | 42.47s |
+| Verification Latency | 65.79s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
@@ -52,6 +53,7 @@
 | 1 | Source Tool | `search_source_code` | `{"query": "class ISO8601Utils", "path": "", "file_pattern": "*.java", "max_re...` | === Search Results for 'class ISO8601Utils' (2 matches) === gson/src/main/java/com/google/gson/in... |
 | 2 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601U...` | === File: gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java (Lines 1-250 of... |
 | 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601U...` | === File: gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java (Lines 251-352 ... |
+| 4 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601U...` | === File: gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java (Lines 140-160 ... |
 
 ## LLM Model Final Diagnosis
 ```json
@@ -60,16 +62,16 @@
   "localized_classes": ["com.google.gson.internal.bind.util.ISO8601Utils"],
   "localized_methods": ["com.google.gson.internal.bind.util.ISO8601Utils.parse"],
   "localized_lines": {
-    "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java": [148, 156]
+    "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java": [151, 152, 154, 155]
   },
-  "root_cause_explanation": "The `parse` method treats date‑only strings (e.g., \"2022-14-30\") in a special early‑return path (lines 148‑156). It creates a `GregorianCalendar` with the constructor `new GregorianCalendar(year, month - 1, day)` which defaults to *lenient* mode. Consequently, invalid month or day values are silently rolled over (e.g., month 14 becomes February of the next year), producing a valid `Date` instead of throwing an exception. The later code path (used when a time component is present) correctly disables leniency via `calendar.setLenient(false)`. The bug is the missing `setLenient(false)` (and optionally explicit timezone handling) in the date‑only branch, causing the parser to accept non‑existent dates."
+  "root_cause_explanation": "In `ISO8601Utils.parse` the code path for date‑only strings (no time component and no time‑zone) creates a `GregorianCalendar` with `new GregorianCalendar(year, month - 1, day)` and returns `calendar.getTime()` without configuring the calendar to be non‑lenient. The default calendar is lenient, so out‑of‑range month or day values are silently rolled over (e.g., month 14 becomes March of the next year, day 30 of February rolls to March 2). The later code path (when a time component is present) correctly calls `calendar.setLenient(false)`, causing invalid dates to throw an exception. The missing `setLenient(false)` in the date‑only branch is the root cause that allows non‑existent dates like `2022-14-30` or `2022-12-33` to be parsed into valid `Date` objects instead of raising a `ParseException`."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 4287 | 44.73s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 4268 | 42.47s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -78,7 +80,7 @@
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
 When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
 Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
@@ -179,15 +181,17 @@ If this is expected behavior, let me know and I'll close the issue.
 ### Stage-1 Fault Localization (Condition B):
 - Localized files: ['gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java']
 - Localized methods: ['com.google.gson.internal.bind.util.ISO8601Utils.parse']
-- Diagnosis summary: The `parse` method treats date‑only strings (e.g., "2022-14-30") in a special early‑return path (lines 148‑156). It creates a `GregorianCalendar` with the constructor `new GregorianCalendar(year, month - 1, day)` which defaults to *lenient* mode. Consequently, invalid month or day values are silently rolled over (e.g., month 14 becomes February of the next year), producing a valid `Date` instead of throwing an exception. The later code path (used when a time component is present) correctly disables leniency via `calendar.setLenient(false)`. The bug is the missing `setLenient(false)` (and optionally explicit timezone handling) in the date‑only branch, causing the parser to accept non‑existent dates.
+- Diagnosis summary: In `ISO8601Utils.parse` the code path for date‑only strings (no time component and no time‑zone) creates a `GregorianCalendar` with `new GregorianCalendar(year, month - 1, day)` and returns `calendar.getTime()` without configuring the calendar to be non‑lenient. The default calendar is lenient, so out‑of‑range month or day values are silently rolled over (e.g., month 14 becomes March of the next year, day 30 of February rolls to March 2). The later code path (when a time component is present) correctly calls `calendar.setLenient(false)`, causing invalid dates to throw an exception. The missing `setLenient(false)` in the date‑only branch is the root cause that allows non‑existent dates like `2022-14-30` or `2022-12-33` to be parsed into valid `Date` objects instead of raising a `ParseException`.
 
 ### Source Code (strictly scoped to localized files):
-### File: `gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java` (localized lines: [148, 156])
+### File: `gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java` (localized lines: [151, 152, 154, 155])
 Localized line anchors:
-- Line 148: `// if the value has no time component (and no time zone), we are done` [in `public static Date parse(String date, ParsePosition pos) throws ParseException {`]
-- Line 156: `}` [in `public static Date parse(String date, ParsePosition pos) throws ParseException {`]
+- Line 151: `if (!hasT && (date.length() <= offset)) {` [in `public static Date parse(String date, ParsePosition pos) throws ParseException {`]
+- Line 152: `Calendar calendar = new GregorianCalendar(year, month - 1, day);` [in `public static Date parse(String date, ParsePosition pos) throws ParseException {`]
+- Line 154: `pos.setIndex(offset);` [in `public static Date parse(String date, ParsePosition pos) throws ParseException {`]
+- Line 155: `return calendar.getTime();` [in `public static Date parse(String date, ParsePosition pos) throws ParseException {`]
 ```java
-// --- Lines 1-266 ---
+// --- Lines 1-265 ---
 package com.google.gson.internal.bind.util;
 
 import java.text.ParseException;
@@ -453,7 +457,6 @@ public class ISO8601Utils
             fail = e;
         } catch (NumberFormatException e) {
             fail = e;
-        } catch (IllegalArgumentException e) {
 ```
 
 Generate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).
@@ -468,8 +471,8 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java",
-      "search": "            if (!hasT && (date.length() <= offset)) {\n                Calendar calendar = new GregorianCalendar(year, month - 1, day);\n\n                pos.setIndex(offset);\n                return calendar.getTime();\n            }",
-      "replace": "            if (!hasT && (date.length() <= offset)) {\n                Calendar calendar = new GregorianCalendar(year, month - 1, day);\n                calendar.setLenient(false);\n                pos.setIndex(offset);\n                return calendar.getTime();\n            }"
+      "search": "if (!hasT && (date.length() <= offset)) {\n                Calendar calendar = new GregorianCalendar(year, month - 1, day);\n\n                pos.setIndex(offset);\n                return calendar.getTime();\n            }",
+      "replace": "if (!hasT && (date.length() <= offset)) {\n                Calendar calendar = new GregorianCalendar(year, month - 1, day);\n                calendar.setLenient(false);\n                pos.setIndex(offset);\n                return calendar.getTime();\n            }"
     }
   ]
 }
@@ -499,7 +502,7 @@ index 99ec679..fe9114b 100644
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 2/2 | 1/1 | ✅ Yes | 64.55s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 2/2 | 1/1 | ✅ Yes | 65.79s |
 
 ### Verification Attempt 1 (Resolved)
 <details>
@@ -542,7 +545,7 @@ Do not ignore static evidence. Use the source code inspection tools to verify th
 
 CRITICAL MULTI-FILE INSTRUCTION:
 Real-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).
-When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern; conversely, exclude unrelated files once verified.
+When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
 
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json

@@ -11,41 +11,41 @@
 | Metric | Value |
 | :--- | :--- |
 | File Recall | 100.0% |
-| File Precision | 33.3% |
-| File F1-Score | 50.0% |
+| File Precision | 100.0% |
+| File F1-Score | 100.0% |
 | Method Hit | ✅ Yes (parse) |
 | Min Line Proximity | 0.0 lines |
 | All Files + Fault Region (Method or ≤25L) | ✅ Yes |
 
 ### File Identification Details
 - **Gold Files (1):** `gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java`
-- **Predicted Files (3):** `gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java, gson/src/main/java/com/google/gson/internal/bind/DateTypeAdapter.java, gson/src/main/java/com/google/gson/internal/bind/DefaultDateTypeAdapter.java`
+- **Predicted Files (1):** `gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java`
 - **Matched Files (1):** `gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java`
-- **Spurious Files (2):** `gson/src/main/java/com/google/gson/internal/bind/DefaultDateTypeAdapter.java, gson/src/main/java/com/google/gson/internal/bind/DateTypeAdapter.java`
 
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 8 (6 Source, 2 SootUp MCP) |
-| Prompt Tokens | 81828 |
-| Completion Tokens | 2716 |
-| Total Tokens | 84544 |
-| Execution Latency | 36.80s |
+| Tool Calls Count | 7 (4 Source, 3 SootUp MCP) |
+| Prompt Tokens | 72608 |
+| Completion Tokens | 2148 |
+| Total Tokens | 74756 |
+| Execution Latency | 32.79s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
 | Patch Generated | ✅ Yes (1 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 1 (feedback: `sanitized`) |
 | Initial SWE-bench Resolved (Pass@1) | ✅ Yes (2/2 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 2/2 |
 | PASS_TO_PASS | 1/1 |
 | SWE-bench Resolved | ✅ Yes |
-| Repair Tokens | 6687 |
-| Repair Latency | 40.64s |
-| Verification Latency | 61.85s |
+| Repair Tokens | 4907 |
+| Repair Latency | 52.26s |
+| Verification Latency | 64.18s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
@@ -53,43 +53,28 @@
 | 1 | Source Tool | `search_source_code` | `{"query": "class ISO8601Utils", "path": "", "file_pattern": "*.java", "max_re...` | === Search Results for 'class ISO8601Utils' (2 matches) === gson/src/main/java/com/google/gson/in... |
 | 2 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601U...` | === File: gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java (Lines 1-250 of... |
 | 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601U...` | === File: gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java (Lines 251-352 ... |
-| 4 | Source Tool | `search_source_code` | `{"query": "parse(String date", "path": "gson/src/main/java/com/google/gson/in...` | === Search Results for 'parse(String date' (1 matches) === gson/src/main/java/com/google/gson/int... |
-| 5 | SootUp MCP | `sootup_find_invocations` | `{"target_class": "ISO8601Utils", "target_method": "parse"}` | === INVOCATION SITE FACT === Target Method: ISO8601Utils.parse Total Matches: 2 across 2 declarin... |
-| 6 | SootUp MCP | `sootup_hierarchy` | `{"target_class": "ISO8601Utils"}` | === CLASS HIERARCHY FACT === Target: com.google.gson.internal.bind.util.ISO8601Utils  Superclasse... |
-| 7 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/DateTypeAdapt...` | === File: gson/src/main/java/com/google/gson/internal/bind/DateTypeAdapter.java (Lines 70-107 of ... |
-| 8 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/internal/bind/DefaultDateTy...` | === File: gson/src/main/java/com/google/gson/internal/bind/DefaultDateTypeAdapter.java (Lines 150... |
+| 4 | Source Tool | `search_source_code` | `{"query": "return calendar.getTime()", "path": "gson/src/main/java/com/google...` | === Search Results for 'return calendar.getTime()' (2 matches) === gson/src/main/java/com/google/... |
+| 5 | SootUp MCP | `sootup_find_invocations` | `{"target_class": "com.google.gson.internal.bind.util.ISO8601Utils", "target_m...` | === INVOCATION SITE FACT === Target Method: com.google.gson.internal.bind.util.ISO8601Utils.parse... |
+| 6 | SootUp MCP | `sootup_inspect_method` | `{"target_class": "com.google.gson.internal.bind.DateTypeAdapter", "target_met...` | === METHOD INSPECTION FACT === Signature: <com.google.gson.internal.bind.DateTypeAdapter: java.ut... |
+| 7 | SootUp MCP | `sootup_inspect_method` | `{"target_class": "com.google.gson.internal.bind.DefaultDateTypeAdapter", "tar...` | === METHOD INSPECTION FACT === Signature: <com.google.gson.internal.bind.DefaultDateTypeAdapter: ... |
 
 ## LLM Model Final Diagnosis
 ```json
 {
-  "localized_files": [
-    "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java",
-    "gson/src/main/java/com/google/gson/internal/bind/DateTypeAdapter.java",
-    "gson/src/main/java/com/google/gson/internal/bind/DefaultDateTypeAdapter.java"
-  ],
-  "localized_classes": [
-    "com.google.gson.internal.bind.util.ISO8601Utils",
-    "com.google.gson.internal.bind.DateTypeAdapter",
-    "com.google.gson.internal.bind.DefaultDateTypeAdapter"
-  ],
-  "localized_methods": [
-    "com.google.gson.internal.bind.util.ISO8601Utils.parse",
-    "com.google.gson.internal.bind.DateTypeAdapter.deserializeToDate",
-    "com.google.gson.internal.bind.DefaultDateTypeAdapter.deserializeToDate"
-  ],
+  "localized_files": ["gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java"],
+  "localized_classes": ["com.google.gson.internal.bind.util.ISO8601Utils"],
+  "localized_methods": ["com.google.gson.internal.bind.util.ISO8601Utils.parse"],
   "localized_lines": {
-    "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java": [152, 156],
-    "gson/src/main/java/com/google/gson/internal/bind/DateTypeAdapter.java": [88],
-    "gson/src/main/java/com/google/gson/internal/bind/DefaultDateTypeAdapter.java": [163]
+    "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java": [151, 152, 154, 155]
   },
-  "root_cause_explanation": "`ISO8601Utils.parse` has a fast‑path for date‑only strings (no time component). When the input lacks a 'T', the method creates a `GregorianCalendar` via `new GregorianCalendar(year, month - 1, day)`. This constructor creates the calendar in *lenient* mode, and the code never switches it to non‑lenient before calling `getTime()`. As a result, out‑of‑range values such as month 14 or day 33 are silently rolled over (e.g., \"2022-14-30\" becomes March 2 2023). The later branch that handles date‑time strings correctly sets `calendar.setLenient(false)`, but the date‑only branch does not, causing the observed bug where non‑existent dates are parsed into valid `Date` objects instead of throwing an exception. The adapters (`DateTypeAdapter` and `DefaultDateTypeAdapter`) invoke this method for fallback parsing, so they inherit the same incorrect behavior."
+  "root_cause_explanation": "In `ISO8601Utils.parse` the early‑return path for strings without a time component or time‑zone (lines 151‑156) creates a `GregorianCalendar` with the default lenient mode (`new GregorianCalendar(year, month‑1, day)`). Lenient calendars silently roll over out‑of‑range fields (e.g., month 14 → next year, day 33 → next month) and return a valid `Date`. The later parsing branch correctly sets `calendar.setLenient(false)`, but the early branch bypasses this validation, so inputs like \"2022-14-30\" or \"2022-12-33\" are parsed into unintended dates instead of throwing a `ParseException`. The fix is to make the early‑return calendar non‑lenient (e.g., instantiate with a timezone and call `setLenient(false)` before setting fields) or delegate to the same validation logic used in the full parsing path."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 6687 | 40.64s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 4907 | 52.26s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -98,7 +83,7 @@
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
 When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
 Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
@@ -197,17 +182,19 @@ If this is expected behavior, let me know and I'll close the issue.
 
 
 ### Stage-1 Fault Localization (Condition C):
-- Localized files: ['gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java', 'gson/src/main/java/com/google/gson/internal/bind/DateTypeAdapter.java', 'gson/src/main/java/com/google/gson/internal/bind/DefaultDateTypeAdapter.java']
-- Localized methods: ['com.google.gson.internal.bind.util.ISO8601Utils.parse', 'com.google.gson.internal.bind.DateTypeAdapter.deserializeToDate', 'com.google.gson.internal.bind.DefaultDateTypeAdapter.deserializeToDate']
-- Diagnosis summary: `ISO8601Utils.parse` has a fast‑path for date‑only strings (no time component). When the input lacks a 'T', the method creates a `GregorianCalendar` via `new GregorianCalendar(year, month - 1, day)`. This constructor creates the calendar in *lenient* mode, and the code never switches it to non‑lenient before calling `getTime()`. As a result, out‑of‑range values such as month 14 or day 33 are silently rolled over (e.g., "2022-14-30" becomes March 2 2023). The later branch that handles date‑time strings correctly sets `calendar.setLenient(false)`, but the date‑only branch does not, causing the observed bug where non‑existent dates are parsed into valid `Date` objects instead of throwing an exception. The adapters (`DateTypeAdapter` and `DefaultDateTypeAdapter`) invoke this method for fallback parsing, so they inherit the same incorrect behavior.
+- Localized files: ['gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java']
+- Localized methods: ['com.google.gson.internal.bind.util.ISO8601Utils.parse']
+- Diagnosis summary: In `ISO8601Utils.parse` the early‑return path for strings without a time component or time‑zone (lines 151‑156) creates a `GregorianCalendar` with the default lenient mode (`new GregorianCalendar(year, month‑1, day)`). Lenient calendars silently roll over out‑of‑range fields (e.g., month 14 → next year, day 33 → next month) and return a valid `Date`. The later parsing branch correctly sets `calendar.setLenient(false)`, but the early branch bypasses this validation, so inputs like "2022-14-30" or "2022-12-33" are parsed into unintended dates instead of throwing a `ParseException`. The fix is to make the early‑return calendar non‑lenient (e.g., instantiate with a timezone and call `setLenient(false)` before setting fields) or delegate to the same validation logic used in the full parsing path.
 
 ### Source Code (strictly scoped to localized files):
-### File: `gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java` (localized lines: [152, 156])
+### File: `gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java` (localized lines: [151, 152, 154, 155])
 Localized line anchors:
+- Line 151: `if (!hasT && (date.length() <= offset)) {` [in `public static Date parse(String date, ParsePosition pos) throws ParseException {`]
 - Line 152: `Calendar calendar = new GregorianCalendar(year, month - 1, day);` [in `public static Date parse(String date, ParsePosition pos) throws ParseException {`]
-- Line 156: `}` [in `public static Date parse(String date, ParsePosition pos) throws ParseException {`]
+- Line 154: `pos.setIndex(offset);` [in `public static Date parse(String date, ParsePosition pos) throws ParseException {`]
+- Line 155: `return calendar.getTime();` [in `public static Date parse(String date, ParsePosition pos) throws ParseException {`]
 ```java
-// --- Lines 1-266 ---
+// --- Lines 1-265 ---
 package com.google.gson.internal.bind.util;
 
 import java.text.ParseException;
@@ -473,306 +460,6 @@ public class ISO8601Utils
             fail = e;
         } catch (NumberFormatException e) {
             fail = e;
-        } catch (IllegalArgumentException e) {
-```
-
-### File: `gson/src/main/java/com/google/gson/internal/bind/DateTypeAdapter.java` (localized lines: [88])
-Localized line anchors:
-- Line 88: `return ISO8601Utils.parse(s, new ParsePosition(0));` [in `private Date deserializeToDate(JsonReader in) throws IOException {`]
-```java
-// --- Lines 1-107 ---
-/*
- * Copyright (C) 2011 Google Inc.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
-package com.google.gson.internal.bind;
-
-import com.google.gson.Gson;
-import com.google.gson.JsonSyntaxException;
-import com.google.gson.TypeAdapter;
-import com.google.gson.TypeAdapterFactory;
-import com.google.gson.internal.JavaVersion;
-import com.google.gson.internal.PreJava9DateFormatProvider;
-import com.google.gson.internal.bind.util.ISO8601Utils;
-import com.google.gson.reflect.TypeToken;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonToken;
-import com.google.gson.stream.JsonWriter;
-
-import java.io.IOException;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.ParsePosition;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-
-/**
- * Adapter for Date. Although this class appears stateless, it is not.
- * DateFormat captures its time zone and locale when it is created, which gives
- * this class state. DateFormat isn't thread safe either, so this class has
- * to synchronize its read and write methods.
- */
-public final class DateTypeAdapter extends TypeAdapter<Date> {
-  public static final TypeAdapterFactory FACTORY = new TypeAdapterFactory() {
-    @SuppressWarnings("unchecked") // we use a runtime check to make sure the 'T's equal
-    @Override public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> typeToken) {
-      return typeToken.getRawType() == Date.class ? (TypeAdapter<T>) new DateTypeAdapter() : null;
-    }
-  };
-
-  /**
-   * List of 1 or more different date formats used for de-serialization attempts.
-   * The first of them (default US format) is used for serialization as well.
-   */
-  private final List<DateFormat> dateFormats = new ArrayList<>();
-
-  public DateTypeAdapter() {
-    dateFormats.add(DateFormat.getDateTimeInstance(DateFormat.DEFAULT, DateFormat.DEFAULT, Locale.US));
-    if (!Locale.getDefault().equals(Locale.US)) {
-      dateFormats.add(DateFormat.getDateTimeInstance(DateFormat.DEFAULT, DateFormat.DEFAULT));
-    }
-    if (JavaVersion.isJava9OrLater()) {
-      dateFormats.add(PreJava9DateFormatProvider.getUSDateTimeFormat(DateFormat.DEFAULT, DateFormat.DEFAULT));
-    }
-  }
-
-  @Override public Date read(JsonReader in) throws IOException {
-    if (in.peek() == JsonToken.NULL) {
-      in.nextNull();
-      return null;
-    }
-    return deserializeToDate(in);
-  }
-
-  private Date deserializeToDate(JsonReader in) throws IOException {
-    String s = in.nextString();
-    synchronized (dateFormats) {
-      for (DateFormat dateFormat : dateFormats) {
-        try {
-          return dateFormat.parse(s);
-        } catch (ParseException ignored) {}
-      }
-    }
-    try {
-      return ISO8601Utils.parse(s, new ParsePosition(0));
-    } catch (ParseException e) {
-      throw new JsonSyntaxException("Failed parsing '" + s + "' as Date; at path " + in.getPreviousPath(), e);
-    }
-  }
-
-  @Override public void write(JsonWriter out, Date value) throws IOException {
-    if (value == null) {
-      out.nullValue();
-      return;
-    }
-
-    DateFormat dateFormat = dateFormats.get(0);
-    String dateFormatAsString;
-    synchronized (dateFormats) {
-      dateFormatAsString = dateFormat.format(value);
-    }
-    out.value(dateFormatAsString);
-  }
-}
-```
-
-### File: `gson/src/main/java/com/google/gson/internal/bind/DefaultDateTypeAdapter.java` (localized lines: [163])
-Localized line anchors:
-- Line 163: `return ISO8601Utils.parse(s, new ParsePosition(0));` [in `private Date deserializeToDate(JsonReader in) throws IOException {`]
-```java
-// --- Lines 1-178 ---
-/*
- * Copyright (C) 2008 Google Inc.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
-package com.google.gson.internal.bind;
-
-import java.io.IOException;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.ParsePosition;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-
-import com.google.gson.JsonSyntaxException;
-import com.google.gson.TypeAdapter;
-import com.google.gson.TypeAdapterFactory;
-import com.google.gson.internal.$Gson$Preconditions;
-import com.google.gson.internal.JavaVersion;
-import com.google.gson.internal.PreJava9DateFormatProvider;
-import com.google.gson.internal.bind.util.ISO8601Utils;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonToken;
-import com.google.gson.stream.JsonWriter;
-
-/**
- * This type adapter supports subclasses of date by defining a
- * {@link DefaultDateTypeAdapter.DateType} and then using its {@code createAdapterFactory}
- * methods.
- *
- * @author Inderjeet Singh
- * @author Joel Leitch
- */
-public final class DefaultDateTypeAdapter<T extends Date> extends TypeAdapter<T> {
-  private static final String SIMPLE_NAME = "DefaultDateTypeAdapter";
-
-  public static abstract class DateType<T extends Date> {
-    public static final DateType<Date> DATE = new DateType<Date>(Date.class) {
-      @Override protected Date deserialize(Date date) {
-        return date;
-      }
-    };
-
-    private final Class<T> dateClass;
-
-    protected DateType(Class<T> dateClass) {
-      this.dateClass = dateClass;
-    }
-
-    protected abstract T deserialize(Date date);
-
-    private final TypeAdapterFactory createFactory(DefaultDateTypeAdapter<T> adapter) {
-      return TypeAdapters.newFactory(dateClass, adapter);
-    }
-
-    public final TypeAdapterFactory createAdapterFactory(String datePattern) {
-      return createFactory(new DefaultDateTypeAdapter<>(this, datePattern));
-    }
-
-    public final TypeAdapterFactory createAdapterFactory(int style) {
-      return createFactory(new DefaultDateTypeAdapter<>(this, style));
-    }
-
-    public final TypeAdapterFactory createAdapterFactory(int dateStyle, int timeStyle) {
-      return createFactory(new DefaultDateTypeAdapter<>(this, dateStyle, timeStyle));
-    }
-
-    public final TypeAdapterFactory createDefaultsAdapterFactory() {
-      return createFactory(new DefaultDateTypeAdapter<>(this, DateFormat.DEFAULT, DateFormat.DEFAULT));
-    }
-  }
-
-  private final DateType<T> dateType;
-
-  /**
-   * List of 1 or more different date formats used for de-serialization attempts.
-   * The first of them is used for serialization as well.
-   */
-  private final List<DateFormat> dateFormats = new ArrayList<>();
-
-  private DefaultDateTypeAdapter(DateType<T> dateType, String datePattern) {
-    this.dateType = $Gson$Preconditions.checkNotNull(dateType);
-    dateFormats.add(new SimpleDateFormat(datePattern, Locale.US));
-    if (!Locale.getDefault().equals(Locale.US)) {
-      dateFormats.add(new SimpleDateFormat(datePattern));
-    }
-  }
-
-  private DefaultDateTypeAdapter(DateType<T> dateType, int style) {
-    this.dateType = $Gson$Preconditions.checkNotNull(dateType);
-    dateFormats.add(DateFormat.getDateInstance(style, Locale.US));
-    if (!Locale.getDefault().equals(Locale.US)) {
-      dateFormats.add(DateFormat.getDateInstance(style));
-    }
-    if (JavaVersion.isJava9OrLater()) {
-      dateFormats.add(PreJava9DateFormatProvider.getUSDateFormat(style));
-    }
-  }
-
-  private DefaultDateTypeAdapter(DateType<T> dateType, int dateStyle, int timeStyle) {
-    this.dateType = $Gson$Preconditions.checkNotNull(dateType);
-    dateFormats.add(DateFormat.getDateTimeInstance(dateStyle, timeStyle, Locale.US));
-    if (!Locale.getDefault().equals(Locale.US)) {
-      dateFormats.add(DateFormat.getDateTimeInstance(dateStyle, timeStyle));
-    }
-    if (JavaVersion.isJava9OrLater()) {
-      dateFormats.add(PreJava9DateFormatProvider.getUSDateTimeFormat(dateStyle, timeStyle));
-    }
-  }
-
-  // These methods need to be synchronized since JDK DateFormat classes are not thread-safe
-  // See issue 162
-  @Override
-  public void write(JsonWriter out, Date value) throws IOException {
-    if (value == null) {
-      out.nullValue();
-      return;
-    }
-
-    DateFormat dateFormat = dateFormats.get(0);
-    String dateFormatAsString;
-    synchronized (dateFormats) {
-      dateFormatAsString = dateFormat.format(value);
-    }
-    out.value(dateFormatAsString);
-  }
-
-  @Override
-  public T read(JsonReader in) throws IOException {
-    if (in.peek() == JsonToken.NULL) {
-      in.nextNull();
-      return null;
-    }
-    Date date = deserializeToDate(in);
-    return dateType.deserialize(date);
-  }
-
-  private Date deserializeToDate(JsonReader in) throws IOException {
-    String s = in.nextString();
-    synchronized (dateFormats) {
-      for (DateFormat dateFormat : dateFormats) {
-        try {
-          return dateFormat.parse(s);
-        } catch (ParseException ignored) {}
-      }
-    }
-
-    try {
-      return ISO8601Utils.parse(s, new ParsePosition(0));
-    } catch (ParseException e) {
-      throw new JsonSyntaxException("Failed parsing '" + s + "' as Date; at path " + in.getPreviousPath(), e);
-    }
-  }
-
-  @Override
-  public String toString() {
-    DateFormat defaultFormat = dateFormats.get(0);
-    if (defaultFormat instanceof SimpleDateFormat) {
-      return SIMPLE_NAME + '(' + ((SimpleDateFormat) defaultFormat).toPattern() + ')';
-    } else {
-      return SIMPLE_NAME + '(' + defaultFormat.getClass().getSimpleName() + ')';
-    }
-  }
-}
 ```
 
 Generate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).
@@ -787,8 +474,8 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java",
-      "search": "if (!hasT && (date.length() <= offset)) {\n                Calendar calendar = new GregorianCalendar(year, month - 1, day);\n\n                pos.setIndex(offset);\n                return calendar.getTime();\n            }",
-      "replace": "if (!hasT && (date.length() <= offset)) {\n                Calendar calendar = new GregorianCalendar(year, month - 1, day);\n                calendar.setLenient(false);\n                pos.setIndex(offset);\n                return calendar.getTime();\n            }"
+      "search": "                Calendar calendar = new GregorianCalendar(year, month - 1, day);",
+      "replace": "                Calendar calendar = new GregorianCalendar(year, month - 1, day);\n                calendar.setLenient(false);"
     }
   ]
 }
@@ -800,25 +487,24 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
-index 99ec679..fe9114b 100644
+index 99ec679..a95b2d3 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
-@@ -150,7 +150,7 @@ public class ISO8601Utils
+@@ -150,6 +150,7 @@ public class ISO8601Utils
              
              if (!hasT && (date.length() <= offset)) {
                  Calendar calendar = new GregorianCalendar(year, month - 1, day);
--
 +                calendar.setLenient(false);
+ 
                  pos.setIndex(offset);
                  return calendar.getTime();
-             }
 ```
 </details>
 
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 2/2 | 1/1 | ✅ Yes | 61.85s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 2/2 | 1/1 | ✅ Yes | 64.18s |
 
 ### Verification Attempt 1 (Resolved)
 <details>
@@ -826,18 +512,17 @@ index 99ec679..fe9114b 100644
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
-index 99ec679..fe9114b 100644
+index 99ec679..a95b2d3 100644
 --- a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
 +++ b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
-@@ -150,7 +150,7 @@ public class ISO8601Utils
+@@ -150,6 +150,7 @@ public class ISO8601Utils
              
              if (!hasT && (date.length() <= offset)) {
                  Calendar calendar = new GregorianCalendar(year, month - 1, day);
--
 +                calendar.setLenient(false);
+ 
                  pos.setIndex(offset);
                  return calendar.getTime();
-             }
 ```
 </details>
 
@@ -873,7 +558,7 @@ Systematic Multi-File Investigation Protocol:
    - Follow 1-hop pipeline callers: when `Container sites overview` reveals a utility/helper method in another file calling the problematic API, run `sootup_find_invocations(helper_class, helper_method)` to discover upstream callers (e.g. spec/builder/config classes) whose inputs need filtering or normalization too.
    - Run sootup_find_allocations on the base type or factory-created subtype to locate all factory registration/instantiation sites across other files.
    - AVOID SEQUENTIAL INNER-CLASS LOOPS: Never loop sootup_inspect_method over numbered anonymous subclasses ($1, $2, $3, ...) one by one. Pass `include_inner=true` on the outer class in a SINGLE call, or use `sootup_find_invocations` (with `scope_class` if needed) to scan all inner call sites at once.
-   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Containers summary:` / `Container sites overview:`), or sootup_find_allocations reports companion outer files besides the first file you read, you MUST inspect those companion containers using `read_source_file` or `sootup_inspect_method`. Do NOT stop after finding a defect in one file when other containers share the same faulty pattern; conversely, if verified evidence shows sibling files are clean, include ONLY genuinely buggy files in localized_files.
+   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Containers summary:` / `Container sites overview:`), or sootup_find_allocations reports companion outer files besides the first file you read, you MUST inspect those companion containers using `read_source_file` or `sootup_inspect_method`. In particular, do NOT dismiss a companion container listed under a matching `signature_filter` overload without verifying the actual reported line(s) / method body (e.g., via `sootup_inspect_method` with `include_inner=true` or `read_source_file` at the exact reported line). Do NOT stop after finding a defect in one file when other containers share the same faulty pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
 3. Verify Intended Semantics & Inspect Source: Use read_source_file to confirm exact line numbers across every affected file, and double-check whether the issue expects boundary/empty inputs to be excluded/rejected vs. included.
 4. Conclude with your structured diagnosis JSON block containing ALL localized files:
 

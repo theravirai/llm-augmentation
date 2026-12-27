@@ -14,7 +14,7 @@
 | File Precision | 100.0% |
 | File F1-Score | 100.0% |
 | Method Hit | ❌ No (None) |
-| Min Line Proximity | 0.0 lines |
+| Min Line Proximity | 3.0 lines |
 | All Files + Fault Region (Method or ≤25L) | ✅ Yes |
 
 ### File Identification Details
@@ -26,25 +26,26 @@
 | Metric | Value |
 | :--- | :--- |
 | Tool Calls Count | 2 (2 Source, 0 SootUp MCP) |
-| Prompt Tokens | 13496 |
-| Completion Tokens | 827 |
-| Total Tokens | 14323 |
-| Execution Latency | 18.58s |
+| Prompt Tokens | 13680 |
+| Completion Tokens | 1047 |
+| Total Tokens | 14727 |
+| Execution Latency | 23.42s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
 | Patch Generated | ✅ Yes (1 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 1 (feedback: `sanitized`) |
 | Initial SWE-bench Resolved (Pass@1) | ✅ Yes (3/3 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 3/3 |
 | PASS_TO_PASS | 0/0 (none in task) |
 | SWE-bench Resolved | ✅ Yes |
-| Repair Tokens | 3616 |
-| Repair Latency | 60.70s |
-| Verification Latency | 70.04s |
+| Repair Tokens | 4852 |
+| Repair Latency | 64.90s |
+| Verification Latency | 72.01s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
@@ -57,18 +58,18 @@
 {
   "localized_files": ["gson/src/main/java/com/google/gson/FieldNamingPolicy.java"],
   "localized_classes": ["com.google.gson.FieldNamingPolicy"],
-  "localized_methods": ["com.google.gson.FieldNamingPolicy.UPPER_CASE_WITH_UNDERSCORES.translateName"],
+  "localized_methods": ["com.google.gson.FieldNamingPolicy.translateName"],
   "localized_lines": {
-    "gson/src/main/java/com/google/gson/FieldNamingPolicy.java": [90, 94, 95, 100]
+    "gson/src/main/java/com/google/gson/FieldNamingPolicy.java": [90, 94]
   },
-  "root_cause_explanation": "The library’s FieldNamingPolicy enum defines a fixed set of naming strategies but does not include a strategy for UPPER_CASE_WITH_UNDERSCORES. The missing enum constant means users cannot select this common naming convention without writing custom FieldNamingStrategy code. Adding a new enum constant (e.g., `UPPER_CASE_WITH_UNDERSCORES`) that implements `translateName` as `separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH)` resolves the issue. The bug is therefore the absence of this enum value in `FieldNamingPolicy.java` (around lines 90‑94 where other underscore‑based policies are defined)."
+  "root_cause_explanation": "The enum com.google.gson.FieldNamingPolicy defines a fixed set of naming policies (IDENTITY, UPPER_CAMEL_CASE, UPPER_CAMEL_CASE_WITH_SPACES, LOWER_CASE_WITH_UNDERSCORES, LOWER_CASE_WITH_DASHES, LOWER_CASE_WITH_DOTS) but does not include a policy that converts camel‑case field names to UPPER_CASE_WITH_UNDERSCORES. Consequently, users must create a custom FieldNamingStrategy (as shown in the issue description) instead of using a built‑in enum constant. The missing enum constant is the root cause of the reported limitation. Adding a new enum constant, e.g.:\n\n```java\nUPPER_CASE_WITH_UNDERSCORES() {\n    @Override public String translateName(Field f) {\n        return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);\n    }\n},\n```\n\nto the enum (around lines 90‑94 where LOWER_CASE_WITH_UNDERSCORES is defined) resolves the problem."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 3616 | 60.70s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 4852 | 64.90s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -77,7 +78,7 @@
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
 When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
 Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
@@ -138,16 +139,24 @@ So, ideally, something like this would be supported by GSON itself and I could u
 
 ### Stage-1 Fault Localization (Condition B):
 - Localized files: ['gson/src/main/java/com/google/gson/FieldNamingPolicy.java']
-- Localized methods: ['com.google.gson.FieldNamingPolicy.UPPER_CASE_WITH_UNDERSCORES.translateName']
-- Diagnosis summary: The library’s FieldNamingPolicy enum defines a fixed set of naming strategies but does not include a strategy for UPPER_CASE_WITH_UNDERSCORES. The missing enum constant means users cannot select this common naming convention without writing custom FieldNamingStrategy code. Adding a new enum constant (e.g., `UPPER_CASE_WITH_UNDERSCORES`) that implements `translateName` as `separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH)` resolves the issue. The bug is therefore the absence of this enum value in `FieldNamingPolicy.java` (around lines 90‑94 where other underscore‑based policies are defined).
+- Localized methods: ['com.google.gson.FieldNamingPolicy.translateName']
+- Diagnosis summary: The enum com.google.gson.FieldNamingPolicy defines a fixed set of naming policies (IDENTITY, UPPER_CAMEL_CASE, UPPER_CAMEL_CASE_WITH_SPACES, LOWER_CASE_WITH_UNDERSCORES, LOWER_CASE_WITH_DASHES, LOWER_CASE_WITH_DOTS) but does not include a policy that converts camel‑case field names to UPPER_CASE_WITH_UNDERSCORES. Consequently, users must create a custom FieldNamingStrategy (as shown in the issue description) instead of using a built‑in enum constant. The missing enum constant is the root cause of the reported limitation. Adding a new enum constant, e.g.:
+
+```java
+UPPER_CASE_WITH_UNDERSCORES() {
+    @Override public String translateName(Field f) {
+        return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);
+    }
+},
+```
+
+to the enum (around lines 90‑94 where LOWER_CASE_WITH_UNDERSCORES is defined) resolves the problem.
 
 ### Source Code (strictly scoped to localized files):
-### File: `gson/src/main/java/com/google/gson/FieldNamingPolicy.java` (localized lines: [90, 94, 95, 100])
+### File: `gson/src/main/java/com/google/gson/FieldNamingPolicy.java` (localized lines: [90, 94])
 Localized line anchors:
 - Line 90: `LOWER_CASE_WITH_UNDERSCORES() {` [in `@Override public String translateName(Field f) {`]
 - Line 94: `},` [in `@Override public String translateName(Field f) {`]
-- Line 95: `` [in `@Override public String translateName(Field f) {`]
-- Line 100: `* <p>Here's a few examples of the form "Java Field Name" ---&gt; "JSON Field Name":</p>` [in `@Override public String translateName(Field f) {`]
 ```java
 // --- Lines 1-182 ---
 /*
@@ -346,8 +355,8 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/FieldNamingPolicy.java",
-      "search": "  LOWER_CASE_WITH_UNDERSCORES() {\n    @Override public String translateName(Field f) {\n      return separateCamelCase(f.getName(), '_').toLowerCase(Locale.ENGLISH);\n    }\n  },",
-      "replace": "  LOWER_CASE_WITH_UNDERSCORES() {\n    @Override public String translateName(Field f) {\n      return separateCamelCase(f.getName(), '_').toLowerCase(Locale.ENGLISH);\n    }\n  },\n\n  UPPER_CASE_WITH_UNDERSCORES() {\n    @Override public String translateName(Field f) {\n      return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);\n    }\n  },"
+      "search": "  };\n",
+      "replace": "  },\n\n  /**\n   * Using this naming policy with Gson will modify the Java Field name from its camel cased\n   * form to an upper case field name where each word is separated by an underscore (_).\n   *\n   * <p>Examples:</p>\n   * <ul>\n   *   <li>someFieldName --> SOME_FIELD_NAME</li>\n   *   <li>_someFieldName --> _SOME_FIELD_NAME</li>\n   *   <li>aStringField --> A_STRING_FIELD</li>\n   *   <li>aURL --> A_U_R_L</li>\n   * </ul>\n   */\n  UPPER_CASE_WITH_UNDERSCORES() {\n    @Override public String translateName(Field f) {\n      return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);\n    }\n  };\n"
     }
   ]
 }
@@ -359,29 +368,41 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/FieldNamingPolicy.java b/gson/src/main/java/com/google/gson/FieldNamingPolicy.java
-index 16e7124..f635da8 100644
+index 16e7124..585817a 100644
 --- a/gson/src/main/java/com/google/gson/FieldNamingPolicy.java
 +++ b/gson/src/main/java/com/google/gson/FieldNamingPolicy.java
-@@ -93,6 +93,12 @@ public enum FieldNamingPolicy implements FieldNamingStrategy {
+@@ -137,6 +137,24 @@ public enum FieldNamingPolicy implements FieldNamingStrategy {
+     @Override public String translateName(Field f) {
+       return separateCamelCase(f.getName(), '.').toLowerCase(Locale.ENGLISH);
      }
-   },
- 
++  },
++
++  /**
++   * Using this naming policy with Gson will modify the Java Field name from its camel cased
++   * form to an upper case field name where each word is separated by an underscore (_).
++   *
++   * <p>Examples:</p>
++   * <ul>
++   *   <li>someFieldName --> SOME_FIELD_NAME</li>
++   *   <li>_someFieldName --> _SOME_FIELD_NAME</li>
++   *   <li>aStringField --> A_STRING_FIELD</li>
++   *   <li>aURL --> A_U_R_L</li>
++   * </ul>
++   */
 +  UPPER_CASE_WITH_UNDERSCORES() {
 +    @Override public String translateName(Field f) {
 +      return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);
 +    }
-+  },
-+
+   };
+ 
    /**
-    * Using this naming policy with Gson will modify the Java Field name from its camel cased
-    * form to a lower case field name where each word is separated by a dash (-).
 ```
 </details>
 
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 3/3 | 0/0 | ✅ Yes | 70.04s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 3/3 | 0/0 | ✅ Yes | 72.01s |
 
 ### Verification Attempt 1 (Resolved)
 <details>
@@ -389,22 +410,34 @@ index 16e7124..f635da8 100644
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/FieldNamingPolicy.java b/gson/src/main/java/com/google/gson/FieldNamingPolicy.java
-index 16e7124..f635da8 100644
+index 16e7124..585817a 100644
 --- a/gson/src/main/java/com/google/gson/FieldNamingPolicy.java
 +++ b/gson/src/main/java/com/google/gson/FieldNamingPolicy.java
-@@ -93,6 +93,12 @@ public enum FieldNamingPolicy implements FieldNamingStrategy {
+@@ -137,6 +137,24 @@ public enum FieldNamingPolicy implements FieldNamingStrategy {
+     @Override public String translateName(Field f) {
+       return separateCamelCase(f.getName(), '.').toLowerCase(Locale.ENGLISH);
      }
-   },
- 
++  },
++
++  /**
++   * Using this naming policy with Gson will modify the Java Field name from its camel cased
++   * form to an upper case field name where each word is separated by an underscore (_).
++   *
++   * <p>Examples:</p>
++   * <ul>
++   *   <li>someFieldName --> SOME_FIELD_NAME</li>
++   *   <li>_someFieldName --> _SOME_FIELD_NAME</li>
++   *   <li>aStringField --> A_STRING_FIELD</li>
++   *   <li>aURL --> A_U_R_L</li>
++   * </ul>
++   */
 +  UPPER_CASE_WITH_UNDERSCORES() {
 +    @Override public String translateName(Field f) {
 +      return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);
 +    }
-+  },
-+
+   };
+ 
    /**
-    * Using this naming policy with Gson will modify the Java Field name from its camel cased
-    * form to a lower case field name where each word is separated by a dash (-).
 ```
 </details>
 
@@ -428,7 +461,7 @@ Do not ignore static evidence. Use the source code inspection tools to verify th
 
 CRITICAL MULTI-FILE INSTRUCTION:
 Real-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).
-When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern; conversely, exclude unrelated files once verified.
+When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
 
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
@@ -511,18 +544,6 @@ Implemented Interfaces:
   ... (truncated for conciseness)
 
 === CLASS HIERARCHY FACT ===
-Target: com.google.gson.GsonBuilder
-Method Override Filter: translateName
-
-Superclasses:
- - java.lang.Object
-
-Subclasses:
- (None)
-
-Implemented Interfaces:
-
-=== CLASS HIERARCHY FACT ===
 Target: com.google.gson.FieldNamingStrategy
 Method Override Filter: translateName
 
@@ -545,6 +566,18 @@ Implementing Classes:
    - com.google.gson.FieldNamingPolicy$3 [declares translateName]
    - com.google.gson.FieldNamingPolicy$4 [declares translateName]
   ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
+Target: com.google.gson.GsonBuilder
+Method Override Filter: translateName
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (None)
+
+Implemented Interfaces:
 
 === INVOCATION SITE FACT ===
 Target Method: *.translateName

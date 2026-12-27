@@ -26,10 +26,10 @@
 | Metric | Value |
 | :--- | :--- |
 | Tool Calls Count | 3 (3 Source, 0 SootUp MCP) |
-| Prompt Tokens | 18400 |
-| Completion Tokens | 758 |
-| Total Tokens | 19158 |
-| Execution Latency | 7.75s |
+| Prompt Tokens | 18731 |
+| Completion Tokens | 672 |
+| Total Tokens | 19403 |
+| Execution Latency | 13.07s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
@@ -37,22 +37,22 @@
 | Patch Generated | ✅ Yes (4 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
 | Baseline Smoke Test | ❌ Failed |
-| Verification Attempts | 1 (feedback: `sanitized`) |
-| Initial SWE-bench Resolved (Pass@1) | ✅ Yes (1/1 F2P) |
+| Verification Attempts | 2 (feedback: `sanitized`) |
+| Initial SWE-bench Resolved (Pass@1) | ❌ No (0/1 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 1/1 |
 | PASS_TO_PASS | 2/2 |
 | SWE-bench Resolved | ✅ Yes |
-| Repair Tokens | 31372 |
-| Repair Latency | 364.22s |
-| Verification Latency | 97.82s |
+| Repair Tokens | 29192 |
+| Repair Latency | 516.51s |
+| Verification Latency | 190.34s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Source Tool | `search_source_code` | `{"query": "class JsonPrimitive", "path": "", "file_pattern": "*.java", "max_r...` | === Search Results for 'class JsonPrimitive' (2 matches) === gson/src/main/java/com/google/gson/J... |
 | 2 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/JsonPrimitive.java", "start...` | === File: gson/src/main/java/com/google/gson/JsonPrimitive.java (Lines 1-250 of 309) ===    1 \| ... |
-| 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/JsonPrimitive.java", "start...` | === File: gson/src/main/java/com/google/gson/JsonPrimitive.java (Lines 251-309 of 309) ===  251 \... |
+| 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/JsonPrimitive.java", "start...` | === File: gson/src/main/java/com/google/gson/JsonPrimitive.java (Lines 250-309 of 309) ===  250 \... |
 
 ## LLM Model Final Diagnosis
 ```json
@@ -61,19 +61,19 @@
   "localized_classes": ["com.google.gson.JsonPrimitive"],
   "localized_methods": ["com.google.gson.JsonPrimitive.equals"],
   "localized_lines": {
-    "gson/src/main/java/com/google/gson/JsonPrimitive.java": [284, 286]
+    "gson/src/main/java/com/google/gson/JsonPrimitive.java": [284, 285, 286]
   },
-  "root_cause_explanation": "The `JsonPrimitive.equals` implementation treats all integral numbers (including `BigInteger`) as comparable via `Number.longValue()`. The `isIntegral` check (lines 301‑306) returns true for `BigInteger`, causing the equality test at lines 284‑286 to compare the truncated `long` representation of the `BigInteger` values. For numbers larger than `Long.MAX_VALUE` this loses high‑order bits, so distinct `BigInteger` instances with identical low 64 bits are considered equal. The bug stems from using `longValue()` for `BigInteger` comparison instead of a proper `BigInteger` equality check (e.g., `BigInteger.equals` or `compareTo`)."
+  "root_cause_explanation": "The `JsonPrimitive.equals` implementation treats any integral number (including `BigInteger`) as comparable via `Number.longValue()`. The `isIntegral` check (lines 284‑286) returns true for `BigInteger`, causing the method to compare the truncated 64‑bit `long` values instead of the full `BigInteger` values. This leads to distinct `BigInteger` instances that share the same low 64 bits being considered equal. The bug originates from the use of `getAsNumber().longValue()` for equality comparison of integral types, which is inappropriate for `BigInteger` and other arbitrary‑precision numbers."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `baseline_test_failed` | ✅ Passed | 4981 | 140.49s |
-| 2 | 1 | `no_search_match` | Not run | 8148 | 41.42s |
-| 3 | 1 | `baseline_test_failed` | ✅ Passed | 9987 | 103.41s |
-| 4 | 1 | `baseline_test_failed` | ✅ Passed | 8256 | 78.90s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 4029 | 96.25s |
+| 2 | 2 | `baseline_test_failed` | ✅ Passed | 7647 | 176.03s |
+| 3 | 2 | `baseline_test_failed` | ✅ Passed | 6019 | 82.88s |
+| 4 | 2 | `baseline_test_failed` | ✅ Passed | 11497 | 161.35s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -103,7 +103,7 @@ Return STRICT JSON in this exact format:
 ```
 </details>
 
-### Repair Attempt 1 (`baseline_test_failed`)
+### Repair Attempt 1 (`compile_passed`)
 <details>
 <summary><b>Attempt 1: User Prompt</b></summary>
 
@@ -153,12 +153,13 @@ No exception occurred.
 ### Stage-1 Fault Localization (Condition B):
 - Localized files: ['gson/src/main/java/com/google/gson/JsonPrimitive.java']
 - Localized methods: ['com.google.gson.JsonPrimitive.equals']
-- Diagnosis summary: The `JsonPrimitive.equals` implementation treats all integral numbers (including `BigInteger`) as comparable via `Number.longValue()`. The `isIntegral` check (lines 301‑306) returns true for `BigInteger`, causing the equality test at lines 284‑286 to compare the truncated `long` representation of the `BigInteger` values. For numbers larger than `Long.MAX_VALUE` this loses high‑order bits, so distinct `BigInteger` instances with identical low 64 bits are considered equal. The bug stems from using `longValue()` for `BigInteger` comparison instead of a proper `BigInteger` equality check (e.g., `BigInteger.equals` or `compareTo`).
+- Diagnosis summary: The `JsonPrimitive.equals` implementation treats any integral number (including `BigInteger`) as comparable via `Number.longValue()`. The `isIntegral` check (lines 284‑286) returns true for `BigInteger`, causing the method to compare the truncated 64‑bit `long` values instead of the full `BigInteger` values. This leads to distinct `BigInteger` instances that share the same low 64 bits being considered equal. The bug originates from the use of `getAsNumber().longValue()` for equality comparison of integral types, which is inappropriate for `BigInteger` and other arbitrary‑precision numbers.
 
 ### Source Code (strictly scoped to localized files):
-### File: `gson/src/main/java/com/google/gson/JsonPrimitive.java` (localized lines: [284, 286])
+### File: `gson/src/main/java/com/google/gson/JsonPrimitive.java` (localized lines: [284, 285, 286])
 Localized line anchors:
 - Line 284: `if (isIntegral(this) && isIntegral(other)) {` [in `public boolean equals(Object obj) {`]
+- Line 285: `return getAsNumber().longValue() == other.getAsNumber().longValue();` [in `public boolean equals(Object obj) {`]
 - Line 286: `}` [in `public boolean equals(Object obj) {`]
 ```java
 // --- Lines 1-45 ---
@@ -359,13 +360,13 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/JsonPrimitive.java",
-      "search": "  @Override\n  public int hashCode() {\n    if (value == null) {\n      return 31;\n    }\n    // Using recommended hashing algorithm from Effective Java for longs and doubles\n    if (isIntegral(this)) {\n      long value = getAsNumber().longValue();\n      return (int) (value ^ (value >>> 32));\n    }\n    if (value instanceof Number) {\n      long value = Double.doubleToLongBits(getAsNumber().doubleValue());\n      return (int) (value ^ (value >>> 32));\n    }\n    return value.hashCode();\n  }",
-      "replace": "  @Override\n  public int hashCode() {\n    if (value == null) {\n      return 31;\n    }\n    // Using recommended hashing algorithm from Effective Java for longs and doubles\n    if (isIntegral(this)) {\n      // For BigInteger use its own hashCode to avoid loss of information\n      if (value instanceof BigInteger) {\n        return value.hashCode();\n      }\n      long v = getAsNumber().longValue();\n      return (int) (v ^ (v >>> 32));\n    }\n    if (value instanceof Number) {\n      long v = Double.doubleToLongBits(getAsNumber().doubleValue());\n      return (int) (v ^ (v >>> 32));\n    }\n    return value.hashCode();\n  }"
+      "search": "    if (isIntegral(this) && isIntegral(other)) {\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }",
+      "replace": "    if (isIntegral(this) && isIntegral(other)) {\n      // Use exact comparison for BigInteger to avoid loss of precision\n      if (value instanceof BigInteger && other.value instanceof BigInteger) {\n        return ((BigInteger) value).equals((BigInteger) other.value);\n      }\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/JsonPrimitive.java",
-      "search": "  @Override\n  public boolean equals(Object obj) {\n    if (this == obj) {\n      return true;\n    }\n    if (obj == null || getClass() != obj.getClass()) {\n      return false;\n    }\n    JsonPrimitive other = (JsonPrimitive)obj;\n    if (value == null) {\n      return other.value == null;\n    }\n    if (isIntegral(this) && isIntegral(other)) {\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }\n    if (value instanceof Number && other.value instanceof Number) {\n      double a = getAsNumber().doubleValue();\n      // Java standard types other than double return true for two NaN. So, need\n      // special handling for double.\n      double b = other.getAsNumber().doubleValue();\n      return a == b || (Double.isNaN(a) && Double.isNaN(b));\n    }\n    return value.equals(other.value);\n  }",
-      "replace": "  @Override\n  public boolean equals(Object obj) {\n    if (this == obj) {\n      return true;\n    }\n    if (obj == null || getClass() != obj.getClass()) {\n      return false;\n    }\n    JsonPrimitive other = (JsonPrimitive) obj;\n    if (value == null) {\n      return other.value == null;\n    }\n    // Integral numbers comparison\n    if (isIntegral(this) && isIntegral(other)) {\n      // Both are BigInteger\n      if (value instanceof BigInteger && other.value instanceof BigInteger) {\n        return ((BigInteger) value).equals((BigInteger) other.value);\n      }\n      // One side is BigInteger, compare using BigInteger with the other converted to long\n      if (value instanceof BigInteger) {\n        return ((BigInteger) value).equals(BigInteger.valueOf(other.getAsNumber().longValue()));\n      }\n      if (other.value instanceof BigInteger) {\n        return BigInteger.valueOf(getAsNumber().longValue()).equals((BigInteger) other.value);\n      }\n      // Neither side is BigInteger, compare as long\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }\n    if (value instanceof Number && other.value instanceof Number) {\n      double a = getAsNumber().doubleValue();\n      // Java standard types other than double return true for two NaN. So, need\n      // special handling for double.\n      double b = other.getAsNumber().doubleValue();\n      return a == b || (Double.isNaN(a) && Double.isNaN(b));\n    }\n    return value.equals(other.value);\n  }"
+      "search": "    if (isIntegral(this)) {\n      long value = getAsNumber().longValue();\n      return (int) (value ^ (value >>> 32));\n    }",
+      "replace": "    if (isIntegral(this)) {\n      if (value instanceof BigInteger) {\n        return value.hashCode();\n      }\n      long v = getAsNumber().longValue();\n      return (int) (v ^ (v >>> 32));\n    }"
     }
   ]
 }
@@ -377,16 +378,15 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/JsonPrimitive.java b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-index 66dacfe..6f7a002 100644
+index 66dacfe..57df0f8 100644
 --- a/gson/src/main/java/com/google/gson/JsonPrimitive.java
 +++ b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-@@ -254,12 +254,16 @@ public final class JsonPrimitive extends JsonElement {
+@@ -254,8 +254,11 @@ public final class JsonPrimitive extends JsonElement {
      }
      // Using recommended hashing algorithm from Effective Java for longs and doubles
      if (isIntegral(this)) {
 -      long value = getAsNumber().longValue();
 -      return (int) (value ^ (value >>> 32));
-+      // For BigInteger use its own hashCode to avoid loss of information
 +      if (value instanceof BigInteger) {
 +        return value.hashCode();
 +      }
@@ -394,74 +394,77 @@ index 66dacfe..6f7a002 100644
 +      return (int) (v ^ (v >>> 32));
      }
      if (value instanceof Number) {
--      long value = Double.doubleToLongBits(getAsNumber().doubleValue());
--      return (int) (value ^ (value >>> 32));
-+      long v = Double.doubleToLongBits(getAsNumber().doubleValue());
-+      return (int) (v ^ (v >>> 32));
-     }
-     return value.hashCode();
-   }
-@@ -277,11 +281,24 @@ public final class JsonPrimitive extends JsonElement {
-     if (obj == null || getClass() != obj.getClass()) {
-       return false;
-     }
--    JsonPrimitive other = (JsonPrimitive)obj;
-+    JsonPrimitive other = (JsonPrimitive) obj;
-     if (value == null) {
+       long value = Double.doubleToLongBits(getAsNumber().doubleValue());
+@@ -282,6 +285,10 @@ public final class JsonPrimitive extends JsonElement {
        return other.value == null;
      }
-+    // Integral numbers comparison
      if (isIntegral(this) && isIntegral(other)) {
-+      // Both are BigInteger
++      // Use exact comparison for BigInteger to avoid loss of precision
 +      if (value instanceof BigInteger && other.value instanceof BigInteger) {
 +        return ((BigInteger) value).equals((BigInteger) other.value);
 +      }
-+      // One side is BigInteger, compare using BigInteger with the other converted to long
-+      if (value instanceof BigInteger) {
-+        return ((BigInteger) value).equals(BigInteger.valueOf(other.getAsNumber().longValue()));
-+      }
-+      if (other.value instanceof BigInteger) {
-+        return BigInteger.valueOf(getAsNumber().longValue()).equals((BigInteger) other.value);
-+      }
-+      // Neither side is BigInteger, compare as long
        return getAsNumber().longValue() == other.getAsNumber().longValue();
      }
      if (value instanceof Number && other.value instanceof Number) {
 ```
 </details>
 
-<details>
-<summary><b>Attempt 1: Compile / Test Error</b></summary>
-
-```text
-Newly introduced baseline test failure(s): JsonPrimitiveTest.testEqualsIntegerAndBigInteger
-[ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.288 s <<< FAILURE! - in com.google.gson.JsonPrimitiveTest
-[ERROR] com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger  Time elapsed: 0.112 s  <<< FAILURE!
-[ERROR] Failures: 
-[ERROR]   JsonPrimitiveTest.testEqualsIntegerAndBigInteger:306 5 equals 18446744073709551621
-[ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M8:test (default-test) on project gson: There are test failures.
-```
-</details>
-
-### Repair Attempt 2 (`no_search_match`)
-- **Warnings:** Search block not matched in gson/src/main/java/com/google/gson/JsonPrimitive.java
+### Repair Attempt 2 (`baseline_test_failed`)
 <details>
 <summary><b>Attempt 2: User Prompt</b></summary>
 
 ```text
-Your patch compiled cleanly, but failed an existing baseline unit test inside the target build environment.
-Baseline test output:
-```text
-Newly introduced baseline test failure(s): JsonPrimitiveTest.testEqualsIntegerAndBigInteger
-[ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.288 s <<< FAILURE! - in com.google.gson.JsonPrimitiveTest
-[ERROR] com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger  Time elapsed: 0.112 s  <<< FAILURE!
-[ERROR] Failures: 
-[ERROR]   JsonPrimitiveTest.testEqualsIntegerAndBigInteger:306 5 equals 18446744073709551621
-[ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M8:test (default-test) on project gson: There are test failures.
+Your previous patch failed Stage-3 SWE-bench verification tests.
+Previous patch that was evaluated:
+```diff
+diff --git a/gson/src/main/java/com/google/gson/JsonPrimitive.java b/gson/src/main/java/com/google/gson/JsonPrimitive.java
+index 66dacfe..57df0f8 100644
+--- a/gson/src/main/java/com/google/gson/JsonPrimitive.java
++++ b/gson/src/main/java/com/google/gson/JsonPrimitive.java
+@@ -254,8 +254,11 @@ public final class JsonPrimitive extends JsonElement {
+     }
+     // Using recommended hashing algorithm from Effective Java for longs and doubles
+     if (isIntegral(this)) {
+-      long value = getAsNumber().longValue();
+-      return (int) (value ^ (value >>> 32));
++      if (value instanceof BigInteger) {
++        return value.hashCode();
++      }
++      long v = getAsNumber().longValue();
++      return (int) (v ^ (v >>> 32));
+     }
+     if (value instanceof Number) {
+       long value = Double.doubleToLongBits(getAsNumber().doubleValue());
+@@ -282,6 +285,10 @@ public final class JsonPrimitive extends JsonElement {
+       return other.value == null;
+     }
+     if (isIntegral(this) && isIntegral(other)) {
++      // Use exact comparison for BigInteger to avoid loss of precision
++      if (value instanceof BigInteger && other.value instanceof BigInteger) {
++        return ((BigInteger) value).equals((BigInteger) other.value);
++      }
+       return getAsNumber().longValue() == other.getAsNumber().longValue();
+     }
+     if (value instanceof Number && other.value instanceof Number) {
 ```
-Fix the regression while editing ONLY the localized files, and return a complete updated JSON `edits` list against the original unpatched file contents.
+Verification feedback (sanitized):
+```text
+Stage-3 SWE-bench Verification Failed:
+- Patch applied cleanly: Yes
+- FAIL_TO_PASS: 0/1 passed
+- PASS_TO_PASS: 0/2 passed (runner may abort remaining tests with `&&` after first failure)
+- Summary: Failed 1/1 FAIL_TO_PASS test(s)
+- Failing FAIL_TO_PASS entries: com.google.gson.JsonPrimitiveTest#testEqualsIntegerAndBigInteger
+- Sanitized failure diagnostics:
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.28 s <<< FAILURE! - in com.google.gson.JsonPrimitiveTest
+  [ERROR] com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger  Time elapsed: 0.139 s  <<< FAILURE!
+  	at com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger(JsonPrimitiveTest.java:304)
+  [ERROR] Failures:
+  [ERROR]   JsonPrimitiveTest.testEqualsIntegerAndBigInteger:304
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+```
+Carefully re-read the Issue Description and diagnose why your previous patch failed these tests.
+Keep any edits from your previous patch that are still required, add/revise edits for the remaining issue, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents (NOT against your previous patch).
 ```
 </details>
 
@@ -473,11 +476,80 @@ Fix the regression while editing ONLY the localized files, and return a complete
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/JsonPrimitive.java",
-      "search": "  @Override\n  public int hashCode() {\n    if (value == null) {\n      return 31;\n    }\n    // Using recommended hashing algorithm from Effective Java for longs and doubles\n    if (isIntegral(this)) {\n      // For BigInteger use its own hashCode to avoid loss of information\n      if (value instanceof BigInteger) {\n        return value.hashCode();\n      }\n      long v = getAsNumber().longValue();\n      return (int) (v ^ (v >>> 32));\n    }\n    if (value instanceof Number) {\n      long v = Double.doubleToLongBits(getAsNumber().doubleValue());\n      return (int) (v ^ (v >>> 32));\n    }\n    return value.hashCode();\n  }",
-      "replace": "  @Override\n  public int hashCode() {\n    if (value == null) {\n      return 31;\n    }\n    // Using recommended hashing algorithm from Effective Java for longs and doubles\n    // Handle BigInteger specially to keep hashCode consistent with equals\n    if (value instanceof BigInteger) {\n      BigInteger bi = (BigInteger) value;\n      // If the BigInteger fits in a long, hash based on its long value so that\n      // JsonPrimitive(5) and JsonPrimitive(BigInteger.valueOf(5)) have the same hash.\n      if (bi.bitLength() <= 63) {\n        long v = bi.longValue();\n        return (int) (v ^ (v >>> 32));\n      }\n      // Otherwise fall back to BigInteger's own hashCode.\n      return bi.hashCode();\n    }\n    if (isIntegral(this)) {\n      long v = getAsNumber().longValue();\n      return (int) (v ^ (v >>> 32));\n    }\n    if (value instanceof Number) {\n      long v = Double.doubleToLongBits(getAsNumber().doubleValue());\n      return (int) (v ^ (v >>> 32));\n    }\n    return value.hashCode();\n  }"
+      "search": "    if (isIntegral(this)) {\n      long value = getAsNumber().longValue();\n      return (int) (value ^ (value >>> 32));\n    }",
+      "replace": "    if (isIntegral(this)) {\n      if (value instanceof BigInteger) {\n        return value.hashCode();\n      }\n      long v = getAsNumber().longValue();\n      return (int) (v ^ (v >>> 32));\n    }"
+    },
+    {
+      "file": "gson/src/main/java/com/google/gson/JsonPrimitive.java",
+      "search": "    if (isIntegral(this) && isIntegral(other)) {\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }",
+      "replace": "    if (isIntegral(this) && isIntegral(other)) {\n      // If both are BigInteger, compare using BigInteger.equals to avoid loss of precision\n      if (value instanceof BigInteger && other.value instanceof BigInteger) {\n        return ((BigInteger) value).equals((BigInteger) other.value);\n      }\n      // If either is a BigInteger (but not both), they are not considered equal\n      if (value instanceof BigInteger || other.value instanceof BigInteger) {\n        return false;\n      }\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }"
     }
   ]
 }
+```
+</details>
+
+<details>
+<summary><b>Attempt 2: Generated Patch</b></summary>
+
+```diff
+diff --git a/gson/src/main/java/com/google/gson/JsonPrimitive.java b/gson/src/main/java/com/google/gson/JsonPrimitive.java
+index 66dacfe..8cc28ee 100644
+--- a/gson/src/main/java/com/google/gson/JsonPrimitive.java
++++ b/gson/src/main/java/com/google/gson/JsonPrimitive.java
+@@ -254,8 +254,11 @@ public final class JsonPrimitive extends JsonElement {
+     }
+     // Using recommended hashing algorithm from Effective Java for longs and doubles
+     if (isIntegral(this)) {
+-      long value = getAsNumber().longValue();
+-      return (int) (value ^ (value >>> 32));
++      if (value instanceof BigInteger) {
++        return value.hashCode();
++      }
++      long v = getAsNumber().longValue();
++      return (int) (v ^ (v >>> 32));
+     }
+     if (value instanceof Number) {
+       long value = Double.doubleToLongBits(getAsNumber().doubleValue());
+@@ -282,6 +285,14 @@ public final class JsonPrimitive extends JsonElement {
+       return other.value == null;
+     }
+     if (isIntegral(this) && isIntegral(other)) {
++      // If both are BigInteger, compare using BigInteger.equals to avoid loss of precision
++      if (value instanceof BigInteger && other.value instanceof BigInteger) {
++        return ((BigInteger) value).equals((BigInteger) other.value);
++      }
++      // If either is a BigInteger (but not both), they are not considered equal
++      if (value instanceof BigInteger || other.value instanceof BigInteger) {
++        return false;
++      }
+       return getAsNumber().longValue() == other.getAsNumber().longValue();
+     }
+     if (value instanceof Number && other.value instanceof Number) {
+```
+</details>
+
+<details>
+<summary><b>Attempt 2: Compile / Test Error</b></summary>
+
+```text
+Newly introduced baseline test failure(s): JsonPrimitiveTest.testByteEqualsBigInteger, JsonPrimitiveTest.testEqualsAcrossTypes, JsonPrimitiveTest.testEqualsIntegerAndBigInteger, JsonPrimitiveTest.testIntegerEqualsBigInteger, JsonPrimitiveTest.testLongEqualsBigInteger, JsonPrimitiveTest.testShortEqualsBigInteger
+[ERROR] Tests run: 26, Failures: 6, Errors: 0, Skipped: 0, Time elapsed: 0.317 s <<< FAILURE! - in com.google.gson.JsonPrimitiveTest
+[ERROR] com.google.gson.JsonPrimitiveTest.testShortEqualsBigInteger  Time elapsed: 0.123 s  <<< FAILURE!
+[ERROR] com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger  Time elapsed: 0.004 s  <<< FAILURE!
+[ERROR] com.google.gson.JsonPrimitiveTest.testByteEqualsBigInteger  Time elapsed: 0.005 s  <<< FAILURE!
+[ERROR] com.google.gson.JsonPrimitiveTest.testLongEqualsBigInteger  Time elapsed: 0.01 s  <<< FAILURE!
+[ERROR] com.google.gson.JsonPrimitiveTest.testIntegerEqualsBigInteger  Time elapsed: 0.005 s  <<< FAILURE!
+[ERROR] com.google.gson.JsonPrimitiveTest.testEqualsAcrossTypes  Time elapsed: 0.002 s  <<< FAILURE!
+[ERROR] Failures: 
+[ERROR]   JsonPrimitiveTest.testByteEqualsBigInteger:185 expected: 10
+[ERROR]   JsonPrimitiveTest.testEqualsAcrossTypes:294
+[ERROR]   JsonPrimitiveTest.testEqualsIntegerAndBigInteger:306 5 equals 18446744073709551621
+[ERROR]   JsonPrimitiveTest.testIntegerEqualsBigInteger:225 expected: 10
+[ERROR]   JsonPrimitiveTest.testLongEqualsBigInteger:233 expected: 10
+[ERROR]   JsonPrimitiveTest.testShortEqualsBigInteger:209 expected: 10
+[ERROR] Tests run: 26, Failures: 6, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M8:test (default-test) on project gson: There are test failures.
 ```
 </details>
 
@@ -486,7 +558,28 @@ Fix the regression while editing ONLY the localized files, and return a complete
 <summary><b>Attempt 3: User Prompt</b></summary>
 
 ```text
-One or more of your `search` blocks did not match verbatim. Unmatched edit warnings: Search block not matched in gson/src/main/java/com/google/gson/JsonPrimitive.java. Every `search` block MUST match verbatim against the ORIGINAL unpatched `base_commit` file contents provided above (NOT against your previous patches). Return a complete updated JSON `edits` list.
+Your patch compiled cleanly, but failed an existing baseline unit test inside the target build environment.
+Baseline test output:
+```text
+Newly introduced baseline test failure(s): JsonPrimitiveTest.testByteEqualsBigInteger, JsonPrimitiveTest.testEqualsAcrossTypes, JsonPrimitiveTest.testEqualsIntegerAndBigInteger, JsonPrimitiveTest.testIntegerEqualsBigInteger, JsonPrimitiveTest.testLongEqualsBigInteger, JsonPrimitiveTest.testShortEqualsBigInteger
+[ERROR] Tests run: 26, Failures: 6, Errors: 0, Skipped: 0, Time elapsed: 0.317 s <<< FAILURE! - in com.google.gson.JsonPrimitiveTest
+[ERROR] com.google.gson.JsonPrimitiveTest.testShortEqualsBigInteger  Time elapsed: 0.123 s  <<< FAILURE!
+[ERROR] com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger  Time elapsed: 0.004 s  <<< FAILURE!
+[ERROR] com.google.gson.JsonPrimitiveTest.testByteEqualsBigInteger  Time elapsed: 0.005 s  <<< FAILURE!
+[ERROR] com.google.gson.JsonPrimitiveTest.testLongEqualsBigInteger  Time elapsed: 0.01 s  <<< FAILURE!
+[ERROR] com.google.gson.JsonPrimitiveTest.testIntegerEqualsBigInteger  Time elapsed: 0.005 s  <<< FAILURE!
+[ERROR] com.google.gson.JsonPrimitiveTest.testEqualsAcrossTypes  Time elapsed: 0.002 s  <<< FAILURE!
+[ERROR] Failures: 
+[ERROR]   JsonPrimitiveTest.testByteEqualsBigInteger:185 expected: 10
+[ERROR]   JsonPrimitiveTest.testEqualsAcrossTypes:294
+[ERROR]   JsonPrimitiveTest.testEqualsIntegerAndBigInteger:306 5 equals 18446744073709551621
+[ERROR]   JsonPrimitiveTest.testIntegerEqualsBigInteger:225 expected: 10
+[ERROR]   JsonPrimitiveTest.testLongEqualsBigInteger:233 expected: 10
+[ERROR]   JsonPrimitiveTest.testShortEqualsBigInteger:209 expected: 10
+[ERROR] Tests run: 26, Failures: 6, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M8:test (default-test) on project gson: There are test failures.
+```
+Fix the regression while editing ONLY the localized files, and return a complete updated JSON `edits` list against the original unpatched file contents.
 ```
 </details>
 
@@ -498,13 +591,13 @@ One or more of your `search` blocks did not match verbatim. Unmatched edit warni
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/JsonPrimitive.java",
-      "search": "  @Override\n  public int hashCode() {\n    if (value == null) {\n      return 31;\n    }\n    // Using recommended hashing algorithm from Effective Java for longs and doubles\n    if (isIntegral(this)) {\n      long value = getAsNumber().longValue();\n      return (int) (value ^ (value >>> 32));\n    }\n    if (value instanceof Number) {\n      long value = Double.doubleToLongBits(getAsNumber().doubleValue());\n      return (int) (value ^ (value >>> 32));\n    }\n    return value.hashCode();\n  }",
-      "replace": "  @Override\n  public int hashCode() {\n    if (value == null) {\n      return 31;\n    }\n    // Using recommended hashing algorithm from Effective Java for longs and doubles\n    // Special handling for BigInteger to avoid loss of information\n    if (value instanceof BigInteger) {\n      BigInteger bi = (BigInteger) value;\n      // If the BigInteger fits in a long, hash based on its long value so that\n      // JsonPrimitive(5) and JsonPrimitive(BigInteger.valueOf(5)) have the same hash.\n      if (bi.bitLength() <= 63) {\n        long v = bi.longValue();\n        return (int) (v ^ (v >>> 32));\n      }\n      // Otherwise use BigInteger's own hashCode.\n      return bi.hashCode();\n    }\n    if (isIntegral(this)) {\n      long v = getAsNumber().longValue();\n      return (int) (v ^ (v >>> 32));\n    }\n    if (value instanceof Number) {\n      long v = Double.doubleToLongBits(getAsNumber().doubleValue());\n      return (int) (v ^ (v >>> 32));\n    }\n    return value.hashCode();\n  }"
+      "search": "    if (isIntegral(this)) {\n      long value = getAsNumber().longValue();\n      return (int) (value ^ (value >>> 32));\n    }",
+      "replace": "    if (isIntegral(this)) {\n      if (value instanceof BigInteger) {\n        return value.hashCode();\n      }\n      long v = getAsNumber().longValue();\n      return (int) (v ^ (v >>> 32));\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/JsonPrimitive.java",
-      "search": "  @Override\n  public boolean equals(Object obj) {\n    if (this == obj) {\n      return true;\n    }\n    if (obj == null || getClass() != obj.getClass()) {\n      return false;\n    }\n    JsonPrimitive other = (JsonPrimitive)obj;\n    if (value == null) {\n      return other.value == null;\n    }\n    if (isIntegral(this) && isIntegral(other)) {\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }\n    if (value instanceof Number && other.value instanceof Number) {\n      double a = getAsNumber().doubleValue();\n      // Java standard types other than double return true for two NaN. So, need\n      // special handling for double.\n      double b = other.getAsNumber().doubleValue();\n      return a == b || (Double.isNaN(a) && Double.isNaN(b));\n    }\n    return value.equals(other.value);\n  }",
-      "replace": "  @Override\n  public boolean equals(Object obj) {\n    if (this == obj) {\n      return true;\n    }\n    if (obj == null || getClass() != obj.getClass()) {\n      return false;\n    }\n    JsonPrimitive other = (JsonPrimitive) obj;\n    if (value == null) {\n      return other.value == null;\n    }\n    // Integral numbers comparison\n    if (isIntegral(this) && isIntegral(other)) {\n      // Both are BigInteger\n      if (value instanceof BigInteger && other.value instanceof BigInteger) {\n        return ((BigInteger) value).equals((BigInteger) other.value);\n      }\n      // One side is BigInteger, compare using BigInteger with the other converted to long\n      if (value instanceof BigInteger) {\n        return ((BigInteger) value).equals(BigInteger.valueOf(other.getAsNumber().longValue()));\n      }\n      if (other.value instanceof BigInteger) {\n        return BigInteger.valueOf(getAsNumber().longValue()).equals((BigInteger) other.value);\n      }\n      // Neither side is BigInteger, compare as long\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }\n    if (value instanceof Number && other.value instanceof Number) {\n      double a = getAsNumber().doubleValue();\n      // Java standard types other than double return true for two NaN. So, need\n      // special handling for double.\n      double b = other.getAsNumber().doubleValue();\n      return a == b || (Double.isNaN(a) && Double.isNaN(b));\n    }\n    return value.equals(other.value);\n  }"
+      "search": "    if (isIntegral(this) && isIntegral(other)) {\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }",
+      "replace": "    if (isIntegral(this) && isIntegral(other)) {\n      // Both are integral types. Handle BigInteger specially to avoid precision loss.\n      if (value instanceof BigInteger && other.value instanceof BigInteger) {\n        return ((BigInteger) value).equals((BigInteger) other.value);\n      }\n      if (value instanceof BigInteger) {\n        return ((BigInteger) value).equals(BigInteger.valueOf(other.getAsNumber().longValue()));\n      }\n      if (other.value instanceof BigInteger) {\n        return BigInteger.valueOf(getAsNumber().longValue()).equals((BigInteger) other.value);\n      }\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }"
     }
   ]
 }
@@ -516,62 +609,37 @@ One or more of your `search` blocks did not match verbatim. Unmatched edit warni
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/JsonPrimitive.java b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-index 66dacfe..0ce269e 100644
+index 66dacfe..78aa661 100644
 --- a/gson/src/main/java/com/google/gson/JsonPrimitive.java
 +++ b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-@@ -253,13 +253,25 @@ public final class JsonPrimitive extends JsonElement {
-       return 31;
+@@ -254,8 +254,11 @@ public final class JsonPrimitive extends JsonElement {
      }
      // Using recommended hashing algorithm from Effective Java for longs and doubles
-+    // Special handling for BigInteger to avoid loss of information
-+    if (value instanceof BigInteger) {
-+      BigInteger bi = (BigInteger) value;
-+      // If the BigInteger fits in a long, hash based on its long value so that
-+      // JsonPrimitive(5) and JsonPrimitive(BigInteger.valueOf(5)) have the same hash.
-+      if (bi.bitLength() <= 63) {
-+        long v = bi.longValue();
-+        return (int) (v ^ (v >>> 32));
-+      }
-+      // Otherwise use BigInteger's own hashCode.
-+      return bi.hashCode();
-+    }
      if (isIntegral(this)) {
 -      long value = getAsNumber().longValue();
 -      return (int) (value ^ (value >>> 32));
++      if (value instanceof BigInteger) {
++        return value.hashCode();
++      }
 +      long v = getAsNumber().longValue();
 +      return (int) (v ^ (v >>> 32));
      }
      if (value instanceof Number) {
--      long value = Double.doubleToLongBits(getAsNumber().doubleValue());
--      return (int) (value ^ (value >>> 32));
-+      long v = Double.doubleToLongBits(getAsNumber().doubleValue());
-+      return (int) (v ^ (v >>> 32));
-     }
-     return value.hashCode();
-   }
-@@ -277,11 +289,24 @@ public final class JsonPrimitive extends JsonElement {
-     if (obj == null || getClass() != obj.getClass()) {
-       return false;
-     }
--    JsonPrimitive other = (JsonPrimitive)obj;
-+    JsonPrimitive other = (JsonPrimitive) obj;
-     if (value == null) {
+       long value = Double.doubleToLongBits(getAsNumber().doubleValue());
+@@ -282,6 +285,16 @@ public final class JsonPrimitive extends JsonElement {
        return other.value == null;
      }
-+    // Integral numbers comparison
      if (isIntegral(this) && isIntegral(other)) {
-+      // Both are BigInteger
++      // Both are integral types. Handle BigInteger specially to avoid precision loss.
 +      if (value instanceof BigInteger && other.value instanceof BigInteger) {
 +        return ((BigInteger) value).equals((BigInteger) other.value);
 +      }
-+      // One side is BigInteger, compare using BigInteger with the other converted to long
 +      if (value instanceof BigInteger) {
 +        return ((BigInteger) value).equals(BigInteger.valueOf(other.getAsNumber().longValue()));
 +      }
 +      if (other.value instanceof BigInteger) {
 +        return BigInteger.valueOf(getAsNumber().longValue()).equals((BigInteger) other.value);
 +      }
-+      // Neither side is BigInteger, compare as long
        return getAsNumber().longValue() == other.getAsNumber().longValue();
      }
      if (value instanceof Number && other.value instanceof Number) {
@@ -583,8 +651,8 @@ index 66dacfe..0ce269e 100644
 
 ```text
 Newly introduced baseline test failure(s): JsonPrimitiveTest.testEqualsIntegerAndBigInteger
-[ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.283 s <<< FAILURE! - in com.google.gson.JsonPrimitiveTest
-[ERROR] com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger  Time elapsed: 0.106 s  <<< FAILURE!
+[ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.29 s <<< FAILURE! - in com.google.gson.JsonPrimitiveTest
+[ERROR] com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger  Time elapsed: 0.111 s  <<< FAILURE!
 [ERROR] Failures: 
 [ERROR]   JsonPrimitiveTest.testEqualsIntegerAndBigInteger:306 5 equals 18446744073709551621
 [ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0
@@ -601,8 +669,8 @@ Your patch compiled cleanly, but failed an existing baseline unit test inside th
 Baseline test output:
 ```text
 Newly introduced baseline test failure(s): JsonPrimitiveTest.testEqualsIntegerAndBigInteger
-[ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.283 s <<< FAILURE! - in com.google.gson.JsonPrimitiveTest
-[ERROR] com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger  Time elapsed: 0.106 s  <<< FAILURE!
+[ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.29 s <<< FAILURE! - in com.google.gson.JsonPrimitiveTest
+[ERROR] com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger  Time elapsed: 0.111 s  <<< FAILURE!
 [ERROR] Failures: 
 [ERROR]   JsonPrimitiveTest.testEqualsIntegerAndBigInteger:306 5 equals 18446744073709551621
 [ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0
@@ -620,13 +688,13 @@ Fix the regression while editing ONLY the localized files, and return a complete
   "edits": [
     {
       "file": "gson/src/main/java/com/google/gson/JsonPrimitive.java",
-      "search": "  @Override\n  public int hashCode() {\n    if (value == null) {\n      return 31;\n    }\n    // Using recommended hashing algorithm from Effective Java for longs and doubles\n    if (isIntegral(this)) {\n      long value = getAsNumber().longValue();\n      return (int) (value ^ (value >>> 32));\n    }\n    if (value instanceof Number) {\n      long value = Double.doubleToLongBits(getAsNumber().doubleValue());\n      return (int) (value ^ (value >>> 32));\n    }\n    return value.hashCode();\n  }",
-      "replace": "  @Override\n  public int hashCode() {\n    if (value == null) {\n      return 31;\n    }\n    // Using recommended hashing algorithm from Effective Java for longs and doubles\n    // Special handling for BigInteger to avoid loss of information\n    if (value instanceof BigInteger) {\n      BigInteger bi = (BigInteger) value;\n      // If the BigInteger fits in a signed long, hash based on its long value so that\n      // JsonPrimitive(5) and JsonPrimitive(BigInteger.valueOf(5)) have the same hash.\n      if (bi.bitLength() <= 63) {\n        long v = bi.longValue();\n        return (int) (v ^ (v >>> 32));\n      }\n      // Otherwise use BigInteger's own hashCode.\n      return bi.hashCode();\n    }\n    if (isIntegral(this)) {\n      long v = getAsNumber().longValue();\n      return (int) (v ^ (v >>> 32));\n    }\n    if (value instanceof Number) {\n      long v = Double.doubleToLongBits(getAsNumber().doubleValue());\n      return (int) (v ^ (v >>> 32));\n    }\n    return value.hashCode();\n  }"
+      "search": "    if (isIntegral(this)) {\n      long value = getAsNumber().longValue();\n      return (int) (value ^ (value >>> 32));\n    }",
+      "replace": "    if (isIntegral(this)) {\n      if (value instanceof BigInteger) {\n        long v = ((BigInteger) value).longValue();\n        return (int) (v ^ (v >>> 32));\n      }\n      long v = getAsNumber().longValue();\n      return (int) (v ^ (v >>> 32));\n    }"
     },
     {
       "file": "gson/src/main/java/com/google/gson/JsonPrimitive.java",
-      "search": "  @Override\n  public boolean equals(Object obj) {\n    if (this == obj) {\n      return true;\n    }\n    if (obj == null || getClass() != obj.getClass()) {\n      return false;\n    }\n    JsonPrimitive other = (JsonPrimitive)obj;\n    if (value == null) {\n      return other.value == null;\n    }\n    if (isIntegral(this) && isIntegral(other)) {\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }\n    if (value instanceof Number && other.value instanceof Number) {\n      double a = getAsNumber().doubleValue();\n      // Java standard types other than double return true for two NaN. So, need\n      // special handling for double.\n      double b = other.getAsNumber().doubleValue();\n      return a == b || (Double.isNaN(a) && Double.isNaN(b));\n    }\n    return value.equals(other.value);\n  }",
-      "replace": "  @Override\n  public boolean equals(Object obj) {\n    if (this == obj) {\n      return true;\n    }\n    if (obj == null || getClass() != obj.getClass()) {\n      return false;\n    }\n    JsonPrimitive other = (JsonPrimitive) obj;\n    if (value == null) {\n      return other.value == null;\n    }\n    // Integral numbers comparison – handle BigInteger specially\n    if (isIntegral(this) && isIntegral(other)) {\n      // If either side is a BigInteger, compare using BigInteger semantics\n      if (value instanceof BigInteger || other.value instanceof BigInteger) {\n        BigInteger left = (value instanceof BigInteger) ? (BigInteger) value\n            : BigInteger.valueOf(getAsNumber().longValue());\n        BigInteger right = (other.value instanceof BigInteger) ? (BigInteger) other.value\n            : BigInteger.valueOf(other.getAsNumber().longValue());\n        return left.equals(right);\n      }\n      // Neither side is BigInteger – safe to compare as long\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }\n    if (value instanceof Number && other.value instanceof Number) {\n      double a = getAsNumber().doubleValue();\n      // Java standard types other than double return true for two NaN. So, need\n      // special handling for double.\n      double b = other.getAsNumber().doubleValue();\n      return a == b || (Double.isNaN(a) && Double.isNaN(b));\n    }\n    return value.equals(other.value);\n  }"
+      "search": "    if (isIntegral(this) && isIntegral(other)) {\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }",
+      "replace": "    if (isIntegral(this) && isIntegral(other)) {\n      // Both are integral types. Handle BigInteger specially to avoid precision loss.\n      if (value instanceof BigInteger && other.value instanceof BigInteger) {\n        return ((BigInteger) value).equals((BigInteger) other.value);\n      }\n      if (value instanceof BigInteger) {\n        return ((BigInteger) value).equals(BigInteger.valueOf(other.getAsNumber().longValue()));\n      }\n      if (other.value instanceof BigInteger) {\n        return BigInteger.valueOf(getAsNumber().longValue()).equals((BigInteger) other.value);\n      }\n      return getAsNumber().longValue() == other.getAsNumber().longValue();\n    }"
     }
   ]
 }
@@ -638,59 +706,38 @@ Fix the regression while editing ONLY the localized files, and return a complete
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/JsonPrimitive.java b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-index 66dacfe..21b3462 100644
+index 66dacfe..3ad45f6 100644
 --- a/gson/src/main/java/com/google/gson/JsonPrimitive.java
 +++ b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-@@ -253,13 +253,25 @@ public final class JsonPrimitive extends JsonElement {
-       return 31;
+@@ -254,8 +254,12 @@ public final class JsonPrimitive extends JsonElement {
      }
      // Using recommended hashing algorithm from Effective Java for longs and doubles
-+    // Special handling for BigInteger to avoid loss of information
-+    if (value instanceof BigInteger) {
-+      BigInteger bi = (BigInteger) value;
-+      // If the BigInteger fits in a signed long, hash based on its long value so that
-+      // JsonPrimitive(5) and JsonPrimitive(BigInteger.valueOf(5)) have the same hash.
-+      if (bi.bitLength() <= 63) {
-+        long v = bi.longValue();
-+        return (int) (v ^ (v >>> 32));
-+      }
-+      // Otherwise use BigInteger's own hashCode.
-+      return bi.hashCode();
-+    }
      if (isIntegral(this)) {
 -      long value = getAsNumber().longValue();
 -      return (int) (value ^ (value >>> 32));
++      if (value instanceof BigInteger) {
++        long v = ((BigInteger) value).longValue();
++        return (int) (v ^ (v >>> 32));
++      }
 +      long v = getAsNumber().longValue();
 +      return (int) (v ^ (v >>> 32));
      }
      if (value instanceof Number) {
--      long value = Double.doubleToLongBits(getAsNumber().doubleValue());
--      return (int) (value ^ (value >>> 32));
-+      long v = Double.doubleToLongBits(getAsNumber().doubleValue());
-+      return (int) (v ^ (v >>> 32));
-     }
-     return value.hashCode();
-   }
-@@ -277,11 +289,21 @@ public final class JsonPrimitive extends JsonElement {
-     if (obj == null || getClass() != obj.getClass()) {
-       return false;
-     }
--    JsonPrimitive other = (JsonPrimitive)obj;
-+    JsonPrimitive other = (JsonPrimitive) obj;
-     if (value == null) {
+       long value = Double.doubleToLongBits(getAsNumber().doubleValue());
+@@ -282,6 +286,16 @@ public final class JsonPrimitive extends JsonElement {
        return other.value == null;
      }
-+    // Integral numbers comparison – handle BigInteger specially
      if (isIntegral(this) && isIntegral(other)) {
-+      // If either side is a BigInteger, compare using BigInteger semantics
-+      if (value instanceof BigInteger || other.value instanceof BigInteger) {
-+        BigInteger left = (value instanceof BigInteger) ? (BigInteger) value
-+            : BigInteger.valueOf(getAsNumber().longValue());
-+        BigInteger right = (other.value instanceof BigInteger) ? (BigInteger) other.value
-+            : BigInteger.valueOf(other.getAsNumber().longValue());
-+        return left.equals(right);
++      // Both are integral types. Handle BigInteger specially to avoid precision loss.
++      if (value instanceof BigInteger && other.value instanceof BigInteger) {
++        return ((BigInteger) value).equals((BigInteger) other.value);
 +      }
-+      // Neither side is BigInteger – safe to compare as long
++      if (value instanceof BigInteger) {
++        return ((BigInteger) value).equals(BigInteger.valueOf(other.getAsNumber().longValue()));
++      }
++      if (other.value instanceof BigInteger) {
++        return BigInteger.valueOf(getAsNumber().longValue()).equals((BigInteger) other.value);
++      }
        return getAsNumber().longValue() == other.getAsNumber().longValue();
      }
      if (value instanceof Number && other.value instanceof Number) {
@@ -702,8 +749,8 @@ index 66dacfe..21b3462 100644
 
 ```text
 Newly introduced baseline test failure(s): JsonPrimitiveTest.testEqualsIntegerAndBigInteger
-[ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.277 s <<< FAILURE! - in com.google.gson.JsonPrimitiveTest
-[ERROR] com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger  Time elapsed: 0.1 s  <<< FAILURE!
+[ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.313 s <<< FAILURE! - in com.google.gson.JsonPrimitiveTest
+[ERROR] com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger  Time elapsed: 0.116 s  <<< FAILURE!
 [ERROR] Failures: 
 [ERROR]   JsonPrimitiveTest.testEqualsIntegerAndBigInteger:306 5 equals 18446744073709551621
 [ERROR] Tests run: 26, Failures: 1, Errors: 0, Skipped: 0
@@ -714,67 +761,105 @@ Newly introduced baseline test failure(s): JsonPrimitiveTest.testEqualsIntegerAn
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 1/1 | 2/2 | ✅ Yes | 97.82s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 0/2 | ❌ No | 88.24s |
+| 2 | `sanitized` | ✅ Yes | 1/1 | 2/2 | ✅ Yes | 102.10s |
 
-### Verification Attempt 1 (Resolved)
+### Verification Attempt 1 (Failed)
+- **Failure Reason:** Failed 1/1 FAIL_TO_PASS test(s)
 <details>
 <summary><b>Verification Attempt 1: Evaluated Patch</b></summary>
 
 ```diff
 diff --git a/gson/src/main/java/com/google/gson/JsonPrimitive.java b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-index 66dacfe..21b3462 100644
+index 66dacfe..57df0f8 100644
 --- a/gson/src/main/java/com/google/gson/JsonPrimitive.java
 +++ b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-@@ -253,13 +253,25 @@ public final class JsonPrimitive extends JsonElement {
-       return 31;
+@@ -254,8 +254,11 @@ public final class JsonPrimitive extends JsonElement {
      }
      // Using recommended hashing algorithm from Effective Java for longs and doubles
-+    // Special handling for BigInteger to avoid loss of information
-+    if (value instanceof BigInteger) {
-+      BigInteger bi = (BigInteger) value;
-+      // If the BigInteger fits in a signed long, hash based on its long value so that
-+      // JsonPrimitive(5) and JsonPrimitive(BigInteger.valueOf(5)) have the same hash.
-+      if (bi.bitLength() <= 63) {
-+        long v = bi.longValue();
-+        return (int) (v ^ (v >>> 32));
-+      }
-+      // Otherwise use BigInteger's own hashCode.
-+      return bi.hashCode();
-+    }
      if (isIntegral(this)) {
 -      long value = getAsNumber().longValue();
 -      return (int) (value ^ (value >>> 32));
++      if (value instanceof BigInteger) {
++        return value.hashCode();
++      }
 +      long v = getAsNumber().longValue();
 +      return (int) (v ^ (v >>> 32));
      }
      if (value instanceof Number) {
--      long value = Double.doubleToLongBits(getAsNumber().doubleValue());
--      return (int) (value ^ (value >>> 32));
-+      long v = Double.doubleToLongBits(getAsNumber().doubleValue());
-+      return (int) (v ^ (v >>> 32));
-     }
-     return value.hashCode();
-   }
-@@ -277,11 +289,21 @@ public final class JsonPrimitive extends JsonElement {
-     if (obj == null || getClass() != obj.getClass()) {
-       return false;
-     }
--    JsonPrimitive other = (JsonPrimitive)obj;
-+    JsonPrimitive other = (JsonPrimitive) obj;
-     if (value == null) {
+       long value = Double.doubleToLongBits(getAsNumber().doubleValue());
+@@ -282,6 +285,10 @@ public final class JsonPrimitive extends JsonElement {
        return other.value == null;
      }
-+    // Integral numbers comparison – handle BigInteger specially
      if (isIntegral(this) && isIntegral(other)) {
-+      // If either side is a BigInteger, compare using BigInteger semantics
-+      if (value instanceof BigInteger || other.value instanceof BigInteger) {
-+        BigInteger left = (value instanceof BigInteger) ? (BigInteger) value
-+            : BigInteger.valueOf(getAsNumber().longValue());
-+        BigInteger right = (other.value instanceof BigInteger) ? (BigInteger) other.value
-+            : BigInteger.valueOf(other.getAsNumber().longValue());
-+        return left.equals(right);
++      // Use exact comparison for BigInteger to avoid loss of precision
++      if (value instanceof BigInteger && other.value instanceof BigInteger) {
++        return ((BigInteger) value).equals((BigInteger) other.value);
 +      }
-+      // Neither side is BigInteger – safe to compare as long
+       return getAsNumber().longValue() == other.getAsNumber().longValue();
+     }
+     if (value instanceof Number && other.value instanceof Number) {
+```
+</details>
+
+### Verification Attempt 2 (Resolved)
+<details>
+<summary><b>Verification Attempt 2: Feedback Sent to LLM</b></summary>
+
+```text
+Stage-3 SWE-bench Verification Failed:
+- Patch applied cleanly: Yes
+- FAIL_TO_PASS: 0/1 passed
+- PASS_TO_PASS: 0/2 passed (runner may abort remaining tests with `&&` after first failure)
+- Summary: Failed 1/1 FAIL_TO_PASS test(s)
+- Failing FAIL_TO_PASS entries: com.google.gson.JsonPrimitiveTest#testEqualsIntegerAndBigInteger
+- Sanitized failure diagnostics:
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.28 s <<< FAILURE! - in com.google.gson.JsonPrimitiveTest
+  [ERROR] com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger  Time elapsed: 0.139 s  <<< FAILURE!
+  	at com.google.gson.JsonPrimitiveTest.testEqualsIntegerAndBigInteger(JsonPrimitiveTest.java:304)
+  [ERROR] Failures:
+  [ERROR]   JsonPrimitiveTest.testEqualsIntegerAndBigInteger:304
+  [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+```
+</details>
+
+<details>
+<summary><b>Verification Attempt 2: Evaluated Patch</b></summary>
+
+```diff
+diff --git a/gson/src/main/java/com/google/gson/JsonPrimitive.java b/gson/src/main/java/com/google/gson/JsonPrimitive.java
+index 66dacfe..3ad45f6 100644
+--- a/gson/src/main/java/com/google/gson/JsonPrimitive.java
++++ b/gson/src/main/java/com/google/gson/JsonPrimitive.java
+@@ -254,8 +254,12 @@ public final class JsonPrimitive extends JsonElement {
+     }
+     // Using recommended hashing algorithm from Effective Java for longs and doubles
+     if (isIntegral(this)) {
+-      long value = getAsNumber().longValue();
+-      return (int) (value ^ (value >>> 32));
++      if (value instanceof BigInteger) {
++        long v = ((BigInteger) value).longValue();
++        return (int) (v ^ (v >>> 32));
++      }
++      long v = getAsNumber().longValue();
++      return (int) (v ^ (v >>> 32));
+     }
+     if (value instanceof Number) {
+       long value = Double.doubleToLongBits(getAsNumber().doubleValue());
+@@ -282,6 +286,16 @@ public final class JsonPrimitive extends JsonElement {
+       return other.value == null;
+     }
+     if (isIntegral(this) && isIntegral(other)) {
++      // Both are integral types. Handle BigInteger specially to avoid precision loss.
++      if (value instanceof BigInteger && other.value instanceof BigInteger) {
++        return ((BigInteger) value).equals((BigInteger) other.value);
++      }
++      if (value instanceof BigInteger) {
++        return ((BigInteger) value).equals(BigInteger.valueOf(other.getAsNumber().longValue()));
++      }
++      if (other.value instanceof BigInteger) {
++        return BigInteger.valueOf(getAsNumber().longValue()).equals((BigInteger) other.value);
++      }
        return getAsNumber().longValue() == other.getAsNumber().longValue();
      }
      if (value instanceof Number && other.value instanceof Number) {
@@ -801,7 +886,7 @@ Do not ignore static evidence. Use the source code inspection tools to verify th
 
 CRITICAL MULTI-FILE INSTRUCTION:
 Real-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).
-When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern; conversely, exclude unrelated files once verified.
+When the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
 
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
@@ -869,6 +954,30 @@ No exception occurred.
 
 ### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):
 === CLASS HIERARCHY FACT ===
+Target: com.google.gson.JsonElement
+Method Override Filter: longValue
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 4 subclasses across 4 declaring files/containers):
+ Declaring outer files/classes: com.google.gson.JsonArray, com.google.gson.JsonNull, com.google.gson.JsonObject, com.google.gson.JsonPrimitive
+
+ [Declared in file/class: com.google.gson.JsonArray] (1 subclasses, 0 declaring longValue):
+   - com.google.gson.JsonArray
+
+ [Declared in file/class: com.google.gson.JsonNull] (1 subclasses, 0 declaring longValue):
+   - com.google.gson.JsonNull
+
+ [Declared in file/class: com.google.gson.JsonObject] (1 subclasses, 0 declaring longValue):
+   - com.google.gson.JsonObject
+
+ [Declared in file/class: com.google.gson.JsonPrimitive] (1 subclasses, 0 declaring longValue):
+   - com.google.gson.JsonPrimitive
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
 Target: com.google.gson.JsonPrimitive
 Method Override Filter: longValue
 
@@ -892,30 +1001,6 @@ Subclasses:
  (None)
 
 Implemented Interfaces:
-
-=== CLASS HIERARCHY FACT ===
-Target: com.google.gson.JsonElement
-Method Override Filter: longValue
-
-Superclasses:
- - java.lang.Object
-
-Subclasses:
- (Found 4 subclasses across 4 declaring files/containers):
- Declaring outer files/classes: com.google.gson.JsonArray, com.google.gson.JsonNull, com.google.gson.JsonObject, com.google.gson.JsonPrimitive
-
- [Declared in file/class: com.google.gson.JsonArray] (1 subclasses, 0 declaring longValue):
-   - com.google.gson.JsonArray
-
- [Declared in file/class: com.google.gson.JsonNull] (1 subclasses, 0 declaring longValue):
-   - com.google.gson.JsonNull
-
- [Declared in file/class: com.google.gson.JsonObject] (1 subclasses, 0 declaring longValue):
-   - com.google.gson.JsonObject
-
- [Declared in file/class: com.google.gson.JsonPrimitive] (1 subclasses, 0 declaring longValue):
-   - com.google.gson.JsonPrimitive
-  ... (truncated for conciseness)
 
 === INVOCATION SITE FACT ===
 Target Method: *.longValue

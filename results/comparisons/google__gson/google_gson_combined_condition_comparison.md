@@ -49,20 +49,20 @@ Core **RQ1a** evaluates **Fault Localization (FL)**—identifying *which files, 
 
 | Evaluation Dimension / Metric | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
 | :--- | :--- | :--- | :--- |
-| **Mean File Recall** | **88.9%** | **100.0%** | **94.4%** |
-| **Mean File Precision** | **100.0%** | **100.0%** | **75.9%** |
-| **Mean File F1-Score** | **92.6%** | **100.0%** | **81.5%** |
-| **Exact File Match Rate (Recall = 100%)** | **77.8%** (7/9) | **100.0%** (9/9) | **88.9%** (8/9) |
-| **Strict Exact Set Match (R=100% & P=100%)** | **77.8%** (7/9) | **100.0%** (9/9) | **55.6%** (5/9) |
+| **Mean File Recall** | **94.4%** | **100.0%** | **94.4%** |
+| **Mean File Precision** | **100.0%** | **100.0%** | **94.4%** |
+| **Mean File F1-Score** | **96.3%** | **100.0%** | **94.4%** |
+| **Exact File Match Rate (Recall = 100%)** | **88.9%** (8/9) | **100.0%** (9/9) | **88.9%** (8/9) |
+| **Strict Exact Set Match (R=100% & P=100%)** | **88.9%** (8/9) | **100.0%** (9/9) | **88.9%** (8/9) |
 | **Method Hit Rate** | **66.7%** (6/9) | **66.7%** (6/9) | **66.7%** (6/9) |
-| **All Files + Fault Region (Method or ≤25L)** | **77.8%** (7/9) | **100.0%** (9/9) | **88.9%** (8/9) |
-| **Average Total Tokens / Task** | 20,468 tokens | 43,037 tokens | 150,834 tokens |
-| **Average Tool Calls / Task** | 4.3 (4.3 Source, 0.0 SootUp) | 4.4 (4.4 Source, 0.0 SootUp) | 13.3 (8.9 Source, 4.4 SootUp) |
-| **Initial Resolved Rate (Pass@1)** | **55.6%** (5/9) | **77.8%** (7/9) | **55.6%** (5/9) |
-| **SWE-bench Resolved Rate (F2P + P2P)** | **66.7%** (6/9) | **88.9%** (8/9) | **77.8%** (7/9) |
-| **Total FAIL_TO_PASS Passed** | 15/20 | 18/20 | 12/20 |
-| **Total PASS_TO_PASS Passed** | 9/18 | 17/18 | 13/18 |
-| **Average Execution Latency / Task** | 15.9s | 17.2s | 42.7s |
+| **All Files + Fault Region (Method or ≤25L)** | **88.9%** (8/9) | **100.0%** (9/9) | **88.9%** (8/9) |
+| **Average Total Tokens / Task** | 38,927 tokens | 49,258 tokens | 126,774 tokens |
+| **Average Tool Calls / Task** | 6.8 (6.8 Source, 0.0 SootUp) | 5.4 (5.4 Source, 0.0 SootUp) | 11.7 (8.6 Source, 3.1 SootUp) |
+| **Initial Resolved Rate (Pass@1)** | **55.6%** (5/9) | **66.7%** (6/9) | **55.6%** (5/9) |
+| **SWE-bench Resolved Rate (F2P + P2P)** | **77.8%** (7/9) | **88.9%** (8/9) | **77.8%** (7/9) |
+| **Total FAIL_TO_PASS Passed** | 16/20 | 18/20 | 12/20 |
+| **Total PASS_TO_PASS Passed** | 13/18 | 17/18 | 13/18 |
+| **Average Execution Latency / Task** | 18.1s | 19.8s | 31.5s |
 
 ---
 
@@ -71,14 +71,14 @@ Core **RQ1a** evaluates **Fault Localization (FL)**—identifying *which files, 
 | Task ID | Verified Base Commit | GitHub Commit | GitHub Issue | Scope | Recall (A / B / C) | Exact Match | F2P (A / B / C) | P2P (A / B / C) | Resolved (A / B / C) | SootUp Calls (C) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`google__gson-1014`](#googlegson1014) | `7719e73a` | [`7719e73a` ↗](https://github.com/google/gson/commit/7719e73a108c450666613c279bedaed724cd9cc9) | [#1014 ↗](https://github.com/google/gson/issues/1014) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 2/2 / 2/2 / 2/2 | 0/0 / 0/0 / 0/0 | ✅ / ✅ / ✅ | 2 |
-| [`google__gson-1093`](#googlegson1093) | `0aaef0fd` | [`0aaef0fd` ↗](https://github.com/google/gson/commit/0aaef0fd1bb1b9729543dc40168adfb829eb75a4) | [#1093 ↗](https://github.com/google/gson/issues/1093) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 1/1 / 1/1 / 1/1 | 4/4 / 4/4 / 4/4 | ✅ / ✅ / ✅ | 5 |
-| [`google__gson-1100`](#googlegson1100) | `f0aa1118` | [`f0aa1118` ↗](https://github.com/google/gson/commit/f0aa1118e9ef66ed324f9a63cdfb551cb4e9eca5) | [#1100 ↗](https://github.com/google/gson/issues/1100) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | ✅ / ✅ / ✅ | 8 |
+| [`google__gson-1093`](#googlegson1093) | `0aaef0fd` | [`0aaef0fd` ↗](https://github.com/google/gson/commit/0aaef0fd1bb1b9729543dc40168adfb829eb75a4) | [#1093 ↗](https://github.com/google/gson/issues/1093) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 1/1 / 1/1 / 1/1 | 4/4 / 4/4 / 4/4 | ✅ / ✅ / ✅ | 4 |
+| [`google__gson-1100`](#googlegson1100) | `f0aa1118` | [`f0aa1118` ↗](https://github.com/google/gson/commit/f0aa1118e9ef66ed324f9a63cdfb551cb4e9eca5) | [#1100 ↗](https://github.com/google/gson/issues/1100) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | ✅ / ✅ / ✅ | 1 |
 | [`google__gson-2024`](#googlegson2024) | `16b42ff5` | [`16b42ff5` ↗](https://github.com/google/gson/commit/16b42ff5805074126c2e5484450c182773e408a2) | [#2024 ↗](https://github.com/google/gson/issues/2024) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 3/3 / 3/3 / 3/3 | 0/0 / 0/0 / 0/0 | ✅ / ✅ / ✅ | 3 |
-| [`google__gson-2061`](#googlegson2061) | `be0a1f4f` | [`be0a1f4f` ↗](https://github.com/google/gson/commit/be0a1f4ff74bcd01580887cc9f3ec592d773f24c) | [#2061 ↗](https://github.com/google/gson/issues/2061) | Multi-file (2) | 50% / 100% / 100% | ❌ / ✅ / ✅ | 1/2 / 2/2 / 2/2 | 0/4 / 4/4 / 4/4 | ❌ / ✅ / ✅ | 2 |
-| [`google__gson-2134`](#googlegson2134) | `96ab171e` | [`96ab171e` ↗](https://github.com/google/gson/commit/96ab171eb48dcea94fd9b8f425f65c531e6c3aad) | [#2134 ↗](https://github.com/google/gson/issues/2134) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 2/2 / 2/2 / 2/2 | 1/1 / 1/1 / 1/1 | ✅ / ✅ / ✅ | 2 |
+| [`google__gson-2061`](#googlegson2061) | `be0a1f4f` | [`be0a1f4f` ↗](https://github.com/google/gson/commit/be0a1f4ff74bcd01580887cc9f3ec592d773f24c) | [#2061 ↗](https://github.com/google/gson/issues/2061) | Multi-file (2) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 2/2 / 2/2 / 2/2 | 4/4 / 4/4 / 4/4 | ✅ / ✅ / ✅ | 1 |
+| [`google__gson-2134`](#googlegson2134) | `96ab171e` | [`96ab171e` ↗](https://github.com/google/gson/commit/96ab171eb48dcea94fd9b8f425f65c531e6c3aad) | [#2134 ↗](https://github.com/google/gson/issues/2134) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 2/2 / 2/2 / 2/2 | 1/1 / 1/1 / 1/1 | ✅ / ✅ / ✅ | 3 |
 | [`google__gson-2158`](#googlegson2158) | `796193d0` | [`796193d0` ↗](https://github.com/google/gson/commit/796193d0326a2f44bc314bf24262732ea3e64014) | [#2158 ↗](https://github.com/google/gson/issues/2158) | Multi-file (2) | 50% / 100% / 50% | ❌ / ✅ / ❌ | 4/6 / 6/6 / 0/6 | 0/4 / 4/4 / 0/4 | ❌ / ✅ / ❌ | 10 |
-| [`google__gson-2311`](#googlegson2311) | `9f26679e` | [`9f26679e` ↗](https://github.com/google/gson/commit/9f26679e7a96f0bb9952c326b2d9f79ef03ea9f5) | [#2311 ↗](https://github.com/google/gson/issues/2311) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | ✅ / ✅ / ✅ | 3 |
-| [`google__gson-2479`](#googlegson2479) | `4dfae77a` | [`4dfae77a` ↗](https://github.com/google/gson/commit/4dfae77af3d543bea2782f85a154cc070290f086) | [#2479 ↗](https://github.com/google/gson/issues/2479) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0/2 / 0/2 / 0/2 | 0/1 / 0/1 / 0/1 | ❌ / ❌ / ❌ | 5 |
+| [`google__gson-2311`](#googlegson2311) | `9f26679e` | [`9f26679e` ↗](https://github.com/google/gson/commit/9f26679e7a96f0bb9952c326b2d9f79ef03ea9f5) | [#2311 ↗](https://github.com/google/gson/issues/2311) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 1/1 / 1/1 / 1/1 | 2/2 / 2/2 / 2/2 | ✅ / ✅ / ✅ | 1 |
+| [`google__gson-2479`](#googlegson2479) | `4dfae77a` | [`4dfae77a` ↗](https://github.com/google/gson/commit/4dfae77af3d543bea2782f85a154cc070290f086) | [#2479 ↗](https://github.com/google/gson/issues/2479) | Single-file (1) | 100% / 100% / 100% | ✅ / ✅ / ✅ | 0/2 / 0/2 / 0/2 | 0/1 / 0/1 / 0/1 | ❌ / ❌ / ❌ | 3 |
 
 ---
 
@@ -91,16 +91,17 @@ Core **RQ1a** evaluates **Fault Localization (FL)**—identifying *which files, 
 | Dimension | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
 | :--- | :--- | :--- | :--- |
 | **File Recall** | 100% | 100% | 100% |
-| **File Precision** | 100% | 100% | 50% |
+| **File Precision** | 100% | 100% | 100% |
 | **Exact Match** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Method Hit** | ❌ No | ❌ No | ❌ No |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **All Files + Fault Region (Method or ≤25L)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 3 (3 Source, 0 SootUp MCP) | 3 (3 Source, 0 SootUp MCP) | 14 (12 Source, 2 SootUp MCP) |
-| **Total Tokens** | 12401 | 23192 | 156750 |
-| **Latency** | 14.2s | 16.7s | 81.6s |
+| **Tool Calls Breakdown** | 9 (9 Source, 0 SootUp MCP) | 5 (5 Source, 0 SootUp MCP) | 12 (10 Source, 2 SootUp MCP) |
+| **Total Tokens** | 59165 | 38724 | 127841 |
+| **Latency** | 29.8s | 23.1s | 33.4s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Baseline Smoke Test** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **FAIL_TO_PASS** | 2/2 | 2/2 | 2/2 |
 | **PASS_TO_PASS** | 0/0 (none in task) | 0/0 (none in task) | 0/0 (none in task) |
 | **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ✅ Yes |
@@ -119,11 +120,12 @@ Core **RQ1a** evaluates **Fault Localization (FL)**—identifying *which files, 
 | **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **All Files + Fault Region (Method or ≤25L)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 5 (5 Source, 0 SootUp MCP) | 4 (4 Source, 0 SootUp MCP) | 12 (7 Source, 5 SootUp MCP) |
-| **Total Tokens** | 27371 | 39369 | 125739 |
-| **Latency** | 8.6s | 18.4s | 31.2s |
+| **Tool Calls Breakdown** | 5 (5 Source, 0 SootUp MCP) | 6 (6 Source, 0 SootUp MCP) | 19 (15 Source, 4 SootUp MCP) |
+| **Total Tokens** | 28006 | 43997 | 260016 |
+| **Latency** | 14.0s | 13.4s | 37.8s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Baseline Smoke Test** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **FAIL_TO_PASS** | 1/1 | 1/1 | 1/1 |
 | **PASS_TO_PASS** | 4/4 | 4/4 | 4/4 |
 | **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ✅ Yes |
@@ -142,11 +144,12 @@ Core **RQ1a** evaluates **Fault Localization (FL)**—identifying *which files, 
 | **Method Hit** | ❌ No | ❌ No | ❌ No |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **All Files + Fault Region (Method or ≤25L)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 4 (4 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 15 (7 Source, 8 SootUp MCP) |
-| **Total Tokens** | 15624 | 13510 | 205041 |
-| **Latency** | 14.9s | 16.7s | 55.4s |
+| **Tool Calls Breakdown** | 15 (15 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 11 (10 Source, 1 SootUp MCP) |
+| **Total Tokens** | 101149 | 13096 | 132052 |
+| **Latency** | 30.8s | 12.1s | 37.3s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Baseline Smoke Test** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **FAIL_TO_PASS** | 1/1 | 1/1 | 1/1 |
 | **PASS_TO_PASS** | 2/2 | 2/2 | 2/2 |
 | **Initial Resolved (Pass@1)** | ❌ No | ❌ No | ❌ No |
@@ -165,13 +168,14 @@ Core **RQ1a** evaluates **Fault Localization (FL)**—identifying *which files, 
 | **File Precision** | 100% | 100% | 100% |
 | **Exact Match** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Method Hit** | ❌ No | ❌ No | ❌ No |
-| **Min Line Distance** | 2.0 lines | 0.0 lines | 3.0 lines |
+| **Min Line Distance** | 13.0 lines | 3.0 lines | 3.0 lines |
 | **All Files + Fault Region (Method or ≤25L)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 3 (3 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 6 (3 Source, 3 SootUp MCP) |
-| **Total Tokens** | 10816 | 14323 | 49570 |
-| **Latency** | 15.5s | 18.6s | 30.6s |
+| **Tool Calls Breakdown** | 6 (6 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 7 (4 Source, 3 SootUp MCP) |
+| **Total Tokens** | 27305 | 14727 | 55889 |
+| **Latency** | 8.9s | 23.4s | 35.1s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Baseline Smoke Test** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **FAIL_TO_PASS** | 3/3 | 3/3 | 3/3 |
 | **PASS_TO_PASS** | 0/0 (none in task) | 0/0 (none in task) | 0/0 (none in task) |
 | **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ✅ Yes |
@@ -184,22 +188,21 @@ Core **RQ1a** evaluates **Fault Localization (FL)**—identifying *which files, 
 
 | Dimension | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
 | :--- | :--- | :--- | :--- |
-| **File Recall** | 50% | 100% | 100% |
+| **File Recall** | 100% | 100% | 100% |
 | **File Precision** | 100% | 100% | 100% |
-| **Exact Match** | ❌ No | ✅ Yes | ✅ Yes |
+| **Exact Match** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
-| **All Files + Fault Region (Method or ≤25L)** | ❌ No | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 5 (5 Source, 0 SootUp MCP) | 4 (4 Source, 0 SootUp MCP) | 9 (7 Source, 2 SootUp MCP) |
-| **Total Tokens** | 21511 | 26912 | 69829 |
-| **Latency** | 11.5s | 22.6s | 15.9s |
+| **All Files + Fault Region (Method or ≤25L)** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Tool Calls Breakdown** | 9 (9 Source, 0 SootUp MCP) | 7 (7 Source, 0 SootUp MCP) | 10 (9 Source, 1 SootUp MCP) |
+| **Total Tokens** | 52943 | 47963 | 69944 |
+| **Latency** | 14.2s | 21.5s | 14.2s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **FAIL_TO_PASS** | 1/2 | 2/2 | 2/2 |
-| **PASS_TO_PASS** | 0/4 | 4/4 | 4/4 |
-| **Initial Resolved (Pass@1)** | ❌ No | ✅ Yes | ✅ Yes |
-| **Verification Attempts** | 3 | 1 | 1 |
-| **SWE-bench Resolved** | ❌ No | ✅ Yes | ✅ Yes |
+| **Baseline Smoke Test** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **FAIL_TO_PASS** | 2/2 | 2/2 | 2/2 |
+| **PASS_TO_PASS** | 4/4 | 4/4 | 4/4 |
+| **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ✅ Yes |
 
 ---
 
@@ -210,16 +213,17 @@ Core **RQ1a** evaluates **Fault Localization (FL)**—identifying *which files, 
 | Dimension | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
 | :--- | :--- | :--- | :--- |
 | **File Recall** | 100% | 100% | 100% |
-| **File Precision** | 100% | 100% | 33% |
+| **File Precision** | 100% | 100% | 100% |
 | **Exact Match** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Min Line Distance** | 5.0 lines | 0.0 lines | 0.0 lines |
+| **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **All Files + Fault Region (Method or ≤25L)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 5 (5 Source, 0 SootUp MCP) | 3 (3 Source, 0 SootUp MCP) | 8 (6 Source, 2 SootUp MCP) |
-| **Total Tokens** | 32219 | 23487 | 84544 |
-| **Latency** | 37.6s | 13.0s | 36.8s |
+| **Tool Calls Breakdown** | 3 (3 Source, 0 SootUp MCP) | 4 (4 Source, 0 SootUp MCP) | 7 (4 Source, 3 SootUp MCP) |
+| **Total Tokens** | 15570 | 34051 | 74756 |
+| **Latency** | 11.8s | 22.9s | 32.8s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Baseline Smoke Test** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **FAIL_TO_PASS** | 2/2 | 2/2 | 2/2 |
 | **PASS_TO_PASS** | 1/1 | 1/1 | 1/1 |
 | **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ✅ Yes |
@@ -264,16 +268,16 @@ Core **RQ1a** evaluates **Fault Localization (FL)**—identifying *which files, 
 | **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **All Files + Fault Region (Method or ≤25L)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 3 (3 Source, 0 SootUp MCP) | 3 (3 Source, 0 SootUp MCP) | 16 (13 Source, 3 SootUp MCP) |
-| **Total Tokens** | 12463 | 19158 | 165718 |
-| **Latency** | 9.6s | 7.7s | 34.5s |
+| **Tool Calls Breakdown** | 3 (3 Source, 0 SootUp MCP) | 3 (3 Source, 0 SootUp MCP) | 5 (4 Source, 1 SootUp MCP) |
+| **Total Tokens** | 13503 | 19403 | 35058 |
+| **Latency** | 15.9s | 13.1s | 19.2s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Baseline Smoke Test** | ❌ No | ❌ No | ❌ No |
 | **FAIL_TO_PASS** | 1/1 | 1/1 | 1/1 |
 | **PASS_TO_PASS** | 2/2 | 2/2 | 2/2 |
-| **Initial Resolved (Pass@1)** | ✅ Yes | ✅ Yes | ❌ No |
-| **Verification Attempts** | 1 | 1 | 3 |
+| **Initial Resolved (Pass@1)** | ❌ No | ❌ No | ❌ No |
+| **Verification Attempts** | 2 | 2 | 2 |
 | **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ✅ Yes |
 
 ---
@@ -285,14 +289,14 @@ Core **RQ1a** evaluates **Fault Localization (FL)**—identifying *which files, 
 | Dimension | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
 | :--- | :--- | :--- | :--- |
 | **File Recall** | 100% | 100% | 100% |
-| **File Precision** | 100% | 100% | 50% |
+| **File Precision** | 100% | 100% | 100% |
 | **Exact Match** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **All Files + Fault Region (Method or ≤25L)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 5 (5 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 17 (12 Source, 5 SootUp MCP) |
-| **Total Tokens** | 29471 | 12571 | 219591 |
-| **Latency** | 10.2s | 8.9s | 51.9s |
+| **Tool Calls Breakdown** | 5 (5 Source, 0 SootUp MCP) | 3 (3 Source, 0 SootUp MCP) | 11 (8 Source, 3 SootUp MCP) |
+| **Total Tokens** | 30365 | 16549 | 104689 |
+| **Latency** | 17.1s | 17.0s | 27.2s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Baseline Smoke Test** | ✅ Yes | ✅ Yes | ✅ Yes |

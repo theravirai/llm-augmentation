@@ -14,7 +14,7 @@
 | File Precision | 100.0% |
 | File F1-Score | 100.0% |
 | Method Hit | ❌ No (None) |
-| Min Line Proximity | 2.0 lines |
+| Min Line Proximity | 13.0 lines |
 | All Files + Fault Region (Method or ≤25L) | ✅ Yes |
 
 ### File Identification Details
@@ -25,51 +25,66 @@
 ## RQ2: Efficiency & Cost
 | Metric | Value |
 | :--- | :--- |
-| Tool Calls Count | 3 (3 Source, 0 SootUp MCP) |
-| Prompt Tokens | 10182 |
-| Completion Tokens | 634 |
-| Total Tokens | 10816 |
-| Execution Latency | 15.53s |
+| Tool Calls Count | 6 (6 Source, 0 SootUp MCP) |
+| Prompt Tokens | 26239 |
+| Completion Tokens | 1066 |
+| Total Tokens | 27305 |
+| Execution Latency | 8.89s |
 
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
 | Patch Generated | ✅ Yes (1 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
+| Baseline Smoke Test | ✅ Passed |
 | Verification Attempts | 1 (feedback: `sanitized`) |
 | Initial SWE-bench Resolved (Pass@1) | ✅ Yes (3/3 F2P) |
 | Patch Applied cleanly | ✅ Yes |
 | FAIL_TO_PASS | 3/3 |
 | PASS_TO_PASS | 0/0 (none in task) |
 | SWE-bench Resolved | ✅ Yes |
-| Repair Tokens | 3465 |
-| Repair Latency | 56.73s |
-| Verification Latency | 70.09s |
+| Repair Tokens | 3741 |
+| Repair Latency | 53.43s |
+| Verification Latency | 73.54s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Source Tool | `search_source_code` | `{"query": "enum FieldNamingPolicy", "path": "", "file_pattern": "*.java", "ma...` | === Search Results for 'enum FieldNamingPolicy' (1 matches) === gson/src/main/java/com/google/gso... |
-| 2 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/FieldNamingPolicy.java", "s...` | === File: gson/src/main/java/com/google/gson/FieldNamingPolicy.java (Lines 1-182 of 182) ===    1... |
-| 3 | Source Tool | `search_source_code` | `{"query": "UPPER_CASE_WITH_UNDERSCORES", "path": "", "file_pattern": "*.java"...` | No matches found for query 'UPPER_CASE_WITH_UNDERSCORES' across *.java files in src. |
+| 1 | Source Tool | `list_directory` | `{"path": "", "max_depth": 2}` | === Directory Listing: / (max depth: 2) === [DIR]  codegen/   [DIR]  codegen/src/   [FILE] codege... |
+| 2 | Source Tool | `search_source_code` | `{"path": "gson/src", "query": "enum FieldNamingPolicy", "max_results": 20}` | === Search Results for 'enum FieldNamingPolicy' (1 matches) === gson/src/main/java/com/google/gso... |
+| 3 | Source Tool | `read_source_file` | `{"file_path": "gson/src/main/java/com/google/gson/FieldNamingPolicy.java", "s...` | === File: gson/src/main/java/com/google/gson/FieldNamingPolicy.java (Lines 1-182 of 182) ===    1... |
+| 4 | Source Tool | `search_source_code` | `{"path": "", "query": "UPPER_CASE_WITH_UNDERSCORES", "max_results": 20}` | No matches found for query 'UPPER_CASE_WITH_UNDERSCORES' across *.java files in src. |
+| 5 | Source Tool | `search_source_code` | `{"path": "gson/src", "query": "FieldNamingPolicy.", "max_results": 20}` | === Search Results for 'FieldNamingPolicy.' (20 matches) === gson/src/main/java/com/google/gson/G... |
+| 6 | Source Tool | `read_source_file` | `{"file_path": "gson/src/test/java/com/google/gson/FieldNamingPolicyTest.java"...` | === File: gson/src/test/java/com/google/gson/FieldNamingPolicyTest.java (Lines 1-130 of 130) === ... |
 
 ## LLM Model Final Diagnosis
 ```json
+No test for uppercase underscores.
+
+Thus root cause: missing enum constant.
+
+Potential other files: GsonBuilder.setFieldNamingPolicy expects a FieldNamingStrategy; it can accept custom. No bug.
+
+Thus answer: localized_files: FieldNamingPolicy.java. localized_classes: com.google.gson.FieldNamingPolicy. localized_methods: translateName for new constant (not present). But we need to specify lines where bug is: the missing constant lines? The bug is omission, not a line. But we can point to location where new constant should be added, maybe after LOWER_CASE_WITH_UNDERSCORES. Provide line range where enum constants defined (31-140). The root cause explanation: missing enum value.
+
+Thus JSON.
+
+
 {
   "localized_files": ["gson/src/main/java/com/google/gson/FieldNamingPolicy.java"],
   "localized_classes": ["com.google.gson.FieldNamingPolicy"],
-  "localized_methods": ["com.google.gson.FieldNamingPolicy.UPPER_CASE_WITH_UNDERSCORES.translateName"],
+  "localized_methods": ["com.google.gson.FieldNamingPolicy.translateName"],
   "localized_lines": {
-    "gson/src/main/java/com/google/gson/FieldNamingPolicy.java": [90, 95]
+    "gson/src/main/java/com/google/gson/FieldNamingPolicy.java": [31, 140]
   },
-  "root_cause_explanation": "The FieldNamingPolicy enum does not provide a naming strategy for upper‑case field names separated by underscores (UPPER_CASE_WITH_UNDERSCORES). Consequently, users must manually compose a strategy by chaining LOWER_CASE_WITH_UNDERSCORES with toUpperCase, which is error‑prone and defeats the purpose of the built‑in enum. Adding a new enum constant (e.g., UPPER_CASE_WITH_UNDERSCORES) that returns `separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH)` resolves the missing functionality."
+  "root_cause_explanation": "The `FieldNamingPolicy` enum defines the set of built‑in naming strategies that can be supplied to `GsonBuilder#setFieldNamingPolicy`. The enum currently includes IDENTITY, UPPER_CAMEL_CASE, UPPER_CAMEL_CASE_WITH_SPACES, LOWER_CASE_WITH_UNDERSCORES, LOWER_CASE_WITH_DASHES, and LOWER_CASE_WITH_DOTS, but it lacks a constant for the requested `UPPER_CASE_WITH_UNDERSCORES` policy. Because the enum does not expose such a value, users must resort to a custom `FieldNamingStrategy` implementation, as described in the issue report. The root cause is therefore the omission of the `UPPER_CASE_WITH_UNDERSCORES` enum constant (and its `translateName` implementation) in `FieldNamingPolicy.java`. Adding a new enum constant similar to `LOWER_CASE_WITH_UNDERSCORES`—e.g.,\n```java\nUPPER_CASE_WITH_UNDERSCORES() {\n    @Override public String translateName(Field f) {\n        return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);\n    }\n},\n```\n—will resolve the problem and allow callers to use `FieldNamingPolicy.UPPER_CASE_WITH_UNDERSCORES` directly."
 }
 ```
 
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 3465 | 56.73s |
+| 1 | 1 | `compile_passed` | ✅ Passed | 3741 | 53.43s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -78,7 +93,7 @@
 You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.
 You MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.
 Review EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.
-Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts.
+Preserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.
 When converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.
 Before emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.
 Carefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.
@@ -139,14 +154,22 @@ So, ideally, something like this would be supported by GSON itself and I could u
 
 ### Stage-1 Fault Localization (Condition A):
 - Localized files: ['gson/src/main/java/com/google/gson/FieldNamingPolicy.java']
-- Localized methods: ['com.google.gson.FieldNamingPolicy.UPPER_CASE_WITH_UNDERSCORES.translateName']
-- Diagnosis summary: The FieldNamingPolicy enum does not provide a naming strategy for upper‑case field names separated by underscores (UPPER_CASE_WITH_UNDERSCORES). Consequently, users must manually compose a strategy by chaining LOWER_CASE_WITH_UNDERSCORES with toUpperCase, which is error‑prone and defeats the purpose of the built‑in enum. Adding a new enum constant (e.g., UPPER_CASE_WITH_UNDERSCORES) that returns `separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH)` resolves the missing functionality.
+- Localized methods: ['com.google.gson.FieldNamingPolicy.translateName']
+- Diagnosis summary: The `FieldNamingPolicy` enum defines the set of built‑in naming strategies that can be supplied to `GsonBuilder#setFieldNamingPolicy`. The enum currently includes IDENTITY, UPPER_CAMEL_CASE, UPPER_CAMEL_CASE_WITH_SPACES, LOWER_CASE_WITH_UNDERSCORES, LOWER_CASE_WITH_DASHES, and LOWER_CASE_WITH_DOTS, but it lacks a constant for the requested `UPPER_CASE_WITH_UNDERSCORES` policy. Because the enum does not expose such a value, users must resort to a custom `FieldNamingStrategy` implementation, as described in the issue report. The root cause is therefore the omission of the `UPPER_CASE_WITH_UNDERSCORES` enum constant (and its `translateName` implementation) in `FieldNamingPolicy.java`. Adding a new enum constant similar to `LOWER_CASE_WITH_UNDERSCORES`—e.g.,
+```java
+UPPER_CASE_WITH_UNDERSCORES() {
+    @Override public String translateName(Field f) {
+        return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);
+    }
+},
+```
+—will resolve the problem and allow callers to use `FieldNamingPolicy.UPPER_CASE_WITH_UNDERSCORES` directly.
 
 ### Source Code (strictly scoped to localized files):
-### File: `gson/src/main/java/com/google/gson/FieldNamingPolicy.java` (localized lines: [90, 95])
+### File: `gson/src/main/java/com/google/gson/FieldNamingPolicy.java` (localized lines: [31, 140])
 Localized line anchors:
-- Line 90: `LOWER_CASE_WITH_UNDERSCORES() {` [in `@Override public String translateName(Field f) {`]
-- Line 95: `` [in `@Override public String translateName(Field f) {`]
+- Line 31: `public enum FieldNamingPolicy implements FieldNamingStrategy {`
+- Line 140: `};` [in `@Override public String translateName(Field f) {`]
 ```java
 // --- Lines 1-182 ---
 /*
@@ -380,7 +403,7 @@ index 16e7124..f635da8 100644
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 3/3 | 0/0 | ✅ Yes | 70.09s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 3/3 | 0/0 | ✅ Yes | 73.54s |
 
 ### Verification Attempt 1 (Resolved)
 <details>
@@ -425,14 +448,18 @@ You have access to repository source code inspection and navigation tools:
 You MUST rely strictly on the provided problem statement and repository source code.
 Do not guess or hallucinate files or classes not present in the project. Always inspect the relevant code first.
 
+CRITICAL MULTI-FILE INSTRUCTION:
+Real-world Java defects frequently span multiple files (e.g., sibling classes, subclasses, parallel adapters/handlers, overloaded/shared API callers, or utility/helper methods and their upstream callers). Do NOT stop after finding a defect in the first file when companion files share the same faulty pattern or callee/API call. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.
+
 Your final response MUST conclude with a JSON block in the following exact format:
 ```json
 {
-  "localized_files": ["path/to/FaultyFile.java"],
-  "localized_classes": ["fully.qualified.ClassName"],
-  "localized_methods": ["fully.qualified.ClassName.methodName"],
+  "localized_files": ["path/to/FaultyFile1.java", "path/to/FaultyFile2.java"],
+  "localized_classes": ["fully.qualified.ClassName1", "fully.qualified.ClassName2"],
+  "localized_methods": ["fully.qualified.ClassName1.methodName1", "fully.qualified.ClassName2.methodName2"],
   "localized_lines": {
-    "path/to/FaultyFile.java": [123, 124]
+    "path/to/FaultyFile1.java": [123, 124],
+    "path/to/FaultyFile2.java": [200, 205]
   },
   "root_cause_explanation": "Detailed explanation of the technical failure mechanism"
 }

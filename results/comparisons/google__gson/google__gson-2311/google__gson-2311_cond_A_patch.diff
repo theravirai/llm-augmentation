@@ -1,16 +1,14 @@
 diff --git a/gson/src/main/java/com/google/gson/JsonPrimitive.java b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-index 66dacfe..9885013 100644
+index 66dacfe..5a3bb29 100644
 --- a/gson/src/main/java/com/google/gson/JsonPrimitive.java
 +++ b/gson/src/main/java/com/google/gson/JsonPrimitive.java
-@@ -252,14 +252,18 @@ public final class JsonPrimitive extends JsonElement {
-     if (value == null) {
+@@ -253,9 +253,12 @@ public final class JsonPrimitive extends JsonElement {
        return 31;
      }
-+    // Special handling for BigInteger to preserve full precision
-+    if (value instanceof BigInteger) {
-+      return ((BigInteger) value).hashCode();
-+    }
      // Using recommended hashing algorithm from Effective Java for longs and doubles
++    if (value instanceof BigInteger) {
++      return value.hashCode();
++    }
      if (isIntegral(this)) {
 -      long value = getAsNumber().longValue();
 -      return (int) (value ^ (value >>> 32));
@@ -18,30 +16,22 @@ index 66dacfe..9885013 100644
 +      return (int) (v ^ (v >>> 32));
      }
      if (value instanceof Number) {
--      long value = Double.doubleToLongBits(getAsNumber().doubleValue());
--      return (int) (value ^ (value >>> 32));
-+      long v = Double.doubleToLongBits(getAsNumber().doubleValue());
-+      return (int) (v ^ (v >>> 32));
-     }
-     return value.hashCode();
-   }
-@@ -282,6 +286,19 @@ public final class JsonPrimitive extends JsonElement {
+       long value = Double.doubleToLongBits(getAsNumber().doubleValue());
+@@ -282,6 +285,17 @@ public final class JsonPrimitive extends JsonElement {
        return other.value == null;
      }
      if (isIntegral(this) && isIntegral(other)) {
-+      // Precise handling for BigInteger to avoid loss of information
-+      if (value instanceof BigInteger && other.value instanceof BigInteger) {
-+        return ((BigInteger) value).equals((BigInteger) other.value);
++      // If either side is a BigInteger, compare using BigInteger to avoid loss of precision.
++      if (value instanceof BigInteger || other.value instanceof BigInteger) {
++        BigInteger bi1 = (value instanceof BigInteger)
++            ? (BigInteger) value
++            : BigInteger.valueOf(((Number) value).longValue());
++        BigInteger bi2 = (other.value instanceof BigInteger)
++            ? (BigInteger) other.value
++            : BigInteger.valueOf(((Number) other.value).longValue());
++        return bi1.equals(bi2);
 +      }
-+      if (value instanceof BigInteger) {
-+        // other is a smaller integral type
-+        return ((BigInteger) value).equals(BigInteger.valueOf(other.getAsNumber().longValue()));
-+      }
-+      if (other.value instanceof BigInteger) {
-+        // this is a smaller integral type
-+        return BigInteger.valueOf(getAsNumber().longValue()).equals((BigInteger) other.value);
-+      }
-+      // Both are non‑BigInteger integral types
++      // Both are integral types that fit in a long.
        return getAsNumber().longValue() == other.getAsNumber().longValue();
      }
      if (value instanceof Number && other.value instanceof Number) {

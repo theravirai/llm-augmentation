@@ -1,4 +1,28 @@
 === CLASS HIERARCHY FACT ===
+Target: com.google.gson.TypeAdapter
+Method Override Filter: write
+
+Superclasses:
+ - java.lang.Object
+
+Subclasses:
+ (Found 50 subclasses across 15 declaring files/containers; 15 declaring write):
+ Declaring outer files/classes: com.google.gson.DefaultDateTypeAdapter, com.google.gson.Gson, com.google.gson.TypeAdapter, com.google.gson.internal.Excluder, com.google.gson.internal.bind.ArrayTypeAdapter, com.google.gson.internal.bind.CollectionTypeAdapterFactory, com.google.gson.internal.bind.DateTypeAdapter, com.google.gson.internal.bind.MapTypeAdapterFactory, com.google.gson.internal.bind.ObjectTypeAdapter, com.google.gson.internal.bind.ReflectiveTypeAdapterFactory, com.google.gson.internal.bind.SqlDateTypeAdapter, com.google.gson.internal.bind.TimeTypeAdapter, com.google.gson.internal.bind.TreeTypeAdapter, com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper, com.google.gson.internal.bind.TypeAdapters
+
+ [Declared in file/class: com.google.gson.DefaultDateTypeAdapter] (1 subclasses, 1 declaring write):
+   - com.google.gson.DefaultDateTypeAdapter [declares write]
+
+ [Declared in file/class: com.google.gson.Gson] (6 subclasses, 6 declaring write):
+   - com.google.gson.Gson$1 [declares write] (instantiated in method: doubleAdapter)
+   - com.google.gson.Gson$2 [declares write] (instantiated in method: floatAdapter)
+   - com.google.gson.Gson$3 [declares write] (instantiated in method: longAdapter)
+   - com.google.gson.Gson$4 [declares write] (instantiated in method: atomicLongAdapter)
+   - com.google.gson.Gson$5 [declares write] (instantiated in method: atomicLongArrayAdapter)
+   - com.google.gson.Gson$FutureTypeAdapter [declares write] (instantiated in method: getAdapter)
+
+  ... (truncated for conciseness)
+
+=== CLASS HIERARCHY FACT ===
 Target: com.google.gson.Gson
 Method Override Filter: write
 
@@ -12,19 +36,6 @@ Implemented Interfaces:
 
 === CLASS HIERARCHY FACT ===
 Target: com.google.gson.DefaultDateTypeAdapter
-Method Override Filter: write
-
-Superclasses:
- - com.google.gson.TypeAdapter [declares write]
- - java.lang.Object
-
-Subclasses:
- (None)
-
-Implemented Interfaces:
-
-=== CLASS HIERARCHY FACT ===
-Target: com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper
 Method Override Filter: write
 
 Superclasses:
@@ -61,40 +72,6 @@ Match Found:
  - Invokes: <com.google.gson.Gson: void toJson(com.google.gson.JsonElement,java.lang.Appendable)>
  - Enclosing Method: <com.google.gson.Gson: java.lang.String toJson(com.google.gson.JsonElement)>
   ... (truncated for conciseness)
-
-=== INVOCATION SITE FACT ===
-Target Method: *.setTime
-Total Matches: 1 across 1 declaring files/containers
-Containers summary: com.google.gson.internal.bind.util.ISO8601Utils (1)
-Container sites overview:
- - com.google.gson.internal.bind.util.ISO8601Utils: format:69 [Calendar.setTime]
-
---- Container: com.google.gson.internal.bind.util.ISO8601Utils (1 matches) ---
-Match Found:
- - Invokes: <java.util.Calendar: void setTime(java.util.Date)>
- - Enclosing Method: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>
- - Source Line: 69
- - Jimple Stmt: virtualinvoke calendar.<java.util.Calendar: void setTime(java.util.Date)>(date)
-
-=== INVOCATION SITE FACT ===
-Target Method: com.google.gson.internal.bind.util.ISO8601Utils.format
-Total Matches: 2 across 1 declaring files/containers
-Containers summary: com.google.gson.internal.bind.util.ISO8601Utils (2)
-Container sites overview:
- - com.google.gson.internal.bind.util.ISO8601Utils: format:56, format:45 [ISO8601Utils.format]
-
---- Container: com.google.gson.internal.bind.util.ISO8601Utils (2 matches) ---
-Match Found:
- - Invokes: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>
- - Enclosing Method: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean)>
- - Source Line: 56
- - Jimple Stmt: $stack3 = staticinvoke <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>(date, millis, $stack2)
-
-Match Found:
- - Invokes: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>
- - Enclosing Method: <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date)>
- - Source Line: 45
- - Jimple Stmt: $stack2 = staticinvoke <com.google.gson.internal.bind.util.ISO8601Utils: java.lang.String format(java.util.Date,boolean,java.util.TimeZone)>(date, 0, $stack1)
 
 === INVOCATION SITE FACT ===
 Target Method: com.google.gson.TypeAdapter.toJson

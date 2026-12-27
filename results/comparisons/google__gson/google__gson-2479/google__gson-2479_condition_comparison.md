@@ -5,14 +5,14 @@
 | Dimension | Condition A (Source Only) | Condition B (Precomputed Facts) | Condition C (On-Demand MCP) |
 | :--- | :--- | :--- | :--- |
 | **File Recall** | 100% | 100% | 100% |
-| **File Precision** | 100% | 100% | 50% |
+| **File Precision** | 100% | 100% | 100% |
 | **Exact Match** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Method Hit** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Min Line Distance** | 0.0 lines | 0.0 lines | 0.0 lines |
 | **All Files + Fault Region (Method or ≤25L)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Tool Calls Breakdown** | 5 (5 Source, 0 SootUp MCP) | 2 (2 Source, 0 SootUp MCP) | 17 (12 Source, 5 SootUp MCP) |
-| **Total Tokens** | 29471 | 12571 | 219591 |
-| **Latency** | 10.2s | 8.9s | 51.9s |
+| **Tool Calls Breakdown** | 5 (5 Source, 0 SootUp MCP) | 3 (3 Source, 0 SootUp MCP) | 11 (8 Source, 3 SootUp MCP) |
+| **Total Tokens** | 30365 | 16549 | 104689 |
+| **Latency** | 17.1s | 17.0s | 27.2s |
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Baseline Smoke Test** | ✅ Yes | ✅ Yes | ✅ Yes |

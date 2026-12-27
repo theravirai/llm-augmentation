@@ -8,6 +8,6 @@
   "jdk_version": "openjdk version \"11.0.26\" 2025-01-21",
   "sootup_docker_image": "eclipse-temurin:17-jdk",
   "target_classes_arg": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/workspace/task_cache/google__gson/google__gson-1014/7719e73a108c450666613c279bedaed724cd9cc9/classes/gson/target/classes",
-  "facts_sha256": "b4b7839a0ca3316a9ad07cdf0c6f1ca6d11c3bba7547d1cbdd331c0671ed3421",
-  "created_at_utc": "2026-12-24T14:15:20.478629+00:00"
+  "facts_sha256": "6624cef0c7b6b09caf1d63c29b64e4ec7c25154438db9ba5a2fd7ab207676f13",
+  "created_at_utc": "2026-12-27T19:12:27.518010+00:00"
 }
