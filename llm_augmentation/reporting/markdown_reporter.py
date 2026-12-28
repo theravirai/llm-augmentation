@@ -72,6 +72,11 @@ class MarkdownReporter:
                 md.append(f"| Container Compile / Style Check | {'✅ Passed' if report.compile_passed else '❌ Failed'} |")
                 if report.baseline_test_passed is not None:
                     md.append(f"| Baseline Smoke Test | {'✅ Passed' if report.baseline_test_passed else '❌ Failed'} |")
+            if report.self_test_generated:
+                st_valid_str = "✅ Valid (failed on base)" if report.self_test_valid else "❌ Invalid / Not reproduced"
+                st_pass_str = "N/A" if report.self_test_passed is None else ("✅ Passed" if report.self_test_passed else "❌ Failed")
+                md.append(f"| Self-Generated Test (`{report.self_test_class or 'N/A'}`) | {st_valid_str} |")
+                md.append(f"| Self-Test on Patch | {st_pass_str} (retries: {report.self_test_retries}) |")
             if report.swebench_evaluated:
                 p2p_str = f"{report.p2p_passed}/{report.p2p_total}" if report.p2p_total > 0 else "0/0 (none in task)"
                 if report.verification_attempts > 0:
@@ -352,6 +357,11 @@ class MarkdownReporter:
             if any(r and r.baseline_test_passed is not None for r in (rA, rB, rC)):
                 fmt_base = lambda x: 'N/A' if x is None else ('✅ Yes' if x else '❌ No')
                 md.append(f"| **Baseline Smoke Test** | {val(rA, 'baseline_test_passed', fmt_base)} | {val(rB, 'baseline_test_passed', fmt_base)} | {val(rC, 'baseline_test_passed', fmt_base)} |")
+            if any(r and r.self_test_generated for r in (rA, rB, rC)):
+                fmt_st = lambda x: 'N/A' if x is None else ('✅ Yes' if x else '❌ No')
+                md.append(f"| **Self-Test Valid (Base Fail)** | {val(rA, 'self_test_valid', lambda x: '✅ Yes' if x else '❌ No')} | {val(rB, 'self_test_valid', lambda x: '✅ Yes' if x else '❌ No')} | {val(rC, 'self_test_valid', lambda x: '✅ Yes' if x else '❌ No')} |")
+                md.append(f"| **Self-Test Passed (Patch)** | {val(rA, 'self_test_passed', fmt_st)} | {val(rB, 'self_test_passed', fmt_st)} | {val(rC, 'self_test_passed', fmt_st)} |")
+                md.append(f"| **Self-Test Impl Retries** | {val(rA, 'self_test_retries')} | {val(rB, 'self_test_retries')} | {val(rC, 'self_test_retries')} |")
             md.append(f"| **FAIL_TO_PASS** | {f2p_fmt(rA)} | {f2p_fmt(rB)} | {f2p_fmt(rC)} |")
             md.append(f"| **PASS_TO_PASS** | {p2p_fmt(rA)} | {p2p_fmt(rB)} | {p2p_fmt(rC)} |")
             any_multi_verify = any(r and r.verification_attempts > 1 for r in (rA, rB, rC))

@@ -45,6 +45,14 @@ class EvaluationReport:
     compile_checked: bool = False
     compile_passed: bool = False
     baseline_test_passed: Optional[bool] = None
+    self_test_generated: bool = False
+    self_test_valid: bool = False
+    self_test_passed: Optional[bool] = None
+    self_test_retries: int = 0
+    self_test_tokens: int = 0
+    self_test_latency_seconds: float = 0.0
+    self_test_rel_path: str = ""
+    self_test_class: str = ""
     repair_attempts: int = 0
     repair_tokens: int = 0
     repair_latency_seconds: float = 0.0
@@ -149,6 +157,17 @@ class EvaluationReport:
                 "verification_feedback_mode": self.verification_feedback_mode,
                 "verification_latency_seconds": round(self.verification_latency_seconds, 2),
             }
+            if self.self_test_generated:
+                payload["rq1b_repair"].update({
+                    "self_test_generated": self.self_test_generated,
+                    "self_test_valid": self.self_test_valid,
+                    "self_test_passed": self.self_test_passed,
+                    "self_test_retries": self.self_test_retries,
+                    "self_test_tokens": self.self_test_tokens,
+                    "self_test_latency_seconds": round(self.self_test_latency_seconds, 2),
+                    "self_test_rel_path": self.self_test_rel_path,
+                    "self_test_class": self.self_test_class,
+                })
         return payload
 
 class MetricsCalculator:
