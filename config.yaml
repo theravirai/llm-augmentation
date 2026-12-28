@@ -12,6 +12,7 @@ paths:
   results_dir: "results"
   task_cache_dir: "workspace/task_cache"
   runtime_cache_dir: "workspace/runtime_cache"
+  self_tests_dir: "datasets/self_tests"
 
 conditions:
   A:
@@ -38,5 +39,6 @@ swebench:
   timeout: 900
   compile_timeout: 900
   max_compile_retries: 2
-  max_verification_retries: 2
+  max_self_test_retries: 2
+  max_verification_retries: 0
   verification_feedback_mode: "sanitized"

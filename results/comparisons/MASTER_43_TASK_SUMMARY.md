@@ -15,8 +15,8 @@
 | **Strict Exact Set Match (R=100% & P=100%)** | 65.1% (28/43) | **69.8% (30/43)** | 65.1% (28/43) |
 | **Method Hit Rate** | 58.1% (25/43) | **62.8% (27/43)** | 55.8% (24/43) |
 | **All Files + Fault Region (Method or ≤25L)** | 60.5% (26/43) | **65.1% (28/43)** | 58.1% (25/43) |
-| **`Pass@1` (Initial Resolved, zero-oracle)** | 48.8% (21/43) | **53.5% (23/43)** *(+4.7 pp)* | 48.8% (21/43) |
-| **Final Resolved (`Verified@3`, sanitized)** | **65.1% (28/43)** | 60.5% (26/43) | 62.8% (27/43) |
+| **`Pass@1` (Initial Resolved, zero-oracle ✅)** | 48.8% (21/43) | **53.5% (23/43)** *(+4.7 pp)* | 48.8% (21/43) |
+| **Final Resolved (`Verified@3`, sanitized ⚠️ non-compliant diagnostic\*)** | 65.1% (28/43) | 60.5% (26/43) | 62.8% (27/43) |
 | **Total F2P / P2P Passed** | 41/56 / 1302/1310 | **42/59** / 1851/1895 | 35/60 / 2180/2223 |
 | **Avg Tool Calls (Src / MCP)** | 10.3 (10.3 / 0.0) | **8.9 (8.9 / 0.0)** | 15.1 (12.4 / 2.7) |
 | **Avg Total Tokens / Task** | **91,838** | 96,174 *(+4.7%)* | 194,851 *(2.12× A)* |
@@ -33,8 +33,8 @@
 | All Gold Files (`R=100%`) | 31.2% (5/16) | **43.8% (7/16)** *(+12.6 pp)* | 37.5% (6/16) *(+6.3 pp)* |
 | Strict Exact Set (`R=100% & P=100%`) | 25.0% (4/16) | **37.5% (6/16)** *(1.5× A)* | 25.0% (4/16) |
 | All Files + Fault Region (Method or ≤25L) | 18.8% (3/16) | **31.2% (5/16)** *(1.67× A)* | **31.2% (5/16)** *(1.67× A)* |
-| **`Pass@1` (Initial Resolved)** | 31.2% (5/16) | **43.8% (7/16)** *(+12.6 pp)* | 37.5% (6/16) *(+6.3 pp)* |
-| Final Resolved (`Verified@3`) | **56.2% (9/16)** | 43.8% (7/16) | 43.8% (7/16) |
+| **`Pass@1` (Initial Resolved, zero-oracle ✅)** | 31.2% (5/16) | **43.8% (7/16)** *(+12.6 pp)* | 37.5% (6/16) *(+6.3 pp)* |
+| Final Resolved (`Verified@3` ⚠️\*) | 56.2% (9/16) | 43.8% (7/16) | 43.8% (7/16) |
 | Avg Tool Calls (Src / MCP) | 11.9 (11.9 / 0.0) | **10.6 (10.6 / 0.0)** | 15.8 (12.9 / 2.9) |
 | Avg Tokens / Latency | 116,084 / 61.8s | **107,111 (-7.7%) / 51.8s (-16.2%)** | 210,479 / 74.3s |
 
@@ -45,9 +45,19 @@
 | All Gold Files (`R=100%`) | 88.9% (24/27) | 92.6% (25/27) | **96.3% (26/27)** |
 | Strict Exact Set (`R=100% & P=100%`) | **88.9% (24/27)** | **88.9% (24/27)** | **88.9% (24/27)** |
 | All Files + Fault Region (Method or ≤25L) | **85.2% (23/27)** | **85.2% (23/27)** | 74.1% (20/27) |
-| `Pass@1` / Final Resolved | **59.3% (16/27)** / 70.4% (19/27) | **59.3% (16/27)** / 70.4% (19/27) | 55.6% (15/27) / **74.1% (20/27)** |
+| `Pass@1` (zero-oracle ✅) / Final (`Verified@3` ⚠️\*) | **59.3% (16/27)** / 70.4% (19/27) | **59.3% (16/27)** / 70.4% (19/27) | 55.6% (15/27) / 74.1% (20/27) |
 | Avg Tool Calls (Src / MCP) | 9.3 (9.3 / 0.0) | **7.9 (7.9 / 0.0)** | 14.7 (12.1 / 2.6) |
 | Avg Tokens / Latency | **77,469 / 35.6s** | 89,693 / 49.2s | 185,590 / 69.0s |
+
+### 2.3 Full-Path Sensitivity (Without Lombok Basename Deduplication)
+`MetricsCalculator` deduplicates paths by filename stem, collapsing Lombok's parallel `eclipse/` and `javac/` twins on 5 tasks (`3009`, `3215`, `3371`, `3486`, `3674`). Re-scoring saved `raw_output` `localized_files` by exact relative `.java` path highlights Cond C's twin discovery (`3215`, `3371`):
+
+| Subset | Metric | Cond A | Cond B (`v4`) | Cond C (MCP) |
+| :--- | :--- | :---: | :---: | :---: |
+| **All (`N = 43`)** | Mean Recall / Precision / F1 | 74.6% / 87.2% / 78.3% | 78.6% / **93.0% / 82.0%** | **81.2%** / 83.6% / 79.6% |
+| | All Gold Files (`R=100%`) / Strict Exact | 62.8% (27/43) / 62.8% (27/43) | 67.4% (29/43) / **65.1% (28/43)** | **72.1% (31/43)** / **65.1% (28/43)** |
+| **Multi-File (`N = 16`)** | Mean Recall / Precision / F1 | 50.4% / 84.4% / 60.4% | 55.1% / **96.9% / 66.2%** | **55.6%** / 70.6% / 57.9% |
+| | All Gold Files (`R=100%`) / Strict Exact | 18.8% (3/16) / 18.8% (3/16) | 25.0% (4/16) / **25.0% (4/16)** | **31.2% (5/16)** / **25.0% (4/16)** |
 
 ---
 
@@ -68,7 +78,7 @@
 
 1. **Static analysis unambiguously improves multi-file Java fault localization and zero-oracle `Pass@1`:** On the 16 multi-file tasks, **Condition B (AOT SootUp `v4`)** improves Recall (`+7.8 pp`), Precision (`+12.5 pp`), F1 (`+7.9 pp`), All Gold Files (`31.2% → 43.8%`), Strict Exact Set (`25.0% → 37.5%`), All Files + Fault Region (`18.8% → 31.2%`), and `Pass@1` (`31.2% → 43.8%`) — while using **7.7% fewer tokens (`107.1k` vs `116.1k`) and 16.2% less latency (`51.8s` vs `61.8s`)** than Condition A.
 2. **Condition C (On-Demand SootUp MCP) proves complementary pull-based power:** On the full prompt-aligned 43-task suite, Condition C ties Condition B on overall Recall (`82.5%` vs `82.3%`, both `32/43 = 74.4%` `R=100%`), leads **single-file** Recall (`96.3%`, `26/27`), F1 (`92.4%`), and Final Resolved (`74.1%`, `20/27`), matches A & B on single-file Strict Exact Set (`24/27 = 88.9%`), matches B on multi-file `All Files + Fault Region` (`31.2% = 5/16`), and wins standout cases where AOT keyword extraction cannot guess the target API (`lombok-3602`, `lombok-3312`, `lombok-3371`, `lucene-13494`, `lucene-13704`). Its main tradeoff is **lower multi-file precision (`70.6%` vs B's `96.9%`) and `2.0×` token cost vs B** (`194.9k` vs `96.2k`).
-3. **Why `Final Resolved` (`Verified@3`) narrows the gap:** Under up to 3 Stage-3 verification attempts with `sanitized` feedback, Condition A catches up on `Final Resolved` (`28/43` vs C `27/43`, B `26/43`) even though Condition B leads **zero-oracle `Pass@1`** (`23/43` vs A/C `21/43`, and `7/16` vs A `5/16` on multi-file).
+3. **⚠️ `Verified@3` Compliance Notice (`*` — Do NOT cite as a valid SWE-bench score):** Although `Verified@3` stripped assertion `expected:`/`but was:` literals (`sanitized`), **64/129 runs** (`A: 22`, `B: 20`, `C: 22`) still fed hidden SWE-bench `FAIL_TO_PASS` / `PASS_TO_PASS` test names and failure diagnostics back into Stage-2 retries (e.g., `DefaultDateTypeAdapterTest#testNullValue`, `testOverlapSecondContainsFirstZeroLengthInterval`, `testPostCompilerPreventNullAnalysis`), inflating `A: +7`, `B: +3`, `C: +6` from `False → True`. Only **zero-oracle `Pass@1`** (`B: 23/43` vs `A/C: 21/43`; multi-file `B: 7/16` vs `A: 5/16`, `C: 6/16`) and **Stage-1 FL** are boundary-compliant headline metrics in `v1.0-thesis-43tasks-aligned`. Default `max_verification_retries` is now set to `0` in `config.yaml`, and Plan 03 adds reviewer-approved shared self-generated regression tests (with single-shot official hidden eval).
 
 ---
 
