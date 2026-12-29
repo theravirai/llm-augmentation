@@ -25,6 +25,7 @@ The documentation is organized into twelve specialized guides:
 | [**10. Docker-Isolated E2E Working Guide**](10_docker_isolated_end_to_end_guide.md) | Complete end-to-end architecture & operational steps (Docker cache, Java 17 SootUp, Repair, SWE-bench). | `task_cache/{repo_slug}`, `precomputed_facts/{repo_slug}`, container env patches, Stage 1/2/3 workflow, commands. |
 | [**11. Fact Extraction, Agent Decisions & Retries**](11_sootup_fact_extraction_and_agent_decisions.md) | Deep dive into push (Cond B, schema `v4`) vs. pull (Cond C, live MCP), guardrails, and the 3 verification attempts. | `_identify_target_elements`, tier budgets, `SUBCLASS PRIORITY`, dead-end hierarchy guard, `sanitized` feedback, `Pass@1` vs `Verified@K`. |
 | [**12. SWE-bench Docker & Smoke-Test Notes**](12_swebench_docker_and_smoke_test_notes.md) | SWE-bench Docker behavior by build system, deviations from official harness, Ant vs. Maven `P2P`, and case studies. | `lombok-3052`, `lombok-3486`, `lombok-2792`, `lombok-3571`, `gson-2061`, `JUnit4Provider`, Rosetta/RAM notes. |
+| [**13. Zero-Oracle Self-Test Verification & Audit**](13_zero_oracle_self_test_verification_and_audit.md) | Shared frozen self-generated regression tests replacing `Verified@3`, runner fixes, false-positive catalog, and 43-task audit. | `TestSelfRepro_`, `--no-watch-fs`, `-proc:none`, exact-package fallback, 10 false positives, `19/43` audited gold set. |
 
 ---
 

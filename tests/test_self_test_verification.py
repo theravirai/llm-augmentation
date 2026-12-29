@@ -242,6 +242,47 @@ def test_parse_metadata_json_plus_raw_java_block_and_compiler_context(tmp_path: 
     assert "location: class TestSelfRepro_13704" in summary
 
 
+def test_rejects_env_setup_assertion_false_positive(tmp_path: Path):
+    task, ctx, _ = _make_task(tmp_path)
+    spec_obj = {
+        "test_rel_path": "src/test/java/pkg/TestSelfRepro_42.java",
+        "test_class": "pkg.TestSelfRepro_42",
+        "rationale": "repro",
+    }
+    raw = f"```json\n{json.dumps(spec_obj)}\n```\n```java\npackage pkg;\npublic class TestSelfRepro_42 {{}}\n```"
+    gw = _SeqGateway([
+        LLMResponse(content=raw, usage={"prompt_tokens": 10, "completion_tokens": 10, "total_tokens": 20}),
+        LLMResponse(content=raw, usage={"prompt_tokens": 10, "completion_tokens": 10, "total_tokens": 20}),
+    ])
+    exec_seq = [
+        SelfTestExecutionResult(
+            status="failed", compiled=True, passed=False, failed=True, tests_run=1,
+            failure_summary="java.lang.AssertionError: Lombok jar not found on classpath",
+        ),
+        SelfTestExecutionResult(
+            status="failed", compiled=True, passed=False, failed=True, tests_run=1,
+            failure_summary="java.lang.AssertionError: expected:<4> but was:<2>",
+        ),
+    ]
+    gen = SelfTestGenerator(gateway=gw, cache_dir=tmp_path / "cache3", max_gen_attempts=2)
+    spec = gen.generate_or_load(task, ctx, exec_fn=lambda *a: exec_seq.pop(0))
+    assert spec.valid is True
+    assert spec.generation_attempts == 2
+    assert spec.base_failure_kind == "assertion"
+
+
+def test_package_dir_fallback_prefers_exact_package_over_subpackage(tmp_path: Path):
+    repo = tmp_path / "repo"
+    (repo / "extras/src/test/java/com/acme/sub").mkdir(parents=True)
+    (repo / "core/src/test/java/com/acme").mkdir(parents=True)
+    (repo / "extras/src/test/java/com/acme/sub/SubTest.java").write_text("class SubTest {}", encoding="utf-8")
+    (repo / "core/src/test/java/com/acme/CoreTest.java").write_text("class CoreTest {}", encoding="utf-8")
+    raw = '```json\n{"test_class": "com.acme.TestSelfRepro_7", "rationale": "x"}\n```\n```java\npackage com.acme;\npublic class TestSelfRepro_7 {}\n```'
+    parsed, err = SelfTestGenerator._parse_and_validate_spec(raw, repo, "TestSelfRepro_7")
+    assert err == "" and parsed is not None
+    assert parsed[0] == "core/src/test/java/com/acme/TestSelfRepro_7.java"
+
+
 def test_classify_self_test_output_all_build_systems():
     # Ant / JUnitCore
     jc_pass = "=== SELFTEST_PHASE=compile ===\n=== SELFTEST_COMPILE_RC=0 ===\n=== SELFTEST_PHASE=run ===\nJUnit version 4.13\n.\nOK (1 test)\n=== SELFTEST_RUN_RC=0 ==="

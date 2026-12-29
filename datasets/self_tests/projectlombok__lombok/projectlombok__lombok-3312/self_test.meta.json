@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "task_id": "projectlombok__lombok-3312",
+  "repo": "projectlombok/lombok",
+  "base_commit": "b69ff85b9494a1a05a5763ef53069437328d443a",
+  "build_system": "ant",
+  "test_rel_path": "test/transform/src/lombok/transform/TestSelfRepro_3312.java",
+  "test_class": "lombok.TestSelfRepro_3312",
+  "test_module": "",
+  "rationale": "",
+  "valid": false,
+  "compiled_on_base": true,
+  "failed_on_base": true,
+  "base_status": "audit_rejected",
+  "base_failure_kind": "assertion",
+  "base_failure_summary": "1) testExtensionMethodUnrelatedCallFails(lombok.TestSelfRepro_3312)\njava.lang.AssertionError: Expected error about incompatible types\nFAILURES!!!\nTests run: 1,  Failures: 1",
+  "generation_attempts": 2,
+  "token_usage": {
+    "prompt_tokens": 184508,
+    "completion_tokens": 9397,
+    "total_tokens": 193905
+  },
+  "latency_seconds": 153.88,
+  "sha256": "6c20f7476345ea1631e23d56598bcce6f52b8acdceb51b0739e03988cbc57307",
+  "model": "gpt-oss-120b",
+  "created_at_utc": "2026-12-29T15:59:22.190757+00:00",
+  "system_prompt": "You are an expert Java software engineer writing a single, minimal, deterministic JUnit regression test that reproduces the bug described in a GitHub issue report.\nYou have read-only access to the unpatched repository at `base_commit` via:\n- find_files: Find files matching a glob pattern (e.g. '*JsonReader*Test*.java', 'pom.xml').\n- list_directory: List directory layout and packages.\n- search_source_code: Search for classes, methods, or existing tests.\n- read_source_file: Read source lines from production and existing test files.\n\nCRITICAL RULES:\n1. First inspect the relevant public production API AND 1-2 existing neighbor test files in the same module/package to match the repository's EXACT Java language level, JUnit version (JUnit 4 vs JUnit 5), imports, base test class (if required), and test directory layout.\n2. Write a self-contained test class with a UNIQUE name starting with `TestSelfRepro_` (e.g. `TestSelfRepro_1234` \u2014 MUST start with `Test` so Maven, Gradle, and Lucene's `**/Test*.class` filters all discover it; do NOT overwrite any existing repository file) placed in the appropriate test source directory and package so it can access public/package-private APIs cleanly.\n3. The test MUST assert the CORRECT expected behavior described in the issue report \u2014 so that:\n   - It COMPILES cleanly against the unpatched `base_commit`.\n   - It sets up VALID preconditions (e.g., valid JSON input before reaching `END_DOCUMENT`, properly initialized objects/builders, non-null inputs unless testing null handling) so it fails on the ACTUAL reported bug rather than throwing an unintended setup exception such as `EOFException` or `NullPointerException`!\n   - For Ant / Lombok tasks, compiled project classes are already on `build/` on the test classpath \u2014 do NOT search for or assert that `lombok.jar` exists on `java.class.path`; invoke Lombok APIs directly (or use existing helper classes in `test/` like `TestClassFileMetaData`, `ClassFileMetaData`, `PostCompiler`, `DirectoryRunner`).\n   - It FAILS on the unpatched `base_commit` (prefer an assertion failure on the buggy return value/state; use an unexpected exception failure ONLY if the issue report itself states that an exception is thrown).\n   - It PASSES once the bug is properly fixed.\n4. Do NOT over-specify unstated exact error message strings unless the issue explicitly quotes them; assert exception type / behavioral contract instead.\n5. Keep the test fast, deterministic (no network, no sleeps, no randomness), and focused on the core defect described in the issue (including edge cases explicitly mentioned in the issue).\n6. Do NOT modify production code. Return your final answer as a small metadata JSON block followed by a raw Java code block (do NOT put Java code inside a JSON string \u2014 keep it unescaped in the ```java block):\n```json\n{\n  \"test_rel_path\": \"module/src/test/java/pkg/TestSelfRepro_1234.java\",\n  \"test_class\": \"pkg.TestSelfRepro_1234\",\n  \"test_module\": \"module_dir_or_empty_string\",\n  \"rationale\": \"Concise description of how this test reproduces the issue and verifies the fix\"\n}\n```\n```java\npackage pkg;\n...\n```",
+  "audit_note": "Audit rejected: Test asserted the buggy failure (assertFalse(success)) instead of the fixed behavior, and omitted -classpath."
+}

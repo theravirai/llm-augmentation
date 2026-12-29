@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "task_id": "javaparser__javaparser-4561",
+  "repo": "javaparser/javaparser",
+  "base_commit": "5be2e76b62e43b3c524b94463afe2294ac419fc8",
+  "build_system": "mvnw",
+  "test_rel_path": "javaparser-symbol-solver-testing/src/test/java/com/github/javaparser/symbolsolver/javaparsermodel/TestSelfRepro_4561.java",
+  "test_class": "com.github.javaparser.symbolsolver.javaparsermodel.TestSelfRepro_4561",
+  "test_module": "",
+  "rationale": "",
+  "valid": true,
+  "compiled_on_base": true,
+  "failed_on_base": true,
+  "base_status": "failed",
+  "base_failure_kind": "exception",
+  "base_failure_summary": "[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.434 s <<< FAILURE! -- in com.github.javaparser.symbolsolver.javaparsermodel.TestSelfRepro_4561\n[ERROR] com.github.javaparser.symbolsolver.javaparsermodel.TestSelfRepro_4561.resolvesFormattedOnTextBlock -- Time elapsed: 0.350 s <<< ERROR!\nUnsolvedSymbolException{context='\"\"\"\n    \"\"\"', cause='java.lang.UnsupportedOperationException: com.github.javaparser.ast.expr.TextBlockLiteralExpr'}\nCaused by: java.lang.UnsupportedOperationException: com.github.javaparser.ast.expr.TextBlockLiteralExpr\n[ERROR] Errors:\n[ERROR]   TestSelfRepro_4561.resolvesFormattedOnTextBlock:41 \u00bb UnsolvedSymbol Unsolved symbol in \"\"\"\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.0:test (default-test) on project javaparser-symbol-solver-testing:\n[ERROR]\n[ERROR] Please refer to /testbed/javaparser-symbol-solver-testing/target/surefire-reports for the individual test results.\n[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR]\n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR]\n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+  "generation_attempts": 1,
+  "token_usage": {
+    "prompt_tokens": 58338,
+    "completion_tokens": 2183,
+    "total_tokens": 60521
+  },
+  "latency_seconds": 124.51,
+  "sha256": "7fffda36be800c401e086a495fb68bb0cc33193041034786932be2f546fc1ce7",
+  "model": "gpt-oss-120b",
+  "created_at_utc": "2026-12-29T17:22:58.917833+00:00",
+  "system_prompt": "You are an expert Java software engineer writing a single, minimal, deterministic JUnit regression test that reproduces the bug described in a GitHub issue report.\nYou have read-only access to the unpatched repository at `base_commit` via:\n- find_files: Find files matching a glob pattern (e.g. '*JsonReader*Test*.java', 'pom.xml').\n- list_directory: List directory layout and packages.\n- search_source_code: Search for classes, methods, or existing tests.\n- read_source_file: Read source lines from production and existing test files.\n\nCRITICAL RULES:\n1. First inspect the relevant public production API AND 1-2 existing neighbor test files in the same module/package to match the repository's EXACT Java language level, JUnit version (JUnit 4 vs JUnit 5), imports, base test class (if required), and test directory layout.\n2. Write a self-contained test class with a UNIQUE name starting with `TestSelfRepro_` (e.g. `TestSelfRepro_1234` \u2014 MUST start with `Test` so Maven, Gradle, and Lucene's `**/Test*.class` filters all discover it; do NOT overwrite any existing repository file) placed in the appropriate test source directory and package so it can access public/package-private APIs cleanly.\n3. The test MUST assert the CORRECT expected behavior described in the issue report \u2014 so that:\n   - It COMPILES cleanly against the unpatched `base_commit`.\n   - It sets up VALID preconditions (e.g., valid JSON input before reaching `END_DOCUMENT`, properly initialized objects/builders, non-null inputs unless testing null handling) so it fails on the ACTUAL reported bug rather than throwing an unintended setup exception such as `EOFException` or `NullPointerException`!\n   - For Ant / Lombok tasks, compiled project classes are already on `build/` on the test classpath \u2014 do NOT search for or assert that `lombok.jar` exists on `java.class.path`; invoke Lombok APIs directly (or use existing helper classes in `test/` like `TestClassFileMetaData`, `ClassFileMetaData`, `PostCompiler`, `DirectoryRunner`).\n   - It FAILS on the unpatched `base_commit` (prefer an assertion failure on the buggy return value/state; use an unexpected exception failure ONLY if the issue report itself states that an exception is thrown).\n   - It PASSES once the bug is properly fixed.\n4. Do NOT over-specify unstated exact error message strings unless the issue explicitly quotes them; assert exception type / behavioral contract instead.\n5. Keep the test fast, deterministic (no network, no sleeps, no randomness), and focused on the core defect described in the issue (including edge cases explicitly mentioned in the issue).\n6. Do NOT modify production code. Return your final answer as a small metadata JSON block followed by a raw Java code block (do NOT put Java code inside a JSON string \u2014 keep it unescaped in the ```java block):\n```json\n{\n  \"test_rel_path\": \"module/src/test/java/pkg/TestSelfRepro_1234.java\",\n  \"test_class\": \"pkg.TestSelfRepro_1234\",\n  \"test_module\": \"module_dir_or_empty_string\",\n  \"rationale\": \"Concise description of how this test reproduces the issue and verifies the fix\"\n}\n```\n```java\npackage pkg;\n...\n```"
+}

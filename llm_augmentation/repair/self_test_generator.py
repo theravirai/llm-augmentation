@@ -141,6 +141,9 @@ class SelfTestGenerator:
         "   - It sets up VALID preconditions (e.g., valid JSON input before reaching `END_DOCUMENT`, properly "
         "initialized objects/builders, non-null inputs unless testing null handling) so it fails on the ACTUAL "
         "reported bug rather than throwing an unintended setup exception such as `EOFException` or `NullPointerException`!\n"
+        "   - For Ant / Lombok tasks, compiled project classes are already on `build/` on the test classpath — do NOT "
+        "search for or assert that `lombok.jar` exists on `java.class.path`; invoke Lombok APIs directly (or use "
+        "existing helper classes in `test/` like `TestClassFileMetaData`, `ClassFileMetaData`, `PostCompiler`, `DirectoryRunner`).\n"
         "   - It FAILS on the unpatched `base_commit` (prefer an assertion failure on the buggy return value/state; "
         "use an unexpected exception failure ONLY if the issue report itself states that an exception is thrown).\n"
         "   - It PASSES once the bug is properly fixed.\n"
@@ -416,9 +419,15 @@ class SelfTestGenerator:
                 )
 
                 # Valid reproduction test: compiled cleanly AND failed on unpatched base_commit.
-                # Guard against accidental setup exceptions (e.g. EOFException/IllegalArgumentException/etc.)
-                # when the issue description itself does not mention that exception!
+                # Guard against accidental setup exceptions or environment-setup assertions
+                # (e.g. EOFException on empty input, or "Lombok jar not found on classpath").
                 failure_kind = self._classify_failure_kind(exec_res)
+                is_env_setup_assert = (
+                    exec_res.compiled
+                    and exec_res.failed
+                    and exec_res.status == "failed"
+                    and self._is_env_setup_assertion(exec_res.failure_summary)
+                )
                 is_setup_exception = (
                     exec_res.compiled
                     and exec_res.failed
@@ -431,6 +440,7 @@ class SelfTestGenerator:
                     and exec_res.failed
                     and exec_res.status == "failed"
                     and not is_setup_exception
+                    and not is_env_setup_assert
                 )
                 last_spec = SelfTestSpec(
                     schema_version=self.SCHEMA_VERSION,
@@ -446,7 +456,7 @@ class SelfTestGenerator:
                     valid=is_valid,
                     compiled_on_base=exec_res.compiled,
                     failed_on_base=exec_res.failed,
-                    base_status="setup_exception" if is_setup_exception else exec_res.status,
+                    base_status="setup_exception" if (is_setup_exception or is_env_setup_assert) else exec_res.status,
                     base_failure_kind=failure_kind,
                     base_failure_summary=exec_res.failure_summary,
                     generation_attempts=attempt,
@@ -460,7 +470,16 @@ class SelfTestGenerator:
                     break
 
                 if attempt < self.max_gen_attempts:
-                    if is_setup_exception:
+                    if is_env_setup_assert:
+                        reason_msg = (
+                            "Your test failed with a test-environment/classpath setup assertion rather than "
+                            "exercising the reported bug.\n"
+                            f"Failure output:\n```text\n{exec_res.failure_summary}\n```\n"
+                            "Do NOT look for `lombok.jar` or external jars on `java.class.path`; compiled classes "
+                            "are already on the classpath (under `build/` for Ant/Lombok). Invoke the repository "
+                            "API or existing test helpers directly and assert the buggy behavior from the issue."
+                        )
+                    elif is_setup_exception:
                         reason_msg = (
                             "Your test compiled and failed on unpatched `base_commit`, BUT it failed with an "
                             "unexpected runtime exception rather than an assertion failure on the bug behavior "
@@ -667,15 +686,32 @@ class SelfTestGenerator:
             pkg_dir = pkg_path.rsplit("/", 1)[0] if "/" in pkg_path else ""
             resolved_dir = None
             if repo_path and pkg_dir:
-                # Repo-agnostic fallback: locate an existing test directory matching this package
-                # (handles Lucene's `lucene/core/src/test/...`, Maven multi-module `gson/src/test/java/...`, Ant `test/...`).
+                # Repo-agnostic fallback: match the EXACT package directory (not sub-packages)
+                # inside real test source trees (skipping fixture/resource/extras directories).
+                matches: List[Tuple[int, str]] = []
+                seen_dirs = set()
                 for cand in repo_path.rglob("*.java"):
-                    if any(part in {".git", "target", "build", "node_modules"} for part in cand.parts):
+                    if any(part in {".git", "target", "build", "node_modules", "test_sourcecode", "resource", "resources", "fixtures"} for part in cand.parts):
                         continue
-                    rel = cand.relative_to(repo_path).as_posix()
-                    if "test" in rel.lower().split("/") and f"/{pkg_dir}/" in f"/{rel}":
-                        resolved_dir = str(Path(rel).parent).replace("\\", "/")
-                        break
+                    rel_parent = cand.parent.relative_to(repo_path).as_posix()
+                    if rel_parent in seen_dirs:
+                        continue
+                    parent_parts = set(rel_parent.split("/"))
+                    if "test" not in parent_parts and "tests" not in parent_parts:
+                        continue
+                    if rel_parent == pkg_dir or rel_parent.endswith(f"/{pkg_dir}"):
+                        seen_dirs.add(rel_parent)
+                        # Prefer standard src/test/java and core/main modules ahead of extras/plugins
+                        priority = (
+                            0 if ("src/test/java" in rel_parent or "src/test" in rel_parent) else 1,
+                            1 if rel_parent.startswith(("extras/", "examples/", "benchmark/")) else 0,
+                            0 if "/core/" in f"/{rel_parent}/" else 1,
+                            len(rel_parent),
+                        )
+                        matches.append((priority, rel_parent))
+                if matches:
+                    matches.sort()
+                    resolved_dir = matches[0][1]
             if resolved_dir:
                 test_rel_path = f"{resolved_dir}/{simple_name}.java"
             else:
@@ -1110,6 +1146,17 @@ class SelfTestGenerator:
         if re.search(r"\b(AssertionError|AssertionFailedError|ComparisonFailure|AssertionFailed)\b|expected:<|expected:", text):
             return "assertion"
         return "exception"
+
+    @staticmethod
+    def _is_env_setup_assertion(failure_summary: str) -> bool:
+        """Detects false-positive assertions triggered by missing jars/classpath assumptions."""
+        return bool(re.search(
+            r"(?:jar|classpath|resource|fixture|file|binary|executable|tool)\s+(?:was\s+)?not\s+found"
+            r"|not\s+found\s+on\s+(?:the\s+)?classpath"
+            r"|lombok\.jar\s+(?:not|missing)",
+            failure_summary or "",
+            re.IGNORECASE,
+        ))
 
     @staticmethod
     def _issue_mentions_exception(problem_statement: str, failure_summary: str) -> bool:
