@@ -1,0 +1,18 @@
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/Polygon2D.java b/lucene/core/src/java/org/apache/lucene/geo/Polygon2D.java
+index d42459a..90d4ed5 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/Polygon2D.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/Polygon2D.java
+@@ -147,6 +147,13 @@ final class Polygon2D implements Component2D {
+       if (tree.crossesBox(minX, maxX, minY, maxY, true)) {
+         return Relation.CELL_CROSSES_QUERY;
+       }
++      // If the cell is completely inside the polygon but none of its corners are inside,
++      // test the cell's center point.
++      double centerX = (minX + maxX) * 0.5;
++      double centerY = (minY + maxY) * 0.5;
++      if (tree.contains(centerX, centerY)) {
++        return Relation.CELL_INSIDE_QUERY;
++      }
+       return Relation.CELL_OUTSIDE_QUERY;
+     }
+     return Relation.CELL_CROSSES_QUERY;

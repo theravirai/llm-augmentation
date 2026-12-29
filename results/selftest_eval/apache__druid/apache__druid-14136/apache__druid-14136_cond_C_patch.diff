@@ -1,0 +1,65 @@
+diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+index dc7c252..0db1e0a 100644
+--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
++++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+@@ -472,7 +472,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+           new Interval(interval.getStart(), DateTimes.MAX)
+       );
+ 
+-      if (lower == null || !lower.overlaps(interval)) {
++      if (lower == null || !intervalsOverlap(lower, interval)) {
+         return false;
+       }
+ 
+@@ -565,11 +565,11 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     Interval currKey = key;
+     Interval entryInterval = entry.getTrueInterval();
+ 
+-    if (!currKey.overlaps(entryInterval)) {
++    if (!intervalsOverlap(currKey, entryInterval)) {
+       return false;
+     }
+ 
+-    while (entryInterval != null && currKey != null && currKey.overlaps(entryInterval)) {
++    while (entryInterval != null && currKey != null && intervalsOverlap(currKey, entryInterval)) {
+       final Interval nextKey = timeline.higherKey(currKey);
+ 
+       final int versionCompare = versionComparator.compare(
+@@ -719,6 +719,10 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     }
+   }
+ 
++  private static boolean intervalsOverlap(Interval a, Interval b) {
++    return a.overlaps(b) || a.equals(b) || a.contains(b) || b.contains(a);
++  }
++
+   @GuardedBy("lock")
+   private List<TimelineObjectHolder<VersionType, ObjectType>> lookup(Interval interval, Partitions completeness)
+   {
+@@ -736,7 +740,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+ 
+       // exclude empty partition holders (i.e. tombstones) since they do not add value
+       // for higher level code...they have no data rows...
+-      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && timelineInterval.overlaps(interval)) {
++      if ((!skipObjectsWithNoData || val.partitionHolder.hasData()) && intervalsOverlap(timelineInterval, interval)) {
+         retVal.add(
+             new TimelineObjectHolder<>(
+                 timelineInterval,
+@@ -753,7 +757,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     }
+ 
+     TimelineObjectHolder<VersionType, ObjectType> firstEntry = retVal.get(0);
+-    if (interval.overlaps(firstEntry.getInterval()) &&
++    if (intervalsOverlap(interval, firstEntry.getInterval()) &&
+         interval.getStart().isAfter(firstEntry.getInterval().getStart())) {
+       retVal.set(
+           0,
+@@ -767,7 +771,7 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+     }
+ 
+     TimelineObjectHolder<VersionType, ObjectType> lastEntry = retVal.get(retVal.size() - 1);
+-    if (interval.overlaps(lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
++    if (intervalsOverlap(interval, lastEntry.getInterval()) && interval.getEnd().isBefore(lastEntry.getInterval().getEnd())) {
+       retVal.set(
+           retVal.size() - 1,
+           new TimelineObjectHolder<>(

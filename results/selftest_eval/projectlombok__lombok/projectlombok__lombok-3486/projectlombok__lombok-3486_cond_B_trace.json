@@ -1,0 +1,543 @@
+{
+  "task_id": "projectlombok__lombok-3486",
+  "condition": "B",
+  "model": "gpt-oss-120b",
+  "reused_stage1_from": "results/comparisons/projectlombok__lombok/projectlombok__lombok-3486/projectlombok__lombok-3486_cond_B_trace.json",
+  "target_commit": "28e5ddb075b61525ba686f3ed6ecbf7f762fc558",
+  "target_commit_subject": "[#3314] Add line to changelog",
+  "system_prompt": "You are an expert Java program analysis and defect localization system.\nYou are provided with a real-world bug description AND deterministic static analysis facts extracted from the compiled Java bytecode using the SootUp framework.\n\nYou have access to repository source code inspection and navigation tools:\n- find_files: Finds files matching a glob pattern (e.g. '*Handler*.java', '*Adapter*.java').\n- list_directory: Lists directory layout and packages (e.g. 'src/main/java' or empty for repository root).\n- search_source_code: Searches the codebase for keywords, classes, method names, or regex patterns.\n- read_source_file: Reads line ranges from Java source files in the repository.\n\nPay close attention to the bytecode static analysis facts (e.g., class hierarchies, overriding subclasses across outer files, invocation containers, and allocation sites).\nDo not ignore static evidence. Use the source code inspection tools to verify the exact faulty lines and methods.\n\nCRITICAL MULTI-FILE INSTRUCTION:\nReal-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).\nWhen the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.\n\nYour final response MUST conclude with a JSON block in the following exact format:\n```json\n{\n  \"localized_files\": [\"path/to/FaultyFile1.java\", \"path/to/FaultyFile2.java\"],\n  \"localized_classes\": [\"fully.qualified.ClassName1\", \"fully.qualified.ClassName2\"],\n  \"localized_methods\": [\"fully.qualified.ClassName1.methodName1\", \"fully.qualified.ClassName2.methodName2\"],\n  \"localized_lines\": {\n    \"path/to/FaultyFile1.java\": [123, 124],\n    \"path/to/FaultyFile2.java\": [200, 205]\n  },\n  \"root_cause_explanation\": \"Detailed explanation of the technical failure mechanism\"\n}\n```\n",
+  "initial_user_prompt": "### Target Repository: projectlombok/lombok\n### Base Commit: 28e5ddb075b61525ba686f3ed6ecbf7f762fc558\n\n### Problem Statement:\n[BUG] @SuperBuilder does not generate Javadoc.\nWhen is use `@SuperBuilder` on the class the javadoc is no generated, with `@Builder` the javadoc is correctly generated.\r\n\r\nLombok version: 1.18.20\r\n\n\n\n### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.javac.JavacAnnotationHandler\n\nSuperclasses:\n - java.lang.Object\n\nSubclasses:\n (Found 40 subclasses across 30 declaring files/containers):\n Declaring outer files/classes: lombok.javac.handlers.HandleAccessors, lombok.javac.handlers.HandleBuilder, lombok.javac.handlers.HandleBuilderDefault, lombok.javac.handlers.HandleBuilderDefaultRemove, lombok.javac.handlers.HandleBuilderRemove, lombok.javac.handlers.HandleCleanup, lombok.javac.handlers.HandleConstructor, lombok.javac.handlers.HandleData, lombok.javac.handlers.HandleDelegate, lombok.javac.handlers.HandleEqualsAndHashCode, lombok.javac.handlers.HandleExtensionMethod, lombok.javac.handlers.HandleFieldNameConstants, lombok.javac.handlers.HandleGetter, lombok.javac.handlers.HandleHelper, lombok.javac.handlers.HandleJacksonized, ... (+15 more)\n\n [Declared in file/class: lombok.javac.handlers.HandleAccessors] (1 subclasses):\n   - lombok.javac.handlers.HandleAccessors\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilder] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilder\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilderDefault] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilderDefault\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilderDefaultRemove] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilderDefaultRemove\n\n  ... (truncated for conciseness)\n\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.eclipse.EclipseAnnotationHandler\n\nSuperclasses:\n - java.lang.Object\n\nSubclasses:\n (Found 36 subclasses across 26 declaring files/containers):\n Declaring outer files/classes: lombok.eclipse.handlers.HandleAccessors, lombok.eclipse.handlers.HandleBuilder, lombok.eclipse.handlers.HandleBuilderDefault, lombok.eclipse.handlers.HandleCleanup, lombok.eclipse.handlers.HandleConstructor, lombok.eclipse.handlers.HandleData, lombok.eclipse.handlers.HandleDelegate, lombok.eclipse.handlers.HandleEqualsAndHashCode, lombok.eclipse.handlers.HandleExtensionMethod, lombok.eclipse.handlers.HandleFieldNameConstants, lombok.eclipse.handlers.HandleGetter, lombok.eclipse.handlers.HandleHelper, lombok.eclipse.handlers.HandleJacksonized, lombok.eclipse.handlers.HandleLog, lombok.eclipse.handlers.HandleNonNull, ... (+11 more)\n\n [Declared in file/class: lombok.eclipse.handlers.HandleAccessors] (1 subclasses):\n   - lombok.eclipse.handlers.HandleAccessors\n\n [Declared in file/class: lombok.eclipse.handlers.HandleBuilder] (1 subclasses):\n   - lombok.eclipse.handlers.HandleBuilder\n  ... (truncated for budget)\n\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.javac.handlers.HandleSuperBuilder\n\nSuperclasses:\n - lombok.javac.JavacAnnotationHandler\n - java.lang.Object\n\nSubclasses:\n (None)\n\nImplemented Interfaces:\n\n### Task Instructions:\nAnalyze the Java source code and the deterministic SootUp static analysis facts above.\nUse the repository navigation and inspection tools (find_files, list_directory, search_source_code, read_source_file) to inspect the relevant classes, methods, and line ranges.\nIdentify all root-cause bug locations, including multi-file links, polymorphic dispatches, and anonymous classes.\nProduce your localization diagnosis in the required JSON format.\n",
+  "tool_calls_trace": [
+    {
+      "iteration": 1,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "SuperBuilder",
+        "path": "",
+        "file_pattern": "*.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'SuperBuilder' (20 matches) ===\nsrc/core/lombok/ConfigurationKeys.java:677: // ----- SuperBuilder -----\nsrc/core/lombok/ConfigurationKeys.java:680: * lombok configuration: {@code lombok.superBuilder.flagUsage} = {@code WARNING} | {@code ERROR}.\nsrc/core/lombok/ConfigurationKeys.java:682: * If set, <em>any</em> usage of {@code @SuperBuilder} results in a warning / error.\nsrc/core/lombok/ConfigurationKeys.java:684: public static final ConfigurationKey<FlagUsageType> SUPERBUI",
+      "duration_seconds": 0.079
+    },
+    {
+      "iteration": 2,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "class HandleSuperBuilder",
+        "path": "",
+        "file_pattern": "*.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'class HandleSuperBuilder' (3 matches) ===\nsrc/core/lombok/javac/handlers/HandleSuperBuilder.java:89: public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {\nsrc/core/lombok/javac/handlers/HandleSuperBuilderRemove.java:39: public class HandleSuperBuilderRemove extends JavacAnnotationHandler<SuperBuilder> {\nsrc/core/lombok/eclipse/handlers/HandleSuperBuilder.java:107: public class HandleSuperBuilder extends EclipseAnnotationHandler<SuperBuilder> {",
+      "duration_seconds": 0.311
+    },
+    {
+      "iteration": 3,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java",
+        "start_line": 1,
+        "end_line": 200
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 1-200 of 1163) ===\n   1 | /*\n   2 |  * Copyright (C) 2013-2021 The Project Lombok Authors.\n   3 |  *\n   4 |  * Permission is hereby granted, free of charge, to any person obtaining a copy\n   5 |  * of this software and associated documentation files (the \"Software\"), to deal\n   6 |  * in the Software without restriction, including without limitation the rights\n   7 |  * to use, copy, modify, merge, publish, distribute, subli",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 4,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "addJavadoc",
+        "path": "src/core/lombok/javac/handlers",
+        "max_results": 20
+      },
+      "result_snippet": "No matches found for query 'addJavadoc' under 'src/core/lombok/javac/handlers' across *.java files in src.",
+      "duration_seconds": 0.016
+    },
+    {
+      "iteration": 5,
+      "tool": "search_source_file",
+      "arguments": {
+        "query": "Javadoc",
+        "path": "src/core/lombok/javac/handlers",
+        "max_results": 20
+      },
+      "result_snippet": "Unknown source tool: search_source_file",
+      "duration_seconds": 0.0
+    },
+    {
+      "iteration": 6,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "Javadoc",
+        "path": "src/core/lombok/javac/handlers",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'Javadoc' (20 matches) ===\nsrc/core/lombok/javac/handlers/HandleWithBy.java:44: import lombok.javac.handlers.JavacHandlerUtil.CopyJavadoc;\nsrc/core/lombok/javac/handlers/HandleWithBy.java:337: copyJavadoc(field, decl, CopyJavadoc.WITH_BY);\nsrc/core/lombok/javac/handlers/HandleWith.java:40: import lombok.javac.handlers.JavacHandlerUtil.CopyJavadoc;\nsrc/core/lombok/javac/handlers/HandleWith.java:293: copyJavadoc(field, decl, CopyJavadoc.WITH);\nsrc/core/lombok/javac/handlers/",
+      "duration_seconds": 0.008
+    },
+    {
+      "iteration": 7,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "copyJavadoc",
+        "path": "src/core/lombok/javac/handlers",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'copyJavadoc' (15 matches) ===\nsrc/core/lombok/javac/handlers/HandleWithBy.java:44: import lombok.javac.handlers.JavacHandlerUtil.CopyJavadoc;\nsrc/core/lombok/javac/handlers/HandleWithBy.java:337: copyJavadoc(field, decl, CopyJavadoc.WITH_BY);\nsrc/core/lombok/javac/handlers/HandleWith.java:40: import lombok.javac.handlers.JavacHandlerUtil.CopyJavadoc;\nsrc/core/lombok/javac/handlers/HandleWith.java:293: copyJavadoc(field, decl, CopyJavadoc.WITH);\nsrc/core/lombok/javac/handl",
+      "duration_seconds": 0.018
+    },
+    {
+      "iteration": 8,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/HandleBuilder.java",
+        "start_line": 850,
+        "end_line": 1000
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 850-1000 of 1033) ===\n 850 | \t\t}\n 851 | \t\tJCStatement statement = maker.Return(call);\n 852 | \t\t\n 853 | \t\tJCBlock body = maker.Block(0, List.<JCStatement>of(statement));\n 854 | \t\tint modifiers = toJavacModifier(job.accessOuters);\n 855 | \t\tif (job.isStatic) modifiers |= Flags.STATIC;\n 856 | \t\tList<JCAnnotation> annsOnMethod = List.nil();\n 857 | \t\tif (job.checkerFramework.generateSideEffectFree()) annsOnMethod = List.of(maker.Annota",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 9,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "copyJavadoc",
+        "path": "src/core/lombok/javac/handlers/HandleBuilder.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'copyJavadoc' (4 matches) ===\nsrc/core/lombok/javac/handlers/HandleBuilder.java:80: import lombok.javac.handlers.JavacHandlerUtil.CopyJavadoc;\nsrc/core/lombok/javac/handlers/HandleBuilder.java:938: copyJavadocFromParam(bfd.originalFieldNode.up(), newMethod, bfd.name.toString());\nsrc/core/lombok/javac/handlers/HandleBuilder.java:940: copyJavadoc(bfd.originalFieldNode, newMethod, CopyJavadoc.SETTER, true);\nsrc/core/lombok/javac/handlers/HandleBuilder.java:946: private void c",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 10,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "getDocComment",
+        "path": "src/core/lombok/javac/handlers/HandleBuilder.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'getDocComment' (1 matches) ===\nsrc/core/lombok/javac/handlers/HandleBuilder.java:949: String methodComment = Javac.getDocComment(cu, from.get());",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 11,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "builderMethodName",
+        "path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'builderMethodName' (6 matches) ===\nsrc/core/lombok/javac/handlers/HandleSuperBuilder.java:108: builderMethodName = ann.builderMethodName();\nsrc/core/lombok/javac/handlers/HandleSuperBuilder.java:112: if (builderMethodName == null) builderMethodName = \"builder\";\nsrc/core/lombok/javac/handlers/HandleSuperBuilder.java:143: if (job.builderMethodName.isEmpty()) {\nsrc/core/lombok/javac/handlers/HandleSuperBuilder.java:145: } else if (!checkName(\"builderMethodName\", job.builderM",
+      "duration_seconds": 0.003
+    },
+    {
+      "iteration": 12,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java",
+        "start_line": 560,
+        "end_line": 660
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 560-660 of 1163) ===\n 560 | \t\t}\n 561 | \t\t\n 562 | \t\tList<JCAnnotation> annsOnMethod = job.checkerFramework.generateSideEffectFree() ? List.of(maker.Annotation(genTypeRef(job.parentType, CheckerFrameworkVersion.NAME__SIDE_EFFECT_FREE), List.<JCExpression>nil())) : List.<JCAnnotation>nil();\n 563 | \t\tJCModifiers mods = maker.Modifiers(toJavacModifier(level), annsOnMethod);\n 564 | \t\t\n 565 | \t\t// Create a constructor that has just",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 13,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "generateBuilderMethod",
+        "path": "src/core/lombok/javac/handlers/HandleBuilder.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'generateBuilderMethod' (8 matches) ===\nsrc/core/lombok/javac/handlers/HandleBuilder.java:213: boolean generateBuilderMethod;\nsrc/core/lombok/javac/handlers/HandleBuilder.java:215: generateBuilderMethod = false;\nsrc/core/lombok/javac/handlers/HandleBuilder.java:219: generateBuilderMethod = true;\nsrc/core/lombok/javac/handlers/HandleBuilder.java:522: if (generateBuilderMethod && methodExists(job.builderMethodName, job.parentType, -1) != MemberExistsResult.NOT_EXISTS...\nsrc/",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 14,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/HandleBuilder.java",
+        "start_line": 820,
+        "end_line": 860
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 820-860 of 1033) ===\n 820 | \t\tint modifiers = Flags.PRIVATE | Flags.STATIC;\n 821 | \t\tJCMethodDecl defaultProvider = maker.MethodDef(maker.Modifiers(modifiers), methodName, cloneType(maker, field.vartype, fieldNode), copyTypeParams(fieldNode, params), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);\n 822 | \t\t// ... then we convert short array initializers from `{1,2}` to `new int[]{1,2}` ...\n 823 | \t\tif (init ins",
+      "duration_seconds": 0.001
+    },
+    {
+      "iteration": 15,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/HandleBuilder.java",
+        "start_line": 860,
+        "end_line": 910
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/HandleBuilder.java (Lines 860-910 of 1033) ===\n 860 | \t\t\n 861 | \t\tJCExpression returnType = namePlusTypeParamsToTypeReference(maker, job.parentType, job.getBuilderClassName(), !job.isStatic, job.builderTypeParams, annsOnParamType);\n 862 | \t\tJCMethodDecl methodDef = maker.MethodDef(maker.Modifiers(modifiers, annsOnMethod), job.toName(job.builderMethodName), returnType, job.copyTypeParams(), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 16,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "copyJavadoc(",
+        "path": "src/core/lombok/javac/handlers/HandleBuilder.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'copyJavadoc(' (1 matches) ===\nsrc/core/lombok/javac/handlers/HandleBuilder.java:940: copyJavadoc(bfd.originalFieldNode, newMethod, CopyJavadoc.SETTER, true);",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 17,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "makePrefixedSetterMethodForBuilder",
+        "path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java",
+        "max_results": 20
+      },
+      "result_snippet": "No matches found for query 'makePrefixedSetterMethodForBuilder' under 'src/core/lombok/javac/handlers/HandleSuperBuilder.java' across *.java files in src.",
+      "duration_seconds": 0.004
+    },
+    {
+      "iteration": 18,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "makePrefixedSetterMethodForBuilder",
+        "path": "",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'makePrefixedSetterMethodForBuilder' (4 matches) ===\nsrc/core/lombok/javac/handlers/HandleBuilder.java:913: makePrefixedSetterMethodForBuilder(job, bfd, deprecate, prefix);\nsrc/core/lombok/javac/handlers/HandleBuilder.java:919: private void makePrefixedSetterMethodForBuilder(BuilderJob job, BuilderFieldData bfd, boolean deprecate, String prefi...\nsrc/core/lombok/eclipse/handlers/HandleBuilder.java:1023: makePrefixedSetterMethodForBuilder(job, bfd, deprecate, prefix);\nsrc/c",
+      "duration_seconds": 0.337
+    },
+    {
+      "iteration": 19,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "generateBuilderFields",
+        "path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'generateBuilderFields' (2 matches) ===\nsrc/core/lombok/javac/handlers/HandleSuperBuilder.java:321: generateBuilderFields(job.builderType, job.builderFields, annotationNode);\nsrc/core/lombok/javac/handlers/HandleSuperBuilder.java:890: private void generateBuilderFields(JavacNode builderType, java.util.List<BuilderFieldData> builderFields, JavacNode s...",
+      "duration_seconds": 0.003
+    },
+    {
+      "iteration": 20,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java",
+        "start_line": 860,
+        "end_line": 940
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 860-940 of 1163) ===\n 860 | \t\tList<JCAnnotation> annsOnMethod = List.of(overrideAnnotation);\n 861 | \t\tif (job.checkerFramework.generateSideEffectFree()) annsOnMethod = annsOnMethod.prepend(maker.Annotation(genTypeRef(job.builderType, CheckerFrameworkVersion.NAME__SIDE_EFFECT_FREE), List.<JCExpression>nil()));\n 862 | \t\tJCModifiers modifiers = maker.Modifiers(Flags.PUBLIC, annsOnMethod);\n 863 | \t\t\n 864 | \t\tJCVariableDecl recv ",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 21,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java",
+        "start_line": 930,
+        "end_line": 1000
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 930-1000 of 1163) ===\n 930 | \t\tfor (JCVariableDecl gen : generated)  recursiveSetGeneratedBy(gen, source);\n 931 | \t}\n 932 | \t\n 933 | \tprivate void generateSetterMethodsForBuilder(final SuperBuilderJob job, BuilderFieldData fieldNode, final String builderGenericName, String setterPrefix) {\n 934 | \t\tboolean deprecate = isFieldDeprecated(fieldNode.originalFieldNode);\n 935 | \t\tfinal JavacTreeMaker maker = job.getTreeMaker();\n 93",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 22,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "src/core/lombok/javac/handlers/HandleSuperBuilder.java",
+        "start_line": 940,
+        "end_line": 980
+      },
+      "result_snippet": "=== File: src/core/lombok/javac/handlers/HandleSuperBuilder.java (Lines 940-980 of 1163) ===\n 940 | \t\tStatementMaker returnStatementMaker = new StatementMaker() { @Override public JCStatement make() {\n 941 | \t\t\treturn maker.Return(maker.Apply(List.<JCExpression>nil(), maker.Ident(job.toName(SELF_METHOD)), List.<JCExpression>nil()));\n 942 | \t\t}};\n 943 | \t\t\n 944 | \t\tif (fieldNode.singularData == null || fieldNode.singularData.getSingularizer() == null) {\n 945 | \t\t\tgenerateSimpleSetterMethodForBuil",
+      "duration_seconds": 0.001
+    }
+  ],
+  "raw_output": "Thus missing copyJavadoc after creating newMethod. Should add copyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true) similar to HandleBuilder.\n\nThus bug location: generateSimpleSetterMethodForBuilder method lines 965-970.\n\nAlso need import for CopyJavadoc? Already imported at top: import lombok.javac.handlers.JavacHandlerUtil.CopyJavadoc; Yes at line 80 earlier.\n\nThus answer JSON with file path, class name lombok.javac.handlers.HandleSuperBuilder, method name generateSimpleSetterMethodForBuilder, lines 952-970 (or 965-970). Provide range.\n\nLet's produce JSON.\n{\n  \"localized_files\": [\"src/core/lombok/javac/handlers/HandleSuperBuilder.java\"],\n  \"localized_classes\": [\"lombok.javac.handlers.HandleSuperBuilder\"],\n  \"localized_methods\": [\"lombok.javac.handlers.HandleSuperBuilder.generateSimpleSetterMethodForBuilder\"],\n  \"localized_lines\": {\n    \"src/core/lombok/javac/handlers/HandleSuperBuilder.java\": [952, 970]\n  },\n  \"root_cause_explanation\": \"The SuperBuilder handler generates setter methods for the builder via `generateSimpleSetterMethodForBuilder`. Unlike the regular @Builder implementation, this method creates the setter (`HandleSetter.createSetter`) but never copies the original field's Javadoc to the generated method. The regular builder (`HandleBuilder`) calls `copyJavadoc` (or `copyJavadocFromParam`) after creating a setter, ensuring Javadoc is present. The missing `copyJavadoc` call in `HandleSuperBuilder.generateSimpleSetterMethodForBuilder` results in the generated builder methods lacking Javadoc, causing the observed bug where @SuperBuilder does not generate Javadoc.\"\n}",
+  "shared_self_test_meta": {
+    "schema_version": 1,
+    "task_id": "projectlombok__lombok-3486",
+    "repo": "projectlombok/lombok",
+    "base_commit": "28e5ddb075b61525ba686f3ed6ecbf7f762fc558",
+    "build_system": "ant",
+    "test_rel_path": "",
+    "test_class": "",
+    "test_module": "",
+    "rationale": "",
+    "valid": false,
+    "compiled_on_base": false,
+    "failed_on_base": false,
+    "base_status": "compile_error",
+    "base_failure_kind": "",
+    "base_failure_summary": "Invalid self-test JSON/spec: No JSON object containing `test_code` found",
+    "generation_attempts": 2,
+    "token_usage": {
+      "prompt_tokens": 175730,
+      "completion_tokens": 2137,
+      "total_tokens": 177867
+    },
+    "latency_seconds": 50.97,
+    "sha256": "",
+    "model": "gpt-oss-120b",
+    "created_at_utc": "2026-12-29T12:03:11.259556+00:00",
+    "system_prompt": "You are an expert Java software engineer writing a single, minimal, deterministic JUnit regression test that reproduces the bug described in a GitHub issue report.\nYou have read-only access to the unpatched repository at `base_commit` via:\n- find_files: Find files matching a glob pattern (e.g. '*JsonReader*Test*.java', 'pom.xml').\n- list_directory: List directory layout and packages.\n- search_source_code: Search for classes, methods, or existing tests.\n- read_source_file: Read source lines from production and existing test files.\n\nCRITICAL RULES:\n1. First inspect the relevant public production API AND 1-2 existing neighbor test files in the same module/package to match the repository's EXACT Java language level, JUnit version (JUnit 4 vs JUnit 5), imports, base test class (if required), and test directory layout.\n2. Write a self-contained test class with a UNIQUE name starting with `TestSelfRepro_` (e.g. `TestSelfRepro_1234` \u2014 MUST start with `Test` so Maven, Gradle, and Lucene's `**/Test*.class` filters all discover it; do NOT overwrite any existing repository file) placed in the appropriate test source directory and package so it can access public/package-private APIs cleanly.\n3. The test MUST assert the CORRECT expected behavior described in the issue report \u2014 so that:\n   - It COMPILES cleanly against the unpatched `base_commit`.\n   - It sets up VALID preconditions (e.g., valid JSON input before reaching `END_DOCUMENT`, properly initialized objects/builders, non-null inputs unless testing null handling) so it fails on the ACTUAL reported bug rather than throwing an unintended setup exception such as `EOFException` or `NullPointerException`!\n   - It FAILS on the unpatched `base_commit` (prefer an assertion failure on the buggy return value/state; use an unexpected exception failure ONLY if the issue report itself states that an exception is thrown).\n   - It PASSES once the bug is properly fixed.\n4. Do NOT over-specify unstated exact error message strings unless the issue explicitly quotes them; assert exception type / behavioral contract instead.\n5. Keep the test fast, deterministic (no network, no sleeps, no randomness), and focused on the core defect described in the issue (including edge cases explicitly mentioned in the issue).\n6. Do NOT modify production code. Return your final answer strictly as a JSON code block:\n```json\n{\n  \"test_rel_path\": \"module/src/test/java/pkg/TestSelfRepro_1234.java\",\n  \"test_class\": \"pkg.TestSelfRepro_1234\",\n  \"test_module\": \"module_dir_or_empty_string\",\n  \"rationale\": \"Concise description of how this test reproduces the issue and verifies the fix\",\n  \"test_code\": \"package pkg;\\n...\"\n}\n```"
+  },
+  "evaluation": {
+    "task_id": "projectlombok__lombok-3486",
+    "condition": "B",
+    "model": "gpt-oss-120b",
+    "target_commit": "28e5ddb075b61525ba686f3ed6ecbf7f762fc558",
+    "target_commit_subject": "[#3314] Add line to changelog",
+    "system_prompt": "You are an expert Java program analysis and defect localization system.\nYou are provided with a real-world bug description AND deterministic static analysis facts extracted from the compiled Java bytecode using the SootUp framework.\n\nYou have access to repository source code inspection and navigation tools:\n- find_files: Finds files matching a glob pattern (e.g. '*Handler*.java', '*Adapter*.java').\n- list_directory: Lists directory layout and packages (e.g. 'src/main/java' or empty for repository root).\n- search_source_code: Searches the codebase for keywords, classes, method names, or regex patterns.\n- read_source_file: Reads line ranges from Java source files in the repository.\n\nPay close attention to the bytecode static analysis facts (e.g., class hierarchies, overriding subclasses across outer files, invocation containers, and allocation sites).\nDo not ignore static evidence. Use the source code inspection tools to verify the exact faulty lines and methods.\n\nCRITICAL MULTI-FILE INSTRUCTION:\nReal-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).\nWhen the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.\n\nYour final response MUST conclude with a JSON block in the following exact format:\n```json\n{\n  \"localized_files\": [\"path/to/FaultyFile1.java\", \"path/to/FaultyFile2.java\"],\n  \"localized_classes\": [\"fully.qualified.ClassName1\", \"fully.qualified.ClassName2\"],\n  \"localized_methods\": [\"fully.qualified.ClassName1.methodName1\", \"fully.qualified.ClassName2.methodName2\"],\n  \"localized_lines\": {\n    \"path/to/FaultyFile1.java\": [123, 124],\n    \"path/to/FaultyFile2.java\": [200, 205]\n  },\n  \"root_cause_explanation\": \"Detailed explanation of the technical failure mechanism\"\n}\n```\n",
+    "initial_user_prompt": "### Target Repository: projectlombok/lombok\n### Base Commit: 28e5ddb075b61525ba686f3ed6ecbf7f762fc558\n\n### Problem Statement:\n[BUG] @SuperBuilder does not generate Javadoc.\nWhen is use `@SuperBuilder` on the class the javadoc is no generated, with `@Builder` the javadoc is correctly generated.\r\n\r\nLombok version: 1.18.20\r\n\n\n\n### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.javac.JavacAnnotationHandler\n\nSuperclasses:\n - java.lang.Object\n\nSubclasses:\n (Found 40 subclasses across 30 declaring files/containers):\n Declaring outer files/classes: lombok.javac.handlers.HandleAccessors, lombok.javac.handlers.HandleBuilder, lombok.javac.handlers.HandleBuilderDefault, lombok.javac.handlers.HandleBuilderDefaultRemove, lombok.javac.handlers.HandleBuilderRemove, lombok.javac.handlers.HandleCleanup, lombok.javac.handlers.HandleConstructor, lombok.javac.handlers.HandleData, lombok.javac.handlers.HandleDelegate, lombok.javac.handlers.HandleEqualsAndHashCode, lombok.javac.handlers.HandleExtensionMethod, lombok.javac.handlers.HandleFieldNameConstants, lombok.javac.handlers.HandleGetter, lombok.javac.handlers.HandleHelper, lombok.javac.handlers.HandleJacksonized, ... (+15 more)\n\n [Declared in file/class: lombok.javac.handlers.HandleAccessors] (1 subclasses):\n   - lombok.javac.handlers.HandleAccessors\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilder] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilder\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilderDefault] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilderDefault\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilderDefaultRemove] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilderDefaultRemove\n\n  ... (truncated for conciseness)\n\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.eclipse.EclipseAnnotationHandler\n\nSuperclasses:\n - java.lang.Object\n\nSubclasses:\n (Found 36 subclasses across 26 declaring files/containers):\n Declaring outer files/classes: lombok.eclipse.handlers.HandleAccessors, lombok.eclipse.handlers.HandleBuilder, lombok.eclipse.handlers.HandleBuilderDefault, lombok.eclipse.handlers.HandleCleanup, lombok.eclipse.handlers.HandleConstructor, lombok.eclipse.handlers.HandleData, lombok.eclipse.handlers.HandleDelegate, lombok.eclipse.handlers.HandleEqualsAndHashCode, lombok.eclipse.handlers.HandleExtensionMethod, lombok.eclipse.handlers.HandleFieldNameConstants, lombok.eclipse.handlers.HandleGetter, lombok.eclipse.handlers.HandleHelper, lombok.eclipse.handlers.HandleJacksonized, lombok.eclipse.handlers.HandleLog, lombok.eclipse.handlers.HandleNonNull, ... (+11 more)\n\n [Declared in file/class: lombok.eclipse.handlers.HandleAccessors] (1 subclasses):\n   - lombok.eclipse.handlers.HandleAccessors\n\n [Declared in file/class: lombok.eclipse.handlers.HandleBuilder] (1 subclasses):\n   - lombok.eclipse.handlers.HandleBuilder\n  ... (truncated for budget)\n\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.javac.handlers.HandleSuperBuilder\n\nSuperclasses:\n - lombok.javac.JavacAnnotationHandler\n - java.lang.Object\n\nSubclasses:\n (None)\n\nImplemented Interfaces:\n\n### Task Instructions:\nAnalyze the Java source code and the deterministic SootUp static analysis facts above.\nUse the repository navigation and inspection tools (find_files, list_directory, search_source_code, read_source_file) to inspect the relevant classes, methods, and line ranges.\nIdentify all root-cause bug locations, including multi-file links, polymorphic dispatches, and anonymous classes.\nProduce your localization diagnosis in the required JSON format.\n",
+    "rq1_accuracy": {
+      "file_recall": 0.25,
+      "file_precision": 1.0,
+      "file_f1": 0.4,
+      "exact_file_match": false,
+      "method_hit": true,
+      "min_line_distance": 0.0,
+      "exact_line_hit": true,
+      "fault_window_localized": false,
+      "patch_resolved": false,
+      "matched_files": [
+        "src/core/lombok/javac/handlers/HandleSuperBuilder.java"
+      ],
+      "missed_files": [
+        "src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java",
+        "src/core/lombok/javac/handlers/HandleBuilder.java",
+        "src/core/lombok/javac/handlers/JavacHandlerUtil.java"
+      ],
+      "spurious_files": [],
+      "matched_methods": [
+        "generateSimpleSetterMethodForBuilder"
+      ]
+    },
+    "rq2_cost": {
+      "tool_calls_count": 22,
+      "source_tool_calls": 22,
+      "mcp_tool_calls": 0,
+      "prompt_tokens": 255132,
+      "completion_tokens": 2532,
+      "total_tokens": 257664,
+      "latency_seconds": 78.08,
+      "compilation_status": "OK"
+    },
+    "rq1b_repair": {
+      "repair_executed": true,
+      "patch_generated": true,
+      "patch_applied": false,
+      "compile_checked": true,
+      "compile_passed": false,
+      "baseline_test_passed": null,
+      "repair_attempts": 3,
+      "repair_tokens": 19471,
+      "repair_latency_seconds": 81.88,
+      "swebench_evaluated": true,
+      "f2p_passed": 0,
+      "f2p_total": 0,
+      "p2p_passed": 0,
+      "p2p_total": 0,
+      "swebench_resolved": false,
+      "swebench_failure_reason": "Patch failed to apply cleanly",
+      "initial_swebench_resolved": false,
+      "initial_f2p_passed": 0,
+      "initial_f2p_total": 0,
+      "initial_p2p_passed": 0,
+      "initial_p2p_total": 0,
+      "verification_attempts": 1,
+      "verification_feedback_mode": "none (single-shot zero-oracle)",
+      "verification_latency_seconds": 47.42,
+      "self_test_generated": true,
+      "self_test_valid": false,
+      "self_test_passed": null,
+      "self_test_retries": 0,
+      "self_test_tokens": 177867,
+      "self_test_latency_seconds": 50.97,
+      "self_test_rel_path": "",
+      "self_test_class": ""
+    }
+  },
+  "patch_synthesis": {
+    "task_id": "projectlombok__lombok-3486",
+    "condition": "B",
+    "model": "gpt-oss-120b",
+    "patch_size_bytes": 836,
+    "edited_files": [
+      "src/core/lombok/javac/handlers/HandleSuperBuilder.java"
+    ],
+    "compile_checked": true,
+    "compile_passed": false,
+    "baseline_test_passed": null,
+    "self_test_generated": true,
+    "self_test_valid": false,
+    "self_test_passed": null,
+    "self_test_retries": 0,
+    "self_test_tokens": 177867,
+    "self_test_latency_seconds": 50.97,
+    "self_test_rel_path": "",
+    "self_test_class": "",
+    "self_test_error": "",
+    "repair_attempts": 3,
+    "token_usage": {
+      "prompt_tokens": 14435,
+      "completion_tokens": 5036,
+      "total_tokens": 19471
+    },
+    "latency_seconds": 81.88,
+    "warnings": [],
+    "compile_error": "Applied patch src/core/lombok/javac/handlers/HandleSuperBuilder.java cleanly.\nCompile errors: \n----------\n1. ERROR in /testbed/src/core/lombok/javac/handlers/HandleSuperBuilder.java (at line 969)\n\t\tcopyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.COPY_JAVADOC);\n\t\t                                                                       ^^^^^^^^^^^^\nCOPY_JAVADOC cannot be resolved or is not a field\n----------\n",
+    "system_prompt": "You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.\nYou MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.\nReview EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.\nPreserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.\nWhen converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.\nBefore emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.\nCarefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.\nUse exact APIs, types, imports, and code style/formatting conventions already used in the repository.\nIn each `search` field, copy existing lines VERBATIM with exact whitespace and indentation (do NOT include `// --- Lines ... ---` headers).\nReturn STRICT JSON in this exact format:\n```json\n{\n  \"edits\": [\n    {\n      \"file\": \"exact/relative/path.java\",\n      \"search\": \"exact verbatim existing code snippet from the file\",\n      \"replace\": \"exact replacement code snippet\"\n    }\n  ]\n}\n```",
+    "initial_user_prompt": "### Target Repository: projectlombok/lombok\n### Issue Description:\n[BUG] @SuperBuilder does not generate Javadoc.\nWhen is use `@SuperBuilder` on the class the javadoc is no generated, with `@Builder` the javadoc is correctly generated.\r\n\r\nLombok version: 1.18.20\r\n\n\n\n### Stage-1 Fault Localization (Condition B):\n- Localized files: ['src/core/lombok/javac/handlers/HandleSuperBuilder.java']\n- Localized methods: ['lombok.javac.handlers.HandleSuperBuilder.generateSimpleSetterMethodForBuilder']\n- Diagnosis summary: The SuperBuilder handler generates setter methods for the builder via `generateSimpleSetterMethodForBuilder`. Unlike the regular @Builder implementation, this method creates the setter (`HandleSetter.createSetter`) but never copies the original field's Javadoc to the generated method. The regular builder (`HandleBuilder`) calls `copyJavadoc` (or `copyJavadocFromParam`) after creating a setter, ensuring Javadoc is present. The missing `copyJavadoc` call in `HandleSuperBuilder.generateSimpleSetterMethodForBuilder` results in the generated builder methods lacking Javadoc, causing the observed bug where @SuperBuilder does not generate Javadoc.\n\n### Source Code (strictly scoped to localized files):\n### File: `src/core/lombok/javac/handlers/HandleSuperBuilder.java` (localized lines: [952, 970])\nLocalized line anchors:\n- Line 952: `private void generateSimpleSetterMethodForBuilder(SuperBuilderJob job, boolean deprecate, JavacNode fieldNode, Name paramName, Name nameOfSetFlag, JCExpression returnType, JCStatement returnStatement, List<JCAnnotation> annosOnParam, JavacNode originalFieldNode, String setterPrefix) {` [in `StatementMaker returnStatementMaker = new StatementMaker() { @Override public JCStatement `]\n- Line 970: `}` [in `private void generateSimpleSetterMethodForBuilder(SuperBuilderJob job, boolean deprecate, `]\n```java\n// --- Lines 1-45 ---\n/*\n * Copyright (C) 2013-2021 The Project Lombok Authors.\n *\n * Permission is hereby granted, free of charge, to any person obtaining a copy\n * of this software and associated documentation files (the \"Software\"), to deal\n * in the Software without restriction, including without limitation the rights\n * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n * copies of the Software, and to permit persons to whom the Software is\n * furnished to do so, subject to the following conditions:\n *\n * The above copyright notice and this permission notice shall be included in\n * all copies or substantial portions of the Software.\n *\n * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n * THE SOFTWARE.\n */\npackage lombok.javac.handlers;\n\nimport static lombok.javac.handlers.HandleBuilder.*;\nimport static lombok.core.handlers.HandlerUtil.*;\nimport static lombok.javac.Javac.*;\nimport static lombok.javac.handlers.JavacHandlerUtil.*;\n\nimport java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.HashSet;\n\nimport javax.lang.model.element.Modifier;\n\nimport com.sun.tools.javac.code.BoundKind;\nimport com.sun.tools.javac.code.Flags;\nimport com.sun.tools.javac.tree.JCTree;\nimport com.sun.tools.javac.tree.JCTree.JCAnnotation;\nimport com.sun.tools.javac.tree.JCTree.JCAssign;\nimport com.sun.tools.javac.tree.JCTree.JCBlock;\nimport com.sun.tools.javac.tree.JCTree.JCClassDecl;\nimport com.sun.tools.javac.tree.JCTree.JCExpression;\nimport com.sun.tools.javac.tree.JCTree.JCExpressionStatement;\nimport com.sun.tools.javac.tree.JCTree.JCFieldAccess;\nimport com.sun.tools.javac.tree.JCTree.JCIdent;\n\n// --- Lines 842-1080 ---\n\t\t}\n\t\treturn methodDef;\n\t}\n\t\n\tprivate JCMethodDecl generateBuildMethod(SuperBuilderJob job, List<JCExpression> thrownExceptions) {\n\t\tJavacTreeMaker maker = job.getTreeMaker();\n\t\t\n\t\tJCExpression call;\n\t\tListBuffer<JCStatement> statements = new ListBuffer<JCStatement>();\n\t\t\n\t\t// Use a constructor that only has this builder as parameter.\n\t\tList<JCExpression> builderArg = List.<JCExpression>of(maker.Ident(job.toName(\"this\")));\n\t\tcall = maker.NewClass(null, List.<JCExpression>nil(), cloneSelfType(job.parentType), builderArg, null);\n\t\tstatements.append(maker.Return(call));\n\t\t\n\t\tJCBlock body = maker.Block(0, statements.toList());\n\t\t\n\t\tJCAnnotation overrideAnnotation = maker.Annotation(genJavaLangTypeRef(job.builderType, \"Override\"), List.<JCExpression>nil());\n\t\tList<JCAnnotation> annsOnMethod = List.of(overrideAnnotation);\n\t\tif (job.checkerFramework.generateSideEffectFree()) annsOnMethod = annsOnMethod.prepend(maker.Annotation(genTypeRef(job.builderType, CheckerFrameworkVersion.NAME__SIDE_EFFECT_FREE), List.<JCExpression>nil()));\n\t\tJCModifiers modifiers = maker.Modifiers(Flags.PUBLIC, annsOnMethod);\n\t\t\n\t\tJCVariableDecl recv = HandleBuilder.generateReceiver(job);\n\t\tJCMethodDecl methodDef;\n\t\tif (recv != null && maker.hasMethodDefWithRecvParam()) {\n\t\t\tmethodDef = maker.MethodDefWithRecvParam(modifiers, job.toName(job.buildMethodName), cloneSelfType(job.parentType), List.<JCTypeParameter>nil(), recv, List.<JCVariableDecl>nil(), thrownExceptions, body, null);\n\t\t} else {\n\t\t\tmethodDef = maker.MethodDef(modifiers, job.toName(job.buildMethodName), cloneSelfType(job.parentType), List.<JCTypeParameter>nil(), List.<JCVariableDecl>nil(), thrownExceptions, body, null);\n\t\t}\n\t\tcreateRelevantNonNullAnnotation(job.builderType, methodDef);\n\t\treturn methodDef;\n\t}\n\t\n\tprivate JCMethodDecl generateCleanMethod(java.util.List<BuilderFieldData> builderFields, JavacNode type, JavacNode source) {\n\t\tJavacTreeMaker maker = type.getTreeMaker();\n\t\tListBuffer<JCStatement> statements = new ListBuffer<JCStatement>();\n\t\t\n\t\tfor (BuilderFieldData bfd : builderFields) {\n\t\t\tif (bfd.singularData != null && bfd.singularData.getSingularizer() != null) {\n\t\t\t\tbfd.singularData.getSingularizer().appendCleaningCode(bfd.singularData, type, source, statements);\n\t\t\t}\n\t\t}\n\t\t\n\t\tstatements.append(maker.Exec(maker.Assign(maker.Select(maker.Ident(type.toName(\"this\")), type.toName(\"$lombokUnclean\")), maker.Literal(CTC_BOOLEAN, 0))));\n\t\tJCBlock body = maker.Block(0, statements.toList());\n\t\treturn maker.MethodDef(maker.Modifiers(Flags.PUBLIC), type.toName(\"$lombokClean\"), maker.Type(Javac.createVoidType(type.getSymbolTable(), CTC_VOID)), List.<JCTypeParameter>nil(), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);\n\t}\n\t\n\tprivate void generateBuilderFields(JavacNode builderType, java.util.List<BuilderFieldData> builderFields, JavacNode source) {\n\t\tint len = builderFields.size();\n\t\tjava.util.List<JavacNode> existing = new ArrayList<JavacNode>();\n\t\tfor (JavacNode child : builderType.down()) {\n\t\t\tif (child.getKind() == Kind.FIELD) existing.add(child);\n\t\t}\n\t\t\n\t\tjava.util.List<JCVariableDecl> generated = new ArrayList<JCVariableDecl>();\n\t\t\n\t\tfor (int i = len - 1; i >= 0; i--) {\n\t\t\tBuilderFieldData bfd = builderFields.get(i);\n\t\t\tif (bfd.singularData != null && bfd.singularData.getSingularizer() != null) {\n\t\t\t\tjava.util.List<JavacNode> fields = bfd.singularData.getSingularizer().generateFields(bfd.singularData, builderType, source);\n\t\t\t\tfor (JavacNode field : fields) {\n\t\t\t\t\tgenerated.add((JCVariableDecl) field.get());\n\t\t\t\t}\n\t\t\t\tbfd.createdFields.addAll(fields);\n\t\t\t} else {\n\t\t\t\tJavacNode field = null, setFlag = null;\n\t\t\t\tfor (JavacNode exists : existing) {\n\t\t\t\t\tName n = ((JCVariableDecl) exists.get()).name;\n\t\t\t\t\tif (n.equals(bfd.builderFieldName)) field = exists;\n\t\t\t\t\tif (n.equals(bfd.nameOfSetFlag)) setFlag = exists;\n\t\t\t\t}\n\t\t\t\tJavacTreeMaker maker = builderType.getTreeMaker();\n\t\t\t\tif (field == null) {\n\t\t\t\t\tJCModifiers mods = maker.Modifiers(Flags.PRIVATE);\n\t\t\t\t\tJCVariableDecl newField = maker.VarDef(mods, bfd.builderFieldName, cloneType(maker, bfd.type, source), null);\n\t\t\t\t\tfield = injectFieldAndMarkGenerated(builderType, newField);\n\t\t\t\t\tgenerated.add(newField);\n\t\t\t\t}\n\t\t\t\tif (setFlag == null && bfd.nameOfSetFlag != null) {\n\t\t\t\t\tJCModifiers mods = maker.Modifiers(Flags.PRIVATE);\n\t\t\t\t\tJCVariableDecl newField = maker.VarDef(mods, bfd.nameOfSetFlag, maker.TypeIdent(CTC_BOOLEAN), null);\n\t\t\t\t\tinjectFieldAndMarkGenerated(builderType, newField);\n\t\t\t\t\tgenerated.add(newField);\n\t\t\t\t}\n\t\t\t\tbfd.createdFields.add(field);\n\t\t\t}\n\t\t}\n\t\tfor (JCVariableDecl gen : generated)  recursiveSetGeneratedBy(gen, source);\n\t}\n\t\n\tprivate void generateSetterMethodsForBuilder(final SuperBuilderJob job, BuilderFieldData fieldNode, final String builderGenericName, String setterPrefix) {\n\t\tboolean deprecate = isFieldDeprecated(fieldNode.originalFieldNode);\n\t\tfinal JavacTreeMaker maker = job.getTreeMaker();\n\t\tExpressionMaker returnTypeMaker = new ExpressionMaker() { @Override public JCExpression make() {\n\t\t\treturn maker.Ident(job.toName(builderGenericName));\n\t\t}};\n\t\t\n\t\tStatementMaker returnStatementMaker = new StatementMaker() { @Override public JCStatement make() {\n\t\t\treturn maker.Return(maker.Apply(List.<JCExpression>nil(), maker.Ident(job.toName(SELF_METHOD)), List.<JCExpression>nil()));\n\t\t}};\n\t\t\n\t\tif (fieldNode.singularData == null || fieldNode.singularData.getSingularizer() == null) {\n\t\t\tgenerateSimpleSetterMethodForBuilder(job, deprecate, fieldNode.createdFields.get(0), fieldNode.name, fieldNode.nameOfSetFlag, returnTypeMaker.make(), returnStatementMaker.make(), fieldNode.annotations, fieldNode.originalFieldNode, setterPrefix);\n\t\t} else {\n\t\t\tfieldNode.singularData.getSingularizer().generateMethods(job.checkerFramework, fieldNode.singularData, deprecate, job.builderType,\n\t\t\t\tjob.sourceNode, true, returnTypeMaker, returnStatementMaker, AccessLevel.PUBLIC);\n\t\t}\n\t}\n\t\n\tprivate void generateSimpleSetterMethodForBuilder(SuperBuilderJob job, boolean deprecate, JavacNode fieldNode, Name paramName, Name nameOfSetFlag, JCExpression returnType, JCStatement returnStatement, List<JCAnnotation> annosOnParam, JavacNode originalFieldNode, String setterPrefix) {\n\t\tString setterName = HandlerUtil.buildAccessorName(job.sourceNode, setterPrefix, paramName.toString());\n\t\tName setterName_ = job.builderType.toName(setterName);\n\t\t\n\t\tfor (JavacNode child : job.builderType.down()) {\n\t\t\tif (child.getKind() != Kind.METHOD) continue;\n\t\t\tJCMethodDecl methodDecl = (JCMethodDecl) child.get();\n\t\t\tName existingName = methodDecl.name;\n\t\t\tif (existingName.equals(setterName_) && !isTolerate(fieldNode, methodDecl)) return;\n\t\t}\n\t\t\n\t\tJavacTreeMaker maker = fieldNode.getTreeMaker();\n\t\t\n\t\tList<JCAnnotation> methodAnns = JavacHandlerUtil.findCopyableToSetterAnnotations(originalFieldNode);\n\t\treturnType = addCheckerFrameworkReturnsReceiver(returnType, maker, job.builderType, job.checkerFramework);\n\n\t\tJCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n\t\tinjectMethod(job.builderType, newMethod);\n\t}\n\t\n\tprivate void addObtainVia(BuilderFieldData bfd, JavacNode node) {\n\t\tfor (JavacNode child : node.down()) {\n\t\t\tif (!annotationTypeMatches(ObtainVia.class, child)) continue;\n\t\t\tAnnotationValues<ObtainVia> ann = createAnnotation(ObtainVia.class, child);\n\t\t\tbfd.obtainVia = ann.getInstance();\n\t\t\tbfd.obtainViaNode = child;\n\t\t\tdeleteAnnotationIfNeccessary(child, ObtainVia.class);\n\t\t\treturn;\n\t\t}\n\t}\n\t\n\t/**\n\t * Returns the explicitly requested singular annotation on this node (field\n\t * or parameter), or null if there's no {@code @Singular} annotation on it.\n\t *\n\t * @param node The node (field or method param) to inspect for its name and potential {@code @Singular} annotation.\n\t * @param setterPrefix the prefix for setter methods\n\t */\n\tprivate SingularData getSingularData(JavacNode node, String setterPrefix) {\n\t\tfor (JavacNode child : node.down()) {\n\t\t\tif (!annotationTypeMatches(Singular.class, child)) continue;\n\t\t\tName pluralName = node.getKind() == Kind.FIELD ? removePrefixFromField(node) : ((JCVariableDecl) node.get()).name;\n\t\t\tAnnotationValues<Singular> ann = createAnnotation(Singular.class, child);\n\t\t\tSingular singularInstance = ann.getInstance();\n\t\t\tdeleteAnnotationIfNeccessary(child, Singular.class);\n\t\t\tString explicitSingular = singularInstance.value();\n\t\t\tif (explicitSingular.isEmpty()) {\n\t\t\t\tif (Boolean.FALSE.equals(node.getAst().readConfiguration(ConfigurationKeys.SINGULAR_AUTO))) {\n\t\t\t\t\tnode.addError(\"The singular must be specified explicitly (e.g. @Singular(\\\"task\\\")) because auto singularization is disabled.\");\n\t\t\t\t\texplicitSingular = pluralName.toString();\n\t\t\t\t} else {\n\t\t\t\t\texplicitSingular = autoSingularize(pluralName.toString());\n\t\t\t\t\tif (explicitSingular == null) {\n\t\t\t\t\t\tnode.addError(\"Can't singularize this name; please specify the singular explicitly (i.e. @Singular(\\\"sheep\\\"))\");\n\t\t\t\t\t\texplicitSingular = pluralName.toString();\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\tName singularName = node.toName(explicitSingular);\n\t\t\t\n\t\t\tJCExpression type = null;\n\t\t\tif (node.get() instanceof JCVariableDecl) type = ((JCVariableDecl) node.get()).vartype;\n\t\t\t\n\t\t\tString name = null;\n\t\t\tList<JCExpression> typeArgs = List.nil();\n\t\t\tif (type instanceof JCTypeApply) {\n\t\t\t\ttypeArgs = ((JCTypeApply) type).arguments;\n\t\t\t\ttype = ((JCTypeApply) type).clazz;\n\t\t\t}\n\t\t\t\n\t\t\tname = type.toString();\n\t\t\t\n\t\t\tString targetFqn = JavacSingularsRecipes.get().toQualified(name);\n\t\t\tJavacSingularizer singularizer = JavacSingularsRecipes.get().getSingularizer(targetFqn, node);\n\t\t\tif (singularizer == null) {\n\t\t\t\tnode.addError(\"Lombok does not know how to create the singular-form builder methods for type '\" + name + \"'; they won't be generated.\");\n\t\t\t\treturn null;\n\t\t\t}\n\t\t\t\n\t\t\treturn new SingularData(child, singularName, pluralName, typeArgs, targetFqn, singularizer, singularInstance.ignoreNullCollections(), setterPrefix);\n\t\t}\n\t\t\n\t\treturn null;\n\t}\n\t\n\tprivate java.util.HashSet<String> gatherUsedTypeNames(List<JCTypeParameter> typeParams, JCClassDecl td) {\n\t\tjava.util.HashSet<String> usedNames = new HashSet<String>();\n\t\t\n\t\t// 1. Add type parameter names.\n\t\tfor (JCTypeParameter typeParam : typeParams)\n\t\t\tusedNames.add(typeParam.getName().toString());\n\t\t\n\t\t// 2. Add class name.\n\t\tusedNames.add(td.name.toString());\n\t\t\n\t\t// 3. Add used type names.\n\t\tfor (JCTree member : td.getMembers()) {\n\t\t\tif (member.getKind() == com.sun.source.tree.Tree.Kind.VARIABLE && member instanceof JCVariableDecl) {\n\t\t\t\tJCTree type = ((JCVariableDecl)member).getType();\n\t\t\t\tif (type instanceof JCIdent)\n\t\t\t\t\tusedNames.add(((JCIdent)type).getName().toString());\n\t\t\t}\n\t\t}\n\t\t\n\t\t// 4. Add extends and implements clauses.\n\t\taddFirstToken(usedNames, Javac.getExtendsClause(td));\n\t\tfor (JCExpression impl : td.getImplementsClause()) {\n\t\t\taddFirstToken(usedNames, impl);\n\t\t}\n\t\t\n\t\treturn usedNames;\n\t}\n\t\n\tprivate void addFirstToken(java.util.Set<String> usedNames, JCTree type) {\n\t\tif (type == null) \n\t\t\treturn;\n\t\tif (type instanceof JCTypeApply) {\n\t\t\ttype = ((JCTypeApply)type).clazz;\n\t\t}\n\t\twhile (type instanceof JCFieldAccess && ((JCFieldAccess)type).selected != null) {\n\t\t\t// Add the first token, because only that can collide.\n\t\t\ttype = ((JCFieldAccess)type).selected;\n\t\t}\n\t\tusedNames.add(type.toString());\n\t}\n\t\n\tprivate String generateNonclashingNameFor(String classGenericName, java.util.HashSet<String> typeParamStrings) {\n\t\tif (!typeParamStrings.contains(classGenericName)) return classGenericName;\n\t\tint counter = 2;\n```\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).",
+    "attempts": [
+      {
+        "attempt": 1,
+        "round_attempt": 1,
+        "verification_attempt": 1,
+        "user_prompt": "### Target Repository: projectlombok/lombok\n### Issue Description:\n[BUG] @SuperBuilder does not generate Javadoc.\nWhen is use `@SuperBuilder` on the class the javadoc is no generated, with `@Builder` the javadoc is correctly generated.\r\n\r\nLombok version: 1.18.20\r\n\n\n\n### Stage-1 Fault Localization (Condition B):\n- Localized files: ['src/core/lombok/javac/handlers/HandleSuperBuilder.java']\n- Localized methods: ['lombok.javac.handlers.HandleSuperBuilder.generateSimpleSetterMethodForBuilder']\n- Diagnosis summary: The SuperBuilder handler generates setter methods for the builder via `generateSimpleSetterMethodForBuilder`. Unlike the regular @Builder implementation, this method creates the setter (`HandleSetter.createSetter`) but never copies the original field's Javadoc to the generated method. The regular builder (`HandleBuilder`) calls `copyJavadoc` (or `copyJavadocFromParam`) after creating a setter, ensuring Javadoc is present. The missing `copyJavadoc` call in `HandleSuperBuilder.generateSimpleSetterMethodForBuilder` results in the generated builder methods lacking Javadoc, causing the observed bug where @SuperBuilder does not generate Javadoc.\n\n### Source Code (strictly scoped to localized files):\n### File: `src/core/lombok/javac/handlers/HandleSuperBuilder.java` (localized lines: [952, 970])\nLocalized line anchors:\n- Line 952: `private void generateSimpleSetterMethodForBuilder(SuperBuilderJob job, boolean deprecate, JavacNode fieldNode, Name paramName, Name nameOfSetFlag, JCExpression returnType, JCStatement returnStatement, List<JCAnnotation> annosOnParam, JavacNode originalFieldNode, String setterPrefix) {` [in `StatementMaker returnStatementMaker = new StatementMaker() { @Override public JCStatement `]\n- Line 970: `}` [in `private void generateSimpleSetterMethodForBuilder(SuperBuilderJob job, boolean deprecate, `]\n```java\n// --- Lines 1-45 ---\n/*\n * Copyright (C) 2013-2021 The Project Lombok Authors.\n *\n * Permission is hereby granted, free of charge, to any person obtaining a copy\n * of this software and associated documentation files (the \"Software\"), to deal\n * in the Software without restriction, including without limitation the rights\n * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n * copies of the Software, and to permit persons to whom the Software is\n * furnished to do so, subject to the following conditions:\n *\n * The above copyright notice and this permission notice shall be included in\n * all copies or substantial portions of the Software.\n *\n * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n * THE SOFTWARE.\n */\npackage lombok.javac.handlers;\n\nimport static lombok.javac.handlers.HandleBuilder.*;\nimport static lombok.core.handlers.HandlerUtil.*;\nimport static lombok.javac.Javac.*;\nimport static lombok.javac.handlers.JavacHandlerUtil.*;\n\nimport java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.HashSet;\n\nimport javax.lang.model.element.Modifier;\n\nimport com.sun.tools.javac.code.BoundKind;\nimport com.sun.tools.javac.code.Flags;\nimport com.sun.tools.javac.tree.JCTree;\nimport com.sun.tools.javac.tree.JCTree.JCAnnotation;\nimport com.sun.tools.javac.tree.JCTree.JCAssign;\nimport com.sun.tools.javac.tree.JCTree.JCBlock;\nimport com.sun.tools.javac.tree.JCTree.JCClassDecl;\nimport com.sun.tools.javac.tree.JCTree.JCExpression;\nimport com.sun.tools.javac.tree.JCTree.JCExpressionStatement;\nimport com.sun.tools.javac.tree.JCTree.JCFieldAccess;\nimport com.sun.tools.javac.tree.JCTree.JCIdent;\n\n// --- Lines 842-1080 ---\n\t\t}\n\t\treturn methodDef;\n\t}\n\t\n\tprivate JCMethodDecl generateBuildMethod(SuperBuilderJob job, List<JCExpression> thrownExceptions) {\n\t\tJavacTreeMaker maker = job.getTreeMaker();\n\t\t\n\t\tJCExpression call;\n\t\tListBuffer<JCStatement> statements = new ListBuffer<JCStatement>();\n\t\t\n\t\t// Use a constructor that only has this builder as parameter.\n\t\tList<JCExpression> builderArg = List.<JCExpression>of(maker.Ident(job.toName(\"this\")));\n\t\tcall = maker.NewClass(null, List.<JCExpression>nil(), cloneSelfType(job.parentType), builderArg, null);\n\t\tstatements.append(maker.Return(call));\n\t\t\n\t\tJCBlock body = maker.Block(0, statements.toList());\n\t\t\n\t\tJCAnnotation overrideAnnotation = maker.Annotation(genJavaLangTypeRef(job.builderType, \"Override\"), List.<JCExpression>nil());\n\t\tList<JCAnnotation> annsOnMethod = List.of(overrideAnnotation);\n\t\tif (job.checkerFramework.generateSideEffectFree()) annsOnMethod = annsOnMethod.prepend(maker.Annotation(genTypeRef(job.builderType, CheckerFrameworkVersion.NAME__SIDE_EFFECT_FREE), List.<JCExpression>nil()));\n\t\tJCModifiers modifiers = maker.Modifiers(Flags.PUBLIC, annsOnMethod);\n\t\t\n\t\tJCVariableDecl recv = HandleBuilder.generateReceiver(job);\n\t\tJCMethodDecl methodDef;\n\t\tif (recv != null && maker.hasMethodDefWithRecvParam()) {\n\t\t\tmethodDef = maker.MethodDefWithRecvParam(modifiers, job.toName(job.buildMethodName), cloneSelfType(job.parentType), List.<JCTypeParameter>nil(), recv, List.<JCVariableDecl>nil(), thrownExceptions, body, null);\n\t\t} else {\n\t\t\tmethodDef = maker.MethodDef(modifiers, job.toName(job.buildMethodName), cloneSelfType(job.parentType), List.<JCTypeParameter>nil(), List.<JCVariableDecl>nil(), thrownExceptions, body, null);\n\t\t}\n\t\tcreateRelevantNonNullAnnotation(job.builderType, methodDef);\n\t\treturn methodDef;\n\t}\n\t\n\tprivate JCMethodDecl generateCleanMethod(java.util.List<BuilderFieldData> builderFields, JavacNode type, JavacNode source) {\n\t\tJavacTreeMaker maker = type.getTreeMaker();\n\t\tListBuffer<JCStatement> statements = new ListBuffer<JCStatement>();\n\t\t\n\t\tfor (BuilderFieldData bfd : builderFields) {\n\t\t\tif (bfd.singularData != null && bfd.singularData.getSingularizer() != null) {\n\t\t\t\tbfd.singularData.getSingularizer().appendCleaningCode(bfd.singularData, type, source, statements);\n\t\t\t}\n\t\t}\n\t\t\n\t\tstatements.append(maker.Exec(maker.Assign(maker.Select(maker.Ident(type.toName(\"this\")), type.toName(\"$lombokUnclean\")), maker.Literal(CTC_BOOLEAN, 0))));\n\t\tJCBlock body = maker.Block(0, statements.toList());\n\t\treturn maker.MethodDef(maker.Modifiers(Flags.PUBLIC), type.toName(\"$lombokClean\"), maker.Type(Javac.createVoidType(type.getSymbolTable(), CTC_VOID)), List.<JCTypeParameter>nil(), List.<JCVariableDecl>nil(), List.<JCExpression>nil(), body, null);\n\t}\n\t\n\tprivate void generateBuilderFields(JavacNode builderType, java.util.List<BuilderFieldData> builderFields, JavacNode source) {\n\t\tint len = builderFields.size();\n\t\tjava.util.List<JavacNode> existing = new ArrayList<JavacNode>();\n\t\tfor (JavacNode child : builderType.down()) {\n\t\t\tif (child.getKind() == Kind.FIELD) existing.add(child);\n\t\t}\n\t\t\n\t\tjava.util.List<JCVariableDecl> generated = new ArrayList<JCVariableDecl>();\n\t\t\n\t\tfor (int i = len - 1; i >= 0; i--) {\n\t\t\tBuilderFieldData bfd = builderFields.get(i);\n\t\t\tif (bfd.singularData != null && bfd.singularData.getSingularizer() != null) {\n\t\t\t\tjava.util.List<JavacNode> fields = bfd.singularData.getSingularizer().generateFields(bfd.singularData, builderType, source);\n\t\t\t\tfor (JavacNode field : fields) {\n\t\t\t\t\tgenerated.add((JCVariableDecl) field.get());\n\t\t\t\t}\n\t\t\t\tbfd.createdFields.addAll(fields);\n\t\t\t} else {\n\t\t\t\tJavacNode field = null, setFlag = null;\n\t\t\t\tfor (JavacNode exists : existing) {\n\t\t\t\t\tName n = ((JCVariableDecl) exists.get()).name;\n\t\t\t\t\tif (n.equals(bfd.builderFieldName)) field = exists;\n\t\t\t\t\tif (n.equals(bfd.nameOfSetFlag)) setFlag = exists;\n\t\t\t\t}\n\t\t\t\tJavacTreeMaker maker = builderType.getTreeMaker();\n\t\t\t\tif (field == null) {\n\t\t\t\t\tJCModifiers mods = maker.Modifiers(Flags.PRIVATE);\n\t\t\t\t\tJCVariableDecl newField = maker.VarDef(mods, bfd.builderFieldName, cloneType(maker, bfd.type, source), null);\n\t\t\t\t\tfield = injectFieldAndMarkGenerated(builderType, newField);\n\t\t\t\t\tgenerated.add(newField);\n\t\t\t\t}\n\t\t\t\tif (setFlag == null && bfd.nameOfSetFlag != null) {\n\t\t\t\t\tJCModifiers mods = maker.Modifiers(Flags.PRIVATE);\n\t\t\t\t\tJCVariableDecl newField = maker.VarDef(mods, bfd.nameOfSetFlag, maker.TypeIdent(CTC_BOOLEAN), null);\n\t\t\t\t\tinjectFieldAndMarkGenerated(builderType, newField);\n\t\t\t\t\tgenerated.add(newField);\n\t\t\t\t}\n\t\t\t\tbfd.createdFields.add(field);\n\t\t\t}\n\t\t}\n\t\tfor (JCVariableDecl gen : generated)  recursiveSetGeneratedBy(gen, source);\n\t}\n\t\n\tprivate void generateSetterMethodsForBuilder(final SuperBuilderJob job, BuilderFieldData fieldNode, final String builderGenericName, String setterPrefix) {\n\t\tboolean deprecate = isFieldDeprecated(fieldNode.originalFieldNode);\n\t\tfinal JavacTreeMaker maker = job.getTreeMaker();\n\t\tExpressionMaker returnTypeMaker = new ExpressionMaker() { @Override public JCExpression make() {\n\t\t\treturn maker.Ident(job.toName(builderGenericName));\n\t\t}};\n\t\t\n\t\tStatementMaker returnStatementMaker = new StatementMaker() { @Override public JCStatement make() {\n\t\t\treturn maker.Return(maker.Apply(List.<JCExpression>nil(), maker.Ident(job.toName(SELF_METHOD)), List.<JCExpression>nil()));\n\t\t}};\n\t\t\n\t\tif (fieldNode.singularData == null || fieldNode.singularData.getSingularizer() == null) {\n\t\t\tgenerateSimpleSetterMethodForBuilder(job, deprecate, fieldNode.createdFields.get(0), fieldNode.name, fieldNode.nameOfSetFlag, returnTypeMaker.make(), returnStatementMaker.make(), fieldNode.annotations, fieldNode.originalFieldNode, setterPrefix);\n\t\t} else {\n\t\t\tfieldNode.singularData.getSingularizer().generateMethods(job.checkerFramework, fieldNode.singularData, deprecate, job.builderType,\n\t\t\t\tjob.sourceNode, true, returnTypeMaker, returnStatementMaker, AccessLevel.PUBLIC);\n\t\t}\n\t}\n\t\n\tprivate void generateSimpleSetterMethodForBuilder(SuperBuilderJob job, boolean deprecate, JavacNode fieldNode, Name paramName, Name nameOfSetFlag, JCExpression returnType, JCStatement returnStatement, List<JCAnnotation> annosOnParam, JavacNode originalFieldNode, String setterPrefix) {\n\t\tString setterName = HandlerUtil.buildAccessorName(job.sourceNode, setterPrefix, paramName.toString());\n\t\tName setterName_ = job.builderType.toName(setterName);\n\t\t\n\t\tfor (JavacNode child : job.builderType.down()) {\n\t\t\tif (child.getKind() != Kind.METHOD) continue;\n\t\t\tJCMethodDecl methodDecl = (JCMethodDecl) child.get();\n\t\t\tName existingName = methodDecl.name;\n\t\t\tif (existingName.equals(setterName_) && !isTolerate(fieldNode, methodDecl)) return;\n\t\t}\n\t\t\n\t\tJavacTreeMaker maker = fieldNode.getTreeMaker();\n\t\t\n\t\tList<JCAnnotation> methodAnns = JavacHandlerUtil.findCopyableToSetterAnnotations(originalFieldNode);\n\t\treturnType = addCheckerFrameworkReturnsReceiver(returnType, maker, job.builderType, job.checkerFramework);\n\n\t\tJCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n\t\tinjectMethod(job.builderType, newMethod);\n\t}\n\t\n\tprivate void addObtainVia(BuilderFieldData bfd, JavacNode node) {\n\t\tfor (JavacNode child : node.down()) {\n\t\t\tif (!annotationTypeMatches(ObtainVia.class, child)) continue;\n\t\t\tAnnotationValues<ObtainVia> ann = createAnnotation(ObtainVia.class, child);\n\t\t\tbfd.obtainVia = ann.getInstance();\n\t\t\tbfd.obtainViaNode = child;\n\t\t\tdeleteAnnotationIfNeccessary(child, ObtainVia.class);\n\t\t\treturn;\n\t\t}\n\t}\n\t\n\t/**\n\t * Returns the explicitly requested singular annotation on this node (field\n\t * or parameter), or null if there's no {@code @Singular} annotation on it.\n\t *\n\t * @param node The node (field or method param) to inspect for its name and potential {@code @Singular} annotation.\n\t * @param setterPrefix the prefix for setter methods\n\t */\n\tprivate SingularData getSingularData(JavacNode node, String setterPrefix) {\n\t\tfor (JavacNode child : node.down()) {\n\t\t\tif (!annotationTypeMatches(Singular.class, child)) continue;\n\t\t\tName pluralName = node.getKind() == Kind.FIELD ? removePrefixFromField(node) : ((JCVariableDecl) node.get()).name;\n\t\t\tAnnotationValues<Singular> ann = createAnnotation(Singular.class, child);\n\t\t\tSingular singularInstance = ann.getInstance();\n\t\t\tdeleteAnnotationIfNeccessary(child, Singular.class);\n\t\t\tString explicitSingular = singularInstance.value();\n\t\t\tif (explicitSingular.isEmpty()) {\n\t\t\t\tif (Boolean.FALSE.equals(node.getAst().readConfiguration(ConfigurationKeys.SINGULAR_AUTO))) {\n\t\t\t\t\tnode.addError(\"The singular must be specified explicitly (e.g. @Singular(\\\"task\\\")) because auto singularization is disabled.\");\n\t\t\t\t\texplicitSingular = pluralName.toString();\n\t\t\t\t} else {\n\t\t\t\t\texplicitSingular = autoSingularize(pluralName.toString());\n\t\t\t\t\tif (explicitSingular == null) {\n\t\t\t\t\t\tnode.addError(\"Can't singularize this name; please specify the singular explicitly (i.e. @Singular(\\\"sheep\\\"))\");\n\t\t\t\t\t\texplicitSingular = pluralName.toString();\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\tName singularName = node.toName(explicitSingular);\n\t\t\t\n\t\t\tJCExpression type = null;\n\t\t\tif (node.get() instanceof JCVariableDecl) type = ((JCVariableDecl) node.get()).vartype;\n\t\t\t\n\t\t\tString name = null;\n\t\t\tList<JCExpression> typeArgs = List.nil();\n\t\t\tif (type instanceof JCTypeApply) {\n\t\t\t\ttypeArgs = ((JCTypeApply) type).arguments;\n\t\t\t\ttype = ((JCTypeApply) type).clazz;\n\t\t\t}\n\t\t\t\n\t\t\tname = type.toString();\n\t\t\t\n\t\t\tString targetFqn = JavacSingularsRecipes.get().toQualified(name);\n\t\t\tJavacSingularizer singularizer = JavacSingularsRecipes.get().getSingularizer(targetFqn, node);\n\t\t\tif (singularizer == null) {\n\t\t\t\tnode.addError(\"Lombok does not know how to create the singular-form builder methods for type '\" + name + \"'; they won't be generated.\");\n\t\t\t\treturn null;\n\t\t\t}\n\t\t\t\n\t\t\treturn new SingularData(child, singularName, pluralName, typeArgs, targetFqn, singularizer, singularInstance.ignoreNullCollections(), setterPrefix);\n\t\t}\n\t\t\n\t\treturn null;\n\t}\n\t\n\tprivate java.util.HashSet<String> gatherUsedTypeNames(List<JCTypeParameter> typeParams, JCClassDecl td) {\n\t\tjava.util.HashSet<String> usedNames = new HashSet<String>();\n\t\t\n\t\t// 1. Add type parameter names.\n\t\tfor (JCTypeParameter typeParam : typeParams)\n\t\t\tusedNames.add(typeParam.getName().toString());\n\t\t\n\t\t// 2. Add class name.\n\t\tusedNames.add(td.name.toString());\n\t\t\n\t\t// 3. Add used type names.\n\t\tfor (JCTree member : td.getMembers()) {\n\t\t\tif (member.getKind() == com.sun.source.tree.Tree.Kind.VARIABLE && member instanceof JCVariableDecl) {\n\t\t\t\tJCTree type = ((JCVariableDecl)member).getType();\n\t\t\t\tif (type instanceof JCIdent)\n\t\t\t\t\tusedNames.add(((JCIdent)type).getName().toString());\n\t\t\t}\n\t\t}\n\t\t\n\t\t// 4. Add extends and implements clauses.\n\t\taddFirstToken(usedNames, Javac.getExtendsClause(td));\n\t\tfor (JCExpression impl : td.getImplementsClause()) {\n\t\t\taddFirstToken(usedNames, impl);\n\t\t}\n\t\t\n\t\treturn usedNames;\n\t}\n\t\n\tprivate void addFirstToken(java.util.Set<String> usedNames, JCTree type) {\n\t\tif (type == null) \n\t\t\treturn;\n\t\tif (type instanceof JCTypeApply) {\n\t\t\ttype = ((JCTypeApply)type).clazz;\n\t\t}\n\t\twhile (type instanceof JCFieldAccess && ((JCFieldAccess)type).selected != null) {\n\t\t\t// Add the first token, because only that can collide.\n\t\t\ttype = ((JCFieldAccess)type).selected;\n\t\t}\n\t\tusedNames.add(type.toString());\n\t}\n\t\n\tprivate String generateNonclashingNameFor(String classGenericName, java.util.HashSet<String> typeParamStrings) {\n\t\tif (!typeParamStrings.contains(classGenericName)) return classGenericName;\n\t\tint counter = 2;\n```\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"src/core/lombok/javac/handlers/HandleSuperBuilder.java\",\n      \"search\": \"JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\\n\\t\\tinjectMethod(job.builderType, newMethod);\",\n      \"replace\": \"JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\\n\\t\\tcopyJavadoc(originalFieldNode, newMethod);\\n\\t\\tinjectMethod(job.builderType, newMethod);\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "src/core/lombok/javac/handlers/HandleSuperBuilder.java",
+            "search": "JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n\t\tinjectMethod(job.builderType, newMethod);",
+            "replace": "JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n\t\tcopyJavadoc(originalFieldNode, newMethod);\n\t\tinjectMethod(job.builderType, newMethod);"
+          }
+        ],
+        "edited_files": [
+          "src/core/lombok/javac/handlers/HandleSuperBuilder.java"
+        ],
+        "model_patch": "diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java\nindex 1ebbccc..18a14e3 100644\n--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java\n+++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java\n@@ -966,6 +966,7 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {\n \t\treturnType = addCheckerFrameworkReturnsReceiver(returnType, maker, job.builderType, job.checkerFramework);\n \n \t\tJCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n+\t\tcopyJavadoc(originalFieldNode, newMethod);\n \t\tinjectMethod(job.builderType, newMethod);\n \t}\n \t\n",
+        "compile_checked": true,
+        "compile_passed": false,
+        "compile_error": "Applied patch src/core/lombok/javac/handlers/HandleSuperBuilder.java cleanly.\nCompile errors: \n----------\n1. ERROR in /testbed/src/core/lombok/javac/handlers/HandleSuperBuilder.java (at line 969)\n\t\tcopyJavadoc(originalFieldNode, newMethod);\n\t\t^^^^^^^^^^^\nThe method copyJavadoc(JavacNode, JCTree, JavacHandlerUtil.CopyJavadoc) in the type JavacHandlerUtil is not applicable for the arguments (JavacNode, JCTree.JCMethodDecl)\n----------\n",
+        "self_test_status": "",
+        "self_test_passed": null,
+        "self_test_error": "",
+        "warnings": [],
+        "token_usage": {
+          "prompt_tokens": 4438,
+          "completion_tokens": 815,
+          "total_tokens": 5253
+        },
+        "latency_seconds": 19.57,
+        "status": "compile_failed",
+        "baseline_test_passed": null
+      },
+      {
+        "attempt": 2,
+        "round_attempt": 2,
+        "verification_attempt": 1,
+        "user_prompt": "Your patch failed repository compilation / Checkstyle verification inside the target build environment.\nBuild error output:\n```text\nApplied patch src/core/lombok/javac/handlers/HandleSuperBuilder.java cleanly.\nCompile errors: \n----------\n1. ERROR in /testbed/src/core/lombok/javac/handlers/HandleSuperBuilder.java (at line 969)\n\t\tcopyJavadoc(originalFieldNode, newMethod);\n\t\t^^^^^^^^^^^\nThe method copyJavadoc(JavacNode, JCTree, JavacHandlerUtil.CopyJavadoc) in the type JavacHandlerUtil is not applicable for the arguments (JavacNode, JCTree.JCMethodDecl)\n----------\n\n```\nFix all compiler, API, and Checkstyle issues while editing ONLY the localized files, and return a complete updated JSON `edits` list against the original unpatched file contents.",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"src/core/lombok/javac/handlers/HandleSuperBuilder.java\",\n      \"search\": \"JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\\n\\t\\tinjectMethod(job.builderType, newMethod);\",\n      \"replace\": \"JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\\n\\t\\tcopyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.COPY);\\n\\t\\tinjectMethod(job.builderType, newMethod);\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "src/core/lombok/javac/handlers/HandleSuperBuilder.java",
+            "search": "JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n\t\tinjectMethod(job.builderType, newMethod);",
+            "replace": "JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n\t\tcopyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.COPY);\n\t\tinjectMethod(job.builderType, newMethod);"
+          }
+        ],
+        "edited_files": [
+          "src/core/lombok/javac/handlers/HandleSuperBuilder.java"
+        ],
+        "model_patch": "diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java\nindex 1ebbccc..2215fdb 100644\n--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java\n+++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java\n@@ -966,6 +966,7 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {\n \t\treturnType = addCheckerFrameworkReturnsReceiver(returnType, maker, job.builderType, job.checkerFramework);\n \n \t\tJCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n+\t\tcopyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.COPY);\n \t\tinjectMethod(job.builderType, newMethod);\n \t}\n \t\n",
+        "compile_checked": true,
+        "compile_passed": false,
+        "compile_error": "Applied patch src/core/lombok/javac/handlers/HandleSuperBuilder.java cleanly.\nCompile errors: \n----------\n1. ERROR in /testbed/src/core/lombok/javac/handlers/HandleSuperBuilder.java (at line 969)\n\t\tcopyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.COPY);\n\t\t                                                                       ^^^^\nCOPY cannot be resolved or is not a field\n----------\n",
+        "self_test_status": "",
+        "self_test_passed": null,
+        "self_test_error": "",
+        "warnings": [],
+        "token_usage": {
+          "prompt_tokens": 4818,
+          "completion_tokens": 1336,
+          "total_tokens": 6154
+        },
+        "latency_seconds": 18.49,
+        "status": "compile_failed",
+        "baseline_test_passed": null
+      },
+      {
+        "attempt": 3,
+        "round_attempt": 3,
+        "verification_attempt": 1,
+        "user_prompt": "Your patch failed repository compilation / Checkstyle verification inside the target build environment.\nBuild error output:\n```text\nApplied patch src/core/lombok/javac/handlers/HandleSuperBuilder.java cleanly.\nCompile errors: \n----------\n1. ERROR in /testbed/src/core/lombok/javac/handlers/HandleSuperBuilder.java (at line 969)\n\t\tcopyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.COPY);\n\t\t                                                                       ^^^^\nCOPY cannot be resolved or is not a field\n----------\n\n```\nFix all compiler, API, and Checkstyle issues while editing ONLY the localized files, and return a complete updated JSON `edits` list against the original unpatched file contents.",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"src/core/lombok/javac/handlers/HandleSuperBuilder.java\",\n      \"search\": \"JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\\n\\t\\tinjectMethod(job.builderType, newMethod);\",\n      \"replace\": \"JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\\n\\t\\tcopyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.COPY_JAVADOC);\\n\\t\\tinjectMethod(job.builderType, newMethod);\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "src/core/lombok/javac/handlers/HandleSuperBuilder.java",
+            "search": "JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n\t\tinjectMethod(job.builderType, newMethod);",
+            "replace": "JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n\t\tcopyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.COPY_JAVADOC);\n\t\tinjectMethod(job.builderType, newMethod);"
+          }
+        ],
+        "edited_files": [
+          "src/core/lombok/javac/handlers/HandleSuperBuilder.java"
+        ],
+        "model_patch": "diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java\nindex 1ebbccc..08bd1b3 100644\n--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java\n+++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java\n@@ -966,6 +966,7 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {\n \t\treturnType = addCheckerFrameworkReturnsReceiver(returnType, maker, job.builderType, job.checkerFramework);\n \n \t\tJCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n+\t\tcopyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.COPY_JAVADOC);\n \t\tinjectMethod(job.builderType, newMethod);\n \t}\n \t\n",
+        "compile_checked": true,
+        "compile_passed": false,
+        "compile_error": "Applied patch src/core/lombok/javac/handlers/HandleSuperBuilder.java cleanly.\nCompile errors: \n----------\n1. ERROR in /testbed/src/core/lombok/javac/handlers/HandleSuperBuilder.java (at line 969)\n\t\tcopyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.COPY_JAVADOC);\n\t\t                                                                       ^^^^^^^^^^^^\nCOPY_JAVADOC cannot be resolved or is not a field\n----------\n",
+        "self_test_status": "",
+        "self_test_passed": null,
+        "self_test_error": "",
+        "warnings": [],
+        "token_usage": {
+          "prompt_tokens": 5179,
+          "completion_tokens": 2885,
+          "total_tokens": 8064
+        },
+        "latency_seconds": 43.68,
+        "status": "compile_failed",
+        "baseline_test_passed": null
+      }
+    ]
+  },
+  "swebench_evaluation": {
+    "instance_id": "projectlombok__lombok-3486",
+    "model_name_or_path": "gpt-oss-120b-cond-B-selftest",
+    "patch_generated": true,
+    "patch_applied": false,
+    "f2p_passed": 0,
+    "f2p_total": 0,
+    "p2p_passed": 0,
+    "p2p_total": 0,
+    "resolved": false,
+    "eval_duration_seconds": 47.42,
+    "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/projectlombok__lombok-3486_cond_B_1798545989/gpt-oss-120b-cond-B-selftest/projectlombok__lombok-3486/report.json",
+    "failure_reason": "Patch failed to apply cleanly",
+    "test_output_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/projectlombok__lombok-3486_cond_B_1798545989/gpt-oss-120b-cond-B-selftest/projectlombok__lombok-3486/test_output.txt",
+    "f2p_failed_tests": [],
+    "p2p_failed_tests": []
+  },
+  "verification_attempts": [
+    {
+      "verification_attempt": 1,
+      "feedback_mode": "none (zero-oracle)",
+      "feedback_prompt": "",
+      "feedback_summary": "",
+      "repair_attempts_in_round": 3,
+      "repair_tokens_in_round": {
+        "prompt_tokens": 14435,
+        "completion_tokens": 5036,
+        "total_tokens": 19471
+      },
+      "repair_latency_seconds": 81.88,
+      "compile_checked": true,
+      "compile_passed": false,
+      "compile_error": "Applied patch src/core/lombok/javac/handlers/HandleSuperBuilder.java cleanly.\nCompile errors: \n----------\n1. ERROR in /testbed/src/core/lombok/javac/handlers/HandleSuperBuilder.java (at line 969)\n\t\tcopyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.COPY_JAVADOC);\n\t\t                                                                       ^^^^^^^^^^^^\nCOPY_JAVADOC cannot be resolved or is not a field\n----------\n",
+      "model_patch": "diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java\nindex 1ebbccc..08bd1b3 100644\n--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java\n+++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java\n@@ -966,6 +966,7 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {\n \t\treturnType = addCheckerFrameworkReturnsReceiver(returnType, maker, job.builderType, job.checkerFramework);\n \n \t\tJCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);\n+\t\tcopyJavadoc(originalFieldNode, newMethod, JavacHandlerUtil.CopyJavadoc.COPY_JAVADOC);\n \t\tinjectMethod(job.builderType, newMethod);\n \t}\n \t\n",
+      "edited_files": [
+        "src/core/lombok/javac/handlers/HandleSuperBuilder.java"
+      ],
+      "patch_generated": true,
+      "patch_applied": false,
+      "f2p_passed": 0,
+      "f2p_total": 0,
+      "p2p_passed": 0,
+      "p2p_total": 0,
+      "resolved": false,
+      "eval_duration_seconds": 47.42,
+      "failure_reason": "Patch failed to apply cleanly",
+      "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/projectlombok__lombok-3486_cond_B_1798545989/gpt-oss-120b-cond-B-selftest/projectlombok__lombok-3486/report.json"
+    }
+  ]
+}

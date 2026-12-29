@@ -47,6 +47,8 @@ classpath.txt
 results/*
 !results/comparisons/
 !results/comparisons/**
+!results/selftest_eval/
+!results/selftest_eval/**
 results/comparisons/**/*version*.md
 !results/archive/
 results/archive/*

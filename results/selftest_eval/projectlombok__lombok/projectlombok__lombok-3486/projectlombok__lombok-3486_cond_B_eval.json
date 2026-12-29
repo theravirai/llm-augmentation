@@ -1,0 +1,76 @@
+{
+  "task_id": "projectlombok__lombok-3486",
+  "condition": "B",
+  "model": "gpt-oss-120b",
+  "target_commit": "28e5ddb075b61525ba686f3ed6ecbf7f762fc558",
+  "target_commit_subject": "[#3314] Add line to changelog",
+  "system_prompt": "You are an expert Java program analysis and defect localization system.\nYou are provided with a real-world bug description AND deterministic static analysis facts extracted from the compiled Java bytecode using the SootUp framework.\n\nYou have access to repository source code inspection and navigation tools:\n- find_files: Finds files matching a glob pattern (e.g. '*Handler*.java', '*Adapter*.java').\n- list_directory: Lists directory layout and packages (e.g. 'src/main/java' or empty for repository root).\n- search_source_code: Searches the codebase for keywords, classes, method names, or regex patterns.\n- read_source_file: Reads line ranges from Java source files in the repository.\n\nPay close attention to the bytecode static analysis facts (e.g., class hierarchies, overriding subclasses across outer files, invocation containers, and allocation sites).\nDo not ignore static evidence. Use the source code inspection tools to verify the exact faulty lines and methods.\n\nCRITICAL MULTI-FILE INSTRUCTION:\nReal-world Java defects frequently span multiple files (e.g., companion subclasses, overloaded/shared API callers, utility/helper methods and their upstream callers, or factory methods instantiating inner/anonymous classes in separate outer classes).\nWhen the static bytecode facts list subclasses/implementations or matching invocation/allocation sites in OTHER declaring outer files/containers (`Declaring outer files/classes:`, `Containers summary:`, or `Container sites overview:`, including inner/anonymous helpers annotated `(via ...)`), you MUST inspect ALL relevant companion containers using `read_source_file` before concluding. Also inspect companion production files returned by your own `search_source_code` calls when searching for a shared helper/method invoked by the faulty code. Do NOT stop after finding a defect in the first file when companion containers share the same callee/API pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.\n\nYour final response MUST conclude with a JSON block in the following exact format:\n```json\n{\n  \"localized_files\": [\"path/to/FaultyFile1.java\", \"path/to/FaultyFile2.java\"],\n  \"localized_classes\": [\"fully.qualified.ClassName1\", \"fully.qualified.ClassName2\"],\n  \"localized_methods\": [\"fully.qualified.ClassName1.methodName1\", \"fully.qualified.ClassName2.methodName2\"],\n  \"localized_lines\": {\n    \"path/to/FaultyFile1.java\": [123, 124],\n    \"path/to/FaultyFile2.java\": [200, 205]\n  },\n  \"root_cause_explanation\": \"Detailed explanation of the technical failure mechanism\"\n}\n```\n",
+  "initial_user_prompt": "### Target Repository: projectlombok/lombok\n### Base Commit: 28e5ddb075b61525ba686f3ed6ecbf7f762fc558\n\n### Problem Statement:\n[BUG] @SuperBuilder does not generate Javadoc.\nWhen is use `@SuperBuilder` on the class the javadoc is no generated, with `@Builder` the javadoc is correctly generated.\r\n\r\nLombok version: 1.18.20\r\n\n\n\n### Deterministic Static Analysis Facts (SootUp Bytecode Extractor):\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.javac.JavacAnnotationHandler\n\nSuperclasses:\n - java.lang.Object\n\nSubclasses:\n (Found 40 subclasses across 30 declaring files/containers):\n Declaring outer files/classes: lombok.javac.handlers.HandleAccessors, lombok.javac.handlers.HandleBuilder, lombok.javac.handlers.HandleBuilderDefault, lombok.javac.handlers.HandleBuilderDefaultRemove, lombok.javac.handlers.HandleBuilderRemove, lombok.javac.handlers.HandleCleanup, lombok.javac.handlers.HandleConstructor, lombok.javac.handlers.HandleData, lombok.javac.handlers.HandleDelegate, lombok.javac.handlers.HandleEqualsAndHashCode, lombok.javac.handlers.HandleExtensionMethod, lombok.javac.handlers.HandleFieldNameConstants, lombok.javac.handlers.HandleGetter, lombok.javac.handlers.HandleHelper, lombok.javac.handlers.HandleJacksonized, ... (+15 more)\n\n [Declared in file/class: lombok.javac.handlers.HandleAccessors] (1 subclasses):\n   - lombok.javac.handlers.HandleAccessors\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilder] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilder\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilderDefault] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilderDefault\n\n [Declared in file/class: lombok.javac.handlers.HandleBuilderDefaultRemove] (1 subclasses):\n   - lombok.javac.handlers.HandleBuilderDefaultRemove\n\n  ... (truncated for conciseness)\n\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.eclipse.EclipseAnnotationHandler\n\nSuperclasses:\n - java.lang.Object\n\nSubclasses:\n (Found 36 subclasses across 26 declaring files/containers):\n Declaring outer files/classes: lombok.eclipse.handlers.HandleAccessors, lombok.eclipse.handlers.HandleBuilder, lombok.eclipse.handlers.HandleBuilderDefault, lombok.eclipse.handlers.HandleCleanup, lombok.eclipse.handlers.HandleConstructor, lombok.eclipse.handlers.HandleData, lombok.eclipse.handlers.HandleDelegate, lombok.eclipse.handlers.HandleEqualsAndHashCode, lombok.eclipse.handlers.HandleExtensionMethod, lombok.eclipse.handlers.HandleFieldNameConstants, lombok.eclipse.handlers.HandleGetter, lombok.eclipse.handlers.HandleHelper, lombok.eclipse.handlers.HandleJacksonized, lombok.eclipse.handlers.HandleLog, lombok.eclipse.handlers.HandleNonNull, ... (+11 more)\n\n [Declared in file/class: lombok.eclipse.handlers.HandleAccessors] (1 subclasses):\n   - lombok.eclipse.handlers.HandleAccessors\n\n [Declared in file/class: lombok.eclipse.handlers.HandleBuilder] (1 subclasses):\n   - lombok.eclipse.handlers.HandleBuilder\n  ... (truncated for budget)\n\n=== CLASS HIERARCHY FACT ===\nTarget: lombok.javac.handlers.HandleSuperBuilder\n\nSuperclasses:\n - lombok.javac.JavacAnnotationHandler\n - java.lang.Object\n\nSubclasses:\n (None)\n\nImplemented Interfaces:\n\n### Task Instructions:\nAnalyze the Java source code and the deterministic SootUp static analysis facts above.\nUse the repository navigation and inspection tools (find_files, list_directory, search_source_code, read_source_file) to inspect the relevant classes, methods, and line ranges.\nIdentify all root-cause bug locations, including multi-file links, polymorphic dispatches, and anonymous classes.\nProduce your localization diagnosis in the required JSON format.\n",
+  "rq1_accuracy": {
+    "file_recall": 0.25,
+    "file_precision": 1.0,
+    "file_f1": 0.4,
+    "exact_file_match": false,
+    "method_hit": true,
+    "min_line_distance": 0.0,
+    "exact_line_hit": true,
+    "fault_window_localized": false,
+    "patch_resolved": false,
+    "matched_files": [
+      "src/core/lombok/javac/handlers/HandleSuperBuilder.java"
+    ],
+    "missed_files": [
+      "src/core/lombok/eclipse/handlers/EclipseHandlerUtil.java",
+      "src/core/lombok/javac/handlers/HandleBuilder.java",
+      "src/core/lombok/javac/handlers/JavacHandlerUtil.java"
+    ],
+    "spurious_files": [],
+    "matched_methods": [
+      "generateSimpleSetterMethodForBuilder"
+    ]
+  },
+  "rq2_cost": {
+    "tool_calls_count": 22,
+    "source_tool_calls": 22,
+    "mcp_tool_calls": 0,
+    "prompt_tokens": 255132,
+    "completion_tokens": 2532,
+    "total_tokens": 257664,
+    "latency_seconds": 78.08,
+    "compilation_status": "OK"
+  },
+  "rq1b_repair": {
+    "repair_executed": true,
+    "patch_generated": true,
+    "patch_applied": false,
+    "compile_checked": true,
+    "compile_passed": false,
+    "baseline_test_passed": null,
+    "repair_attempts": 3,
+    "repair_tokens": 19471,
+    "repair_latency_seconds": 81.88,
+    "swebench_evaluated": true,
+    "f2p_passed": 0,
+    "f2p_total": 0,
+    "p2p_passed": 0,
+    "p2p_total": 0,
+    "swebench_resolved": false,
+    "swebench_failure_reason": "Patch failed to apply cleanly",
+    "initial_swebench_resolved": false,
+    "initial_f2p_passed": 0,
+    "initial_f2p_total": 0,
+    "initial_p2p_passed": 0,
+    "initial_p2p_total": 0,
+    "verification_attempts": 1,
+    "verification_feedback_mode": "none (single-shot zero-oracle)",
+    "verification_latency_seconds": 47.42,
+    "self_test_generated": true,
+    "self_test_valid": false,
+    "self_test_passed": null,
+    "self_test_retries": 0,
+    "self_test_tokens": 177867,
+    "self_test_latency_seconds": 50.97,
+    "self_test_rel_path": "",
+    "self_test_class": ""
+  }
+}

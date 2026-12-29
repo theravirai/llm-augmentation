@@ -1,0 +1,16 @@
+diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+index dc7c252..f1c9ef9 100644
+--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
++++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+@@ -730,6 +730,11 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+       timeline = completePartitionsTimeline;
+     }
+ 
++    // Zero‑length intervals should not match any data; return empty result early.
++    if (interval == null || interval.toDurationMillis() == 0) {
++      return Collections.emptyList();
++    }
++
+     for (Entry<Interval, TimelineEntry> entry : timeline.entrySet()) {
+       Interval timelineInterval = entry.getKey();
+       TimelineEntry val = entry.getValue();

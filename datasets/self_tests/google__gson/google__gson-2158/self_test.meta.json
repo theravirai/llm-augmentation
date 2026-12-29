@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "task_id": "google__gson-2158",
+  "repo": "google/gson",
+  "base_commit": "796193d0326a2f44bc314bf24262732ea3e64014",
+  "build_system": "mvnd",
+  "test_rel_path": "gson/src/test/java/com/google/gson/TestSelfRepro_2158.java",
+  "test_class": "com.google.gson.TestSelfRepro_2158",
+  "test_module": "gson",
+  "rationale": "The built\u2011in BYTE TypeAdapter writes the Number value directly, so serializing a double (1.5) with type byte.class currently yields \"1.5\". The expected correct behavior is that the adapter performs a numeric conversion (or throws), thus the JSON should be \"1\". This test asserts the converted output, causing a failure on the unpatched base commit and passing once the bug is fixed.",
+  "valid": true,
+  "compiled_on_base": true,
+  "failed_on_base": true,
+  "base_status": "failed",
+  "base_failure_kind": "assertion",
+  "base_failure_summary": "[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.188 s <<< FAILURE! - in com.google.gson.TestSelfRepro_2158\n[ERROR] com.google.gson.TestSelfRepro_2158.testByteAdapterSerializesWithConversion  Time elapsed: 0.064 s  <<< FAILURE!\norg.junit.ComparisonFailure: expected:<1[]> but was:<1[.5]>\n[ERROR] Failures:\n[ERROR]   TestSelfRepro_2158.testByteAdapterSerializesWithConversion:11 expected:<1[]> but was:<1[.5]>\n[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M7:test (default-test) on project gson: There are test failures.\n[ERROR]\n[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.\n[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR]\n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR]\n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+  "generation_attempts": 2,
+  "token_usage": {
+    "prompt_tokens": 34664,
+    "completion_tokens": 1498,
+    "total_tokens": 36162
+  },
+  "latency_seconds": 63.82,
+  "sha256": "b9721eff099bace24cb8407419fa8491c2befa2b30b8dcaaf01a2b7d923847c4",
+  "model": "gpt-oss-120b",
+  "created_at_utc": "2026-12-29T11:10:01.666179+00:00",
+  "system_prompt": "You are an expert Java software engineer writing a single, minimal, deterministic JUnit regression test that reproduces the bug described in a GitHub issue report.\nYou have read-only access to the unpatched repository at `base_commit` via:\n- find_files: Find files matching a glob pattern (e.g. '*JsonReader*Test*.java', 'pom.xml').\n- list_directory: List directory layout and packages.\n- search_source_code: Search for classes, methods, or existing tests.\n- read_source_file: Read source lines from production and existing test files.\n\nCRITICAL RULES:\n1. First inspect the relevant public production API AND 1-2 existing neighbor test files in the same module/package to match the repository's EXACT Java language level, JUnit version (JUnit 4 vs JUnit 5), imports, base test class (if required), and test directory layout.\n2. Write a self-contained test class with a UNIQUE name starting with `TestSelfRepro_` (e.g. `TestSelfRepro_1234` \u2014 MUST start with `Test` so Maven, Gradle, and Lucene's `**/Test*.class` filters all discover it; do NOT overwrite any existing repository file) placed in the appropriate test source directory and package so it can access public/package-private APIs cleanly.\n3. The test MUST assert the CORRECT expected behavior described in the issue report \u2014 so that:\n   - It COMPILES cleanly against the unpatched `base_commit`.\n   - It sets up VALID preconditions (e.g., valid JSON input before reaching `END_DOCUMENT`, properly initialized objects/builders, non-null inputs unless testing null handling) so it fails on the ACTUAL reported bug rather than throwing an unintended setup exception such as `EOFException` or `NullPointerException`!\n   - It FAILS on the unpatched `base_commit` (prefer an assertion failure on the buggy return value/state; use an unexpected exception failure ONLY if the issue report itself states that an exception is thrown).\n   - It PASSES once the bug is properly fixed.\n4. Do NOT over-specify unstated exact error message strings unless the issue explicitly quotes them; assert exception type / behavioral contract instead.\n5. Keep the test fast, deterministic (no network, no sleeps, no randomness), and focused on the core defect described in the issue (including edge cases explicitly mentioned in the issue).\n6. Do NOT modify production code. Return your final answer strictly as a JSON code block:\n```json\n{\n  \"test_rel_path\": \"module/src/test/java/pkg/TestSelfRepro_1234.java\",\n  \"test_class\": \"pkg.TestSelfRepro_1234\",\n  \"test_module\": \"module_dir_or_empty_string\",\n  \"rationale\": \"Concise description of how this test reproduces the issue and verifies the fix\",\n  \"test_code\": \"package pkg;\\n...\"\n}\n```"
+}

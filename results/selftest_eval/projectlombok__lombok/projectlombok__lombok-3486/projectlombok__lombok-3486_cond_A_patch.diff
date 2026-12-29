@@ -1,0 +1,20 @@
+diff --git a/src/core/lombok/javac/handlers/HandleSuperBuilder.java b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+index 1ebbccc..9ee9535 100644
+--- a/src/core/lombok/javac/handlers/HandleSuperBuilder.java
++++ b/src/core/lombok/javac/handlers/HandleSuperBuilder.java
+@@ -25,6 +25,7 @@ import static lombok.javac.handlers.HandleBuilder.*;
+ import static lombok.core.handlers.HandlerUtil.*;
+ import static lombok.javac.Javac.*;
+ import static lombok.javac.handlers.JavacHandlerUtil.*;
++import lombok.javac.handlers.JavacHandlerUtil.CopyJavadoc;
+ 
+ import java.util.ArrayList;
+ import java.util.Collections;
+@@ -967,6 +968,7 @@ public class HandleSuperBuilder extends JavacAnnotationHandler<SuperBuilder> {
+ 
+ 		JCMethodDecl newMethod = HandleSetter.createSetter(Flags.PUBLIC, deprecate, fieldNode, maker, setterName, paramName, nameOfSetFlag, returnType, returnStatement, job.sourceNode, methodAnns, annosOnParam);
+ 		injectMethod(job.builderType, newMethod);
++		copyJavadoc(originalFieldNode, newMethod, CopyJavadoc.SETTER, true);
+ 	}
+ 	
+ 	private void addObtainVia(BuilderFieldData bfd, JavacNode node) {

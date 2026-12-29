@@ -1,0 +1,64 @@
+diff --git a/lucene/core/src/java/org/apache/lucene/document/LatLonDocValuesBoxQuery.java b/lucene/core/src/java/org/apache/lucene/document/LatLonDocValuesBoxQuery.java
+index ac01e4c..daecfe8 100644
+--- a/lucene/core/src/java/org/apache/lucene/document/LatLonDocValuesBoxQuery.java
++++ b/lucene/core/src/java/org/apache/lucene/document/LatLonDocValuesBoxQuery.java
+@@ -54,9 +54,9 @@ final class LatLonDocValuesBoxQuery extends Query {
+     }
+     this.field = field;
+     this.crossesDateline = minLongitude > maxLongitude; // make sure to compute this before rounding
+-    this.minLatitude = GeoEncodingUtils.encodeLatitudeCeil(minLatitude);
++    this.minLatitude = GeoEncodingUtils.encodeLatitude(minLatitude);
+     this.maxLatitude = GeoEncodingUtils.encodeLatitude(maxLatitude);
+-    this.minLongitude = GeoEncodingUtils.encodeLongitudeCeil(minLongitude);
++    this.minLongitude = GeoEncodingUtils.encodeLongitude(minLongitude);
+     this.maxLongitude = GeoEncodingUtils.encodeLongitude(maxLongitude);
+   }
+ 
+diff --git a/lucene/core/src/java/org/apache/lucene/document/LatLonShapeBoundingBoxQuery.java b/lucene/core/src/java/org/apache/lucene/document/LatLonShapeBoundingBoxQuery.java
+index f4d9bf4..37cff47 100644
+--- a/lucene/core/src/java/org/apache/lucene/document/LatLonShapeBoundingBoxQuery.java
++++ b/lucene/core/src/java/org/apache/lucene/document/LatLonShapeBoundingBoxQuery.java
+@@ -239,9 +239,9 @@ final class LatLonShapeBoundingBoxQuery extends SpatialQuery {
+ 
+     EncodedLatLonRectangle(double minLat, double maxLat, double minLon, double maxLon) {
+       super(
+-          encodeLongitudeCeil(validateMinLon(minLon, maxLon)),
++          encodeLongitude(validateMinLon(minLon, maxLon)),
+           encodeLongitude(maxLon),
+-          encodeLatitudeCeil(minLat),
++          encodeLatitude(minLat),
+           encodeLatitude(maxLat),
+           validateMinLon(minLon, maxLon) > maxLon);
+       this.bbox = new byte[4 * BYTES];
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java b/lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java
+index d7ff62b..bbcfb80 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java
+@@ -229,9 +229,9 @@ public final class GeoEncodingUtils {
+       double shapeMinLon,
+       double shapeMaxLon,
+       Function<Rectangle, Relation> boxToRelation) {
+-    final int minLat = encodeLatitudeCeil(shapeMinLat);
++    final int minLat = encodeLatitude(shapeMinLat);
+     final int maxLat = encodeLatitude(shapeMaxLat);
+-    final int minLon = encodeLongitudeCeil(shapeMinLon);
++    final int minLon = encodeLongitude(shapeMinLon);
+     final int maxLon = encodeLongitude(shapeMaxLon);
+ 
+     if (maxLat < minLat || (shapeMaxLon >= shapeMinLon && maxLon < minLon)) {
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/Rectangle2D.java b/lucene/core/src/java/org/apache/lucene/geo/Rectangle2D.java
+index 664c0a7..9f4663d 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/Rectangle2D.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/Rectangle2D.java
+@@ -304,9 +304,9 @@ final class Rectangle2D implements Component2D {
+       crossesDateline = false;
+     }
+     // need to quantize!
+-    double qMinLat = decodeLatitude(encodeLatitudeCeil(rectangle.minLat));
++    double qMinLat = decodeLatitude(encodeLatitude(rectangle.minLat));
+     double qMaxLat = decodeLatitude(encodeLatitude(rectangle.maxLat));
+-    double qMinLon = decodeLongitude(encodeLongitudeCeil(minLongitude));
++    double qMinLon = decodeLongitude(encodeLongitude(minLongitude));
+     double qMaxLon = decodeLongitude(encodeLongitude(rectangle.maxLon));
+     if (crossesDateline) {
+       // for rectangles that cross the dateline we need to create two components
