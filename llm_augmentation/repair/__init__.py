@@ -4,10 +4,18 @@ from .patch_synthesizer import (
     RepairSession,
     VerifiedRepairOutcome,
 )
+from .self_test_generator import (
+    SelfTestExecutionResult,
+    SelfTestGenerator,
+    SelfTestSpec,
+)
 
 __all__ = [
     "PatchSynthesisResult",
     "PatchSynthesizer",
     "RepairSession",
+    "SelfTestExecutionResult",
+    "SelfTestGenerator",
+    "SelfTestSpec",
     "VerifiedRepairOutcome",
 ]

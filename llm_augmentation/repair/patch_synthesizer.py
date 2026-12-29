@@ -13,6 +13,11 @@ from llm_augmentation.agents.llm_gateway import LLMGateway
 from llm_augmentation.benchmark.repo_manager import RepoContext
 from llm_augmentation.benchmark.task import Task
 from llm_augmentation.evaluation.swebench_runner import SweBenchResult, SweBenchRunner
+from .self_test_generator import (
+    SelfTestExecutionResult,
+    SelfTestGenerator,
+    SelfTestSpec,
+)
 
 
 @dataclass
@@ -27,6 +32,15 @@ class PatchSynthesisResult:
     compile_checked: bool = False
     compile_passed: bool = False
     baseline_test_passed: Optional[bool] = None
+    self_test_generated: bool = False
+    self_test_valid: bool = False
+    self_test_passed: Optional[bool] = None
+    self_test_retries: int = 0
+    self_test_tokens: int = 0
+    self_test_latency_seconds: float = 0.0
+    self_test_rel_path: str = ""
+    self_test_class: str = ""
+    self_test_error: str = ""
     repair_attempts: int = 1
     token_usage: Dict[str, int] = field(default_factory=lambda: {
         "prompt_tokens": 0,
@@ -50,6 +64,15 @@ class PatchSynthesisResult:
             "compile_checked": self.compile_checked,
             "compile_passed": self.compile_passed,
             "baseline_test_passed": self.baseline_test_passed,
+            "self_test_generated": self.self_test_generated,
+            "self_test_valid": self.self_test_valid,
+            "self_test_passed": self.self_test_passed,
+            "self_test_retries": self.self_test_retries,
+            "self_test_tokens": self.self_test_tokens,
+            "self_test_latency_seconds": round(self.self_test_latency_seconds, 2),
+            "self_test_rel_path": self.self_test_rel_path,
+            "self_test_class": self.self_test_class,
+            "self_test_error": self.self_test_error,
             "repair_attempts": self.repair_attempts,
             "token_usage": self.token_usage,
             "latency_seconds": round(self.latency_seconds, 2),
@@ -141,6 +164,7 @@ class PatchSynthesizer:
         model: str = "gpt-oss-120b",
         gateway: Optional[LLMGateway] = None,
         max_compile_retries: int = 0,
+        max_self_test_retries: int = 2,
         swebench_python: Optional[str] = None,
         dataset_name: str = "SWE-bench/SWE-bench_Multilingual",
         docker_platform: str = "linux/amd64",
@@ -148,6 +172,7 @@ class PatchSynthesizer:
         self.model = model
         self.gateway = gateway or LLMGateway(default_model=model)
         self.max_compile_retries = max(0, max_compile_retries)
+        self.max_self_test_retries = max(0, max_self_test_retries)
         self.swebench_python = swebench_python
         self.dataset_name = dataset_name
         self.docker_platform = docker_platform
@@ -218,9 +243,12 @@ class PatchSynthesizer:
         followup_user_prompt: Optional[str] = None,
         verification_attempt: int = 1,
         keep_container_open: bool = False,
+        self_test_spec: Optional[SelfTestSpec] = None,
+        self_test_fn: Optional[Callable[[str, SelfTestSpec], SelfTestExecutionResult]] = None,
     ) -> PatchSynthesisResult:
         """
-        Executes one bounded Stage-2 patch generation + compile/Checkstyle loop within `session`.
+        Executes one bounded Stage-2 patch generation + compile/Checkstyle (+ optional frozen
+        self-generated regression test) loop within `session`.
         When `followup_user_prompt` is provided (Stage-3 feedback retry), appends it to the ongoing conversation.
         """
         t0 = time.time()
@@ -237,6 +265,11 @@ class PatchSynthesizer:
         compile_checked = False
         compile_passed = False
         baseline_test_passed: Optional[bool] = None
+        self_test_generated = self_test_spec is not None
+        self_test_valid = bool(self_test_spec.valid) if self_test_spec else False
+        self_test_passed: Optional[bool] = None
+        self_test_retries_used = 0
+        self_test_err = ""
         last_compile_err = ""
         current_patch = ""
         edited_paths: List[str] = []
@@ -268,6 +301,9 @@ class PatchSynthesizer:
                     "compile_checked": False,
                     "compile_passed": None,
                     "compile_error": "",
+                    "self_test_status": "",
+                    "self_test_passed": None,
+                    "self_test_error": "",
                     "warnings": attempt_warnings,
                     "token_usage": {},
                     "latency_seconds": 0.0,
@@ -330,58 +366,105 @@ class PatchSynthesizer:
                     attempt_record["model_patch"] = current_patch
                     attempt_record["edited_files"] = list(edited_paths)
 
+                    has_valid_self_test = self_test_spec is not None and self_test_spec.valid
+
                     # No container check requested
-                    if self.max_compile_retries <= 0:
+                    if self.max_compile_retries <= 0 and not (has_valid_self_test and self_test_fn is not None):
                         attempt_record["status"] = "generated_no_compile_check"
                         break
 
-                    compile_attempts_used += 1
+                    if self.max_compile_retries > 0:
+                        compile_attempts_used += 1
 
-                    # Lazy start container (reused across Stage-3 verification rounds when keep_container_open=True)
-                    if session.compile_container_name is None:
-                        try:
-                            image_name = SweBenchRunner.resolve_task_image(
-                                task.instance_id,
-                                task_image=task.image,
-                                dataset_name=self.dataset_name,
-                                swebench_python=self.swebench_python,
+                        # Lazy start container (reused across retries when keep_container_open=True)
+                        if session.compile_container_name is None:
+                            try:
+                                image_name = SweBenchRunner.resolve_task_image(
+                                    task.instance_id,
+                                    task_image=task.image,
+                                    dataset_name=self.dataset_name,
+                                    swebench_python=self.swebench_python,
+                                )
+                            except Exception as e:
+                                msg = f"Skipping container compile check: {e}"
+                                session.warnings.append(msg)
+                                round_warnings.append(msg)
+                                attempt_warnings.append(msg)
+                                attempt_record["status"] = "compile_check_skipped"
+                                break
+                            ok_img, msg_img = SweBenchRunner.ensure_docker_image(image_name, self.docker_platform)
+                            if not ok_img:
+                                msg = f"Skipping container compile check: {msg_img}"
+                                session.warnings.append(msg)
+                                round_warnings.append(msg)
+                                attempt_warnings.append(msg)
+                                attempt_record["status"] = "compile_check_skipped"
+                                break
+                            session.compile_container_name = self._start_compile_container(
+                                image_name, task.instance_id, loc_result.condition
                             )
-                        except Exception as e:
-                            msg = f"Skipping container compile check: {e}"
-                            session.warnings.append(msg)
-                            round_warnings.append(msg)
-                            attempt_warnings.append(msg)
-                            attempt_record["status"] = "compile_check_skipped"
-                            break
-                        ok_img, msg_img = SweBenchRunner.ensure_docker_image(image_name, self.docker_platform)
-                        if not ok_img:
-                            msg = f"Skipping container compile check: {msg_img}"
-                            session.warnings.append(msg)
-                            round_warnings.append(msg)
-                            attempt_warnings.append(msg)
-                            attempt_record["status"] = "compile_check_skipped"
-                            break
-                        session.compile_container_name = self._start_compile_container(
-                            image_name, task.instance_id, loc_result.condition
+                            if not session.compile_container_name:
+                                msg = "Failed to start compile verification container"
+                                session.warnings.append(msg)
+                                round_warnings.append(msg)
+                                attempt_warnings.append(msg)
+                                attempt_record["status"] = "compile_check_skipped"
+                                break
+
+                        compile_checked = True
+                        attempt_record["compile_checked"] = True
+                        ok_build, build_err = self._run_container_compile_check(
+                            session.compile_container_name, task.base_commit, current_patch, edited_paths
                         )
-                        if not session.compile_container_name:
-                            msg = "Failed to start compile verification container"
-                            session.warnings.append(msg)
-                            round_warnings.append(msg)
-                            attempt_warnings.append(msg)
-                            attempt_record["status"] = "compile_check_skipped"
+                        is_baseline_regression = (
+                            not ok_build
+                            and "Newly introduced baseline test failure(s):" in (build_err or "")
+                        )
+                        if not ok_build:
+                            if is_baseline_regression:
+                                # Compilation/Checkstyle succeeded; only the Stage-2 baseline smoke test failed.
+                                compile_passed = True
+                                baseline_test_passed = False
+                                self_test_passed = None
+                                attempt_record["compile_passed"] = True
+                                attempt_record["baseline_test_passed"] = False
+                                attempt_record["compile_error"] = build_err
+                                last_compile_err = build_err
+                                attempt_record["status"] = "baseline_test_failed"
+                                if compile_attempts_used < max_compile_attempts:
+                                    pending_user_prompt = (
+                                        "Your patch compiled cleanly, but failed an existing baseline unit test inside the target build environment.\n"
+                                        "Baseline test output:\n```text\n"
+                                        f"{build_err}\n"
+                                        "```\n"
+                                        "Fix the regression while editing ONLY the localized files, "
+                                        "and return a complete updated JSON `edits` list against the original unpatched file contents."
+                                    )
+                                    session.messages.append({"role": "user", "content": pending_user_prompt})
+                                    continue
+                                break
+
+                            compile_passed = False
+                            baseline_test_passed = None
+                            self_test_passed = None
+                            attempt_record["compile_passed"] = False
+                            attempt_record["baseline_test_passed"] = None
+                            attempt_record["compile_error"] = build_err
+                            last_compile_err = build_err
+                            attempt_record["status"] = "compile_failed"
+                            if compile_attempts_used < max_compile_attempts:
+                                pending_user_prompt = (
+                                    "Your patch failed repository compilation / Checkstyle verification inside the target build environment.\n"
+                                    "Build error output:\n```text\n"
+                                    f"{build_err}\n"
+                                    "```\n"
+                                    "Fix all compiler, API, and Checkstyle issues while editing ONLY the localized files, "
+                                    "and return a complete updated JSON `edits` list against the original unpatched file contents."
+                                )
+                                session.messages.append({"role": "user", "content": pending_user_prompt})
+                                continue
                             break
 
-                    compile_checked = True
-                    attempt_record["compile_checked"] = True
-                    ok_build, build_err = self._run_container_compile_check(
-                        session.compile_container_name, task.base_commit, current_patch, edited_paths
-                    )
-                    is_baseline_regression = (
-                        not ok_build
-                        and "Newly introduced baseline test failure(s):" in (build_err or "")
-                    )
-                    if ok_build:
                         compile_passed = True
                         baseline_test_passed = True
                         attempt_record["compile_passed"] = True
@@ -389,45 +472,76 @@ class PatchSynthesizer:
                         attempt_record["compile_error"] = ""
                         last_compile_err = ""
                         attempt_record["status"] = "compile_passed"
+
+                    if not has_valid_self_test:
                         break
 
-                    if is_baseline_regression:
-                        # Compilation/Checkstyle succeeded; only the Stage-2 baseline smoke test failed.
-                        compile_passed = True
-                        baseline_test_passed = False
-                        attempt_record["compile_passed"] = True
-                        attempt_record["baseline_test_passed"] = False
-                        attempt_record["compile_error"] = build_err
-                        last_compile_err = build_err
-                        attempt_record["status"] = "baseline_test_failed"
-                        if compile_attempts_used < max_compile_attempts:
-                            pending_user_prompt = (
-                                "Your patch compiled cleanly, but failed an existing baseline unit test inside the target build environment.\n"
-                                "Baseline test output:\n```text\n"
-                                f"{build_err}\n"
-                                "```\n"
-                                "Fix the regression while editing ONLY the localized files, "
-                                "and return a complete updated JSON `edits` list against the original unpatched file contents."
-                            )
-                            session.messages.append({"role": "user", "content": pending_user_prompt})
-                            continue
+                    # Stage-2 zero-oracle verification with frozen shared self-generated regression test.
+                    assert self_test_spec is not None
+                    print(
+                        f"  -> [Stage 2 SelfTest] Running frozen test {self_test_spec.test_class} on patched code...",
+                        flush=True,
+                    )
+                    if self_test_fn is not None:
+                        st_res = self_test_fn(current_patch, self_test_spec)
+                    else:
+                        assert session.compile_container_name is not None
+                        st_res = SelfTestGenerator.run_self_test_in_container(
+                            container_name=session.compile_container_name,
+                            base_commit=task.base_commit,
+                            test_rel_path=self_test_spec.test_rel_path,
+                            test_class=self_test_spec.test_class,
+                            test_code=self_test_spec.test_code,
+                            test_module=self_test_spec.test_module,
+                            build_system=repo_context.build_system,
+                            model_patch=current_patch,
+                        )
+                    attempt_record["self_test_status"] = st_res.status
+                    attempt_record["self_test_passed"] = st_res.passed
+                    attempt_record["self_test_error"] = st_res.failure_summary
+
+                    if st_res.passed:
+                        self_test_passed = True
+                        self_test_err = ""
+                        attempt_record["status"] = "self_test_passed"
+                        print(
+                            f"     -> [Stage 2 SelfTest] PASSED ({self_test_spec.test_class})!",
+                            flush=True,
+                        )
                         break
 
-                    compile_passed = False
-                    baseline_test_passed = None
-                    attempt_record["compile_passed"] = False
-                    attempt_record["baseline_test_passed"] = None
-                    attempt_record["compile_error"] = build_err
-                    last_compile_err = build_err
-                    attempt_record["status"] = "compile_failed"
-                    if compile_attempts_used < max_compile_attempts:
+                    if st_res.status == "infra_error":
+                        self_test_passed = False
+                        self_test_err = st_res.failure_summary
+                        msg = f"Frozen self-test hit infra error: {st_res.failure_summary[:200]}"
+                        session.warnings.append(msg)
+                        round_warnings.append(msg)
+                        attempt_warnings.append(msg)
+                        attempt_record["status"] = "self_test_infra_error"
+                        break
+
+                    self_test_passed = False
+                    self_test_err = st_res.failure_summary
+                    attempt_record["status"] = "self_test_failed"
+                    print(
+                        f"     -> [Stage 2 SelfTest] FAILED ({st_res.status}; retries used {self_test_retries_used}/{self.max_self_test_retries}).",
+                        flush=True,
+                    )
+                    if self_test_retries_used < self.max_self_test_retries:
+                        self_test_retries_used += 1
                         pending_user_prompt = (
-                            "Your patch failed repository compilation / Checkstyle verification inside the target build environment.\n"
-                            "Build error output:\n```text\n"
-                            f"{build_err}\n"
+                            "Your patch compiled and passed existing baseline tests, but FAILED the frozen "
+                            "independent reproduction test (generated strictly from the Issue Description; "
+                            "you MUST keep the test frozen and revise ONLY the localized production files).\n"
+                            f"Frozen test class: `{self_test_spec.test_class}` (`{self_test_spec.test_rel_path}`)\n"
+                            f"```java\n{self_test_spec.test_code.strip()}\n```\n"
+                            f"Failure output (status: `{st_res.status}`):\n```text\n"
+                            f"{st_res.failure_summary}\n"
                             "```\n"
-                            "Fix all compiler, API, and Checkstyle issues while editing ONLY the localized files, "
-                            "and return a complete updated JSON `edits` list against the original unpatched file contents."
+                            "Diagnose why your implementation patch still fails the issue scenario, revise the "
+                            "implementation strictly within the localized production files, and return a COMPLETE "
+                            "updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL "
+                            "unpatched `base_commit` file contents."
                         )
                         session.messages.append({"role": "user", "content": pending_user_prompt})
                         continue
@@ -451,6 +565,15 @@ class PatchSynthesizer:
             compile_checked=compile_checked,
             compile_passed=compile_passed,
             baseline_test_passed=baseline_test_passed,
+            self_test_generated=self_test_generated,
+            self_test_valid=self_test_valid,
+            self_test_passed=self_test_passed,
+            self_test_retries=self_test_retries_used,
+            self_test_tokens=self_test_spec.token_usage.get("total_tokens", 0) if self_test_spec else 0,
+            self_test_latency_seconds=self_test_spec.latency_seconds if self_test_spec else 0.0,
+            self_test_rel_path=self_test_spec.test_rel_path if self_test_spec else "",
+            self_test_class=self_test_spec.test_class if self_test_spec else "",
+            self_test_error=self_test_err,
             repair_attempts=round_attempts,
             token_usage=round_tokens,
             latency_seconds=round_elapsed,
@@ -466,15 +589,23 @@ class PatchSynthesizer:
         task: Task,
         repo_context: RepoContext,
         loc_result: LocalizationResult,
+        self_test_spec: Optional[SelfTestSpec] = None,
+        self_test_fn: Optional[Callable[[str, SelfTestSpec], SelfTestExecutionResult]] = None,
     ) -> PatchSynthesisResult:
         """
         Generates a unified git diff strictly scoped to `loc_result.predicted_files`.
-        Optionally verifies compilation/checkstyle inside the task's SWE-bench Docker container.
+        Optionally verifies compilation/checkstyle and a frozen self-generated regression test
+        inside the task's SWE-bench Docker container.
         """
         session, empty_res = self.create_session(task, repo_context, loc_result)
         if session is None:
             return empty_res
-        return self.run_round(session, verification_attempt=1)
+        return self.run_round(
+            session,
+            verification_attempt=1,
+            self_test_spec=self_test_spec,
+            self_test_fn=self_test_fn,
+        )
 
     def synthesize_with_verification(
         self,
@@ -483,11 +614,13 @@ class PatchSynthesizer:
         loc_result: LocalizationResult,
         model_label: str,
         work_dir: Path,
-        max_verification_retries: int = 2,
+        max_verification_retries: int = 0,
         feedback_mode: str = "sanitized",
         timeout: int = 900,
         max_workers: int = 1,
         eval_fn: Optional[Callable[[str, int], SweBenchResult]] = None,
+        self_test_spec: Optional[SelfTestSpec] = None,
+        self_test_fn: Optional[Callable[[str, SelfTestSpec], SelfTestExecutionResult]] = None,
     ) -> VerifiedRepairOutcome:
         """
         Runs Stage-2 patch synthesis followed by bounded Stage-3 SWE-bench Docker verification retries.
@@ -568,7 +701,13 @@ class PatchSynthesizer:
         keep_open = max_v_retries > 0
         try:
             print(f"  -> [Stage 2] Synthesizing scoped patch for {task.instance_id} Condition {loc_result.condition} (compile_retries={self.max_compile_retries})...", flush=True)
-            round_res = self.run_round(session, verification_attempt=1, keep_container_open=keep_open)
+            round_res = self.run_round(
+                session,
+                verification_attempt=1,
+                keep_container_open=keep_open,
+                self_test_spec=self_test_spec,
+                self_test_fn=self_test_fn,
+            )
             print(f"  -> [Stage 3] Running SWE-bench Docker verification (Attempt 1/{1 + max_v_retries}) for Condition {loc_result.condition}...", flush=True)
             sb_res = run_eval(round_res.model_patch, 1)
 
@@ -650,6 +789,15 @@ class PatchSynthesizer:
             compile_checked=latest_valid_round.compile_checked,
             compile_passed=latest_valid_round.compile_passed,
             baseline_test_passed=latest_valid_round.baseline_test_passed,
+            self_test_generated=latest_valid_round.self_test_generated,
+            self_test_valid=latest_valid_round.self_test_valid,
+            self_test_passed=latest_valid_round.self_test_passed,
+            self_test_retries=latest_valid_round.self_test_retries,
+            self_test_tokens=latest_valid_round.self_test_tokens,
+            self_test_latency_seconds=latest_valid_round.self_test_latency_seconds,
+            self_test_rel_path=latest_valid_round.self_test_rel_path,
+            self_test_class=latest_valid_round.self_test_class,
+            self_test_error=latest_valid_round.self_test_error,
             repair_attempts=len(session.attempts_history),
             token_usage=dict(session.total_tokens),
             latency_seconds=session.total_latency_seconds,

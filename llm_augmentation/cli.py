@@ -18,7 +18,7 @@ from llm_augmentation.agents import (
 from llm_augmentation.evaluation.evaluator import Evaluator
 from llm_augmentation.evaluation.metrics import EvaluationReport
 from llm_augmentation.evaluation.swebench_runner import SweBenchRunner
-from llm_augmentation.repair import PatchSynthesizer
+from llm_augmentation.repair import PatchSynthesizer, SelfTestGenerator, SelfTestSpec
 from llm_augmentation.reporting import JsonLogger, MarkdownReporter
 
 def _add_repair_args(parser: argparse.ArgumentParser) -> None:
@@ -54,6 +54,22 @@ def _add_repair_args(parser: argparse.ArgumentParser) -> None:
         choices=["sanitized", "full"],
         default=None,
         help="Stage-3 failure feedback mode sent to LLM on verification retries (defaults to config swebench.verification_feedback_mode)"
+    )
+    parser.add_argument(
+        "--with-self-test",
+        action="store_true",
+        help="Generate and cache one shared frozen regression test per task (zero-oracle, from issue + base_commit only) to verify Stage-2 patches before single-shot SWE-bench eval"
+    )
+    parser.add_argument(
+        "--self-test-retries",
+        type=int,
+        default=None,
+        help="Max Stage-2 implementation retries when the frozen self-generated test fails (defaults to config swebench.max_self_test_retries)"
+    )
+    parser.add_argument(
+        "--refresh-self-test",
+        action="store_true",
+        help="Force regeneration of cached shared self-test under datasets/self_tests/"
     )
 
 def build_parser() -> argparse.ArgumentParser:
@@ -235,9 +251,11 @@ def _attach_repair_and_swebench(
     config: Dict,
     model: str,
     output_dir: Path,
+    self_test_spec: Optional[SelfTestSpec] = None,
 ) -> Optional[Dict]:
     """
-    Executes optional Stage-2 patch synthesis and Stage-3 SWE-bench Docker F2P/P2P verification.
+    Executes optional Stage-2 patch synthesis (with optional frozen shared self-test)
+    and single-shot Stage-3 SWE-bench Docker F2P/P2P verification.
     Mutates `report` with RQ1b metrics and returns optional trace payload dictionary.
     """
     do_swebench = getattr(args, "swebench_eval", False)
@@ -254,10 +272,15 @@ def _attach_repair_and_swebench(
         if getattr(args, "compile_retries", None) is not None
         else sb_cfg.get("max_compile_retries", 2)
     )
+    self_test_retries = (
+        args.self_test_retries
+        if getattr(args, "self_test_retries", None) is not None
+        else sb_cfg.get("max_self_test_retries", 2)
+    )
     verification_retries = (
         args.swebench_retries
         if getattr(args, "swebench_retries", None) is not None
-        else sb_cfg.get("max_verification_retries", 2)
+        else sb_cfg.get("max_verification_retries", 0)
     )
     feedback_mode = (
         args.verification_feedback
@@ -265,24 +288,49 @@ def _attach_repair_and_swebench(
         else sb_cfg.get("verification_feedback_mode", "sanitized")
     )
 
+    if self_test_spec is None and getattr(args, "with_self_test", False):
+        st_dir = Path(config.get("paths", {}).get("self_tests_dir", "datasets/self_tests"))
+        st_gen = SelfTestGenerator(
+            model=model,
+            gateway=LLMGateway(default_model=model),
+            cache_dir=st_dir,
+            swebench_python=sb_python,
+            dataset_name=dataset_name,
+            docker_platform=docker_platform,
+            refresh=getattr(args, "refresh_self_test", False),
+        )
+        self_test_spec = st_gen.generate_or_load(task, repo_context)
+
     synthesizer = PatchSynthesizer(
         model=model,
         gateway=LLMGateway(default_model=model),
         max_compile_retries=compile_retries,
+        max_self_test_retries=self_test_retries,
         swebench_python=sb_python,
         dataset_name=dataset_name,
         docker_platform=docker_platform,
     )
     model_label = f"{model}-cond-{report.condition}"
 
+    def _populate_self_test_report(rep: EvaluationReport, sr) -> None:
+        rep.self_test_generated = sr.self_test_generated
+        rep.self_test_valid = sr.self_test_valid
+        rep.self_test_passed = sr.self_test_passed
+        rep.self_test_retries = sr.self_test_retries
+        rep.self_test_tokens = sr.self_test_tokens
+        rep.self_test_latency_seconds = sr.self_test_latency_seconds
+        rep.self_test_rel_path = sr.self_test_rel_path
+        rep.self_test_class = sr.self_test_class
+
     if not do_swebench:
         print(f"  -> [Stage 2] Synthesizing scoped patch for {task.instance_id} Condition {report.condition} (compile_retries={compile_retries})...", flush=True)
-        synth_res = synthesizer.synthesize(task, repo_context, res)
+        synth_res = synthesizer.synthesize(task, repo_context, res, self_test_spec=self_test_spec)
         report.repair_executed = True
         report.patch_generated = bool(synth_res.model_patch.strip())
         report.compile_checked = synth_res.compile_checked
         report.compile_passed = synth_res.compile_passed
         report.baseline_test_passed = synth_res.baseline_test_passed
+        _populate_self_test_report(report, synth_res)
         report.repair_attempts = synth_res.repair_attempts
         report.repair_tokens = synth_res.token_usage.get("total_tokens", 0)
         report.repair_latency_seconds = synth_res.latency_seconds
@@ -312,6 +360,7 @@ def _attach_repair_and_swebench(
         feedback_mode=feedback_mode,
         timeout=sb_cfg.get("timeout", 900),
         max_workers=sb_cfg.get("max_workers", 1),
+        self_test_spec=self_test_spec,
     )
     synth_res = outcome.synth_result
     init_sb = outcome.initial_swebench
@@ -322,6 +371,7 @@ def _attach_repair_and_swebench(
     report.compile_checked = synth_res.compile_checked
     report.compile_passed = synth_res.compile_passed
     report.baseline_test_passed = synth_res.baseline_test_passed
+    _populate_self_test_report(report, synth_res)
     report.repair_attempts = synth_res.repair_attempts
     report.repair_tokens = synth_res.token_usage.get("total_tokens", 0)
     report.repair_latency_seconds = synth_res.latency_seconds
@@ -512,6 +562,21 @@ def handle_compare(args, config):
     if getattr(args, "target_dir", None):
         repo_context.target_classes_dirs = [Path(p.strip()).resolve() for p in args.target_dir.split(",") if p.strip()]
 
+    shared_self_test: Optional[SelfTestSpec] = None
+    if getattr(args, "with_self_test", False) and (getattr(args, "with_repair", False) or getattr(args, "swebench_eval", False)):
+        sb_cfg = config.get("swebench", {})
+        st_dir = Path(config.get("paths", {}).get("self_tests_dir", "datasets/self_tests"))
+        st_gen = SelfTestGenerator(
+            model=model,
+            gateway=LLMGateway(default_model=model),
+            cache_dir=st_dir,
+            swebench_python=getattr(args, "swebench_python", None) or sb_cfg.get("python_bin"),
+            dataset_name=sb_cfg.get("dataset_name", "SWE-bench/SWE-bench_Multilingual"),
+            docker_platform=sb_cfg.get("docker_platform", "linux/amd64"),
+            refresh=getattr(args, "refresh_self_test", False),
+        )
+        shared_self_test = st_gen.generate_or_load(task, repo_context)
+
     refresh = getattr(args, "refresh_facts", False)
     reports: Dict[str, EvaluationReport] = {}
     for cond in ["A", "B", "C"]:
@@ -519,7 +584,9 @@ def handle_compare(args, config):
         agent = get_agent(cond, model, config, refresh_facts=refresh)
         res = agent.run(task, repo_context)
         rep = Evaluator.evaluate_task(res, task, repo_context)
-        repair_payload = _attach_repair_and_swebench(rep, res, task, repo_context, args, config, model, output_dir)
+        repair_payload = _attach_repair_and_swebench(
+            rep, res, task, repo_context, args, config, model, output_dir, self_test_spec=shared_self_test
+        )
         reports[cond] = rep
 
         # Save eval metrics, detailed trajectory trace, and markdown report
