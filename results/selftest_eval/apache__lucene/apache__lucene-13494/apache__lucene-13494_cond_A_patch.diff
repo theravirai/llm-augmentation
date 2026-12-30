@@ -1,0 +1,20 @@
+diff --git a/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java b/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
+index 67ce953..c450001 100644
+--- a/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
++++ b/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
+@@ -178,6 +178,15 @@ public class StringValueFacetCounts extends Facets {
+     validateDimAndPathForGetChildren(dim, path);
+ 
+     topN = Math.min(topN, cardinality);
++    // If there are no counts (no hits and high cardinality), both sparseCounts and denseCounts are null.
++    if (sparseCounts == null && denseCounts == null) {
++      return new FacetResult(
++          field,
++          new String[0],
++          totalDocCount,
++          new LabelAndValue[0],
++          0);
++    }
+     TopOrdAndIntQueue q = null;
+     TopOrdAndIntQueue.OrdAndInt reuse = null;
+     int bottomCount = 0;

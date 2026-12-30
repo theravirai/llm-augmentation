@@ -1,0 +1,443 @@
+{
+  "task_id": "google__gson-1093",
+  "condition": "C",
+  "model": "gpt-oss-120b",
+  "reused_stage1_from": "results/comparisons/google__gson/google__gson-1093/google__gson-1093_cond_C_trace.json",
+  "target_commit": "0aaef0fd1bb1b9729543dc40168adfb829eb75a4",
+  "target_commit_subject": "[maven-release-plugin] prepare for next development iteration",
+  "system_prompt": "You are an autonomous Java program analysis agent equipped with repository navigation tools and the SootUp static analysis tool suite.\nYour goal is to pinpoint the exact root-cause bug locations across the Java repository for the issue described below.\n\nYou have access to two complementary tool suites:\n\n1. Repository Source Navigation Tools:\n- find_files: Finds files matching a glob pattern (e.g. '*Handler*.java', '*Adapter*.java').\n- list_directory: Lists directory layout and packages (e.g. 'src/main/java' or empty for repository root).\n- search_source_code: Searches for literal text (or regex when is_regex=true). Supports optional `path` prefix and `file_pattern`.\n- read_source_file: Reads exact line ranges from Java source files (up to 250 lines per call).\n\n2. SootUp Static Analysis Tools (Bytecode Analysis \u2014 accepts FQCN or simple class names, no target_dir needed):\n- sootup_hierarchy: Discovers superclasses, subclasses, implementers, and anonymous inner classes grouped by declaring outer files. Pass optional target_method to focus on subclasses across declaring files that declare or override that method.\n- sootup_inspect_method: Disassembles method bodies into Jimple IR with line numbers and outer enclosing class info. Set include_inner=true on an outer class to inspect all nested/anonymous ($*) inner class declarations of target_method in ONE call.\n- sootup_find_allocations: Scans Jimple bodies for JNewExpr across all production files, grouped by outer container, to uncover factory instantiation sites of a class or its subtypes.\n- sootup_find_invocations: Traces caller sites across all production files, grouped by outer container (with `Containers summary` and `Container sites overview` showing each file's calling methods & lines). Pass optional signature_filter (e.g. 'java.lang.Number' or a parameter type) to isolate overloads, target_class='*' for project-wide callers, or scope_class to inspect all matches in one container.\n- sootup_callgraph: Builds interprocedural call graphs using CHA, RTA, or SPARK (`return_type` optional/auto-resolved; supports `max_depth` 1-3).\n\nSystematic Multi-File Investigation Protocol:\n1. Early Discovery + Immediate SootUp Consultation: Use search_source_code or find_files to find the first relevant class/method (1-2 calls), then invoke SootUp tools early BEFORE reading exhaustively through long files.\n2. Cross-File Exploration via Static Analysis: Real-world Java bugs frequently span multiple non-local files across inheritance trees, factory-instantiated inner classes, or shared callee/utility pipelines. Whenever you identify a relevant abstraction, class, or method:\n   - Run sootup_hierarchy (with target_method when a specific method/behavior is involved) on the base class or interface to discover ALL declaring outer files that implement or override it.\n   - Run sootup_find_invocations (using target_class='*' or the callee library/application class, plus signature_filter if overloaded) on any helper/writer/callee API involved in the bug to see `Container sites overview` across EVERY outer file in a SINGLE query. When a callee has overloaded signatures (e.g., accepting both a boxed/base type and a String or primitive), also check unfiltered or sibling overloads so parallel callers using a different overload are not hidden.\n   - Follow 1-hop pipeline callers: when `Container sites overview` reveals a utility/helper method in another file calling the problematic API, run `sootup_find_invocations(helper_class, helper_method)` to discover upstream callers (e.g. spec/builder/config classes) whose inputs need filtering or normalization too.\n   - Run sootup_find_allocations on the base type or factory-created subtype to locate all factory registration/instantiation sites across other files.\n   - AVOID SEQUENTIAL INNER-CLASS LOOPS: Never loop sootup_inspect_method over numbered anonymous subclasses ($1, $2, $3, ...) one by one. Pass `include_inner=true` on the outer class in a SINGLE call, or use `sootup_find_invocations` (with `scope_class` if needed) to scan all inner call sites at once.\n   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Containers summary:` / `Container sites overview:`), or sootup_find_allocations reports companion outer files besides the first file you read, you MUST inspect those companion containers using `read_source_file` or `sootup_inspect_method`. In particular, do NOT dismiss a companion container listed under a matching `signature_filter` overload without verifying the actual reported line(s) / method body (e.g., via `sootup_inspect_method` with `include_inner=true` or `read_source_file` at the exact reported line). Do NOT stop after finding a defect in one file when other containers share the same faulty pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.\n3. Verify Intended Semantics & Inspect Source: Use read_source_file to confirm exact line numbers across every affected file, and double-check whether the issue expects boundary/empty inputs to be excluded/rejected vs. included.\n4. Conclude with your structured diagnosis JSON block containing ALL localized files:\n\n```json\n{\n  \"localized_files\": [\"path/to/FaultyFile1.java\", \"path/to/FaultyFile2.java\"],\n  \"localized_classes\": [\"fully.qualified.ClassName1\", \"fully.qualified.ClassName2\"],\n  \"localized_methods\": [\"fully.qualified.ClassName1.methodName1\", \"fully.qualified.ClassName2.methodName2\"],\n  \"localized_lines\": {\n    \"path/to/FaultyFile1.java\": [123, 124],\n    \"path/to/FaultyFile2.java\": [200, 205]\n  },\n  \"root_cause_explanation\": \"Detailed explanation of the technical failure mechanism\"\n}\n```\n",
+  "initial_user_prompt": "### Target Repository: google/gson\n### Base Commit: 0aaef0fd1bb1b9729543dc40168adfb829eb75a4\n### Bytecode Analysis Scope: Pre-loaded in active SootUp MCP session (all application modules & dependencies ready; pass FQCN or simple class names directly)\n\n### Problem Statement:\nJsonWriter#value(java.lang.Number) can be lenient, but JsonWriter#value(double) can't,\nIn lenient mode, JsonWriter#value(java.lang.Number) can write pseudo-numeric values like `NaN`, `Infinity`, `-Infinity`:\r\n```java\r\n    if (!lenient\r\n        && (string.equals(\"-Infinity\") || string.equals(\"Infinity\") || string.equals(\"NaN\"))) {\r\n      throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\r\n    }\r\n```\r\n\r\nBut JsonWriter#value(double) behaves in different way: \r\n```java\r\n    if (Double.isNaN(value) || Double.isInfinite(value)) {\r\n      throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\r\n    }\r\n```\r\n\r\nSo, while working with streaming, it's impossible to write semi-numeric value without boxing a double (e. g. `out.value((Number) Double.valueOf(Double.NaN))`).\r\n\r\nI think, this should be possible, because boxing gives worse performance.\n\n\n### Task Instructions:\nFollow the Systematic Multi-File Investigation Protocol using SootUp MCP static analysis tools alongside source inspection:\n1. Locate your initial candidate class/method (1-2 source lookups), then invoke SootUp tools early instead of deferring static analysis to the end:\n   - sootup_hierarchy (with optional target_method): Discover base types, subclasses, and anonymous inner classes across ALL declaring outer files/containers.\n   - sootup_find_invocations (with optional target_class='*' and signature_filter): Trace every declaring container/file invoking a shared or problematic method overload.\n   - sootup_find_allocations: Locate factory instantiation sites creating subtypes or anonymous classes across other files.\n   - sootup_inspect_method: Disassemble candidate or inner-class method bodies into Jimple IR with source line numbers.\n2. Verify whether parallel implementations, companion subclasses, or other callers in separate files shown in SootUp's container summaries share the same root cause. Include all genuinely affected files (and exclude unrelated files) in localized_files.\n3. Use read_source_file to confirm exact code lines across all affected files.\n4. Output your diagnosis in the required JSON format.\n",
+  "tool_calls_trace": [
+    {
+      "iteration": 1,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "class JsonWriter",
+        "path": "",
+        "file_pattern": "*.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'class JsonWriter' (2 matches) ===\ngson/src/main/java/com/google/gson/stream/JsonWriter.java:130: public class JsonWriter implements Closeable, Flushable {\ngson/src/test/java/com/google/gson/stream/JsonWriterTest.java:26: public final class JsonWriterTest extends TestCase {",
+      "duration_seconds": 0.062
+    },
+    {
+      "iteration": 2,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+        "start_line": 1,
+        "end_line": 400
+      },
+      "result_snippet": "=== File: gson/src/main/java/com/google/gson/stream/JsonWriter.java (Lines 1-250 of 659) ===\n   1 | /*\n   2 |  * Copyright (C) 2010 Google Inc.\n   3 |  *\n   4 |  * Licensed under the Apache License, Version 2.0 (the \"License\");\n   5 |  * you may not use this file except in compliance with the License.\n   6 |  * You may obtain a copy of the License at\n   7 |  *\n   8 |  *      http://www.apache.org/licenses/LICENSE-2.0\n   9 |  *\n  10 |  * Unless required by applicable law or agreed to in writing, ",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 3,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "value(double)",
+        "path": "gson/src/main/java/com/google/gson/stream",
+        "file_pattern": "*.java",
+        "max_results": 20
+      },
+      "result_snippet": "No matches found for query 'value(double)' under 'gson/src/main/java/com/google/gson/stream' across *.java files in src.",
+      "duration_seconds": 0.004
+    },
+    {
+      "iteration": 4,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "value(",
+        "path": "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'value(' (20 matches) ===\ngson/src/main/java/com/google/gson/stream/JsonWriter.java:95: *     writer.name(\"id\").value(message.getId());\ngson/src/main/java/com/google/gson/stream/JsonWriter.java:96: *     writer.name(\"text\").value(message.getText());\ngson/src/main/java/com/google/gson/stream/JsonWriter.java:101: *       writer.name(\"geo\").nullValue();\ngson/src/main/java/com/google/gson/stream/JsonWriter.java:110: *     writer.name(\"name\").value(user.getName());\ngson/src/mai",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 5,
+      "tool": "sootup_find_invocations",
+      "arguments": {
+        "target_class": "*",
+        "target_method": "value",
+        "signature_filter": "double"
+      },
+      "result_snippet": "=== INVOCATION SITE FACT ===\nTarget Method: *.value\nSignature Filter: double\nTotal Matches: 2 across 1 declaring files/containers\nContainers summary: com.google.gson.internal.Excluder (2)\nContainer sites overview:\n - com.google.gson.internal.Excluder: isValidUntil:244, isValidSince:234 [Until.value, Since.value]\n\n--- Container: com.google.gson.internal.Excluder (2 matches) ---\nMatch Found:\n - Invokes: <com.google.gson.annotations.Until: double value()>\n - Enclosing Method: <com.google.gson.inter",
+      "duration_seconds": 2.634
+    },
+    {
+      "iteration": 6,
+      "tool": "sootup_find_invocations",
+      "arguments": {
+        "target_class": "com.google.gson.stream.JsonWriter",
+        "target_method": "value",
+        "signature_filter": "double"
+      },
+      "result_snippet": "=== INVOCATION SITE FACT ===\nTarget Method: com.google.gson.stream.JsonWriter.value\nSignature Filter: double\nNo invocation sites found for com.google.gson.stream.JsonWriter.value matching 'double'\n",
+      "duration_seconds": 0.198
+    },
+    {
+      "iteration": 7,
+      "tool": "sootup_find_invocations",
+      "arguments": {
+        "target_class": "com.google.gson.stream.JsonWriter",
+        "target_method": "value"
+      },
+      "result_snippet": "=== INVOCATION SITE FACT ===\nTarget Method: com.google.gson.stream.JsonWriter.value\nTotal Matches: 42 across 6 declaring files/containers\nContainers summary: com.google.gson.DefaultDateTypeAdapter (1), com.google.gson.Gson (3), com.google.gson.internal.bind.DateTypeAdapter (1), com.google.gson.internal.bind.SqlDateTypeAdapter (1), com.google.gson.internal.bind.TimeTypeAdapter (1), com.google.gson.internal.bind.TypeAdapters (35)\nContainer sites overview:\n - com.google.gson.DefaultDateTypeAdapter:",
+      "duration_seconds": 0.061
+    },
+    {
+      "iteration": 8,
+      "tool": "inspect_method",
+      "arguments": {
+        "target_class": "com.google.gson.stream.JsonWriter",
+        "target_method": "value",
+        "include_inner": true
+      },
+      "result_snippet": "Unknown tool 'inspect_method'. Available source tools are: search_source_code, read_source_file, find_files, list_directory. Available SootUp tools are: sootup_hierarchy, sootup_inspect_method, sootup_find_allocations, sootup_find_invocations, sootup_callgraph.",
+      "duration_seconds": 0.0
+    },
+    {
+      "iteration": 9,
+      "tool": "sootup_inspect_method",
+      "arguments": {
+        "target_class": "com.google.gson.stream.JsonWriter",
+        "target_method": "value",
+        "include_inner": true
+      },
+      "result_snippet": "=== METHOD INSPECTION FACT ===\nSignature: <com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter value(java.lang.Number)>\nDeclaring Class: com.google.gson.stream.JsonWriter\n\nJimple Body:\n[Line 523] this := @this: com.google.gson.stream.JsonWriter\n[Line 523] value := @parameter0: java.lang.Number\n[Line 523] if value != null\n[Line 524] $stack13 = virtualinvoke this.<com.google.gson.stream.JsonWriter: com.google.gson.stream.JsonWriter nullValue()>()\n[Line 524] return $stack13\n[Line 5",
+      "duration_seconds": 0.058
+    },
+    {
+      "iteration": 10,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+        "start_line": 480,
+        "end_line": 520
+      },
+      "result_snippet": "=== File: gson/src/main/java/com/google/gson/stream/JsonWriter.java (Lines 480-520 of 659) ===\n 480 |     writeDeferredName();\n 481 |     beforeValue();\n 482 |     out.write(value ? \"true\" : \"false\");\n 483 |     return this;\n 484 |   }\n 485 | \n 486 |   /**\n 487 |    * Encodes {@code value}.\n 488 |    *\n 489 |    * @param value a finite value. May not be {@link Double#isNaN() NaNs} or\n 490 |    *     {@link Double#isInfinite() infinities}.\n 491 |    * @return this writer.\n 492 |    */\n 493 |   pu",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 11,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+        "start_line": 520,
+        "end_line": 560
+      },
+      "result_snippet": "=== File: gson/src/main/java/com/google/gson/stream/JsonWriter.java (Lines 520-560 of 659) ===\n 520 |    * @return this writer.\n 521 |    */\n 522 |   public JsonWriter value(Number value) throws IOException {\n 523 |     if (value == null) {\n 524 |       return nullValue();\n 525 |     }\n 526 | \n 527 |     writeDeferredName();\n 528 |     String string = value.toString();\n 529 |     if (!lenient\n 530 |         && (string.equals(\"-Infinity\") || string.equals(\"Infinity\") || string.equals(\"NaN\"))) {\n ",
+      "duration_seconds": 0.001
+    },
+    {
+      "iteration": 13,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java",
+        "start_line": 1,
+        "end_line": 200
+      },
+      "result_snippet": "=== File: gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java (Lines 1-134 of 134) ===\n   1 | /*\n   2 |  * Copyright (C) 2008 Google Inc.\n   3 |  *\n   4 |  * Licensed under the Apache License, Version 2.0 (the \"License\");\n   5 |  * you may not use this file except in compliance with the License.\n   6 |  * You may obtain a copy of the License at\n   7 |  *\n   8 |  * http://www.apache.org/licenses/LICENSE-2.0\n   9 |  *\n  10 |  * Unless required by applicable law or agreed to in writing, ",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 14,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": ".value(",
+        "path": "gson/src/main/java/com/google/gson",
+        "file_pattern": "*.java",
+        "max_results": 200
+      },
+      "result_snippet": "=== Search Results for '.value(' (50 matches) ===\ngson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java:89: out.value(dateFormatAsString);\ngson/src/main/java/com/google/gson/Gson.java:293: out.value(value);\ngson/src/main/java/com/google/gson/Gson.java:317: out.value(value);\ngson/src/main/java/com/google/gson/Gson.java:347: out.value(value.toString());\ngson/src/main/java/com/google/gson/TypeAdapter.java:57: *       writer.value(xy);\ngson/src/main/java/com/google/gson/TypeAdapterFactory.j",
+      "duration_seconds": 0.021
+    },
+    {
+      "iteration": 15,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": ".value(",
+        "path": "gson/src/main/java/com/google/gson",
+        "file_pattern": "*.java",
+        "is_regex": false,
+        "max_results": 200
+      },
+      "result_snippet": "=== Search Results for '.value(' (50 matches) ===\ngson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java:89: out.value(dateFormatAsString);\ngson/src/main/java/com/google/gson/Gson.java:293: out.value(value);\ngson/src/main/java/com/google/gson/Gson.java:317: out.value(value);\ngson/src/main/java/com/google/gson/Gson.java:347: out.value(value.toString());\ngson/src/main/java/com/google/gson/TypeAdapter.java:57: *       writer.value(xy);\ngson/src/main/java/com/google/gson/TypeAdapterFactory.j",
+      "duration_seconds": 0.014
+    },
+    {
+      "iteration": 16,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "gson/src/main/java/com/google/gson/Gson.java",
+        "start_line": 260,
+        "end_line": 340
+      },
+      "result_snippet": "=== File: gson/src/main/java/com/google/gson/Gson.java (Lines 260-340 of 989) ===\n 260 |   }\n 261 | \n 262 |   public FieldNamingStrategy fieldNamingStrategy() {\n 263 |     return fieldNamingStrategy;\n 264 |   }\n 265 | \n 266 |   public boolean serializeNulls() {\n 267 |     return serializeNulls;\n 268 |   }\n 269 | \n 270 |   public boolean htmlSafe() {\n 271 |     return htmlSafe;\n 272 |   }\n 273 | \n 274 |   private TypeAdapter<Number> doubleAdapter(boolean serializeSpecialFloatingPointValues) {\n 27",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 17,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
+        "start_line": 720,
+        "end_line": 760
+      },
+      "result_snippet": "=== File: gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java (Lines 720-760 of 907) ===\n 720 |         in.beginObject();\n 721 |         while (in.hasNext()) {\n 722 |           object.add(in.nextName(), read(in));\n 723 |         }\n 724 |         in.endObject();\n 725 |         return object;\n 726 |       case END_DOCUMENT:\n 727 |       case NAME:\n 728 |       case END_OBJECT:\n 729 |       case END_ARRAY:\n 730 |       default:\n 731 |         throw new IllegalArgumentException();\n 73",
+      "duration_seconds": 0.001
+    },
+    {
+      "iteration": 18,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "value(double",
+        "path": "gson/src/main/java/com/google/gson",
+        "file_pattern": "*.java",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'value(double' (2 matches) ===\ngson/src/main/java/com/google/gson/stream/JsonWriter.java:493: public JsonWriter value(double value) throws IOException {\ngson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java:170: @Override public JsonWriter value(double value) throws IOException {",
+      "duration_seconds": 0.021
+    },
+    {
+      "iteration": 19,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java",
+        "start_line": 140,
+        "end_line": 200
+      },
+      "result_snippet": "=== File: gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java (Lines 140-200 of 208) ===\n 140 |     }\n 141 |     throw new IllegalStateException();\n 142 |   }\n 143 | \n 144 |   @Override public JsonWriter value(String value) throws IOException {\n 145 |     if (value == null) {\n 146 |       return nullValue();\n 147 |     }\n 148 |     put(new JsonPrimitive(value));\n 149 |     return this;\n 150 |   }\n 151 | \n 152 |   @Override public JsonWriter nullValue() throws IOException {\n 153 ",
+      "duration_seconds": 0.002
+    },
+    {
+      "iteration": 20,
+      "tool": "search_source_code",
+      "arguments": {
+        "query": "value(double",
+        "path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
+        "max_results": 20
+      },
+      "result_snippet": "No matches found for query 'value(double' under 'gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java' across *.java files in src.",
+      "duration_seconds": 0.002
+    }
+  ],
+  "raw_output": "Thus only JsonWriter double overload is problematic.\n\nNow produce final JSON.\n{\n  \"localized_files\": [\"gson/src/main/java/com/google/gson/stream/JsonWriter.java\"],\n  \"localized_classes\": [\"com.google.gson.stream.JsonWriter\"],\n  \"localized_methods\": [\"com.google.gson.stream.JsonWriter.value(double)\"],\n  \"localized_lines\": {\n    \"gson/src/main/java/com/google/gson/stream/JsonWriter.java\": [493, 494, 495, 496]\n  },\n  \"root_cause_explanation\": \"The `JsonWriter.value(double)` overload unconditionally rejects NaN and infinite values by throwing an `IllegalArgumentException` without checking the writer's `lenient` flag. In contrast, the `JsonWriter.value(Number)` overload correctly respects `lenient` and allows pseudo\u2011numeric values when lenient mode is enabled. This inconsistency makes it impossible to write NaN/Infinity via the primitive double overload, even when the writer is set to lenient. The bug is isolated to the double overload implementation in `JsonWriter.java` (lines 493\u2011496). Adding a lenient\u2011mode guard analogous to the Number overload (e.g., `if (!lenient && (Double.isNaN(value) || Double.isInfinite(value)))`) would resolve the issue.\"\n}",
+  "shared_self_test_meta": {
+    "schema_version": 1,
+    "task_id": "google__gson-1093",
+    "repo": "google/gson",
+    "base_commit": "0aaef0fd1bb1b9729543dc40168adfb829eb75a4",
+    "build_system": "mvnd",
+    "test_rel_path": "gson/src/test/java/com/google/gson/stream/TestSelfRepro_1093.java",
+    "test_class": "com.google.gson.stream.TestSelfRepro_1093",
+    "test_module": "",
+    "rationale": "",
+    "valid": true,
+    "compiled_on_base": true,
+    "failed_on_base": true,
+    "base_status": "failed",
+    "base_failure_kind": "exception",
+    "base_failure_summary": "[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.081 s <<< FAILURE! -- in com.google.gson.stream.TestSelfRepro_1093\n[ERROR] com.google.gson.stream.TestSelfRepro_1093.testLenientNonFiniteDoubleViaPrimitive -- Time elapsed: 0.017 s <<< ERROR!\njava.lang.IllegalArgumentException: Numeric values must be finite, but was NaN\n[ERROR] Errors:\n[ERROR]   TestSelfRepro_1093.testLenientNonFiniteDoubleViaPrimitive:16 \u00bb IllegalArgument Numeric values must be finite, but was NaN\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project gson:\n[ERROR]\n[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.\n[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR]\n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR]\n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+    "generation_attempts": 1,
+    "token_usage": {
+      "prompt_tokens": 57913,
+      "completion_tokens": 1291,
+      "total_tokens": 59204
+    },
+    "latency_seconds": 64.74,
+    "sha256": "e72a3eb8137c4e4f602c0b7c53a6dec84d6735ef31ce11ea3b0711e6172bb293",
+    "model": "gpt-oss-120b",
+    "created_at_utc": "2026-12-29T15:33:05.836592+00:00",
+    "system_prompt": "You are an expert Java software engineer writing a single, minimal, deterministic JUnit regression test that reproduces the bug described in a GitHub issue report.\nYou have read-only access to the unpatched repository at `base_commit` via:\n- find_files: Find files matching a glob pattern (e.g. '*JsonReader*Test*.java', 'pom.xml').\n- list_directory: List directory layout and packages.\n- search_source_code: Search for classes, methods, or existing tests.\n- read_source_file: Read source lines from production and existing test files.\n\nCRITICAL RULES:\n1. First inspect the relevant public production API AND 1-2 existing neighbor test files in the same module/package to match the repository's EXACT Java language level, JUnit version (JUnit 4 vs JUnit 5), imports, base test class (if required), and test directory layout.\n2. Write a self-contained test class with a UNIQUE name starting with `TestSelfRepro_` (e.g. `TestSelfRepro_1234` \u2014 MUST start with `Test` so Maven, Gradle, and Lucene's `**/Test*.class` filters all discover it; do NOT overwrite any existing repository file) placed in the appropriate test source directory and package so it can access public/package-private APIs cleanly.\n3. The test MUST assert the CORRECT expected behavior described in the issue report \u2014 so that:\n   - It COMPILES cleanly against the unpatched `base_commit`.\n   - It sets up VALID preconditions (e.g., valid JSON input before reaching `END_DOCUMENT`, properly initialized objects/builders, non-null inputs unless testing null handling) so it fails on the ACTUAL reported bug rather than throwing an unintended setup exception such as `EOFException` or `NullPointerException`!\n   - For Ant / Lombok tasks, compiled project classes are already on `build/` on the test classpath \u2014 do NOT search for or assert that `lombok.jar` exists on `java.class.path`; invoke Lombok APIs directly (or use existing helper classes in `test/` like `TestClassFileMetaData`, `ClassFileMetaData`, `PostCompiler`, `DirectoryRunner`).\n   - It FAILS on the unpatched `base_commit` (prefer an assertion failure on the buggy return value/state; use an unexpected exception failure ONLY if the issue report itself states that an exception is thrown).\n   - It PASSES once the bug is properly fixed.\n4. Do NOT over-specify unstated exact error message strings unless the issue explicitly quotes them; assert exception type / behavioral contract instead.\n5. Keep the test fast, deterministic (no network, no sleeps, no randomness), and focused on the core defect described in the issue (including edge cases explicitly mentioned in the issue).\n6. Do NOT modify production code. Return your final answer as a small metadata JSON block followed by a raw Java code block (do NOT put Java code inside a JSON string \u2014 keep it unescaped in the ```java block):\n```json\n{\n  \"test_rel_path\": \"module/src/test/java/pkg/TestSelfRepro_1234.java\",\n  \"test_class\": \"pkg.TestSelfRepro_1234\",\n  \"test_module\": \"module_dir_or_empty_string\",\n  \"rationale\": \"Concise description of how this test reproduces the issue and verifies the fix\"\n}\n```\n```java\npackage pkg;\n...\n```"
+  },
+  "evaluation": {
+    "task_id": "google__gson-1093",
+    "condition": "C",
+    "model": "gpt-oss-120b",
+    "target_commit": "0aaef0fd1bb1b9729543dc40168adfb829eb75a4",
+    "target_commit_subject": "[maven-release-plugin] prepare for next development iteration",
+    "system_prompt": "You are an autonomous Java program analysis agent equipped with repository navigation tools and the SootUp static analysis tool suite.\nYour goal is to pinpoint the exact root-cause bug locations across the Java repository for the issue described below.\n\nYou have access to two complementary tool suites:\n\n1. Repository Source Navigation Tools:\n- find_files: Finds files matching a glob pattern (e.g. '*Handler*.java', '*Adapter*.java').\n- list_directory: Lists directory layout and packages (e.g. 'src/main/java' or empty for repository root).\n- search_source_code: Searches for literal text (or regex when is_regex=true). Supports optional `path` prefix and `file_pattern`.\n- read_source_file: Reads exact line ranges from Java source files (up to 250 lines per call).\n\n2. SootUp Static Analysis Tools (Bytecode Analysis \u2014 accepts FQCN or simple class names, no target_dir needed):\n- sootup_hierarchy: Discovers superclasses, subclasses, implementers, and anonymous inner classes grouped by declaring outer files. Pass optional target_method to focus on subclasses across declaring files that declare or override that method.\n- sootup_inspect_method: Disassembles method bodies into Jimple IR with line numbers and outer enclosing class info. Set include_inner=true on an outer class to inspect all nested/anonymous ($*) inner class declarations of target_method in ONE call.\n- sootup_find_allocations: Scans Jimple bodies for JNewExpr across all production files, grouped by outer container, to uncover factory instantiation sites of a class or its subtypes.\n- sootup_find_invocations: Traces caller sites across all production files, grouped by outer container (with `Containers summary` and `Container sites overview` showing each file's calling methods & lines). Pass optional signature_filter (e.g. 'java.lang.Number' or a parameter type) to isolate overloads, target_class='*' for project-wide callers, or scope_class to inspect all matches in one container.\n- sootup_callgraph: Builds interprocedural call graphs using CHA, RTA, or SPARK (`return_type` optional/auto-resolved; supports `max_depth` 1-3).\n\nSystematic Multi-File Investigation Protocol:\n1. Early Discovery + Immediate SootUp Consultation: Use search_source_code or find_files to find the first relevant class/method (1-2 calls), then invoke SootUp tools early BEFORE reading exhaustively through long files.\n2. Cross-File Exploration via Static Analysis: Real-world Java bugs frequently span multiple non-local files across inheritance trees, factory-instantiated inner classes, or shared callee/utility pipelines. Whenever you identify a relevant abstraction, class, or method:\n   - Run sootup_hierarchy (with target_method when a specific method/behavior is involved) on the base class or interface to discover ALL declaring outer files that implement or override it.\n   - Run sootup_find_invocations (using target_class='*' or the callee library/application class, plus signature_filter if overloaded) on any helper/writer/callee API involved in the bug to see `Container sites overview` across EVERY outer file in a SINGLE query. When a callee has overloaded signatures (e.g., accepting both a boxed/base type and a String or primitive), also check unfiltered or sibling overloads so parallel callers using a different overload are not hidden.\n   - Follow 1-hop pipeline callers: when `Container sites overview` reveals a utility/helper method in another file calling the problematic API, run `sootup_find_invocations(helper_class, helper_method)` to discover upstream callers (e.g. spec/builder/config classes) whose inputs need filtering or normalization too.\n   - Run sootup_find_allocations on the base type or factory-created subtype to locate all factory registration/instantiation sites across other files.\n   - AVOID SEQUENTIAL INNER-CLASS LOOPS: Never loop sootup_inspect_method over numbered anonymous subclasses ($1, $2, $3, ...) one by one. Pass `include_inner=true` on the outer class in a SINGLE call, or use `sootup_find_invocations` (with `scope_class` if needed) to scan all inner call sites at once.\n   - CRITICAL CROSS-FILE CHECK: Whenever sootup_hierarchy (`Declaring outer files/classes:`), sootup_find_invocations (`Containers summary:` / `Container sites overview:`), or sootup_find_allocations reports companion outer files besides the first file you read, you MUST inspect those companion containers using `read_source_file` or `sootup_inspect_method`. In particular, do NOT dismiss a companion container listed under a matching `signature_filter` overload without verifying the actual reported line(s) / method body (e.g., via `sootup_inspect_method` with `include_inner=true` or `read_source_file` at the exact reported line). Do NOT stop after finding a defect in one file when other containers share the same faulty pattern. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.\n3. Verify Intended Semantics & Inspect Source: Use read_source_file to confirm exact line numbers across every affected file, and double-check whether the issue expects boundary/empty inputs to be excluded/rejected vs. included.\n4. Conclude with your structured diagnosis JSON block containing ALL localized files:\n\n```json\n{\n  \"localized_files\": [\"path/to/FaultyFile1.java\", \"path/to/FaultyFile2.java\"],\n  \"localized_classes\": [\"fully.qualified.ClassName1\", \"fully.qualified.ClassName2\"],\n  \"localized_methods\": [\"fully.qualified.ClassName1.methodName1\", \"fully.qualified.ClassName2.methodName2\"],\n  \"localized_lines\": {\n    \"path/to/FaultyFile1.java\": [123, 124],\n    \"path/to/FaultyFile2.java\": [200, 205]\n  },\n  \"root_cause_explanation\": \"Detailed explanation of the technical failure mechanism\"\n}\n```\n",
+    "initial_user_prompt": "### Target Repository: google/gson\n### Base Commit: 0aaef0fd1bb1b9729543dc40168adfb829eb75a4\n### Bytecode Analysis Scope: Pre-loaded in active SootUp MCP session (all application modules & dependencies ready; pass FQCN or simple class names directly)\n\n### Problem Statement:\nJsonWriter#value(java.lang.Number) can be lenient, but JsonWriter#value(double) can't,\nIn lenient mode, JsonWriter#value(java.lang.Number) can write pseudo-numeric values like `NaN`, `Infinity`, `-Infinity`:\r\n```java\r\n    if (!lenient\r\n        && (string.equals(\"-Infinity\") || string.equals(\"Infinity\") || string.equals(\"NaN\"))) {\r\n      throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\r\n    }\r\n```\r\n\r\nBut JsonWriter#value(double) behaves in different way: \r\n```java\r\n    if (Double.isNaN(value) || Double.isInfinite(value)) {\r\n      throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\r\n    }\r\n```\r\n\r\nSo, while working with streaming, it's impossible to write semi-numeric value without boxing a double (e. g. `out.value((Number) Double.valueOf(Double.NaN))`).\r\n\r\nI think, this should be possible, because boxing gives worse performance.\n\n\n### Task Instructions:\nFollow the Systematic Multi-File Investigation Protocol using SootUp MCP static analysis tools alongside source inspection:\n1. Locate your initial candidate class/method (1-2 source lookups), then invoke SootUp tools early instead of deferring static analysis to the end:\n   - sootup_hierarchy (with optional target_method): Discover base types, subclasses, and anonymous inner classes across ALL declaring outer files/containers.\n   - sootup_find_invocations (with optional target_class='*' and signature_filter): Trace every declaring container/file invoking a shared or problematic method overload.\n   - sootup_find_allocations: Locate factory instantiation sites creating subtypes or anonymous classes across other files.\n   - sootup_inspect_method: Disassemble candidate or inner-class method bodies into Jimple IR with source line numbers.\n2. Verify whether parallel implementations, companion subclasses, or other callers in separate files shown in SootUp's container summaries share the same root cause. Include all genuinely affected files (and exclude unrelated files) in localized_files.\n3. Use read_source_file to confirm exact code lines across all affected files.\n4. Output your diagnosis in the required JSON format.\n",
+    "rq1_accuracy": {
+      "file_recall": 1.0,
+      "file_precision": 1.0,
+      "file_f1": 1.0,
+      "exact_file_match": true,
+      "method_hit": true,
+      "min_line_distance": 0.0,
+      "exact_line_hit": true,
+      "fault_window_localized": true,
+      "patch_resolved": true,
+      "matched_files": [
+        "gson/src/main/java/com/google/gson/stream/JsonWriter.java"
+      ],
+      "missed_files": [],
+      "spurious_files": [],
+      "matched_methods": [
+        "value"
+      ]
+    },
+    "rq2_cost": {
+      "tool_calls_count": 19,
+      "source_tool_calls": 15,
+      "mcp_tool_calls": 4,
+      "prompt_tokens": 257491,
+      "completion_tokens": 2525,
+      "total_tokens": 260016,
+      "latency_seconds": 37.77,
+      "compilation_status": "OK"
+    },
+    "rq1b_repair": {
+      "repair_executed": true,
+      "patch_generated": true,
+      "patch_applied": true,
+      "compile_checked": true,
+      "compile_passed": true,
+      "baseline_test_passed": true,
+      "repair_attempts": 1,
+      "repair_tokens": 3586,
+      "repair_latency_seconds": 47.55,
+      "swebench_evaluated": true,
+      "f2p_passed": 1,
+      "f2p_total": 1,
+      "p2p_passed": 4,
+      "p2p_total": 4,
+      "swebench_resolved": true,
+      "swebench_failure_reason": "",
+      "initial_swebench_resolved": true,
+      "initial_f2p_passed": 1,
+      "initial_f2p_total": 1,
+      "initial_p2p_passed": 4,
+      "initial_p2p_total": 4,
+      "verification_attempts": 1,
+      "verification_feedback_mode": "none (single-shot zero-oracle)",
+      "verification_latency_seconds": 68.72,
+      "self_test_generated": true,
+      "self_test_valid": true,
+      "self_test_passed": true,
+      "self_test_retries": 0,
+      "self_test_tokens": 59204,
+      "self_test_latency_seconds": 64.74,
+      "self_test_rel_path": "gson/src/test/java/com/google/gson/stream/TestSelfRepro_1093.java",
+      "self_test_class": "com.google.gson.stream.TestSelfRepro_1093"
+    }
+  },
+  "patch_synthesis": {
+    "task_id": "google__gson-1093",
+    "condition": "C",
+    "model": "gpt-oss-120b",
+    "patch_size_bytes": 724,
+    "edited_files": [
+      "gson/src/main/java/com/google/gson/stream/JsonWriter.java"
+    ],
+    "compile_checked": true,
+    "compile_passed": true,
+    "baseline_test_passed": true,
+    "self_test_generated": true,
+    "self_test_valid": true,
+    "self_test_passed": true,
+    "self_test_retries": 0,
+    "self_test_tokens": 59204,
+    "self_test_latency_seconds": 64.74,
+    "self_test_rel_path": "gson/src/test/java/com/google/gson/stream/TestSelfRepro_1093.java",
+    "self_test_class": "com.google.gson.stream.TestSelfRepro_1093",
+    "self_test_error": "",
+    "repair_attempts": 1,
+    "token_usage": {
+      "prompt_tokens": 2965,
+      "completion_tokens": 621,
+      "total_tokens": 3586
+    },
+    "latency_seconds": 47.55,
+    "warnings": [],
+    "compile_error": "",
+    "system_prompt": "You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.\nYou MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.\nReview EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.\nPreserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.\nWhen converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.\nBefore emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.\nCarefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.\nUse exact APIs, types, imports, and code style/formatting conventions already used in the repository.\nIn each `search` field, copy existing lines VERBATIM with exact whitespace and indentation (do NOT include `// --- Lines ... ---` headers).\nReturn STRICT JSON in this exact format:\n```json\n{\n  \"edits\": [\n    {\n      \"file\": \"exact/relative/path.java\",\n      \"search\": \"exact verbatim existing code snippet from the file\",\n      \"replace\": \"exact replacement code snippet\"\n    }\n  ]\n}\n```",
+    "initial_user_prompt": "### Target Repository: google/gson\n### Issue Description:\nJsonWriter#value(java.lang.Number) can be lenient, but JsonWriter#value(double) can't,\nIn lenient mode, JsonWriter#value(java.lang.Number) can write pseudo-numeric values like `NaN`, `Infinity`, `-Infinity`:\r\n```java\r\n    if (!lenient\r\n        && (string.equals(\"-Infinity\") || string.equals(\"Infinity\") || string.equals(\"NaN\"))) {\r\n      throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\r\n    }\r\n```\r\n\r\nBut JsonWriter#value(double) behaves in different way: \r\n```java\r\n    if (Double.isNaN(value) || Double.isInfinite(value)) {\r\n      throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\r\n    }\r\n```\r\n\r\nSo, while working with streaming, it's impossible to write semi-numeric value without boxing a double (e. g. `out.value((Number) Double.valueOf(Double.NaN))`).\r\n\r\nI think, this should be possible, because boxing gives worse performance.\n\n\n### Stage-1 Fault Localization (Condition C):\n- Localized files: ['gson/src/main/java/com/google/gson/stream/JsonWriter.java']\n- Localized methods: ['com.google.gson.stream.JsonWriter.value(double)']\n- Diagnosis summary: The `JsonWriter.value(double)` overload unconditionally rejects NaN and infinite values by throwing an `IllegalArgumentException` without checking the writer's `lenient` flag. In contrast, the `JsonWriter.value(Number)` overload correctly respects `lenient` and allows pseudo\u2011numeric values when lenient mode is enabled. This inconsistency makes it impossible to write NaN/Infinity via the primitive double overload, even when the writer is set to lenient. The bug is isolated to the double overload implementation in `JsonWriter.java` (lines 493\u2011496). Adding a lenient\u2011mode guard analogous to the Number overload (e.g., `if (!lenient && (Double.isNaN(value) || Double.isInfinite(value)))`) would resolve the issue.\n\n### Source Code (strictly scoped to localized files):\n### File: `gson/src/main/java/com/google/gson/stream/JsonWriter.java` (localized lines: [493, 494, 495, 496])\nLocalized line anchors:\n- Line 493: `public JsonWriter value(double value) throws IOException {` [in `public JsonWriter value(Boolean value) throws IOException {`]\n- Line 494: `if (Double.isNaN(value) || Double.isInfinite(value)) {` [in `public JsonWriter value(double value) throws IOException {`]\n- Line 495: `throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);` [in `public JsonWriter value(double value) throws IOException {`]\n- Line 496: `}` [in `public JsonWriter value(double value) throws IOException {`]\n```java\n// --- Lines 1-45 ---\n/*\n * Copyright (C) 2010 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n *      http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\n\npackage com.google.gson.stream;\n\nimport java.io.Closeable;\nimport java.io.Flushable;\nimport java.io.IOException;\nimport java.io.Writer;\n\nimport static com.google.gson.stream.JsonScope.DANGLING_NAME;\nimport static com.google.gson.stream.JsonScope.EMPTY_ARRAY;\nimport static com.google.gson.stream.JsonScope.EMPTY_DOCUMENT;\nimport static com.google.gson.stream.JsonScope.EMPTY_OBJECT;\nimport static com.google.gson.stream.JsonScope.NONEMPTY_ARRAY;\nimport static com.google.gson.stream.JsonScope.NONEMPTY_DOCUMENT;\nimport static com.google.gson.stream.JsonScope.NONEMPTY_OBJECT;\n\n/**\n * Writes a JSON (<a href=\"http://www.ietf.org/rfc/rfc7159.txt\">RFC 7159</a>)\n * encoded value to a stream, one token at a time. The stream includes both\n * literal values (strings, numbers, booleans and nulls) as well as the begin\n * and end delimiters of objects and arrays.\n *\n * <h3>Encoding JSON</h3>\n * To encode your data as JSON, create a new {@code JsonWriter}. Each JSON\n * document must contain one top-level array or object. Call methods on the\n * writer as you walk the structure's contents, nesting arrays and objects as\n * necessary:\n * <ul>\n *   <li>To write <strong>arrays</strong>, first call {@link #beginArray()}.\n *       Write each of the array's elements with the appropriate {@link #value}\n\n// --- Lines 383-606 ---\n   * @return this writer.\n   */\n  public JsonWriter name(String name) throws IOException {\n    if (name == null) {\n      throw new NullPointerException(\"name == null\");\n    }\n    if (deferredName != null) {\n      throw new IllegalStateException();\n    }\n    if (stackSize == 0) {\n      throw new IllegalStateException(\"JsonWriter is closed.\");\n    }\n    deferredName = name;\n    return this;\n  }\n\n  private void writeDeferredName() throws IOException {\n    if (deferredName != null) {\n      beforeName();\n      string(deferredName);\n      deferredName = null;\n    }\n  }\n\n  /**\n   * Encodes {@code value}.\n   *\n   * @param value the literal string value, or null to encode a null literal.\n   * @return this writer.\n   */\n  public JsonWriter value(String value) throws IOException {\n    if (value == null) {\n      return nullValue();\n    }\n    writeDeferredName();\n    beforeValue();\n    string(value);\n    return this;\n  }\n\n  /**\n   * Writes {@code value} directly to the writer without quoting or\n   * escaping.\n   *\n   * @param value the literal string value, or null to encode a null literal.\n   * @return this writer.\n   */\n  public JsonWriter jsonValue(String value) throws IOException {\n    if (value == null) {\n      return nullValue();\n    }\n    writeDeferredName();\n    beforeValue();\n    out.append(value);\n    return this;\n  }\n\n  /**\n   * Encodes {@code null}.\n   *\n   * @return this writer.\n   */\n  public JsonWriter nullValue() throws IOException {\n    if (deferredName != null) {\n      if (serializeNulls) {\n        writeDeferredName();\n      } else {\n        deferredName = null;\n        return this; // skip the name and the value\n      }\n    }\n    beforeValue();\n    out.write(\"null\");\n    return this;\n  }\n\n  /**\n   * Encodes {@code value}.\n   *\n   * @return this writer.\n   */\n  public JsonWriter value(boolean value) throws IOException {\n    writeDeferredName();\n    beforeValue();\n    out.write(value ? \"true\" : \"false\");\n    return this;\n  }\n\n  /**\n   * Encodes {@code value}.\n   *\n   * @return this writer.\n   */\n  public JsonWriter value(Boolean value) throws IOException {\n    if (value == null) {\n      return nullValue();\n    }\n    writeDeferredName();\n    beforeValue();\n    out.write(value ? \"true\" : \"false\");\n    return this;\n  }\n\n  /**\n   * Encodes {@code value}.\n   *\n   * @param value a finite value. May not be {@link Double#isNaN() NaNs} or\n   *     {@link Double#isInfinite() infinities}.\n   * @return this writer.\n   */\n  public JsonWriter value(double value) throws IOException {\n    if (Double.isNaN(value) || Double.isInfinite(value)) {\n      throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\n    }\n    writeDeferredName();\n    beforeValue();\n    out.append(Double.toString(value));\n    return this;\n  }\n\n  /**\n   * Encodes {@code value}.\n   *\n   * @return this writer.\n   */\n  public JsonWriter value(long value) throws IOException {\n    writeDeferredName();\n    beforeValue();\n    out.write(Long.toString(value));\n    return this;\n  }\n\n  /**\n   * Encodes {@code value}.\n   *\n   * @param value a finite value. May not be {@link Double#isNaN() NaNs} or\n   *     {@link Double#isInfinite() infinities}.\n   * @return this writer.\n   */\n  public JsonWriter value(Number value) throws IOException {\n    if (value == null) {\n      return nullValue();\n    }\n\n    writeDeferredName();\n    String string = value.toString();\n    if (!lenient\n        && (string.equals(\"-Infinity\") || string.equals(\"Infinity\") || string.equals(\"NaN\"))) {\n      throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\n    }\n    beforeValue();\n    out.append(string);\n    return this;\n  }\n\n  /**\n   * Ensures all buffered data is written to the underlying {@link Writer}\n   * and flushes that writer.\n   */\n  public void flush() throws IOException {\n    if (stackSize == 0) {\n      throw new IllegalStateException(\"JsonWriter is closed.\");\n    }\n    out.flush();\n  }\n\n  /**\n   * Flushes and closes this writer and the underlying {@link Writer}.\n   *\n   * @throws IOException if the JSON document is incomplete.\n   */\n  public void close() throws IOException {\n    out.close();\n\n    int size = stackSize;\n    if (size > 1 || size == 1 && stack[size - 1] != NONEMPTY_DOCUMENT) {\n      throw new IOException(\"Incomplete document\");\n    }\n    stackSize = 0;\n  }\n\n  private void string(String value) throws IOException {\n    String[] replacements = htmlSafe ? HTML_SAFE_REPLACEMENT_CHARS : REPLACEMENT_CHARS;\n    out.write(\"\\\"\");\n    int last = 0;\n    int length = value.length();\n    for (int i = 0; i < length; i++) {\n      char c = value.charAt(i);\n      String replacement;\n      if (c < 128) {\n        replacement = replacements[c];\n        if (replacement == null) {\n          continue;\n        }\n      } else if (c == '\\u2028') {\n        replacement = \"\\\\u2028\";\n      } else if (c == '\\u2029') {\n        replacement = \"\\\\u2029\";\n      } else {\n        continue;\n      }\n      if (last < i) {\n        out.write(value, last, i - last);\n      }\n      out.write(replacement);\n      last = i + 1;\n    }\n    if (last < length) {\n      out.write(value, last, length - last);\n    }\n    out.write(\"\\\"\");\n  }\n\n  private void newline() throws IOException {\n    if (indent == null) {\n      return;\n    }\n\n    out.write(\"\\n\");\n    for (int i = 1, size = stackSize; i < size; i++) {\n      out.write(indent);\n    }\n  }\n\n```\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).",
+    "attempts": [
+      {
+        "attempt": 1,
+        "round_attempt": 1,
+        "verification_attempt": 1,
+        "user_prompt": "### Target Repository: google/gson\n### Issue Description:\nJsonWriter#value(java.lang.Number) can be lenient, but JsonWriter#value(double) can't,\nIn lenient mode, JsonWriter#value(java.lang.Number) can write pseudo-numeric values like `NaN`, `Infinity`, `-Infinity`:\r\n```java\r\n    if (!lenient\r\n        && (string.equals(\"-Infinity\") || string.equals(\"Infinity\") || string.equals(\"NaN\"))) {\r\n      throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\r\n    }\r\n```\r\n\r\nBut JsonWriter#value(double) behaves in different way: \r\n```java\r\n    if (Double.isNaN(value) || Double.isInfinite(value)) {\r\n      throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\r\n    }\r\n```\r\n\r\nSo, while working with streaming, it's impossible to write semi-numeric value without boxing a double (e. g. `out.value((Number) Double.valueOf(Double.NaN))`).\r\n\r\nI think, this should be possible, because boxing gives worse performance.\n\n\n### Stage-1 Fault Localization (Condition C):\n- Localized files: ['gson/src/main/java/com/google/gson/stream/JsonWriter.java']\n- Localized methods: ['com.google.gson.stream.JsonWriter.value(double)']\n- Diagnosis summary: The `JsonWriter.value(double)` overload unconditionally rejects NaN and infinite values by throwing an `IllegalArgumentException` without checking the writer's `lenient` flag. In contrast, the `JsonWriter.value(Number)` overload correctly respects `lenient` and allows pseudo\u2011numeric values when lenient mode is enabled. This inconsistency makes it impossible to write NaN/Infinity via the primitive double overload, even when the writer is set to lenient. The bug is isolated to the double overload implementation in `JsonWriter.java` (lines 493\u2011496). Adding a lenient\u2011mode guard analogous to the Number overload (e.g., `if (!lenient && (Double.isNaN(value) || Double.isInfinite(value)))`) would resolve the issue.\n\n### Source Code (strictly scoped to localized files):\n### File: `gson/src/main/java/com/google/gson/stream/JsonWriter.java` (localized lines: [493, 494, 495, 496])\nLocalized line anchors:\n- Line 493: `public JsonWriter value(double value) throws IOException {` [in `public JsonWriter value(Boolean value) throws IOException {`]\n- Line 494: `if (Double.isNaN(value) || Double.isInfinite(value)) {` [in `public JsonWriter value(double value) throws IOException {`]\n- Line 495: `throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);` [in `public JsonWriter value(double value) throws IOException {`]\n- Line 496: `}` [in `public JsonWriter value(double value) throws IOException {`]\n```java\n// --- Lines 1-45 ---\n/*\n * Copyright (C) 2010 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n *      http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\n\npackage com.google.gson.stream;\n\nimport java.io.Closeable;\nimport java.io.Flushable;\nimport java.io.IOException;\nimport java.io.Writer;\n\nimport static com.google.gson.stream.JsonScope.DANGLING_NAME;\nimport static com.google.gson.stream.JsonScope.EMPTY_ARRAY;\nimport static com.google.gson.stream.JsonScope.EMPTY_DOCUMENT;\nimport static com.google.gson.stream.JsonScope.EMPTY_OBJECT;\nimport static com.google.gson.stream.JsonScope.NONEMPTY_ARRAY;\nimport static com.google.gson.stream.JsonScope.NONEMPTY_DOCUMENT;\nimport static com.google.gson.stream.JsonScope.NONEMPTY_OBJECT;\n\n/**\n * Writes a JSON (<a href=\"http://www.ietf.org/rfc/rfc7159.txt\">RFC 7159</a>)\n * encoded value to a stream, one token at a time. The stream includes both\n * literal values (strings, numbers, booleans and nulls) as well as the begin\n * and end delimiters of objects and arrays.\n *\n * <h3>Encoding JSON</h3>\n * To encode your data as JSON, create a new {@code JsonWriter}. Each JSON\n * document must contain one top-level array or object. Call methods on the\n * writer as you walk the structure's contents, nesting arrays and objects as\n * necessary:\n * <ul>\n *   <li>To write <strong>arrays</strong>, first call {@link #beginArray()}.\n *       Write each of the array's elements with the appropriate {@link #value}\n\n// --- Lines 383-606 ---\n   * @return this writer.\n   */\n  public JsonWriter name(String name) throws IOException {\n    if (name == null) {\n      throw new NullPointerException(\"name == null\");\n    }\n    if (deferredName != null) {\n      throw new IllegalStateException();\n    }\n    if (stackSize == 0) {\n      throw new IllegalStateException(\"JsonWriter is closed.\");\n    }\n    deferredName = name;\n    return this;\n  }\n\n  private void writeDeferredName() throws IOException {\n    if (deferredName != null) {\n      beforeName();\n      string(deferredName);\n      deferredName = null;\n    }\n  }\n\n  /**\n   * Encodes {@code value}.\n   *\n   * @param value the literal string value, or null to encode a null literal.\n   * @return this writer.\n   */\n  public JsonWriter value(String value) throws IOException {\n    if (value == null) {\n      return nullValue();\n    }\n    writeDeferredName();\n    beforeValue();\n    string(value);\n    return this;\n  }\n\n  /**\n   * Writes {@code value} directly to the writer without quoting or\n   * escaping.\n   *\n   * @param value the literal string value, or null to encode a null literal.\n   * @return this writer.\n   */\n  public JsonWriter jsonValue(String value) throws IOException {\n    if (value == null) {\n      return nullValue();\n    }\n    writeDeferredName();\n    beforeValue();\n    out.append(value);\n    return this;\n  }\n\n  /**\n   * Encodes {@code null}.\n   *\n   * @return this writer.\n   */\n  public JsonWriter nullValue() throws IOException {\n    if (deferredName != null) {\n      if (serializeNulls) {\n        writeDeferredName();\n      } else {\n        deferredName = null;\n        return this; // skip the name and the value\n      }\n    }\n    beforeValue();\n    out.write(\"null\");\n    return this;\n  }\n\n  /**\n   * Encodes {@code value}.\n   *\n   * @return this writer.\n   */\n  public JsonWriter value(boolean value) throws IOException {\n    writeDeferredName();\n    beforeValue();\n    out.write(value ? \"true\" : \"false\");\n    return this;\n  }\n\n  /**\n   * Encodes {@code value}.\n   *\n   * @return this writer.\n   */\n  public JsonWriter value(Boolean value) throws IOException {\n    if (value == null) {\n      return nullValue();\n    }\n    writeDeferredName();\n    beforeValue();\n    out.write(value ? \"true\" : \"false\");\n    return this;\n  }\n\n  /**\n   * Encodes {@code value}.\n   *\n   * @param value a finite value. May not be {@link Double#isNaN() NaNs} or\n   *     {@link Double#isInfinite() infinities}.\n   * @return this writer.\n   */\n  public JsonWriter value(double value) throws IOException {\n    if (Double.isNaN(value) || Double.isInfinite(value)) {\n      throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\n    }\n    writeDeferredName();\n    beforeValue();\n    out.append(Double.toString(value));\n    return this;\n  }\n\n  /**\n   * Encodes {@code value}.\n   *\n   * @return this writer.\n   */\n  public JsonWriter value(long value) throws IOException {\n    writeDeferredName();\n    beforeValue();\n    out.write(Long.toString(value));\n    return this;\n  }\n\n  /**\n   * Encodes {@code value}.\n   *\n   * @param value a finite value. May not be {@link Double#isNaN() NaNs} or\n   *     {@link Double#isInfinite() infinities}.\n   * @return this writer.\n   */\n  public JsonWriter value(Number value) throws IOException {\n    if (value == null) {\n      return nullValue();\n    }\n\n    writeDeferredName();\n    String string = value.toString();\n    if (!lenient\n        && (string.equals(\"-Infinity\") || string.equals(\"Infinity\") || string.equals(\"NaN\"))) {\n      throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\n    }\n    beforeValue();\n    out.append(string);\n    return this;\n  }\n\n  /**\n   * Ensures all buffered data is written to the underlying {@link Writer}\n   * and flushes that writer.\n   */\n  public void flush() throws IOException {\n    if (stackSize == 0) {\n      throw new IllegalStateException(\"JsonWriter is closed.\");\n    }\n    out.flush();\n  }\n\n  /**\n   * Flushes and closes this writer and the underlying {@link Writer}.\n   *\n   * @throws IOException if the JSON document is incomplete.\n   */\n  public void close() throws IOException {\n    out.close();\n\n    int size = stackSize;\n    if (size > 1 || size == 1 && stack[size - 1] != NONEMPTY_DOCUMENT) {\n      throw new IOException(\"Incomplete document\");\n    }\n    stackSize = 0;\n  }\n\n  private void string(String value) throws IOException {\n    String[] replacements = htmlSafe ? HTML_SAFE_REPLACEMENT_CHARS : REPLACEMENT_CHARS;\n    out.write(\"\\\"\");\n    int last = 0;\n    int length = value.length();\n    for (int i = 0; i < length; i++) {\n      char c = value.charAt(i);\n      String replacement;\n      if (c < 128) {\n        replacement = replacements[c];\n        if (replacement == null) {\n          continue;\n        }\n      } else if (c == '\\u2028') {\n        replacement = \"\\\\u2028\";\n      } else if (c == '\\u2029') {\n        replacement = \"\\\\u2029\";\n      } else {\n        continue;\n      }\n      if (last < i) {\n        out.write(value, last, i - last);\n      }\n      out.write(replacement);\n      last = i + 1;\n    }\n    if (last < length) {\n      out.write(value, last, length - last);\n    }\n    out.write(\"\\\"\");\n  }\n\n  private void newline() throws IOException {\n    if (indent == null) {\n      return;\n    }\n\n    out.write(\"\\n\");\n    for (int i = 1, size = stackSize; i < size; i++) {\n      out.write(indent);\n    }\n  }\n\n```\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"gson/src/main/java/com/google/gson/stream/JsonWriter.java\",\n      \"search\": \"    if (Double.isNaN(value) || Double.isInfinite(value)) {\",\n      \"replace\": \"    if (!lenient && (Double.isNaN(value) || Double.isInfinite(value))) {\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+            "search": "    if (Double.isNaN(value) || Double.isInfinite(value)) {",
+            "replace": "    if (!lenient && (Double.isNaN(value) || Double.isInfinite(value))) {"
+          }
+        ],
+        "edited_files": [
+          "gson/src/main/java/com/google/gson/stream/JsonWriter.java"
+        ],
+        "model_patch": "diff --git a/gson/src/main/java/com/google/gson/stream/JsonWriter.java b/gson/src/main/java/com/google/gson/stream/JsonWriter.java\nindex e2fc196..418a5aa 100644\n--- a/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n+++ b/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n@@ -491,7 +491,7 @@ public class JsonWriter implements Closeable, Flushable {\n    * @return this writer.\n    */\n   public JsonWriter value(double value) throws IOException {\n-    if (Double.isNaN(value) || Double.isInfinite(value)) {\n+    if (!lenient && (Double.isNaN(value) || Double.isInfinite(value))) {\n       throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\n     }\n     writeDeferredName();\n",
+        "compile_checked": true,
+        "compile_passed": true,
+        "compile_error": "",
+        "self_test_status": "passed",
+        "self_test_passed": true,
+        "self_test_error": "",
+        "warnings": [],
+        "token_usage": {
+          "prompt_tokens": 2965,
+          "completion_tokens": 621,
+          "total_tokens": 3586
+        },
+        "latency_seconds": 47.39,
+        "status": "self_test_passed",
+        "baseline_test_passed": true
+      }
+    ]
+  },
+  "swebench_evaluation": {
+    "instance_id": "google__gson-1093",
+    "model_name_or_path": "gpt-oss-120b-cond-C-selftest",
+    "patch_generated": true,
+    "patch_applied": true,
+    "f2p_passed": 1,
+    "f2p_total": 1,
+    "p2p_passed": 4,
+    "p2p_total": 4,
+    "resolved": true,
+    "eval_duration_seconds": 68.72,
+    "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/google__gson-1093_cond_C_1798569920/gpt-oss-120b-cond-C-selftest/google__gson-1093/report.json",
+    "failure_reason": "",
+    "test_output_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/google__gson-1093_cond_C_1798569920/gpt-oss-120b-cond-C-selftest/google__gson-1093/test_output.txt",
+    "f2p_failed_tests": [],
+    "p2p_failed_tests": []
+  },
+  "verification_attempts": [
+    {
+      "verification_attempt": 1,
+      "feedback_mode": "none (zero-oracle)",
+      "feedback_prompt": "",
+      "feedback_summary": "",
+      "repair_attempts_in_round": 1,
+      "repair_tokens_in_round": {
+        "prompt_tokens": 2965,
+        "completion_tokens": 621,
+        "total_tokens": 3586
+      },
+      "repair_latency_seconds": 47.55,
+      "compile_checked": true,
+      "compile_passed": true,
+      "compile_error": "",
+      "model_patch": "diff --git a/gson/src/main/java/com/google/gson/stream/JsonWriter.java b/gson/src/main/java/com/google/gson/stream/JsonWriter.java\nindex e2fc196..418a5aa 100644\n--- a/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n+++ b/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n@@ -491,7 +491,7 @@ public class JsonWriter implements Closeable, Flushable {\n    * @return this writer.\n    */\n   public JsonWriter value(double value) throws IOException {\n-    if (Double.isNaN(value) || Double.isInfinite(value)) {\n+    if (!lenient && (Double.isNaN(value) || Double.isInfinite(value))) {\n       throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\n     }\n     writeDeferredName();\n",
+      "edited_files": [
+        "gson/src/main/java/com/google/gson/stream/JsonWriter.java"
+      ],
+      "patch_generated": true,
+      "patch_applied": true,
+      "f2p_passed": 1,
+      "f2p_total": 1,
+      "p2p_passed": 4,
+      "p2p_total": 4,
+      "resolved": true,
+      "eval_duration_seconds": 68.72,
+      "failure_reason": "",
+      "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/google__gson-1093_cond_C_1798569920/gpt-oss-120b-cond-C-selftest/google__gson-1093/report.json"
+    }
+  ]
+}

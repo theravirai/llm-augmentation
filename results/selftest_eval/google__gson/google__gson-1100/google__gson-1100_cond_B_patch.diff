@@ -1,0 +1,15 @@
+diff --git a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
+index 95eb42b..d7583da 100644
+--- a/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
++++ b/gson/src/main/java/com/google/gson/DefaultDateTypeAdapter.java
+@@ -85,6 +85,10 @@ final class DefaultDateTypeAdapter extends TypeAdapter<Date> {
+   @Override
+   public void write(JsonWriter out, Date value) throws IOException {
+     synchronized (localFormat) {
++      if (value == null) {
++        out.nullValue();
++        return;
++      }
+       String dateFormatAsString = enUsFormat.format(value);
+       out.value(dateFormatAsString);
+     }

@@ -253,26 +253,27 @@
     "repo": "apache/lucene",
     "base_commit": "0ea8035612344e861bbdeaffca2255e5e1480a6a",
     "build_system": "gradle",
-    "test_rel_path": "lucene/queries/src/test/org/apache/lucene/queries/intervals/SelfReproTest_11760.java",
-    "test_class": "org.apache.lucene.queries.intervals.SelfReproTest_11760",
+    "test_rel_path": "lucene/queries/src/test/org/apache/lucene/queries/intervals/TestSelfRepro_11760.java",
+    "test_class": "org.apache.lucene.queries.intervals.TestSelfRepro_11760",
     "test_module": "",
-    "rationale": "The bug is that IntervalBuilder.NO_INTERVALS returns DocIdSetIterator.NO_MORE_DOCS from docID() even when the iterator is unpositioned. According to DocIdSetIterator contract, an unpositioned iterator must return -1. This test accesses the package\u2011private NO_INTERVALS instance (allowed because the test resides in the same package), obtains its IntervalIterator, and asserts that docID() is -1 before any positioning. On the unpatched base commit the iterator returns NO_MORE_DOCS, causing the test to fail; after the fix it will return -1 and the test will pass.",
-    "valid": false,
+    "rationale": "",
+    "valid": true,
     "compiled_on_base": true,
-    "failed_on_base": false,
-    "base_status": "infra_error",
-    "base_failure_summary": "> Task :lucene:codecs:processResources UP-TO-DATE\n> Task :lucene:test-framework:processResources UP-TO-DATE\n> Task :lucene:queries:copyTestResources NO-SOURCE\n> Task :lucene:queries:processTestResources NO-SOURCE\nCaught exception: Couldn't poll for events, error = 4\nnet.rubygrapefruit.platform.NativeException: Couldn't poll for events, error = 4\n\tat net.rubygrapefruit.platform.internal.jni.AbstractFileEventFunctions$NativeFileWatcher.executeRunLoop0(Native Method)\n\tat net.rubygrapefruit.platform.internal.jni.AbstractFileEventFunctions$NativeFileWatcher.access$100(AbstractFileEventFunctions.java:159)\n\tat net.rubygrapefruit.platform.internal.jni.AbstractFileEventFunctions$NativeFileWatcher$1.run(AbstractFileEventFunctions.java:173)\n> Task :gitStatus\n> Task :errorProneSkipped\nWARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)\n> Task :lucene:core:compileJava UP-TO-DATE\n> Task :lucene:core:classes UP-TO-DATE\n> Task :lucene:core:jar UP-TO-DATE\n> Task :lucene:codecs:compileJava UP-TO-DATE\n> Task :lucene:codecs:classes UP-TO-DATE\n> Task :lucene:codecs:jar UP-TO-DATE\n> Task :lucene:queries:compileJava UP-TO-DATE\n> Task :lucene:queries:classes UP-TO-DATE\n> Task :lucene:expressions:compileJava UP-TO-DATE\n> Task :lucene:expressions:classes UP-TO-DATE\n> Task :lucene:expressions:jar UP-TO-DATE\n> Task :lucene:test-framework:compileJava UP-TO-DATE\n> Task :lucene:test-framework:classes UP-TO-DATE\n> Task :lucene:test-framework:jar UP-TO-DATE\n> Task :lucene:queries:compileTestJava UP-TO-DATE\n> Task :lucene:queries:testClasses UP-TO-DATE\n> Task :lucene:queries:test\n---------------------------------------------------------------\n|  Results: SUCCESS (0 tests, 0 passed, 0 failed, 0 skipped)  |\n---------------------------------------------------------------\n> Task :lucene:queries:wipeTaskTemp\nFAILURE: Build failed with an exception.\n* Where:\nScript '/testbed/gradle/testing/fail-on-no-tests.gradle' line: 56\n* What went wrong:\nNo tests found for the given filters?\n* Try:\n> Run with --stacktrace option to get the stack trace.\n> Run with --info or --debug option to get more log output.\n> Run with --scan to get full insights.\n* Get more help at https://help.gradle.org\nBUILD FAILED in 32s\n21 actionable tasks: 5 executed, 16 up-to-date",
-    "generation_attempts": 2,
+    "failed_on_base": true,
+    "base_status": "failed",
+    "base_failure_kind": "assertion",
+    "base_failure_summary": "org.apache.lucene.queries.intervals.TestSelfRepro_11760 > testNoIntervalsDocIdUnpositioned FAILED\n    java.lang.AssertionError: docID should be -1 before iteration expected:<-1> but was:<2147483647>\norg.apache.lucene.queries.intervals.TestSelfRepro_11760 STANDARD_ERROR\n   >     java.lang.AssertionError: docID should be -1 before iteration expected:<-1> but was:<2147483647>\n> Task :lucene:queries:test FAILED\nERROR: The following test(s) have failed:\nBUILD FAILED in 34s",
+    "generation_attempts": 1,
     "token_usage": {
-      "prompt_tokens": 180042,
-      "completion_tokens": 2016,
-      "total_tokens": 182058
+      "prompt_tokens": 96981,
+      "completion_tokens": 1912,
+      "total_tokens": 98893
     },
-    "latency_seconds": 306.12,
-    "sha256": "fb796582453f8070c1a854e2a9c73b4996b14e310d3738a9189ab1cb2db6ef10",
+    "latency_seconds": 320.45,
+    "sha256": "ef5cf5841350d6e224af6c6eb2938edea646f2dd132bd1fb8396c311db10e880",
     "model": "gpt-oss-120b",
-    "created_at_utc": "2026-12-28T21:16:19.085172+00:00",
-    "system_prompt": "You are an expert Java software engineer writing a single, minimal, deterministic JUnit regression test that reproduces the bug described in a GitHub issue report.\nYou have read-only access to the unpatched repository at `base_commit` via:\n- find_files: Find files matching a glob pattern (e.g. '*JsonReader*Test*.java', 'pom.xml').\n- list_directory: List directory layout and packages.\n- search_source_code: Search for classes, methods, or existing tests.\n- read_source_file: Read source lines from production and existing test files.\n\nCRITICAL RULES:\n1. First inspect the relevant public production API AND 1-2 existing neighbor test files in the same module/package to match the repository's EXACT Java language level, JUnit version (JUnit 4 vs JUnit 5), imports, base test class (if required), and test directory layout.\n2. Write a self-contained test class with a UNIQUE name containing `SelfReproTest` (do NOT overwrite any existing repository file) placed in the appropriate test source directory and package so it can access public/package-private APIs cleanly.\n3. The test MUST assert the CORRECT expected behavior described in the issue report \u2014 so that:\n   - It COMPILES cleanly against the unpatched `base_commit`.\n   - It FAILS on the unpatched `base_commit` (reproducing the reported bug!).\n   - It PASSES once the bug is properly fixed.\n4. Do NOT over-specify unstated exact error message strings unless the issue explicitly quotes them; assert exception type / behavioral contract instead.\n5. Keep the test fast, deterministic (no network, no sleeps, no randomness), and focused on the core defect described in the issue (including edge cases explicitly mentioned in the issue).\n6. Do NOT modify production code. Return your final answer strictly as a JSON code block:\n```json\n{\n  \"test_rel_path\": \"module/src/test/java/pkg/SelfReproTest_1234.java\",\n  \"test_class\": \"pkg.SelfReproTest_1234\",\n  \"test_module\": \"module_dir_or_empty_string\",\n  \"rationale\": \"Concise description of how this test reproduces the issue and verifies the fix\",\n  \"test_code\": \"package pkg;\\n...\"\n}\n```"
+    "created_at_utc": "2026-12-29T16:22:18.044396+00:00",
+    "system_prompt": "You are an expert Java software engineer writing a single, minimal, deterministic JUnit regression test that reproduces the bug described in a GitHub issue report.\nYou have read-only access to the unpatched repository at `base_commit` via:\n- find_files: Find files matching a glob pattern (e.g. '*JsonReader*Test*.java', 'pom.xml').\n- list_directory: List directory layout and packages.\n- search_source_code: Search for classes, methods, or existing tests.\n- read_source_file: Read source lines from production and existing test files.\n\nCRITICAL RULES:\n1. First inspect the relevant public production API AND 1-2 existing neighbor test files in the same module/package to match the repository's EXACT Java language level, JUnit version (JUnit 4 vs JUnit 5), imports, base test class (if required), and test directory layout.\n2. Write a self-contained test class with a UNIQUE name starting with `TestSelfRepro_` (e.g. `TestSelfRepro_1234` \u2014 MUST start with `Test` so Maven, Gradle, and Lucene's `**/Test*.class` filters all discover it; do NOT overwrite any existing repository file) placed in the appropriate test source directory and package so it can access public/package-private APIs cleanly.\n3. The test MUST assert the CORRECT expected behavior described in the issue report \u2014 so that:\n   - It COMPILES cleanly against the unpatched `base_commit`.\n   - It sets up VALID preconditions (e.g., valid JSON input before reaching `END_DOCUMENT`, properly initialized objects/builders, non-null inputs unless testing null handling) so it fails on the ACTUAL reported bug rather than throwing an unintended setup exception such as `EOFException` or `NullPointerException`!\n   - For Ant / Lombok tasks, compiled project classes are already on `build/` on the test classpath \u2014 do NOT search for or assert that `lombok.jar` exists on `java.class.path`; invoke Lombok APIs directly (or use existing helper classes in `test/` like `TestClassFileMetaData`, `ClassFileMetaData`, `PostCompiler`, `DirectoryRunner`).\n   - It FAILS on the unpatched `base_commit` (prefer an assertion failure on the buggy return value/state; use an unexpected exception failure ONLY if the issue report itself states that an exception is thrown).\n   - It PASSES once the bug is properly fixed.\n4. Do NOT over-specify unstated exact error message strings unless the issue explicitly quotes them; assert exception type / behavioral contract instead.\n5. Keep the test fast, deterministic (no network, no sleeps, no randomness), and focused on the core defect described in the issue (including edge cases explicitly mentioned in the issue).\n6. Do NOT modify production code. Return your final answer as a small metadata JSON block followed by a raw Java code block (do NOT put Java code inside a JSON string \u2014 keep it unescaped in the ```java block):\n```json\n{\n  \"test_rel_path\": \"module/src/test/java/pkg/TestSelfRepro_1234.java\",\n  \"test_class\": \"pkg.TestSelfRepro_1234\",\n  \"test_module\": \"module_dir_or_empty_string\",\n  \"rationale\": \"Concise description of how this test reproduces the issue and verifies the fix\"\n}\n```\n```java\npackage pkg;\n...\n```"
   },
   "evaluation": {
     "task_id": "apache__lucene-11760",
@@ -319,8 +320,8 @@
       "compile_passed": true,
       "baseline_test_passed": true,
       "repair_attempts": 4,
-      "repair_tokens": 16523,
-      "repair_latency_seconds": 469.4,
+      "repair_tokens": 17892,
+      "repair_latency_seconds": 718.73,
       "swebench_evaluated": true,
       "f2p_passed": 0,
       "f2p_total": 1,
@@ -335,15 +336,15 @@
       "initial_p2p_total": 11,
       "verification_attempts": 1,
       "verification_feedback_mode": "none (single-shot zero-oracle)",
-      "verification_latency_seconds": 337.19,
+      "verification_latency_seconds": 331.67,
       "self_test_generated": true,
-      "self_test_valid": false,
-      "self_test_passed": null,
-      "self_test_retries": 0,
-      "self_test_tokens": 182058,
-      "self_test_latency_seconds": 306.12,
-      "self_test_rel_path": "lucene/queries/src/test/org/apache/lucene/queries/intervals/SelfReproTest_11760.java",
-      "self_test_class": "org.apache.lucene.queries.intervals.SelfReproTest_11760"
+      "self_test_valid": true,
+      "self_test_passed": true,
+      "self_test_retries": 1,
+      "self_test_tokens": 98893,
+      "self_test_latency_seconds": 320.45,
+      "self_test_rel_path": "lucene/queries/src/test/org/apache/lucene/queries/intervals/TestSelfRepro_11760.java",
+      "self_test_class": "org.apache.lucene.queries.intervals.TestSelfRepro_11760"
     }
   },
   "patch_synthesis": {
@@ -358,24 +359,22 @@
     "compile_passed": true,
     "baseline_test_passed": true,
     "self_test_generated": true,
-    "self_test_valid": false,
-    "self_test_passed": null,
-    "self_test_retries": 0,
-    "self_test_tokens": 182058,
-    "self_test_latency_seconds": 306.12,
-    "self_test_rel_path": "lucene/queries/src/test/org/apache/lucene/queries/intervals/SelfReproTest_11760.java",
-    "self_test_class": "org.apache.lucene.queries.intervals.SelfReproTest_11760",
+    "self_test_valid": true,
+    "self_test_passed": true,
+    "self_test_retries": 1,
+    "self_test_tokens": 98893,
+    "self_test_latency_seconds": 320.45,
+    "self_test_rel_path": "lucene/queries/src/test/org/apache/lucene/queries/intervals/TestSelfRepro_11760.java",
+    "self_test_class": "org.apache.lucene.queries.intervals.TestSelfRepro_11760",
     "self_test_error": "",
     "repair_attempts": 4,
     "token_usage": {
-      "prompt_tokens": 12829,
-      "completion_tokens": 3694,
-      "total_tokens": 16523
+      "prompt_tokens": 13212,
+      "completion_tokens": 4680,
+      "total_tokens": 17892
     },
-    "latency_seconds": 469.4,
-    "warnings": [
-      "Search block not matched in lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java"
-    ],
+    "latency_seconds": 718.73,
+    "warnings": [],
     "compile_error": "",
     "system_prompt": "You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.\nYou MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.\nReview EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.\nPreserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.\nWhen converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.\nBefore emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.\nCarefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.\nUse exact APIs, types, imports, and code style/formatting conventions already used in the repository.\nIn each `search` field, copy existing lines VERBATIM with exact whitespace and indentation (do NOT include `// --- Lines ... ---` headers).\nReturn STRICT JSON in this exact format:\n```json\n{\n  \"edits\": [\n    {\n      \"file\": \"exact/relative/path.java\",\n      \"search\": \"exact verbatim existing code snippet from the file\",\n      \"replace\": \"exact replacement code snippet\"\n    }\n  ]\n}\n```",
     "initial_user_prompt": "### Target Repository: apache/lucene\n### Issue Description:\nIntervalBuilder.NO_INTERVALS returns wrong docId when unpositioned\n### Description\n\nDocIdSetIterators should return -1 when they are unpositioned, but \r\nIntervalBuilder.NO_INTERVALS always returns NO_MORE_DOCS.  This\r\ncan lead to exceptions when an empty interval query (for example, a\r\ntext string made entirely of stopwords) is combined in a conjunction.\n\n### Version and environment details\n\n_No response_\n\n\n### Stage-1 Fault Localization (Condition C):\n- Localized files: ['lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java']\n- Localized methods: ['org.apache.lucene.queries.intervals.IntervalBuilder.NO_INTERVALS.docID']\n- Diagnosis summary: The static constant NO_INTERVALS provides an IntervalsSource that returns an anonymous IntervalIterator. Its docID() implementation incorrectly returns NO_MORE_DOCS (Integer.MAX_VALUE) instead of the expected unpositioned sentinel value -1 (DocIdSetIterator.UNPOSITIONED). When this iterator participates in a conjunction, ConjunctionIntervalIterator builds a DocIdSetIterator approximation via ConjunctionUtils.intersectIterators. The approximation expects sub\u2011iterators to report docID = -1 before any nextDoc/advance call. Because NO_INTERVALS reports NO_MORE_DOCS, the approximation treats the iterator as already exhausted, leading to illegal state transitions and exceptions when an empty interval query (e.g., all stopwords) is combined with other interval sources. The fix is to change IntervalBuilder.NO_INTERVALS.docID() to return DocIdSetIterator.UNPOSITIONED (-1) so that unpositioned iterators behave correctly in conjunctions.\n\n### Source Code (strictly scoped to localized files):\n### File: `lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java` (localized lines: [270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283])\nLocalized line anchors:\n- Line 270: `@Override` [in `public float matchCost() {`]\n- Line 271: `public int docID() {` [in `public float matchCost() {`]\n- Line 272: `return NO_MORE_DOCS;` [in `public int docID() {`]\n- Line 273: `}` [in `public int docID() {`]\n- Line 274: `` [in `public int docID() {`]\n- Line 275: `@Override` [in `public int docID() {`]\n- Line 276: `public int nextDoc() {` [in `public int docID() {`]\n- Line 277: `return NO_MORE_DOCS;` [in `public int nextDoc() {`]\n- Line 278: `}` [in `public int nextDoc() {`]\n- Line 279: `` [in `public int nextDoc() {`]\n- Line 280: `@Override` [in `public int nextDoc() {`]\n- Line 281: `public int advance(int target) {` [in `public int nextDoc() {`]\n- Line 282: `return NO_MORE_DOCS;` [in `public int advance(int target) {`]\n- Line 283: `}` [in `public int advance(int target) {`]\n```java\n// --- Lines 1-45 ---\n/*\n * Licensed to the Apache Software Foundation (ASF) under one or more\n * contributor license agreements.  See the NOTICE file distributed with\n * this work for additional information regarding copyright ownership.\n * The ASF licenses this file to You under the Apache License, Version 2.0\n * (the \"License\"); you may not use this file except in compliance with\n * the License.  You may obtain a copy of the License at\n *\n *     http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\n\n/*\n * Code adopted from ASL-licensed Elasticsearch.\n * https://github.com/elastic/elasticsearch/blob/7.10/server/src/main/java/org/elasticsearch/index/query/IntervalBuilder.java\n *\n * Licensed to Elasticsearch under one or more contributor\n * license agreements. See the NOTICE file distributed with\n * this work for additional information regarding copyright\n * ownership. Elasticsearch licenses this file to you under\n * the Apache License, Version 2.0 (the \"License\"); you may\n * not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n *    http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing,\n * software distributed under the License is distributed on an\n * \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY\n * KIND, either express or implied.  See the License for the\n * specific language governing permissions and limitations\n * under the License.\n */\n\npackage org.apache.lucene.queries.intervals;\n\nimport java.io.IOException;\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.Collections;\n\n// --- Lines 160-325 ---\n    }\n    ts.end();\n    return terms;\n  }\n\n  private static IntervalsSource extend(IntervalsSource source, int precedingSpaces) {\n    if (precedingSpaces == 0) {\n      return source;\n    }\n    return Intervals.extend(source, precedingSpaces, 0);\n  }\n\n  private static IntervalsSource analyzeSynonyms(TokenStream ts, int maxGaps, boolean ordered)\n      throws IOException {\n    List<IntervalsSource> terms = new ArrayList<>();\n    List<IntervalsSource> synonyms = new ArrayList<>();\n    TermToBytesRefAttribute bytesAtt = ts.addAttribute(TermToBytesRefAttribute.class);\n    PositionIncrementAttribute posAtt = ts.addAttribute(PositionIncrementAttribute.class);\n    ts.reset();\n    int spaces = 0;\n    while (ts.incrementToken()) {\n      int posInc = posAtt.getPositionIncrement();\n      if (posInc > 0) {\n        if (synonyms.size() == 1) {\n          terms.add(extend(synonyms.get(0), spaces));\n        } else if (synonyms.size() > 1) {\n          terms.add(extend(Intervals.or(synonyms.toArray(new IntervalsSource[0])), spaces));\n        }\n        synonyms.clear();\n        spaces = posInc - 1;\n      }\n      synonyms.add(Intervals.term(BytesRef.deepCopyOf(bytesAtt.getBytesRef())));\n    }\n    if (synonyms.size() == 1) {\n      terms.add(extend(synonyms.get(0), spaces));\n    } else {\n      terms.add(extend(Intervals.or(synonyms.toArray(new IntervalsSource[0])), spaces));\n    }\n    return combineSources(terms, maxGaps, ordered);\n  }\n\n  private static List<IntervalsSource> analyzeGraph(TokenStream source) throws IOException {\n    source.reset();\n    GraphTokenStreamFiniteStrings graph = new GraphTokenStreamFiniteStrings(source);\n\n    List<IntervalsSource> clauses = new ArrayList<>();\n    int[] articulationPoints = graph.articulationPoints();\n    int lastState = 0;\n    int maxClauseCount = BooleanQuery.getMaxClauseCount();\n    for (int i = 0; i <= articulationPoints.length; i++) {\n      int start = lastState;\n      int end = -1;\n      if (i < articulationPoints.length) {\n        end = articulationPoints[i];\n      }\n      lastState = end;\n      if (graph.hasSidePath(start)) {\n        List<IntervalsSource> paths = new ArrayList<>();\n        Iterator<TokenStream> it = graph.getFiniteStrings(start, end);\n        while (it.hasNext()) {\n          TokenStream ts = it.next();\n          IntervalsSource phrase = combineSources(analyzeTerms(ts), 0, true);\n          if (paths.size() >= maxClauseCount) {\n            throw new BooleanQuery.TooManyClauses();\n          }\n          paths.add(phrase);\n        }\n        if (paths.size() > 0) {\n          clauses.add(Intervals.or(paths.toArray(new IntervalsSource[0])));\n        }\n      } else {\n        Iterator<TokenStream> it = graph.getFiniteStrings(start, end);\n        TokenStream ts = it.next();\n        clauses.addAll(analyzeTerms(ts));\n        assert it.hasNext() == false;\n      }\n    }\n    return clauses;\n  }\n\n  static final IntervalsSource NO_INTERVALS =\n      new IntervalsSource() {\n        @Override\n        public IntervalIterator intervals(String field, LeafReaderContext ctx) {\n          return new IntervalIterator() {\n            @Override\n            public int start() {\n              return NO_MORE_INTERVALS;\n            }\n\n            @Override\n            public int end() {\n              return NO_MORE_INTERVALS;\n            }\n\n            @Override\n            public int gaps() {\n              throw new UnsupportedOperationException();\n            }\n\n            @Override\n            public int nextInterval() {\n              return NO_MORE_INTERVALS;\n            }\n\n            @Override\n            public float matchCost() {\n              return 0;\n            }\n\n            @Override\n            public int docID() {\n              return NO_MORE_DOCS;\n            }\n\n            @Override\n            public int nextDoc() {\n              return NO_MORE_DOCS;\n            }\n\n            @Override\n            public int advance(int target) {\n              return NO_MORE_DOCS;\n            }\n\n            @Override\n            public long cost() {\n              return 0;\n            }\n          };\n        }\n\n        @Override\n        public IntervalMatchesIterator matches(String field, LeafReaderContext ctx, int doc) {\n          return null;\n        }\n\n        @Override\n        public void visit(String field, QueryVisitor visitor) {}\n\n        @Override\n        public int minExtent() {\n          return 0;\n        }\n\n        @Override\n        public Collection<IntervalsSource> pullUpDisjunctions() {\n          return Collections.emptyList();\n        }\n\n        @Override\n        public int hashCode() {\n          return 0;\n        }\n\n        @Override\n        public boolean equals(Object other) {\n          return other == this;\n        }\n\n        @Override\n        public String toString() {\n          return \"no_match\";\n        }\n      };\n}\n```\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).",
@@ -406,10 +405,10 @@
         "warnings": [],
         "token_usage": {
           "prompt_tokens": 2756,
-          "completion_tokens": 780,
-          "total_tokens": 3536
+          "completion_tokens": 866,
+          "total_tokens": 3622
         },
-        "latency_seconds": 247.52,
+        "latency_seconds": 229.8,
         "status": "compile_failed",
         "baseline_test_passed": null
       },
@@ -444,10 +443,10 @@
         "warnings": [],
         "token_usage": {
           "prompt_tokens": 3039,
-          "completion_tokens": 689,
-          "total_tokens": 3728
+          "completion_tokens": 614,
+          "total_tokens": 3653
         },
-        "latency_seconds": 76.26,
+        "latency_seconds": 70.55,
         "status": "compile_failed",
         "baseline_test_passed": null
       },
@@ -456,43 +455,6 @@
         "round_attempt": 3,
         "verification_attempt": 1,
         "user_prompt": "Your patch failed repository compilation / Checkstyle verification inside the target build environment.\nBuild error output:\n```text\n> Task :lucene:queries:compileJava FAILED\n\tat net.rubygrapefruit.platform.internal.jni.AbstractFileEventFunctions$NativeFileWatcher$1.run(AbstractFileEventFunctions.java:173)\n/testbed/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java:273: error: cannot find symbol\n              return DocIdSetIterator.UNPOSITIONED;\n                                     ^\n  symbol:   variable UNPOSITIONED\n  location: class DocIdSetIterator\nNote: Some input files use or override a deprecated API.\n> Compilation failed; see the compiler error output for details.\n```\nFix all compiler, API, and Checkstyle issues while editing ONLY the localized files, and return a complete updated JSON `edits` list against the original unpatched file contents.",
-        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java\",\n      \"search\": \"import java.util.Collections;\\nimport org.apache.lucene.search.DocIdSetIterator;\",\n      \"replace\": \"import java.util.Collections;\"\n    },\n    {\n      \"file\": \"lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java\",\n      \"search\": \"            @Override\\n            public int docID() {\\n              return NO_MORE_DOCS;\\n            }\",\n      \"replace\": \"            @Override\\n            public int docID() {\\n              return -1;\\n            }\"\n    }\n  ]\n}",
-        "parsed_edits": [
-          {
-            "file": "lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java",
-            "search": "import java.util.Collections;\nimport org.apache.lucene.search.DocIdSetIterator;",
-            "replace": "import java.util.Collections;"
-          },
-          {
-            "file": "lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java",
-            "search": "            @Override\n            public int docID() {\n              return NO_MORE_DOCS;\n            }",
-            "replace": "            @Override\n            public int docID() {\n              return -1;\n            }"
-          }
-        ],
-        "edited_files": [],
-        "model_patch": "",
-        "compile_checked": false,
-        "compile_passed": null,
-        "compile_error": "",
-        "self_test_status": "",
-        "self_test_passed": null,
-        "self_test_error": "",
-        "warnings": [
-          "Search block not matched in lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java"
-        ],
-        "token_usage": {
-          "prompt_tokens": 3393,
-          "completion_tokens": 1557,
-          "total_tokens": 4950
-        },
-        "latency_seconds": 36.07,
-        "status": "partial_search_match"
-      },
-      {
-        "attempt": 4,
-        "round_attempt": 4,
-        "verification_attempt": 1,
-        "user_prompt": "One or more of your `search` blocks did not match verbatim. Unmatched edit warnings: Search block not matched in lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java. Every `search` block MUST match verbatim against the ORIGINAL unpatched `base_commit` file contents provided above (NOT against your previous patches). Return a complete updated JSON `edits` list.",
         "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java\",\n      \"search\": \"            @Override\\n            public int docID() {\\n              return NO_MORE_DOCS;\\n            }\",\n      \"replace\": \"            @Override\\n            public int docID() {\\n              return -1;\\n            }\"\n    }\n  ]\n}",
         "parsed_edits": [
           {
@@ -508,17 +470,50 @@
         "compile_checked": true,
         "compile_passed": true,
         "compile_error": "",
-        "self_test_status": "",
-        "self_test_passed": null,
+        "self_test_status": "failed",
+        "self_test_passed": false,
+        "self_test_error": "org.apache.lucene.queries.intervals.TestSelfRepro_11760 > testNoIntervalsDocIdUnpositioned FAILED\n    java.lang.AssertionError: docID should be -1 before iteration expected:<-1> but was:<2147483647>\norg.apache.lucene.queries.intervals.TestSelfRepro_11760 STANDARD_ERROR\n   >     java.lang.AssertionError: docID should be -1 before iteration expected:<-1> but was:<2147483647>\n> Task :lucene:queries:test FAILED\nERROR: The following test(s) have failed:\nBUILD FAILED in 34s",
+        "warnings": [],
+        "token_usage": {
+          "prompt_tokens": 3393,
+          "completion_tokens": 834,
+          "total_tokens": 4227
+        },
+        "latency_seconds": 201.69,
+        "status": "self_test_failed",
+        "baseline_test_passed": true
+      },
+      {
+        "attempt": 4,
+        "round_attempt": 4,
+        "verification_attempt": 1,
+        "user_prompt": "Your patch compiled and passed existing baseline tests, but FAILED the frozen independent reproduction test (generated strictly from the Issue Description; you MUST keep the test frozen and revise ONLY the localized production files).\nFrozen test class: `org.apache.lucene.queries.intervals.TestSelfRepro_11760` (`lucene/queries/src/test/org/apache/lucene/queries/intervals/TestSelfRepro_11760.java`)\n```java\npackage org.apache.lucene.queries.intervals;\n\nimport org.apache.lucene.tests.util.LuceneTestCase;\n\n/**\n * Regression test for LUCENE-??? (IntervalBuilder.NO_INTERVALS returns wrong docId when unpositioned).\n *\n * The iterator returned by {@link IntervalBuilder#NO_INTERVALS} should have {@code docID()}\n * equal to -1 before any {@code nextDoc()} call. The current buggy implementation returns\n * {@code NO_MORE_DOCS}, causing failures when such an empty interval source is used in a\n * conjunction.\n */\npublic class TestSelfRepro_11760 extends LuceneTestCase {\n\n  public void testNoIntervalsDocIdUnpositioned() throws Exception {\n    // Obtain the NO_INTERVALS source (package\u2011private static final field)\n    IntervalsSource source = IntervalBuilder.NO_INTERVALS;\n\n    // The iterator does not need a real LeafReaderContext; it is ignored for NO_INTERVALS.\n    IntervalIterator iterator = source.intervals(\"anyField\", null);\n\n    // Before any positioning the docID must be -1 (unpositioned state).\n    assertEquals(\"docID should be -1 before iteration\", -1, iterator.docID());\n  }\n}\n```\nFailure output (status: `failed`):\n```text\norg.apache.lucene.queries.intervals.TestSelfRepro_11760 > testNoIntervalsDocIdUnpositioned FAILED\n    java.lang.AssertionError: docID should be -1 before iteration expected:<-1> but was:<2147483647>\norg.apache.lucene.queries.intervals.TestSelfRepro_11760 STANDARD_ERROR\n   >     java.lang.AssertionError: docID should be -1 before iteration expected:<-1> but was:<2147483647>\n> Task :lucene:queries:test FAILED\nERROR: The following test(s) have failed:\nBUILD FAILED in 34s\n```\nDiagnose why your implementation patch still fails the issue scenario, revise the implementation strictly within the localized production files, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents.",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java\",\n      \"search\": \"            public int docID() {\\n              return NO_MORE_DOCS;\\n            }\",\n      \"replace\": \"            public int docID() {\\n              return -1;\\n            }\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java",
+            "search": "            public int docID() {\n              return NO_MORE_DOCS;\n            }",
+            "replace": "            public int docID() {\n              return -1;\n            }"
+          }
+        ],
+        "edited_files": [
+          "lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java"
+        ],
+        "model_patch": "diff --git a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java\nindex b6e1727..f5b0850 100644\n--- a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java\n+++ b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java\n@@ -269,7 +269,7 @@ final class IntervalBuilder {\n \n             @Override\n             public int docID() {\n-              return NO_MORE_DOCS;\n+              return -1;\n             }\n \n             @Override\n",
+        "compile_checked": true,
+        "compile_passed": true,
+        "compile_error": "",
+        "self_test_status": "passed",
+        "self_test_passed": true,
         "self_test_error": "",
         "warnings": [],
         "token_usage": {
-          "prompt_tokens": 3641,
-          "completion_tokens": 668,
-          "total_tokens": 4309
+          "prompt_tokens": 4024,
+          "completion_tokens": 2366,
+          "total_tokens": 6390
         },
-        "latency_seconds": 108.95,
-        "status": "compile_passed",
+        "latency_seconds": 216.03,
+        "status": "self_test_passed",
         "baseline_test_passed": true
       }
     ]
@@ -533,10 +528,10 @@
     "p2p_passed": 11,
     "p2p_total": 11,
     "resolved": false,
-    "eval_duration_seconds": 337.19,
-    "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/apache__lucene-11760_cond_C_1798494326/gpt-oss-120b-cond-C-selftest/apache__lucene-11760/report.json",
+    "eval_duration_seconds": 331.67,
+    "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/apache__lucene-11760_cond_C_1798579280/gpt-oss-120b-cond-C-selftest/apache__lucene-11760/report.json",
     "failure_reason": "Failed 1/1 FAIL_TO_PASS test(s)",
-    "test_output_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/apache__lucene-11760_cond_C_1798494326/gpt-oss-120b-cond-C-selftest/apache__lucene-11760/test_output.txt",
+    "test_output_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/apache__lucene-11760_cond_C_1798579280/gpt-oss-120b-cond-C-selftest/apache__lucene-11760/test_output.txt",
     "f2p_failed_tests": [
       "org.apache.lucene.queries.intervals.TestIntervalBuilder > testEmptyIntervals"
     ],
@@ -550,11 +545,11 @@
       "feedback_summary": "",
       "repair_attempts_in_round": 4,
       "repair_tokens_in_round": {
-        "prompt_tokens": 12829,
-        "completion_tokens": 3694,
-        "total_tokens": 16523
+        "prompt_tokens": 13212,
+        "completion_tokens": 4680,
+        "total_tokens": 17892
       },
-      "repair_latency_seconds": 469.4,
+      "repair_latency_seconds": 718.73,
       "compile_checked": true,
       "compile_passed": true,
       "compile_error": "",
@@ -569,9 +564,9 @@
       "p2p_passed": 11,
       "p2p_total": 11,
       "resolved": false,
-      "eval_duration_seconds": 337.19,
+      "eval_duration_seconds": 331.67,
       "failure_reason": "Failed 1/1 FAIL_TO_PASS test(s)",
-      "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/apache__lucene-11760_cond_C_1798494326/gpt-oss-120b-cond-C-selftest/apache__lucene-11760/report.json"
+      "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/apache__lucene-11760_cond_C_1798579280/gpt-oss-120b-cond-C-selftest/apache__lucene-11760/report.json"
     }
   ]
 }

@@ -1,0 +1,32 @@
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/XYCircle.java b/lucene/core/src/java/org/apache/lucene/geo/XYCircle.java
+index aea05e4..b97d5d9 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/XYCircle.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/XYCircle.java
+@@ -83,9 +83,9 @@ public final class XYCircle extends XYGeometry {
+ 
+   @Override
+   public int hashCode() {
+-    int result = Float.hashCode(x);
+-    result = 31 * result + Float.hashCode(y);
+-    result = 31 * result + Float.hashCode(radius);
++    int result = Float.hashCode(x == 0.0f ? 0.0f : x);
++    result = 31 * result + Float.hashCode(y == 0.0f ? 0.0f : y);
++    result = 31 * result + Float.hashCode(radius == 0.0f ? 0.0f : radius);
+     return result;
+   }
+ 
+diff --git a/lucene/core/src/java/org/apache/lucene/geo/XYPoint.java b/lucene/core/src/java/org/apache/lucene/geo/XYPoint.java
+index e2afddb..8a9b2d3 100644
+--- a/lucene/core/src/java/org/apache/lucene/geo/XYPoint.java
++++ b/lucene/core/src/java/org/apache/lucene/geo/XYPoint.java
+@@ -70,8 +70,8 @@ public final class XYPoint extends XYGeometry {
+ 
+   @Override
+   public int hashCode() {
+-    int result = Float.hashCode(x);
+-    result = 31 * result + Float.hashCode(y);
++    int result = Float.hashCode(x == 0.0f ? 0.0f : x);
++    result = 31 * result + Float.hashCode(y == 0.0f ? 0.0f : y);
+     return result;
+   }
+ 

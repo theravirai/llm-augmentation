@@ -16,9 +16,9 @@
 | **Patch Generated** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Baseline Smoke Test** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Self-Test Valid (Base Fail)** | ❌ No | ❌ No | ❌ No |
-| **Self-Test Passed (Patch)** | N/A | N/A | N/A |
-| **Self-Test Impl Retries** | 0 | 0 | 0 |
+| **Self-Test Valid (Base Fail)** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Self-Test Passed (Patch)** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Self-Test Impl Retries** | 1 | 1 | 1 |
 | **FAIL_TO_PASS** | 0/1 | 0/1 | 0/1 |
 | **PASS_TO_PASS** | 11/11 | 11/11 | 11/11 |
 | **SWE-bench Resolved** | ❌ No | ❌ No | ❌ No |

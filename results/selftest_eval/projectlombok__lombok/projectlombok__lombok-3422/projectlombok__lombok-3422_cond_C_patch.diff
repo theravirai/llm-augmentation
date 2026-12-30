@@ -1,0 +1,53 @@
+diff --git a/src/core/lombok/javac/handlers/HandleHelper.java b/src/core/lombok/javac/handlers/HandleHelper.java
+index 35b0c4f..6f3e63d 100644
+--- a/src/core/lombok/javac/handlers/HandleHelper.java
++++ b/src/core/lombok/javac/handlers/HandleHelper.java
+@@ -43,6 +43,7 @@ import com.sun.tools.javac.tree.JCTree.JCIdent;
+ import com.sun.tools.javac.tree.JCTree.JCMethodInvocation;
+ import com.sun.tools.javac.tree.JCTree.JCStatement;
+ import com.sun.tools.javac.tree.JCTree.JCVariableDecl;
++import com.sun.tools.javac.tree.JCTree.JCMethodDecl;
+ import com.sun.tools.javac.util.List;
+ import com.sun.tools.javac.util.ListBuffer;
+ import com.sun.tools.javac.util.Name;
+@@ -61,12 +62,21 @@ public class HandleHelper extends JavacAnnotationHandler<Helper> {
+ 	private List<JCStatement> getStatementsFromJcNode(JCTree tree) {
+ 		if (tree instanceof JCBlock) return ((JCBlock) tree).stats;
+ 		if (tree instanceof JCCase) return ((JCCase) tree).stats;
++		if (tree instanceof JCMethodDecl) {
++			JCMethodDecl md = (JCMethodDecl) tree;
++			return md.body != null ? md.body.stats : List.<JCStatement>nil();
++		}
+ 		return null;
+ 	}
+ 	
+ 	private void setStatementsOfJcNode(JCTree tree, List<JCStatement> statements) {
+ 		if (tree instanceof JCBlock) ((JCBlock) tree).stats = statements;
+ 		else if (tree instanceof JCCase) ((JCCase) tree).stats = statements;
++		else if (tree instanceof JCMethodDecl) {
++			JCMethodDecl md = (JCMethodDecl) tree;
++			if (md.body == null) throw new IllegalArgumentException("Can't set statements on method without body");
++			md.body.stats = statements;
++		}
+ 		else throw new IllegalArgumentException("Can't set statements on node type: " + tree.getClass());
+ 	}
+ 	
+@@ -75,8 +85,16 @@ public class HandleHelper extends JavacAnnotationHandler<Helper> {
+ 		
+ 		deleteAnnotationIfNeccessary(annotationNode, Helper.class);
+ 		JavacNode annotatedType = annotationNode.up();
+-		JavacNode containingBlock = annotatedType == null ? null : annotatedType.directUp();
+-		List<JCStatement> origStatements = getStatementsFromJcNode(containingBlock == null ? null : containingBlock.get());
++JavacNode containingBlock = annotatedType == null ? null : annotatedType.directUp();
++	List<JCStatement> origStatements = getStatementsFromJcNode(containingBlock == null ? null : containingBlock.get());
++	if (origStatements == null && annotatedType != null) {
++		// Fallback: the helper class might be directly inside a method without an explicit block.
++		JavacNode methodNode = annotatedType.up();
++		if (methodNode != null && methodNode.getKind() == Kind.METHOD) {
++			JCMethodDecl md = (JCMethodDecl) methodNode.get();
++			origStatements = md.body != null ? md.body.stats : List.<JCStatement>nil();
++		}
++	}
+ 		
+ 		if (annotatedType == null || annotatedType.getKind() != Kind.TYPE || origStatements == null) {
+ 			annotationNode.addError("@Helper is legal only on method-local classes.");

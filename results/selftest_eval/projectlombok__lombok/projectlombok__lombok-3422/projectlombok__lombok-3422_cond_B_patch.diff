@@ -1,0 +1,34 @@
+diff --git a/src/core/lombok/javac/handlers/HandleHelper.java b/src/core/lombok/javac/handlers/HandleHelper.java
+index 35b0c4f..ecb7c39 100644
+--- a/src/core/lombok/javac/handlers/HandleHelper.java
++++ b/src/core/lombok/javac/handlers/HandleHelper.java
+@@ -75,9 +75,18 @@ public class HandleHelper extends JavacAnnotationHandler<Helper> {
+ 		
+ 		deleteAnnotationIfNeccessary(annotationNode, Helper.class);
+ 		JavacNode annotatedType = annotationNode.up();
+-		JavacNode containingBlock = annotatedType == null ? null : annotatedType.directUp();
+-		List<JCStatement> origStatements = getStatementsFromJcNode(containingBlock == null ? null : containingBlock.get());
+-		
++JCTree targetTree = null;
++		JavacNode node = annotatedType;
++		while (node != null) {
++			JCTree t = node.get();
++			if (t instanceof JCBlock || t instanceof JCCase || t instanceof JCMethodDecl) {
++				targetTree = t;
++				break;
++			}
++			node = node.directUp();
++		}
++		List<JCStatement> origStatements = getStatementsFromJcNode(targetTree);
++
+ 		if (annotatedType == null || annotatedType.getKind() != Kind.TYPE || origStatements == null) {
+ 			annotationNode.addError("@Helper is legal only on method-local classes.");
+ 			return;
+@@ -147,6 +156,6 @@ public class HandleHelper extends JavacAnnotationHandler<Helper> {
+ 			recursiveSetGeneratedBy(decl, annotationNode);
+ 			newStatements.append(decl);
+ 		}
+-		setStatementsOfJcNode(containingBlock.get(), newStatements.toList());
++		setStatementsOfJcNode(targetTree, newStatements.toList());
+ 	}
+ }

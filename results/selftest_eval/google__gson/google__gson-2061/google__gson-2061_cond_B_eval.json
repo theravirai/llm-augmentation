@@ -44,9 +44,9 @@
     "compile_checked": true,
     "compile_passed": true,
     "baseline_test_passed": true,
-    "repair_attempts": 2,
-    "repair_tokens": 12542,
-    "repair_latency_seconds": 91.38,
+    "repair_attempts": 1,
+    "repair_tokens": 5512,
+    "repair_latency_seconds": 64.03,
     "swebench_evaluated": true,
     "f2p_passed": 2,
     "f2p_total": 2,
@@ -61,14 +61,14 @@
     "initial_p2p_total": 4,
     "verification_attempts": 1,
     "verification_feedback_mode": "none (single-shot zero-oracle)",
-    "verification_latency_seconds": 92.55,
+    "verification_latency_seconds": 98.5,
     "self_test_generated": true,
     "self_test_valid": true,
     "self_test_passed": true,
-    "self_test_retries": 1,
-    "self_test_tokens": 70673,
-    "self_test_latency_seconds": 57.89,
-    "self_test_rel_path": "gson/src/test/java/com/google/gson/stream/SelfReproTest_2061.java",
-    "self_test_class": "com.google.gson.stream.SelfReproTest_2061"
+    "self_test_retries": 0,
+    "self_test_tokens": 58993,
+    "self_test_latency_seconds": 69.07,
+    "self_test_rel_path": "gson/src/test/java/com/google/gson/stream/TestSelfRepro_2061.java",
+    "self_test_class": "com.google.gson.stream.TestSelfRepro_2061"
   }
 }

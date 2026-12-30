@@ -1,0 +1,20 @@
+diff --git a/src/core/lombok/javac/handlers/HandleUtilityClass.java b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+index 716d6d6..41b3892 100644
+--- a/src/core/lombok/javac/handlers/HandleUtilityClass.java
++++ b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+@@ -27,6 +27,7 @@ import static lombok.javac.handlers.JavacHandlerUtil.*;
+ import com.sun.tools.javac.code.Flags;
+ import com.sun.tools.javac.code.Symbol.ClassSymbol;
+ import com.sun.tools.javac.code.Type;
++import com.sun.tools.javac.code.Symbol;
+ import com.sun.tools.javac.code.Type.ClassType;
+ import com.sun.tools.javac.tree.JCTree.JCAnnotation;
+ import com.sun.tools.javac.tree.JCTree.JCBlock;
+@@ -124,6 +125,7 @@ public class HandleUtilityClass extends JavacAnnotationHandler<UtilityClass> {
+ 				}
+ 				
+ 				methodDecl.mods.flags |= Flags.STATIC;
++                if (methodDecl.sym != null) methodDecl.sym.flags_field |= Flags.STATIC;
+ 			} else if (element.getKind() == Kind.TYPE) {
+ 				JCClassDecl innerClassDecl = (JCClassDecl) element.get();
+ 				innerClassDecl.mods.flags |= Flags.STATIC;

@@ -12,20 +12,15 @@ index f8238bc..a753402 100644
  
    @Override public JsonToken peek() throws IOException {
 diff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-index a8cb22a..355cecc 100644
+index a8cb22a..3eb38b7 100644
 --- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
 +++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java
-@@ -409,11 +409,8 @@ public class JsonReader implements Closeable {
-    * Returns true if the current array or object has another element.
-    */
-   public boolean hasNext() throws IOException {
--    int p = peeked;
--    if (p == PEEKED_NONE) {
--      p = doPeek();
--    }
+@@ -413,7 +413,7 @@ public class JsonReader implements Closeable {
+     if (p == PEEKED_NONE) {
+       p = doPeek();
+     }
 -    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;
-+    JsonToken token = peek();
-+    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;
++    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;
    }
  
    /**

@@ -17,8 +17,8 @@
 | **Container Compile Pass** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Baseline Smoke Test** | ✅ Yes | ✅ Yes | ✅ Yes |
 | **Self-Test Valid (Base Fail)** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Self-Test Passed (Patch)** | ❌ No | ✅ Yes | ✅ Yes |
-| **Self-Test Impl Retries** | 2 | 1 | 2 |
+| **Self-Test Passed (Patch)** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Self-Test Impl Retries** | 0 | 0 | 0 |
 | **FAIL_TO_PASS** | 2/2 | 2/2 | 2/2 |
 | **PASS_TO_PASS** | 4/4 | 4/4 | 4/4 |
 | **SWE-bench Resolved** | ✅ Yes | ✅ Yes | ✅ Yes |

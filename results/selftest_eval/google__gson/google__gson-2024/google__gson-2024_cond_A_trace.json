@@ -1,0 +1,292 @@
+{
+  "task_id": "google__gson-2024",
+  "condition": "A",
+  "model": "gpt-oss-120b",
+  "reused_stage1_from": "results/comparisons/google__gson/google__gson-2024/google__gson-2024_cond_A_trace.json",
+  "target_commit": "16b42ff5805074126c2e5484450c182773e408a2",
+  "target_commit_subject": "Update Caliper dependency; disable automatic result upload (#2019)",
+  "system_prompt": "You are an expert Java program analysis and defect localization system.\nYou are tasked with identifying the exact root-cause files, classes, methods, and line ranges for the bug described below.\n\nYou have access to repository source code inspection and navigation tools:\n- find_files: Finds files matching a glob pattern (e.g. '*TypeAdapter*.java', '*Gson*.java').\n- list_directory: Lists directory layout and packages (e.g. 'gson/src/main/java' or empty for repository root).\n- search_source_code: Searches the codebase for keywords, classes, method names, or regex patterns.\n- read_source_file: Reads line ranges from Java source files in the repository.\n\nYou MUST rely strictly on the provided problem statement and repository source code.\nDo not guess or hallucinate files or classes not present in the project. Always inspect the relevant code first.\n\nCRITICAL MULTI-FILE INSTRUCTION:\nReal-world Java defects frequently span multiple files (e.g., sibling classes, subclasses, parallel adapters/handlers, overloaded/shared API callers, or utility/helper methods and their upstream callers). Do NOT stop after finding a defect in the first file when companion files share the same faulty pattern or callee/API call. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.\n\nYour final response MUST conclude with a JSON block in the following exact format:\n```json\n{\n  \"localized_files\": [\"path/to/FaultyFile1.java\", \"path/to/FaultyFile2.java\"],\n  \"localized_classes\": [\"fully.qualified.ClassName1\", \"fully.qualified.ClassName2\"],\n  \"localized_methods\": [\"fully.qualified.ClassName1.methodName1\", \"fully.qualified.ClassName2.methodName2\"],\n  \"localized_lines\": {\n    \"path/to/FaultyFile1.java\": [123, 124],\n    \"path/to/FaultyFile2.java\": [200, 205]\n  },\n  \"root_cause_explanation\": \"Detailed explanation of the technical failure mechanism\"\n}\n```\n",
+  "initial_user_prompt": "### Target Repository: google/gson\n### Base Commit: 16b42ff5805074126c2e5484450c182773e408a2\n\n### Problem Statement:\nNew FieldNamingPolicy: UPPER_CASE_WITH_UNDERSCORES\nHi,\r\n\r\ncurrently, I do try to integrate a service that uses a UPPER_CASE_WITH_UNDERSCORES naming scheme for their field names, e.g.:\r\n\r\n```\r\n{\r\n  \"PRODUCT_LIST\" : {\r\n    \"PRODUCT\" : [\r\n      {\r\n      \"APPLICATION_CODE\" : \"secret application code\",\r\n      \"PRODUCT_TYPE\" : \"product type value\",\r\n      \"PRODUCT_NAME\" : \"product name\"\r\n      }\r\n    ]\r\n  }\r\n}\r\n```\r\n\r\nCurrently, GSON only supports LOWER_CASE_WITH_UNDERSCORES by default, so I would have to implement my own FieldNamingStategy class and possibly duplicate some code, like this:\r\n\r\n```\r\nthis.gson = new GsonBuilder()\r\n                .setFieldNamingStrategy(\r\n                        f -> FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES.translateName(f).toUpperCase(Locale.ENGLISH))\r\n                .create();\r\n```\r\n\r\nSo, ideally, something like this would be supported by GSON itself and I could use a new enum value.\n\n\n### Task Instructions:\nAnalyze the Java source code for the reported issue above.\nUse the repository navigation and inspection tools (find_files, list_directory, search_source_code, read_source_file) to explore and inspect the relevant classes and methods.\nDetermine the exact root-cause bug locations across the repository.\nRemember that bugs in object-oriented Java may span multiple files and classes.\nProduce your localization diagnosis in the required JSON format.\n",
+  "tool_calls_trace": [
+    {
+      "iteration": 1,
+      "tool": "list_directory",
+      "arguments": {
+        "path": "",
+        "max_depth": 2
+      },
+      "result_snippet": "=== Directory Listing: / (max depth: 2) ===\n[DIR]  codegen/\n  [DIR]  codegen/src/\n  [FILE] codegen/pom.xml\n[DIR]  examples/\n  [DIR]  examples/android-proguard-example/\n[DIR]  extras/\n  [DIR]  extras/src/\n  [FILE] extras/pom.xml\n[DIR]  gradle/\n  [DIR]  gradle/wrapper/\n[DIR]  gson/\n  [DIR]  gson/src/\n  [FILE] gson/bnd.bnd\n  [FILE] gson/build.gradle\n  [FILE] gson/LICENSE\n  [FILE] gson/pom.xml\n  [FILE] gson/README\n[DIR]  lib/\n  [FILE] lib/gson-cleanup-styles.xml\n  [FILE] lib/gson-formatting-styles.x",
+      "duration_seconds": 0.006
+    },
+    {
+      "iteration": 2,
+      "tool": "search_source_code",
+      "arguments": {
+        "path": "gson/src",
+        "query": "enum FieldNamingPolicy",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'enum FieldNamingPolicy' (1 matches) ===\ngson/src/main/java/com/google/gson/FieldNamingPolicy.java:31: public enum FieldNamingPolicy implements FieldNamingStrategy {",
+      "duration_seconds": 0.077
+    },
+    {
+      "iteration": 3,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "gson/src/main/java/com/google/gson/FieldNamingPolicy.java",
+        "start_line": 1,
+        "end_line": 400
+      },
+      "result_snippet": "=== File: gson/src/main/java/com/google/gson/FieldNamingPolicy.java (Lines 1-182 of 182) ===\n   1 | /*\n   2 |  * Copyright (C) 2008 Google Inc.\n   3 |  *\n   4 |  * Licensed under the Apache License, Version 2.0 (the \"License\");\n   5 |  * you may not use this file except in compliance with the License.\n   6 |  * You may obtain a copy of the License at\n   7 |  *\n   8 |  * http://www.apache.org/licenses/LICENSE-2.0\n   9 |  *\n  10 |  * Unless required by applicable law or agreed to in writing, softw",
+      "duration_seconds": 0.001
+    },
+    {
+      "iteration": 4,
+      "tool": "search_source_code",
+      "arguments": {
+        "path": "",
+        "query": "UPPER_CASE_WITH_UNDERSCORES",
+        "max_results": 20
+      },
+      "result_snippet": "No matches found for query 'UPPER_CASE_WITH_UNDERSCORES' across *.java files in src.",
+      "duration_seconds": 0.048
+    },
+    {
+      "iteration": 5,
+      "tool": "search_source_code",
+      "arguments": {
+        "path": "gson/src",
+        "query": "FieldNamingPolicy.",
+        "max_results": 20
+      },
+      "result_snippet": "=== Search Results for 'FieldNamingPolicy.' (20 matches) ===\ngson/src/main/java/com/google/gson/GsonBuilder.java:60: *     .setFieldNamingPolicy(FieldNamingPolicy.UPPER_CAMEL_CASE)\ngson/src/main/java/com/google/gson/GsonBuilder.java:82: private FieldNamingStrategy fieldNamingPolicy = FieldNamingPolicy.IDENTITY;\ngson/src/main/java/com/google/gson/Gson.java:188: this(Excluder.DEFAULT, FieldNamingPolicy.IDENTITY,\ngson/src/main/java/com/google/gson/internal/bind/ReflectiveTypeAdapterFactory.java:75:",
+      "duration_seconds": 0.031
+    },
+    {
+      "iteration": 6,
+      "tool": "read_source_file",
+      "arguments": {
+        "file_path": "gson/src/test/java/com/google/gson/FieldNamingPolicyTest.java",
+        "start_line": 1,
+        "end_line": 200
+      },
+      "result_snippet": "=== File: gson/src/test/java/com/google/gson/FieldNamingPolicyTest.java (Lines 1-130 of 130) ===\n   1 | package com.google.gson;\n   2 | \n   3 | import static org.junit.Assert.assertEquals;\n   4 | import static org.junit.Assert.assertNotEquals;\n   5 | import java.lang.reflect.Field;\n   6 | import java.util.Locale;\n   7 | import org.junit.Test;\n   8 | import com.google.gson.functional.FieldNamingTest;\n   9 | \n  10 | /**\n  11 |  * Performs tests directly against {@link FieldNamingPolicy}; for integ",
+      "duration_seconds": 0.001
+    }
+  ],
+  "raw_output": "No test for uppercase underscores.\n\nThus root cause: missing enum constant.\n\nPotential other files: GsonBuilder.setFieldNamingPolicy expects a FieldNamingStrategy; it can accept custom. No bug.\n\nThus answer: localized_files: FieldNamingPolicy.java. localized_classes: com.google.gson.FieldNamingPolicy. localized_methods: translateName for new constant (not present). But we need to specify lines where bug is: the missing constant lines? The bug is omission, not a line. But we can point to location where new constant should be added, maybe after LOWER_CASE_WITH_UNDERSCORES. Provide line range where enum constants defined (31-140). The root cause explanation: missing enum value.\n\nThus JSON.\n\n\n{\n  \"localized_files\": [\"gson/src/main/java/com/google/gson/FieldNamingPolicy.java\"],\n  \"localized_classes\": [\"com.google.gson.FieldNamingPolicy\"],\n  \"localized_methods\": [\"com.google.gson.FieldNamingPolicy.translateName\"],\n  \"localized_lines\": {\n    \"gson/src/main/java/com/google/gson/FieldNamingPolicy.java\": [31, 140]\n  },\n  \"root_cause_explanation\": \"The `FieldNamingPolicy` enum defines the set of built\u2011in naming strategies that can be supplied to `GsonBuilder#setFieldNamingPolicy`. The enum currently includes IDENTITY, UPPER_CAMEL_CASE, UPPER_CAMEL_CASE_WITH_SPACES, LOWER_CASE_WITH_UNDERSCORES, LOWER_CASE_WITH_DASHES, and LOWER_CASE_WITH_DOTS, but it lacks a constant for the requested `UPPER_CASE_WITH_UNDERSCORES` policy. Because the enum does not expose such a value, users must resort to a custom `FieldNamingStrategy` implementation, as described in the issue report. The root cause is therefore the omission of the `UPPER_CASE_WITH_UNDERSCORES` enum constant (and its `translateName` implementation) in `FieldNamingPolicy.java`. Adding a new enum constant similar to `LOWER_CASE_WITH_UNDERSCORES`\u2014e.g.,\\n```java\\nUPPER_CASE_WITH_UNDERSCORES() {\\n    @Override public String translateName(Field f) {\\n        return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);\\n    }\\n},\\n```\\n\u2014will resolve the problem and allow callers to use `FieldNamingPolicy.UPPER_CASE_WITH_UNDERSCORES` directly.\"\n}",
+  "shared_self_test_meta": {
+    "schema_version": 1,
+    "task_id": "google__gson-2024",
+    "repo": "google/gson",
+    "base_commit": "16b42ff5805074126c2e5484450c182773e408a2",
+    "build_system": "mvnd",
+    "test_rel_path": "gson/src/test/java/com/google/gson/TestSelfRepro_2024.java",
+    "test_class": "com.google.gson.TestSelfRepro_2024",
+    "test_module": "gson",
+    "rationale": "",
+    "valid": true,
+    "compiled_on_base": true,
+    "failed_on_base": true,
+    "base_status": "failed",
+    "base_failure_kind": "assertion",
+    "base_failure_summary": "[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.168 s <<< FAILURE! -- in com.google.gson.TestSelfRepro_2024\n[ERROR] com.google.gson.TestSelfRepro_2024.testUpperCaseWithUnderscoresPolicyExistsAndWorks -- Time elapsed: 0.016 s <<< FAILURE!\njava.lang.AssertionError: FieldNamingPolicy.UPPER_CASE_WITH_UNDERSCORES should exist\n[ERROR] Failures:\n[ERROR]   TestSelfRepro_2024.testUpperCaseWithUnderscoresPolicyExistsAndWorks:26 FieldNamingPolicy.UPPER_CASE_WITH_UNDERSCORES should exist\n[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project gson-extras: There are test failures.\n[ERROR]\n[ERROR] Please refer to /testbed/extras/target/surefire-reports for the individual test results.\n[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR]\n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR]\n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+    "generation_attempts": 1,
+    "token_usage": {
+      "prompt_tokens": 46492,
+      "completion_tokens": 2203,
+      "total_tokens": 48695
+    },
+    "latency_seconds": 60.31,
+    "sha256": "42941829da3eb11f4d6b146b23fb32e7b8fcd09704800fd915db7cc89e97bcd1",
+    "model": "gpt-oss-120b",
+    "created_at_utc": "2026-12-29T15:35:07.981377+00:00",
+    "system_prompt": "You are an expert Java software engineer writing a single, minimal, deterministic JUnit regression test that reproduces the bug described in a GitHub issue report.\nYou have read-only access to the unpatched repository at `base_commit` via:\n- find_files: Find files matching a glob pattern (e.g. '*JsonReader*Test*.java', 'pom.xml').\n- list_directory: List directory layout and packages.\n- search_source_code: Search for classes, methods, or existing tests.\n- read_source_file: Read source lines from production and existing test files.\n\nCRITICAL RULES:\n1. First inspect the relevant public production API AND 1-2 existing neighbor test files in the same module/package to match the repository's EXACT Java language level, JUnit version (JUnit 4 vs JUnit 5), imports, base test class (if required), and test directory layout.\n2. Write a self-contained test class with a UNIQUE name starting with `TestSelfRepro_` (e.g. `TestSelfRepro_1234` \u2014 MUST start with `Test` so Maven, Gradle, and Lucene's `**/Test*.class` filters all discover it; do NOT overwrite any existing repository file) placed in the appropriate test source directory and package so it can access public/package-private APIs cleanly.\n3. The test MUST assert the CORRECT expected behavior described in the issue report \u2014 so that:\n   - It COMPILES cleanly against the unpatched `base_commit`.\n   - It sets up VALID preconditions (e.g., valid JSON input before reaching `END_DOCUMENT`, properly initialized objects/builders, non-null inputs unless testing null handling) so it fails on the ACTUAL reported bug rather than throwing an unintended setup exception such as `EOFException` or `NullPointerException`!\n   - For Ant / Lombok tasks, compiled project classes are already on `build/` on the test classpath \u2014 do NOT search for or assert that `lombok.jar` exists on `java.class.path`; invoke Lombok APIs directly (or use existing helper classes in `test/` like `TestClassFileMetaData`, `ClassFileMetaData`, `PostCompiler`, `DirectoryRunner`).\n   - It FAILS on the unpatched `base_commit` (prefer an assertion failure on the buggy return value/state; use an unexpected exception failure ONLY if the issue report itself states that an exception is thrown).\n   - It PASSES once the bug is properly fixed.\n4. Do NOT over-specify unstated exact error message strings unless the issue explicitly quotes them; assert exception type / behavioral contract instead.\n5. Keep the test fast, deterministic (no network, no sleeps, no randomness), and focused on the core defect described in the issue (including edge cases explicitly mentioned in the issue).\n6. Do NOT modify production code. Return your final answer as a small metadata JSON block followed by a raw Java code block (do NOT put Java code inside a JSON string \u2014 keep it unescaped in the ```java block):\n```json\n{\n  \"test_rel_path\": \"module/src/test/java/pkg/TestSelfRepro_1234.java\",\n  \"test_class\": \"pkg.TestSelfRepro_1234\",\n  \"test_module\": \"module_dir_or_empty_string\",\n  \"rationale\": \"Concise description of how this test reproduces the issue and verifies the fix\"\n}\n```\n```java\npackage pkg;\n...\n```"
+  },
+  "evaluation": {
+    "task_id": "google__gson-2024",
+    "condition": "A",
+    "model": "gpt-oss-120b",
+    "target_commit": "16b42ff5805074126c2e5484450c182773e408a2",
+    "target_commit_subject": "Update Caliper dependency; disable automatic result upload (#2019)",
+    "system_prompt": "You are an expert Java program analysis and defect localization system.\nYou are tasked with identifying the exact root-cause files, classes, methods, and line ranges for the bug described below.\n\nYou have access to repository source code inspection and navigation tools:\n- find_files: Finds files matching a glob pattern (e.g. '*TypeAdapter*.java', '*Gson*.java').\n- list_directory: Lists directory layout and packages (e.g. 'gson/src/main/java' or empty for repository root).\n- search_source_code: Searches the codebase for keywords, classes, method names, or regex patterns.\n- read_source_file: Reads line ranges from Java source files in the repository.\n\nYou MUST rely strictly on the provided problem statement and repository source code.\nDo not guess or hallucinate files or classes not present in the project. Always inspect the relevant code first.\n\nCRITICAL MULTI-FILE INSTRUCTION:\nReal-world Java defects frequently span multiple files (e.g., sibling classes, subclasses, parallel adapters/handlers, overloaded/shared API callers, or utility/helper methods and their upstream callers). Do NOT stop after finding a defect in the first file when companion files share the same faulty pattern or callee/API call. Do NOT exclude sibling or companion classes that repeat the same faulty pattern or invoke the same callee/API overload simply because the issue report only showed one example class or type; verify whether the actual argument or logic at the shared call truly differs before excluding them (for example, if a companion validates or converts a value locally yet still passes the original raw/unconverted value into the shared call, it is still affected). Conversely, exclude unrelated files once verified.\n\nYour final response MUST conclude with a JSON block in the following exact format:\n```json\n{\n  \"localized_files\": [\"path/to/FaultyFile1.java\", \"path/to/FaultyFile2.java\"],\n  \"localized_classes\": [\"fully.qualified.ClassName1\", \"fully.qualified.ClassName2\"],\n  \"localized_methods\": [\"fully.qualified.ClassName1.methodName1\", \"fully.qualified.ClassName2.methodName2\"],\n  \"localized_lines\": {\n    \"path/to/FaultyFile1.java\": [123, 124],\n    \"path/to/FaultyFile2.java\": [200, 205]\n  },\n  \"root_cause_explanation\": \"Detailed explanation of the technical failure mechanism\"\n}\n```\n",
+    "initial_user_prompt": "### Target Repository: google/gson\n### Base Commit: 16b42ff5805074126c2e5484450c182773e408a2\n\n### Problem Statement:\nNew FieldNamingPolicy: UPPER_CASE_WITH_UNDERSCORES\nHi,\r\n\r\ncurrently, I do try to integrate a service that uses a UPPER_CASE_WITH_UNDERSCORES naming scheme for their field names, e.g.:\r\n\r\n```\r\n{\r\n  \"PRODUCT_LIST\" : {\r\n    \"PRODUCT\" : [\r\n      {\r\n      \"APPLICATION_CODE\" : \"secret application code\",\r\n      \"PRODUCT_TYPE\" : \"product type value\",\r\n      \"PRODUCT_NAME\" : \"product name\"\r\n      }\r\n    ]\r\n  }\r\n}\r\n```\r\n\r\nCurrently, GSON only supports LOWER_CASE_WITH_UNDERSCORES by default, so I would have to implement my own FieldNamingStategy class and possibly duplicate some code, like this:\r\n\r\n```\r\nthis.gson = new GsonBuilder()\r\n                .setFieldNamingStrategy(\r\n                        f -> FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES.translateName(f).toUpperCase(Locale.ENGLISH))\r\n                .create();\r\n```\r\n\r\nSo, ideally, something like this would be supported by GSON itself and I could use a new enum value.\n\n\n### Task Instructions:\nAnalyze the Java source code for the reported issue above.\nUse the repository navigation and inspection tools (find_files, list_directory, search_source_code, read_source_file) to explore and inspect the relevant classes and methods.\nDetermine the exact root-cause bug locations across the repository.\nRemember that bugs in object-oriented Java may span multiple files and classes.\nProduce your localization diagnosis in the required JSON format.\n",
+    "rq1_accuracy": {
+      "file_recall": 1.0,
+      "file_precision": 1.0,
+      "file_f1": 1.0,
+      "exact_file_match": true,
+      "method_hit": false,
+      "min_line_distance": 13.0,
+      "exact_line_hit": false,
+      "fault_window_localized": true,
+      "patch_resolved": true,
+      "matched_files": [
+        "gson/src/main/java/com/google/gson/FieldNamingPolicy.java"
+      ],
+      "missed_files": [],
+      "spurious_files": [],
+      "matched_methods": []
+    },
+    "rq2_cost": {
+      "tool_calls_count": 6,
+      "source_tool_calls": 6,
+      "mcp_tool_calls": 0,
+      "prompt_tokens": 26239,
+      "completion_tokens": 1066,
+      "total_tokens": 27305,
+      "latency_seconds": 8.89,
+      "compilation_status": "OK"
+    },
+    "rq1b_repair": {
+      "repair_executed": true,
+      "patch_generated": true,
+      "patch_applied": true,
+      "compile_checked": true,
+      "compile_passed": true,
+      "baseline_test_passed": true,
+      "repair_attempts": 1,
+      "repair_tokens": 5436,
+      "repair_latency_seconds": 82.19,
+      "swebench_evaluated": true,
+      "f2p_passed": 3,
+      "f2p_total": 3,
+      "p2p_passed": 0,
+      "p2p_total": 0,
+      "swebench_resolved": true,
+      "swebench_failure_reason": "",
+      "initial_swebench_resolved": true,
+      "initial_f2p_passed": 3,
+      "initial_f2p_total": 3,
+      "initial_p2p_passed": 0,
+      "initial_p2p_total": 0,
+      "verification_attempts": 1,
+      "verification_feedback_mode": "none (single-shot zero-oracle)",
+      "verification_latency_seconds": 74.85,
+      "self_test_generated": true,
+      "self_test_valid": true,
+      "self_test_passed": true,
+      "self_test_retries": 0,
+      "self_test_tokens": 48695,
+      "self_test_latency_seconds": 60.31,
+      "self_test_rel_path": "gson/src/test/java/com/google/gson/TestSelfRepro_2024.java",
+      "self_test_class": "com.google.gson.TestSelfRepro_2024"
+    }
+  },
+  "patch_synthesis": {
+    "task_id": "google__gson-2024",
+    "condition": "A",
+    "model": "gpt-oss-120b",
+    "patch_size_bytes": 1640,
+    "edited_files": [
+      "gson/src/main/java/com/google/gson/FieldNamingPolicy.java"
+    ],
+    "compile_checked": true,
+    "compile_passed": true,
+    "baseline_test_passed": true,
+    "self_test_generated": true,
+    "self_test_valid": true,
+    "self_test_passed": true,
+    "self_test_retries": 0,
+    "self_test_tokens": 48695,
+    "self_test_latency_seconds": 60.31,
+    "self_test_rel_path": "gson/src/test/java/com/google/gson/TestSelfRepro_2024.java",
+    "self_test_class": "com.google.gson.TestSelfRepro_2024",
+    "self_test_error": "",
+    "repair_attempts": 1,
+    "token_usage": {
+      "prompt_tokens": 2893,
+      "completion_tokens": 2543,
+      "total_tokens": 5436
+    },
+    "latency_seconds": 82.19,
+    "warnings": [],
+    "compile_error": "",
+    "system_prompt": "You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.\nYou MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.\nReview EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.\nPreserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.\nWhen converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.\nBefore emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.\nCarefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.\nUse exact APIs, types, imports, and code style/formatting conventions already used in the repository.\nIn each `search` field, copy existing lines VERBATIM with exact whitespace and indentation (do NOT include `// --- Lines ... ---` headers).\nReturn STRICT JSON in this exact format:\n```json\n{\n  \"edits\": [\n    {\n      \"file\": \"exact/relative/path.java\",\n      \"search\": \"exact verbatim existing code snippet from the file\",\n      \"replace\": \"exact replacement code snippet\"\n    }\n  ]\n}\n```",
+    "initial_user_prompt": "### Target Repository: google/gson\n### Issue Description:\nNew FieldNamingPolicy: UPPER_CASE_WITH_UNDERSCORES\nHi,\r\n\r\ncurrently, I do try to integrate a service that uses a UPPER_CASE_WITH_UNDERSCORES naming scheme for their field names, e.g.:\r\n\r\n```\r\n{\r\n  \"PRODUCT_LIST\" : {\r\n    \"PRODUCT\" : [\r\n      {\r\n      \"APPLICATION_CODE\" : \"secret application code\",\r\n      \"PRODUCT_TYPE\" : \"product type value\",\r\n      \"PRODUCT_NAME\" : \"product name\"\r\n      }\r\n    ]\r\n  }\r\n}\r\n```\r\n\r\nCurrently, GSON only supports LOWER_CASE_WITH_UNDERSCORES by default, so I would have to implement my own FieldNamingStategy class and possibly duplicate some code, like this:\r\n\r\n```\r\nthis.gson = new GsonBuilder()\r\n                .setFieldNamingStrategy(\r\n                        f -> FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES.translateName(f).toUpperCase(Locale.ENGLISH))\r\n                .create();\r\n```\r\n\r\nSo, ideally, something like this would be supported by GSON itself and I could use a new enum value.\n\n\n### Stage-1 Fault Localization (Condition A):\n- Localized files: ['gson/src/main/java/com/google/gson/FieldNamingPolicy.java']\n- Localized methods: ['com.google.gson.FieldNamingPolicy.translateName']\n- Diagnosis summary: The `FieldNamingPolicy` enum defines the set of built\u2011in naming strategies that can be supplied to `GsonBuilder#setFieldNamingPolicy`. The enum currently includes IDENTITY, UPPER_CAMEL_CASE, UPPER_CAMEL_CASE_WITH_SPACES, LOWER_CASE_WITH_UNDERSCORES, LOWER_CASE_WITH_DASHES, and LOWER_CASE_WITH_DOTS, but it lacks a constant for the requested `UPPER_CASE_WITH_UNDERSCORES` policy. Because the enum does not expose such a value, users must resort to a custom `FieldNamingStrategy` implementation, as described in the issue report. The root cause is therefore the omission of the `UPPER_CASE_WITH_UNDERSCORES` enum constant (and its `translateName` implementation) in `FieldNamingPolicy.java`. Adding a new enum constant similar to `LOWER_CASE_WITH_UNDERSCORES`\u2014e.g.,\n```java\nUPPER_CASE_WITH_UNDERSCORES() {\n    @Override public String translateName(Field f) {\n        return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);\n    }\n},\n```\n\u2014will resolve the problem and allow callers to use `FieldNamingPolicy.UPPER_CASE_WITH_UNDERSCORES` directly.\n\n### Source Code (strictly scoped to localized files):\n### File: `gson/src/main/java/com/google/gson/FieldNamingPolicy.java` (localized lines: [31, 140])\nLocalized line anchors:\n- Line 31: `public enum FieldNamingPolicy implements FieldNamingStrategy {`\n- Line 140: `};` [in `@Override public String translateName(Field f) {`]\n```java\n// --- Lines 1-182 ---\n/*\n * Copyright (C) 2008 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n * http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\n\npackage com.google.gson;\n\nimport java.lang.reflect.Field;\nimport java.util.Locale;\n\n/**\n * An enumeration that defines a few standard naming conventions for JSON field names.\n * This enumeration should be used in conjunction with {@link com.google.gson.GsonBuilder}\n * to configure a {@link com.google.gson.Gson} instance to properly translate Java field\n * names into the desired JSON field names.\n *\n * @author Inderjeet Singh\n * @author Joel Leitch\n */\npublic enum FieldNamingPolicy implements FieldNamingStrategy {\n\n  /**\n   * Using this naming policy with Gson will ensure that the field name is\n   * unchanged.\n   */\n  IDENTITY() {\n    @Override public String translateName(Field f) {\n      return f.getName();\n    }\n  },\n\n  /**\n   * Using this naming policy with Gson will ensure that the first \"letter\" of the Java\n   * field name is capitalized when serialized to its JSON form.\n   *\n   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n   * <ul>\n   *   <li>someFieldName ---&gt; SomeFieldName</li>\n   *   <li>_someFieldName ---&gt; _SomeFieldName</li>\n   * </ul>\n   */\n  UPPER_CAMEL_CASE() {\n    @Override public String translateName(Field f) {\n      return upperCaseFirstLetter(f.getName());\n    }\n  },\n\n  /**\n   * Using this naming policy with Gson will ensure that the first \"letter\" of the Java\n   * field name is capitalized when serialized to its JSON form and the words will be\n   * separated by a space.\n   *\n   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n   * <ul>\n   *   <li>someFieldName ---&gt; Some Field Name</li>\n   *   <li>_someFieldName ---&gt; _Some Field Name</li>\n   * </ul>\n   *\n   * @since 1.4\n   */\n  UPPER_CAMEL_CASE_WITH_SPACES() {\n    @Override public String translateName(Field f) {\n      return upperCaseFirstLetter(separateCamelCase(f.getName(), ' '));\n    }\n  },\n\n  /**\n   * Using this naming policy with Gson will modify the Java Field name from its camel cased\n   * form to a lower case field name where each word is separated by an underscore (_).\n   *\n   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n   * <ul>\n   *   <li>someFieldName ---&gt; some_field_name</li>\n   *   <li>_someFieldName ---&gt; _some_field_name</li>\n   *   <li>aStringField ---&gt; a_string_field</li>\n   *   <li>aURL ---&gt; a_u_r_l</li>\n   * </ul>\n   */\n  LOWER_CASE_WITH_UNDERSCORES() {\n    @Override public String translateName(Field f) {\n      return separateCamelCase(f.getName(), '_').toLowerCase(Locale.ENGLISH);\n    }\n  },\n\n  /**\n   * Using this naming policy with Gson will modify the Java Field name from its camel cased\n   * form to a lower case field name where each word is separated by a dash (-).\n   *\n   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n   * <ul>\n   *   <li>someFieldName ---&gt; some-field-name</li>\n   *   <li>_someFieldName ---&gt; _some-field-name</li>\n   *   <li>aStringField ---&gt; a-string-field</li>\n   *   <li>aURL ---&gt; a-u-r-l</li>\n   * </ul>\n   * Using dashes in JavaScript is not recommended since dash is also used for a minus sign in\n   * expressions. This requires that a field named with dashes is always accessed as a quoted\n   * property like {@code myobject['my-field']}. Accessing it as an object field\n   * {@code myobject.my-field} will result in an unintended javascript expression.\n   * @since 1.4\n   */\n  LOWER_CASE_WITH_DASHES() {\n    @Override public String translateName(Field f) {\n      return separateCamelCase(f.getName(), '-').toLowerCase(Locale.ENGLISH);\n    }\n  },\n\n  /**\n   * Using this naming policy with Gson will modify the Java Field name from its camel cased\n   * form to a lower case field name where each word is separated by a dot (.).\n   *\n   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n   * <ul>\n   *   <li>someFieldName ---&gt; some.field.name</li>\n   *   <li>_someFieldName ---&gt; _some.field.name</li>\n   *   <li>aStringField ---&gt; a.string.field</li>\n   *   <li>aURL ---&gt; a.u.r.l</li>\n   * </ul>\n   * Using dots in JavaScript is not recommended since dot is also used for a member sign in\n   * expressions. This requires that a field named with dots is always accessed as a quoted\n   * property like {@code myobject['my.field']}. Accessing it as an object field\n   * {@code myobject.my.field} will result in an unintended javascript expression.\n   * @since 2.8\n   */\n  LOWER_CASE_WITH_DOTS() {\n    @Override public String translateName(Field f) {\n      return separateCamelCase(f.getName(), '.').toLowerCase(Locale.ENGLISH);\n    }\n  };\n\n  /**\n   * Converts the field name that uses camel-case define word separation into\n   * separate words that are separated by the provided {@code separator}.\n   */\n  static String separateCamelCase(String name, char separator) {\n    StringBuilder translation = new StringBuilder();\n    for (int i = 0, length = name.length(); i < length; i++) {\n      char character = name.charAt(i);\n      if (Character.isUpperCase(character) && translation.length() != 0) {\n        translation.append(separator);\n      }\n      translation.append(character);\n    }\n    return translation.toString();\n  }\n\n  /**\n   * Ensures the JSON field names begins with an upper case letter.\n   */\n  static String upperCaseFirstLetter(String s) {\n    int length = s.length();\n    for (int i = 0; i < length; i++) {\n      char c = s.charAt(i);\n      if (Character.isLetter(c)) {\n        if (Character.isUpperCase(c)) {\n          return s;\n        }\n\n        char uppercased = Character.toUpperCase(c);\n        // For leading letter only need one substring\n        if (i == 0) {\n          return uppercased + s.substring(1);\n        } else {\n          return s.substring(0, i) + uppercased + s.substring(i + 1);\n        }\n      }\n    }\n\n    return s;\n  }\n}\n```\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).",
+    "attempts": [
+      {
+        "attempt": 1,
+        "round_attempt": 1,
+        "verification_attempt": 1,
+        "user_prompt": "### Target Repository: google/gson\n### Issue Description:\nNew FieldNamingPolicy: UPPER_CASE_WITH_UNDERSCORES\nHi,\r\n\r\ncurrently, I do try to integrate a service that uses a UPPER_CASE_WITH_UNDERSCORES naming scheme for their field names, e.g.:\r\n\r\n```\r\n{\r\n  \"PRODUCT_LIST\" : {\r\n    \"PRODUCT\" : [\r\n      {\r\n      \"APPLICATION_CODE\" : \"secret application code\",\r\n      \"PRODUCT_TYPE\" : \"product type value\",\r\n      \"PRODUCT_NAME\" : \"product name\"\r\n      }\r\n    ]\r\n  }\r\n}\r\n```\r\n\r\nCurrently, GSON only supports LOWER_CASE_WITH_UNDERSCORES by default, so I would have to implement my own FieldNamingStategy class and possibly duplicate some code, like this:\r\n\r\n```\r\nthis.gson = new GsonBuilder()\r\n                .setFieldNamingStrategy(\r\n                        f -> FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES.translateName(f).toUpperCase(Locale.ENGLISH))\r\n                .create();\r\n```\r\n\r\nSo, ideally, something like this would be supported by GSON itself and I could use a new enum value.\n\n\n### Stage-1 Fault Localization (Condition A):\n- Localized files: ['gson/src/main/java/com/google/gson/FieldNamingPolicy.java']\n- Localized methods: ['com.google.gson.FieldNamingPolicy.translateName']\n- Diagnosis summary: The `FieldNamingPolicy` enum defines the set of built\u2011in naming strategies that can be supplied to `GsonBuilder#setFieldNamingPolicy`. The enum currently includes IDENTITY, UPPER_CAMEL_CASE, UPPER_CAMEL_CASE_WITH_SPACES, LOWER_CASE_WITH_UNDERSCORES, LOWER_CASE_WITH_DASHES, and LOWER_CASE_WITH_DOTS, but it lacks a constant for the requested `UPPER_CASE_WITH_UNDERSCORES` policy. Because the enum does not expose such a value, users must resort to a custom `FieldNamingStrategy` implementation, as described in the issue report. The root cause is therefore the omission of the `UPPER_CASE_WITH_UNDERSCORES` enum constant (and its `translateName` implementation) in `FieldNamingPolicy.java`. Adding a new enum constant similar to `LOWER_CASE_WITH_UNDERSCORES`\u2014e.g.,\n```java\nUPPER_CASE_WITH_UNDERSCORES() {\n    @Override public String translateName(Field f) {\n        return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);\n    }\n},\n```\n\u2014will resolve the problem and allow callers to use `FieldNamingPolicy.UPPER_CASE_WITH_UNDERSCORES` directly.\n\n### Source Code (strictly scoped to localized files):\n### File: `gson/src/main/java/com/google/gson/FieldNamingPolicy.java` (localized lines: [31, 140])\nLocalized line anchors:\n- Line 31: `public enum FieldNamingPolicy implements FieldNamingStrategy {`\n- Line 140: `};` [in `@Override public String translateName(Field f) {`]\n```java\n// --- Lines 1-182 ---\n/*\n * Copyright (C) 2008 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n * http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\n\npackage com.google.gson;\n\nimport java.lang.reflect.Field;\nimport java.util.Locale;\n\n/**\n * An enumeration that defines a few standard naming conventions for JSON field names.\n * This enumeration should be used in conjunction with {@link com.google.gson.GsonBuilder}\n * to configure a {@link com.google.gson.Gson} instance to properly translate Java field\n * names into the desired JSON field names.\n *\n * @author Inderjeet Singh\n * @author Joel Leitch\n */\npublic enum FieldNamingPolicy implements FieldNamingStrategy {\n\n  /**\n   * Using this naming policy with Gson will ensure that the field name is\n   * unchanged.\n   */\n  IDENTITY() {\n    @Override public String translateName(Field f) {\n      return f.getName();\n    }\n  },\n\n  /**\n   * Using this naming policy with Gson will ensure that the first \"letter\" of the Java\n   * field name is capitalized when serialized to its JSON form.\n   *\n   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n   * <ul>\n   *   <li>someFieldName ---&gt; SomeFieldName</li>\n   *   <li>_someFieldName ---&gt; _SomeFieldName</li>\n   * </ul>\n   */\n  UPPER_CAMEL_CASE() {\n    @Override public String translateName(Field f) {\n      return upperCaseFirstLetter(f.getName());\n    }\n  },\n\n  /**\n   * Using this naming policy with Gson will ensure that the first \"letter\" of the Java\n   * field name is capitalized when serialized to its JSON form and the words will be\n   * separated by a space.\n   *\n   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n   * <ul>\n   *   <li>someFieldName ---&gt; Some Field Name</li>\n   *   <li>_someFieldName ---&gt; _Some Field Name</li>\n   * </ul>\n   *\n   * @since 1.4\n   */\n  UPPER_CAMEL_CASE_WITH_SPACES() {\n    @Override public String translateName(Field f) {\n      return upperCaseFirstLetter(separateCamelCase(f.getName(), ' '));\n    }\n  },\n\n  /**\n   * Using this naming policy with Gson will modify the Java Field name from its camel cased\n   * form to a lower case field name where each word is separated by an underscore (_).\n   *\n   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n   * <ul>\n   *   <li>someFieldName ---&gt; some_field_name</li>\n   *   <li>_someFieldName ---&gt; _some_field_name</li>\n   *   <li>aStringField ---&gt; a_string_field</li>\n   *   <li>aURL ---&gt; a_u_r_l</li>\n   * </ul>\n   */\n  LOWER_CASE_WITH_UNDERSCORES() {\n    @Override public String translateName(Field f) {\n      return separateCamelCase(f.getName(), '_').toLowerCase(Locale.ENGLISH);\n    }\n  },\n\n  /**\n   * Using this naming policy with Gson will modify the Java Field name from its camel cased\n   * form to a lower case field name where each word is separated by a dash (-).\n   *\n   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n   * <ul>\n   *   <li>someFieldName ---&gt; some-field-name</li>\n   *   <li>_someFieldName ---&gt; _some-field-name</li>\n   *   <li>aStringField ---&gt; a-string-field</li>\n   *   <li>aURL ---&gt; a-u-r-l</li>\n   * </ul>\n   * Using dashes in JavaScript is not recommended since dash is also used for a minus sign in\n   * expressions. This requires that a field named with dashes is always accessed as a quoted\n   * property like {@code myobject['my-field']}. Accessing it as an object field\n   * {@code myobject.my-field} will result in an unintended javascript expression.\n   * @since 1.4\n   */\n  LOWER_CASE_WITH_DASHES() {\n    @Override public String translateName(Field f) {\n      return separateCamelCase(f.getName(), '-').toLowerCase(Locale.ENGLISH);\n    }\n  },\n\n  /**\n   * Using this naming policy with Gson will modify the Java Field name from its camel cased\n   * form to a lower case field name where each word is separated by a dot (.).\n   *\n   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n   * <ul>\n   *   <li>someFieldName ---&gt; some.field.name</li>\n   *   <li>_someFieldName ---&gt; _some.field.name</li>\n   *   <li>aStringField ---&gt; a.string.field</li>\n   *   <li>aURL ---&gt; a.u.r.l</li>\n   * </ul>\n   * Using dots in JavaScript is not recommended since dot is also used for a member sign in\n   * expressions. This requires that a field named with dots is always accessed as a quoted\n   * property like {@code myobject['my.field']}. Accessing it as an object field\n   * {@code myobject.my.field} will result in an unintended javascript expression.\n   * @since 2.8\n   */\n  LOWER_CASE_WITH_DOTS() {\n    @Override public String translateName(Field f) {\n      return separateCamelCase(f.getName(), '.').toLowerCase(Locale.ENGLISH);\n    }\n  };\n\n  /**\n   * Converts the field name that uses camel-case define word separation into\n   * separate words that are separated by the provided {@code separator}.\n   */\n  static String separateCamelCase(String name, char separator) {\n    StringBuilder translation = new StringBuilder();\n    for (int i = 0, length = name.length(); i < length; i++) {\n      char character = name.charAt(i);\n      if (Character.isUpperCase(character) && translation.length() != 0) {\n        translation.append(separator);\n      }\n      translation.append(character);\n    }\n    return translation.toString();\n  }\n\n  /**\n   * Ensures the JSON field names begins with an upper case letter.\n   */\n  static String upperCaseFirstLetter(String s) {\n    int length = s.length();\n    for (int i = 0; i < length; i++) {\n      char c = s.charAt(i);\n      if (Character.isLetter(c)) {\n        if (Character.isUpperCase(c)) {\n          return s;\n        }\n\n        char uppercased = Character.toUpperCase(c);\n        // For leading letter only need one substring\n        if (i == 0) {\n          return uppercased + s.substring(1);\n        } else {\n          return s.substring(0, i) + uppercased + s.substring(i + 1);\n        }\n      }\n    }\n\n    return s;\n  }\n}\n```\n\nGenerate minimal, compilable, style-compliant search/replace edits fixing the bug across ALL genuinely affected localized files and methods (preserving null handling and precision).",
+        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"gson/src/main/java/com/google/gson/FieldNamingPolicy.java\",\n      \"search\": \"  /**\\n   * Using this naming policy with Gson will modify the Java Field name from its camel cased\\n   * form to a lower case field name where each word is separated by a dash (-).\\n   *\\n   * <p>Here's a few examples of the form \\\"Java Field Name\\\" ---&gt; \\\"JSON Field Name\\\":</p>\\n   * <ul>\\n   *   <li>someFieldName ---&gt; some-field-name</li>\\n   *   <li>_someFieldName ---&gt; _some-field-name</li>\\n   *   <li>aStringField ---&gt; a-string-field</li>\\n   *   <li>aURL ---&gt; a-u-r-l</li>\\n   * </ul>\\n   * Using dashes in JavaScript is not recommended since dash is also used for a minus sign in\\n   * expressions. This requires that a field named with dashes is always accessed as a quoted\\n   * property like {@code myobject['my-field']}. Accessing it as an object field\\n   * {@code myobject.my-field} will result in an unintended javascript expression.\\n   * @since 1.4\\n   */\",\n      \"replace\": \"  /**\\n   * Using this naming policy with Gson will modify the Java Field name from its camel cased\\n   * form to a lower case field name where each word is separated by a dash (-).\\n   *\\n   * <p>Here's a few examples of the form \\\"Java Field Name\\\" ---&gt; \\\"JSON Field Name\\\":</p>\\n   * <ul>\\n   *   <li>someFieldName ---&gt; some-field-name</li>\\n   *   <li>_someFieldName ---&gt; _some-field-name</li>\\n   *   <li>aStringField ---&gt; a-string-field</li>\\n   *   <li>aURL ---&gt; a-u-r-l</li>\\n   * </ul>\\n   * Using dashes in JavaScript is not recommended since dash is also used for a minus sign in\\n   * expressions. This requires that a field named with dashes is always accessed as a quoted\\n   * property like {@code myobject['my-field']}. Accessing it as an object field\\n   * {@code myobject.my-field} will result in an unintended javascript expression.\\n   * @since 1.4\\n   */\\n  UPPER_CASE_WITH_UNDERSCORES() {\\n    @Override public String translateName(Field f) {\\n      return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);\\n    }\\n  },\\n\\n  /**\\n   * Using this naming policy with Gson will modify the Java Field name from its camel cased\\n   * form to a lower case field name where each word is separated by a dash (-).\\n   *\\n   * <p>Here's a few examples of the form \\\"Java Field Name\\\" ---&gt; \\\"JSON Field Name\\\":</p>\\n   * <ul>\\n   *   <li>someFieldName ---&gt; some-field-name</li>\\n   *   <li>_someFieldName ---&gt; _some-field-name</li>\\n   *   <li>aStringField ---&gt; a-string-field</li>\\n   *   <li>aURL ---&gt; a-u-r-l</li>\\n   * </ul>\\n   * Using dashes in JavaScript is not recommended since dash is also used for a minus sign in\\n   * expressions. This requires that a field named with dashes is always accessed as a quoted\\n   * property like {@code myobject['my-field']}. Accessing it as an object field\\n   * {@code myobject.my-field} will result in an unintended javascript expression.\\n   * @since 1.4\\n   */\"\n    }\n  ]\n}",
+        "parsed_edits": [
+          {
+            "file": "gson/src/main/java/com/google/gson/FieldNamingPolicy.java",
+            "search": "  /**\n   * Using this naming policy with Gson will modify the Java Field name from its camel cased\n   * form to a lower case field name where each word is separated by a dash (-).\n   *\n   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n   * <ul>\n   *   <li>someFieldName ---&gt; some-field-name</li>\n   *   <li>_someFieldName ---&gt; _some-field-name</li>\n   *   <li>aStringField ---&gt; a-string-field</li>\n   *   <li>aURL ---&gt; a-u-r-l</li>\n   * </ul>\n   * Using dashes in JavaScript is not recommended since dash is also used for a minus sign in\n   * expressions. This requires that a field named with dashes is always accessed as a quoted\n   * property like {@code myobject['my-field']}. Accessing it as an object field\n   * {@code myobject.my-field} will result in an unintended javascript expression.\n   * @since 1.4\n   */",
+            "replace": "  /**\n   * Using this naming policy with Gson will modify the Java Field name from its camel cased\n   * form to a lower case field name where each word is separated by a dash (-).\n   *\n   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n   * <ul>\n   *   <li>someFieldName ---&gt; some-field-name</li>\n   *   <li>_someFieldName ---&gt; _some-field-name</li>\n   *   <li>aStringField ---&gt; a-string-field</li>\n   *   <li>aURL ---&gt; a-u-r-l</li>\n   * </ul>\n   * Using dashes in JavaScript is not recommended since dash is also used for a minus sign in\n   * expressions. This requires that a field named with dashes is always accessed as a quoted\n   * property like {@code myobject['my-field']}. Accessing it as an object field\n   * {@code myobject.my-field} will result in an unintended javascript expression.\n   * @since 1.4\n   */\n  UPPER_CASE_WITH_UNDERSCORES() {\n    @Override public String translateName(Field f) {\n      return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);\n    }\n  },\n\n  /**\n   * Using this naming policy with Gson will modify the Java Field name from its camel cased\n   * form to a lower case field name where each word is separated by a dash (-).\n   *\n   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n   * <ul>\n   *   <li>someFieldName ---&gt; some-field-name</li>\n   *   <li>_someFieldName ---&gt; _some-field-name</li>\n   *   <li>aStringField ---&gt; a-string-field</li>\n   *   <li>aURL ---&gt; a-u-r-l</li>\n   * </ul>\n   * Using dashes in JavaScript is not recommended since dash is also used for a minus sign in\n   * expressions. This requires that a field named with dashes is always accessed as a quoted\n   * property like {@code myobject['my-field']}. Accessing it as an object field\n   * {@code myobject.my-field} will result in an unintended javascript expression.\n   * @since 1.4\n   */"
+          }
+        ],
+        "edited_files": [
+          "gson/src/main/java/com/google/gson/FieldNamingPolicy.java"
+        ],
+        "model_patch": "diff --git a/gson/src/main/java/com/google/gson/FieldNamingPolicy.java b/gson/src/main/java/com/google/gson/FieldNamingPolicy.java\nindex 16e7124..1a4a09d 100644\n--- a/gson/src/main/java/com/google/gson/FieldNamingPolicy.java\n+++ b/gson/src/main/java/com/google/gson/FieldNamingPolicy.java\n@@ -93,6 +93,29 @@ public enum FieldNamingPolicy implements FieldNamingStrategy {\n     }\n   },\n \n+  /**\n+   * Using this naming policy with Gson will modify the Java Field name from its camel cased\n+   * form to a lower case field name where each word is separated by a dash (-).\n+   *\n+   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n+   * <ul>\n+   *   <li>someFieldName ---&gt; some-field-name</li>\n+   *   <li>_someFieldName ---&gt; _some-field-name</li>\n+   *   <li>aStringField ---&gt; a-string-field</li>\n+   *   <li>aURL ---&gt; a-u-r-l</li>\n+   * </ul>\n+   * Using dashes in JavaScript is not recommended since dash is also used for a minus sign in\n+   * expressions. This requires that a field named with dashes is always accessed as a quoted\n+   * property like {@code myobject['my-field']}. Accessing it as an object field\n+   * {@code myobject.my-field} will result in an unintended javascript expression.\n+   * @since 1.4\n+   */\n+  UPPER_CASE_WITH_UNDERSCORES() {\n+    @Override public String translateName(Field f) {\n+      return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);\n+    }\n+  },\n+\n   /**\n    * Using this naming policy with Gson will modify the Java Field name from its camel cased\n    * form to a lower case field name where each word is separated by a dash (-).\n",
+        "compile_checked": true,
+        "compile_passed": true,
+        "compile_error": "",
+        "self_test_status": "passed",
+        "self_test_passed": true,
+        "self_test_error": "",
+        "warnings": [],
+        "token_usage": {
+          "prompt_tokens": 2893,
+          "completion_tokens": 2543,
+          "total_tokens": 5436
+        },
+        "latency_seconds": 82.01,
+        "status": "self_test_passed",
+        "baseline_test_passed": true
+      }
+    ]
+  },
+  "swebench_evaluation": {
+    "instance_id": "google__gson-2024",
+    "model_name_or_path": "gpt-oss-120b-cond-A-selftest",
+    "patch_generated": true,
+    "patch_applied": true,
+    "f2p_passed": 3,
+    "f2p_total": 3,
+    "p2p_passed": 0,
+    "p2p_total": 0,
+    "resolved": true,
+    "eval_duration_seconds": 74.85,
+    "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/google__gson-2024_cond_A_1798590436/gpt-oss-120b-cond-A-selftest/google__gson-2024/report.json",
+    "failure_reason": "",
+    "test_output_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/google__gson-2024_cond_A_1798590436/gpt-oss-120b-cond-A-selftest/google__gson-2024/test_output.txt",
+    "f2p_failed_tests": [],
+    "p2p_failed_tests": []
+  },
+  "verification_attempts": [
+    {
+      "verification_attempt": 1,
+      "feedback_mode": "none (zero-oracle)",
+      "feedback_prompt": "",
+      "feedback_summary": "",
+      "repair_attempts_in_round": 1,
+      "repair_tokens_in_round": {
+        "prompt_tokens": 2893,
+        "completion_tokens": 2543,
+        "total_tokens": 5436
+      },
+      "repair_latency_seconds": 82.19,
+      "compile_checked": true,
+      "compile_passed": true,
+      "compile_error": "",
+      "model_patch": "diff --git a/gson/src/main/java/com/google/gson/FieldNamingPolicy.java b/gson/src/main/java/com/google/gson/FieldNamingPolicy.java\nindex 16e7124..1a4a09d 100644\n--- a/gson/src/main/java/com/google/gson/FieldNamingPolicy.java\n+++ b/gson/src/main/java/com/google/gson/FieldNamingPolicy.java\n@@ -93,6 +93,29 @@ public enum FieldNamingPolicy implements FieldNamingStrategy {\n     }\n   },\n \n+  /**\n+   * Using this naming policy with Gson will modify the Java Field name from its camel cased\n+   * form to a lower case field name where each word is separated by a dash (-).\n+   *\n+   * <p>Here's a few examples of the form \"Java Field Name\" ---&gt; \"JSON Field Name\":</p>\n+   * <ul>\n+   *   <li>someFieldName ---&gt; some-field-name</li>\n+   *   <li>_someFieldName ---&gt; _some-field-name</li>\n+   *   <li>aStringField ---&gt; a-string-field</li>\n+   *   <li>aURL ---&gt; a-u-r-l</li>\n+   * </ul>\n+   * Using dashes in JavaScript is not recommended since dash is also used for a minus sign in\n+   * expressions. This requires that a field named with dashes is always accessed as a quoted\n+   * property like {@code myobject['my-field']}. Accessing it as an object field\n+   * {@code myobject.my-field} will result in an unintended javascript expression.\n+   * @since 1.4\n+   */\n+  UPPER_CASE_WITH_UNDERSCORES() {\n+    @Override public String translateName(Field f) {\n+      return separateCamelCase(f.getName(), '_').toUpperCase(Locale.ENGLISH);\n+    }\n+  },\n+\n   /**\n    * Using this naming policy with Gson will modify the Java Field name from its camel cased\n    * form to a lower case field name where each word is separated by a dash (-).\n",
+      "edited_files": [
+        "gson/src/main/java/com/google/gson/FieldNamingPolicy.java"
+      ],
+      "patch_generated": true,
+      "patch_applied": true,
+      "f2p_passed": 3,
+      "f2p_total": 3,
+      "p2p_passed": 0,
+      "p2p_total": 0,
+      "resolved": true,
+      "eval_duration_seconds": 74.85,
+      "failure_reason": "",
+      "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/google__gson-2024_cond_A_1798590436/gpt-oss-120b-cond-A-selftest/google__gson-2024/report.json"
+    }
+  ]
+}

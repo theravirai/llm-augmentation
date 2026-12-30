@@ -37,8 +37,8 @@
 | Patch Generated | ✅ Yes (4 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
 | Baseline Smoke Test | ✅ Passed |
-| Self-Generated Test (`org.apache.lucene.queries.intervals.SelfReproTest_11760`) | ❌ Invalid / Not reproduced |
-| Self-Test on Patch | N/A (retries: 0) |
+| Self-Generated Test (`org.apache.lucene.queries.intervals.TestSelfRepro_11760`) | ✅ Valid (failed on base) |
+| Self-Test on Patch | ✅ Passed (retries: 1) |
 | Verification Attempts | 1 (feedback: `none (single-shot zero-oracle)`) |
 | Initial SWE-bench Resolved (Pass@1) | ❌ No (0/1 F2P) |
 | Patch Applied cleanly | ✅ Yes |
@@ -46,9 +46,9 @@
 | PASS_TO_PASS | 11/11 |
 | SWE-bench Resolved | ❌ No |
 | Resolution Notes | Failed 1/1 FAIL_TO_PASS test(s) |
-| Repair Tokens | 16523 |
-| Repair Latency | 469.40s |
-| Verification Latency | 337.19s |
+| Repair Tokens | 17892 |
+| Repair Latency | 718.73s |
+| Verification Latency | 331.67s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
@@ -97,10 +97,10 @@
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_failed` | ❌ Failed | 3536 | 247.52s |
-| 2 | 1 | `compile_failed` | ❌ Failed | 3728 | 76.26s |
-| 3 | 1 | `partial_search_match` | Not run | 4950 | 36.07s |
-| 4 | 1 | `compile_passed` | ✅ Passed | 4309 | 108.95s |
+| 1 | 1 | `compile_failed` | ❌ Failed | 3622 | 229.80s |
+| 2 | 1 | `compile_failed` | ❌ Failed | 3653 | 70.55s |
+| 3 | 1 | `self_test_failed` | ✅ Passed | 4227 | 201.69s |
+| 4 | 1 | `self_test_passed` | ✅ Passed | 6390 | 216.03s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -532,8 +532,7 @@ Note: Some input files use or override a deprecated API.
 ```
 </details>
 
-### Repair Attempt 3 (`partial_search_match`)
-- **Warnings:** Search block not matched in lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+### Repair Attempt 3 (`self_test_failed`)
 <details>
 <summary><b>Attempt 3: User Prompt</b></summary>
 
@@ -563,11 +562,6 @@ Fix all compiler, API, and Checkstyle issues while editing ONLY the localized fi
   "edits": [
     {
       "file": "lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java",
-      "search": "import java.util.Collections;\nimport org.apache.lucene.search.DocIdSetIterator;",
-      "replace": "import java.util.Collections;"
-    },
-    {
-      "file": "lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java",
       "search": "            @Override\n            public int docID() {\n              return NO_MORE_DOCS;\n            }",
       "replace": "            @Override\n            public int docID() {\n              return -1;\n            }"
     }
@@ -576,12 +570,71 @@ Fix all compiler, API, and Checkstyle issues while editing ONLY the localized fi
 ```
 </details>
 
-### Repair Attempt 4 (`compile_passed`)
+<details>
+<summary><b>Attempt 3: Generated Patch</b></summary>
+
+```diff
+diff --git a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+index b6e1727..f5b0850 100644
+--- a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
++++ b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+@@ -269,7 +269,7 @@ final class IntervalBuilder {
+ 
+             @Override
+             public int docID() {
+-              return NO_MORE_DOCS;
++              return -1;
+             }
+ 
+             @Override
+```
+</details>
+
+### Repair Attempt 4 (`self_test_passed`)
 <details>
 <summary><b>Attempt 4: User Prompt</b></summary>
 
 ```text
-One or more of your `search` blocks did not match verbatim. Unmatched edit warnings: Search block not matched in lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java. Every `search` block MUST match verbatim against the ORIGINAL unpatched `base_commit` file contents provided above (NOT against your previous patches). Return a complete updated JSON `edits` list.
+Your patch compiled and passed existing baseline tests, but FAILED the frozen independent reproduction test (generated strictly from the Issue Description; you MUST keep the test frozen and revise ONLY the localized production files).
+Frozen test class: `org.apache.lucene.queries.intervals.TestSelfRepro_11760` (`lucene/queries/src/test/org/apache/lucene/queries/intervals/TestSelfRepro_11760.java`)
+```java
+package org.apache.lucene.queries.intervals;
+
+import org.apache.lucene.tests.util.LuceneTestCase;
+
+/**
+ * Regression test for LUCENE-??? (IntervalBuilder.NO_INTERVALS returns wrong docId when unpositioned).
+ *
+ * The iterator returned by {@link IntervalBuilder#NO_INTERVALS} should have {@code docID()}
+ * equal to -1 before any {@code nextDoc()} call. The current buggy implementation returns
+ * {@code NO_MORE_DOCS}, causing failures when such an empty interval source is used in a
+ * conjunction.
+ */
+public class TestSelfRepro_11760 extends LuceneTestCase {
+
+  public void testNoIntervalsDocIdUnpositioned() throws Exception {
+    // Obtain the NO_INTERVALS source (package‑private static final field)
+    IntervalsSource source = IntervalBuilder.NO_INTERVALS;
+
+    // The iterator does not need a real LeafReaderContext; it is ignored for NO_INTERVALS.
+    IntervalIterator iterator = source.intervals("anyField", null);
+
+    // Before any positioning the docID must be -1 (unpositioned state).
+    assertEquals("docID should be -1 before iteration", -1, iterator.docID());
+  }
+}
+```
+Failure output (status: `failed`):
+```text
+org.apache.lucene.queries.intervals.TestSelfRepro_11760 > testNoIntervalsDocIdUnpositioned FAILED
+    java.lang.AssertionError: docID should be -1 before iteration expected:<-1> but was:<2147483647>
+org.apache.lucene.queries.intervals.TestSelfRepro_11760 STANDARD_ERROR
+   >     java.lang.AssertionError: docID should be -1 before iteration expected:<-1> but was:<2147483647>
+> Task :lucene:queries:test FAILED
+ERROR: The following test(s) have failed:
+BUILD FAILED in 34s
+```
+Diagnose why your implementation patch still fails the issue scenario, revise the implementation strictly within the localized production files, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents.
 ```
 </details>
 
@@ -593,8 +646,8 @@ One or more of your `search` blocks did not match verbatim. Unmatched edit warni
   "edits": [
     {
       "file": "lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java",
-      "search": "            @Override\n            public int docID() {\n              return NO_MORE_DOCS;\n            }",
-      "replace": "            @Override\n            public int docID() {\n              return -1;\n            }"
+      "search": "            public int docID() {\n              return NO_MORE_DOCS;\n            }",
+      "replace": "            public int docID() {\n              return -1;\n            }"
     }
   ]
 }
@@ -624,7 +677,7 @@ index b6e1727..f5b0850 100644
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 11/11 | ❌ No | 337.19s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 11/11 | ❌ No | 331.67s |
 
 ### Verification Attempt 1 (Failed)
 - **Failure Reason:** Failed 1/1 FAIL_TO_PASS test(s)

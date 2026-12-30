@@ -34,11 +34,11 @@
 ## RQ1b: Downstream Patch Synthesis & SWE-bench Verification
 | Metric | Value |
 | :--- | :--- |
-| Patch Generated | ✅ Yes (1 attempt(s)) |
+| Patch Generated | ✅ Yes (2 attempt(s)) |
 | Container Compile / Style Check | ✅ Passed |
 | Baseline Smoke Test | ✅ Passed |
-| Self-Generated Test (`org.apache.lucene.queries.intervals.SelfReproTest_11760`) | ❌ Invalid / Not reproduced |
-| Self-Test on Patch | N/A (retries: 0) |
+| Self-Generated Test (`org.apache.lucene.queries.intervals.TestSelfRepro_11760`) | ✅ Valid (failed on base) |
+| Self-Test on Patch | ✅ Passed (retries: 1) |
 | Verification Attempts | 1 (feedback: `none (single-shot zero-oracle)`) |
 | Initial SWE-bench Resolved (Pass@1) | ❌ No (0/1 F2P) |
 | Patch Applied cleanly | ✅ Yes |
@@ -46,9 +46,9 @@
 | PASS_TO_PASS | 11/11 |
 | SWE-bench Resolved | ❌ No |
 | Resolution Notes | Failed 1/1 FAIL_TO_PASS test(s) |
-| Repair Tokens | 2717 |
-| Repair Latency | 271.79s |
-| Verification Latency | 349.41s |
+| Repair Tokens | 14084 |
+| Repair Latency | 766.98s |
+| Verification Latency | 336.87s |
 
 ## Step-by-Step Tool Execution Trace
 | Step | Tool Type | Tool Name | Arguments | Output Preview |
@@ -84,7 +84,8 @@ Now produce JSON.
 ## Stage-2 Repair Attempts
 | Attempt | Verification Round | Status | Compile Check | Tokens | Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1 | `compile_passed` | ✅ Passed | 2717 | 271.23s |
+| 1 | 1 | `self_test_failed` | ✅ Passed | 2719 | 371.03s |
+| 2 | 1 | `self_test_passed` | ✅ Passed | 11365 | 395.23s |
 
 <details>
 <summary><b>View Stage-2 System Prompt</b></summary>
@@ -114,7 +115,7 @@ Return STRICT JSON in this exact format:
 ```
 </details>
 
-### Repair Attempt 1 (`compile_passed`)
+### Repair Attempt 1 (`self_test_failed`)
 <details>
 <summary><b>Attempt 1: User Prompt</b></summary>
 
@@ -373,8 +374,8 @@ Generate minimal, compilable, style-compliant search/replace edits fixing the bu
   "edits": [
     {
       "file": "lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java",
-      "search": "@Override\n            public int docID() {\n              return NO_MORE_DOCS;\n            }",
-      "replace": "@Override\n            public int docID() {\n              return -1;\n            }"
+      "search": "            @Override\n            public int docID() {\n              return NO_MORE_DOCS;\n            }",
+      "replace": "            @Override\n            public int docID() {\n              return -1;\n            }"
     }
   ]
 }
@@ -401,10 +402,94 @@ index b6e1727..f5b0850 100644
 ```
 </details>
 
+### Repair Attempt 2 (`self_test_passed`)
+<details>
+<summary><b>Attempt 2: User Prompt</b></summary>
+
+```text
+Your patch compiled and passed existing baseline tests, but FAILED the frozen independent reproduction test (generated strictly from the Issue Description; you MUST keep the test frozen and revise ONLY the localized production files).
+Frozen test class: `org.apache.lucene.queries.intervals.TestSelfRepro_11760` (`lucene/queries/src/test/org/apache/lucene/queries/intervals/TestSelfRepro_11760.java`)
+```java
+package org.apache.lucene.queries.intervals;
+
+import org.apache.lucene.tests.util.LuceneTestCase;
+
+/**
+ * Regression test for LUCENE-??? (IntervalBuilder.NO_INTERVALS returns wrong docId when unpositioned).
+ *
+ * The iterator returned by {@link IntervalBuilder#NO_INTERVALS} should have {@code docID()}
+ * equal to -1 before any {@code nextDoc()} call. The current buggy implementation returns
+ * {@code NO_MORE_DOCS}, causing failures when such an empty interval source is used in a
+ * conjunction.
+ */
+public class TestSelfRepro_11760 extends LuceneTestCase {
+
+  public void testNoIntervalsDocIdUnpositioned() throws Exception {
+    // Obtain the NO_INTERVALS source (package‑private static final field)
+    IntervalsSource source = IntervalBuilder.NO_INTERVALS;
+
+    // The iterator does not need a real LeafReaderContext; it is ignored for NO_INTERVALS.
+    IntervalIterator iterator = source.intervals("anyField", null);
+
+    // Before any positioning the docID must be -1 (unpositioned state).
+    assertEquals("docID should be -1 before iteration", -1, iterator.docID());
+  }
+}
+```
+Failure output (status: `failed`):
+```text
+org.apache.lucene.queries.intervals.TestSelfRepro_11760 > testNoIntervalsDocIdUnpositioned FAILED
+    java.lang.AssertionError: docID should be -1 before iteration expected:<-1> but was:<2147483647>
+org.apache.lucene.queries.intervals.TestSelfRepro_11760 STANDARD_ERROR
+   >     java.lang.AssertionError: docID should be -1 before iteration expected:<-1> but was:<2147483647>
+> Task :lucene:queries:test FAILED
+ERROR: The following test(s) have failed:
+BUILD FAILED in 34s
+```
+Diagnose why your implementation patch still fails the issue scenario, revise the implementation strictly within the localized production files, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents.
+```
+</details>
+
+<details>
+<summary><b>Attempt 2: Raw LLM Response</b></summary>
+
+```text
+{
+  "edits": [
+    {
+      "file": "lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java",
+      "search": "public int docID() {\n              return NO_MORE_DOCS;\n            }",
+      "replace": "public int docID() {\n              return -1;\n            }"
+    }
+  ]
+}
+```
+</details>
+
+<details>
+<summary><b>Attempt 2: Generated Patch</b></summary>
+
+```diff
+diff --git a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+index b6e1727..f5b0850 100644
+--- a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
++++ b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+@@ -269,7 +269,7 @@ final class IntervalBuilder {
+ 
+             @Override
+             public int docID() {
+-              return NO_MORE_DOCS;
++              return -1;
+             }
+ 
+             @Override
+```
+</details>
+
 ## Stage-3 Verification Attempts
 | Verification Attempt | Feedback Mode | Applied | F2P | P2P | Resolved | Eval Latency |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 11/11 | ❌ No | 349.41s |
+| 1 | `none (zero-oracle)` | ✅ Yes | 0/1 | 11/11 | ❌ No | 336.87s |
 
 ### Verification Attempt 1 (Failed)
 - **Failure Reason:** Failed 1/1 FAIL_TO_PASS test(s)

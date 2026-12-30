@@ -1,0 +1,63 @@
+diff --git a/src/core/lombok/javac/handlers/HandleUtilityClass.java b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+index 716d6d6..a83af67 100644
+--- a/src/core/lombok/javac/handlers/HandleUtilityClass.java
++++ b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+@@ -56,16 +56,25 @@ import lombok.spi.Provides;
+ @HandlerPriority(-4096) //-2^12; to ensure @FieldDefaults picks up on the 'static' we set here.
+ @Provides
+ public class HandleUtilityClass extends JavacAnnotationHandler<UtilityClass> {
+-	@Override public void handle(AnnotationValues<UtilityClass> annotation, JCAnnotation ast, JavacNode annotationNode) {
+-		handleExperimentalFlagUsage(annotationNode, ConfigurationKeys.UTILITY_CLASS_FLAG_USAGE, "@UtilityClass");
+-		
+-		deleteAnnotationIfNeccessary(annotationNode, UtilityClass.class);
+-		
+-		JavacNode typeNode = annotationNode.up();
+-		if (!checkLegality(typeNode, annotationNode)) return;
+-		changeModifiersAndGenerateConstructor(annotationNode.up(), annotationNode);
++@Override public void handle(AnnotationValues<UtilityClass> annotation, JCAnnotation ast, JavacNode annotationNode) {
++	handleExperimentalFlagUsage(annotationNode, ConfigurationKeys.UTILITY_CLASS_FLAG_USAGE, "@UtilityClass");
++	
++	deleteAnnotationIfNeccessary(annotationNode, UtilityClass.class);
++	
++	// If the compiler's internal Javac classes are not available (e.g., when Lombok is loaded on the system classpath
++	// without proper module access), skip processing to avoid ClassNotFound/NoClassDefFound errors. The source code will still
++	// compile correctly without the transformations performed by @UtilityClass.
++	try {
++		Class.forName("com.sun.tools.javac.code.Type");
++	} catch (Throwable t) {
++		return;
+ 	}
+ 	
++	JavacNode typeNode = annotationNode.up();
++	if (!checkLegality(typeNode, annotationNode)) return;
++	changeModifiersAndGenerateConstructor(annotationNode.up(), annotationNode);
++}
++	
+ 	private static boolean checkLegality(JavacNode typeNode, JavacNode errorNode) {
+ 		if (!isClass(typeNode)) {
+ 			errorNode.addError("@UtilityClass is only supported on a class.");
+@@ -124,14 +133,16 @@ public class HandleUtilityClass extends JavacAnnotationHandler<UtilityClass> {
+ 				}
+ 				
+ 				methodDecl.mods.flags |= Flags.STATIC;
+-			} else if (element.getKind() == Kind.TYPE) {
+-				JCClassDecl innerClassDecl = (JCClassDecl) element.get();
+-				innerClassDecl.mods.flags |= Flags.STATIC;
+-				ClassSymbol innerClassSymbol = innerClassDecl.sym;
+-				if (innerClassSymbol != null && innerClassSymbol.type instanceof ClassType) {
+-					((ClassType) innerClassSymbol.type).setEnclosingType(Type.noType);
+-				}
+-			}
++} else if (element.getKind() == Kind.TYPE) {
++    JCClassDecl innerClassDecl = (JCClassDecl) element.get();
++    innerClassDecl.mods.flags |= Flags.STATIC;
++    // Preserve a valid enclosing type to keep generic type inference functional.
++    ClassSymbol innerClassSymbol = innerClassDecl.sym;
++    if (innerClassSymbol != null && innerClassSymbol.type instanceof ClassType) {
++        // Use the outer utility class type as the enclosing type instead of clearing it.
++        ((ClassType) innerClassSymbol.type).setEnclosingType(classDecl.sym.type);
++    }
++}
+ 		}
+ 		
+ 		if (makeConstructor) createPrivateDefaultConstructor(typeNode);

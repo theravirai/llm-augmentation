@@ -115,26 +115,27 @@
     "repo": "google/gson",
     "base_commit": "be0a1f4ff74bcd01580887cc9f3ec592d773f24c",
     "build_system": "mvnd",
-    "test_rel_path": "gson/src/test/java/com/google/gson/stream/SelfReproTest_2061.java",
-    "test_class": "com.google.gson.stream.SelfReproTest_2061",
-    "test_module": "gson",
-    "rationale": "JsonReader.hasNext() incorrectly returns true when the reader is at END_DOCUMENT. An empty JSON string puts the reader at END_DOCUMENT. The test asserts that hasNext() should be false and that peek() returns END_DOCUMENT. On the unpatched base commit, hasNext() returns true, causing the test to fail. After fixing the bug to also check for END_DOCUMENT, the test will pass.",
+    "test_rel_path": "gson/src/test/java/com/google/gson/stream/TestSelfRepro_2061.java",
+    "test_class": "com.google.gson.stream.TestSelfRepro_2061",
+    "test_module": "",
+    "rationale": "",
     "valid": true,
     "compiled_on_base": true,
     "failed_on_base": true,
     "base_status": "failed",
-    "base_failure_summary": "[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.081 s <<< FAILURE! - in com.google.gson.stream.SelfReproTest_2061\n[ERROR] com.google.gson.stream.SelfReproTest_2061.testHasNextAtEndDocument  Time elapsed: 0.016 s  <<< ERROR!\njava.io.EOFException: End of input at line 1 column 1 path $\n[ERROR] Errors:\n[ERROR]   SelfReproTest_2061.testHasNextAtEndDocument:12 \u00bb EOF End of input at line 1 co...\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M5:test (default-test) on project gson: There are test failures.\n[ERROR]\n[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.\n[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR]\n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR]\n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
-    "generation_attempts": 2,
+    "base_failure_kind": "assertion",
+    "base_failure_summary": "[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.07 s <<< FAILURE! - in com.google.gson.stream.TestSelfRepro_2061\n[ERROR] com.google.gson.stream.TestSelfRepro_2061.testHasNextAtEndDocument  Time elapsed: 0.015 s  <<< FAILURE!\njunit.framework.AssertionFailedError\n[ERROR] Failures:\n[ERROR]   TestSelfRepro_2061.testHasNextAtEndDocument:20\n[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M5:test (default-test) on project gson: There are test failures.\n[ERROR]\n[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.\n[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR]\n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR]\n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+    "generation_attempts": 1,
     "token_usage": {
-      "prompt_tokens": 68925,
-      "completion_tokens": 1748,
-      "total_tokens": 70673
+      "prompt_tokens": 57309,
+      "completion_tokens": 1684,
+      "total_tokens": 58993
     },
-    "latency_seconds": 57.89,
-    "sha256": "e1f11b2b42fdd216c868331e23074e6408dfe3a5fe3ad24945189bfb0f4bbca7",
+    "latency_seconds": 69.07,
+    "sha256": "db44b4f143d6509e8c77ad45bb9b67bb2cb58a47e00a22453de15158456ea575",
     "model": "gpt-oss-120b",
-    "created_at_utc": "2026-12-28T20:59:32.923346+00:00",
-    "system_prompt": "You are an expert Java software engineer writing a single, minimal, deterministic JUnit regression test that reproduces the bug described in a GitHub issue report.\nYou have read-only access to the unpatched repository at `base_commit` via:\n- find_files: Find files matching a glob pattern (e.g. '*JsonReader*Test*.java', 'pom.xml').\n- list_directory: List directory layout and packages.\n- search_source_code: Search for classes, methods, or existing tests.\n- read_source_file: Read source lines from production and existing test files.\n\nCRITICAL RULES:\n1. First inspect the relevant public production API AND 1-2 existing neighbor test files in the same module/package to match the repository's EXACT Java language level, JUnit version (JUnit 4 vs JUnit 5), imports, base test class (if required), and test directory layout.\n2. Write a self-contained test class with a UNIQUE name containing `SelfReproTest` (do NOT overwrite any existing repository file) placed in the appropriate test source directory and package so it can access public/package-private APIs cleanly.\n3. The test MUST assert the CORRECT expected behavior described in the issue report \u2014 so that:\n   - It COMPILES cleanly against the unpatched `base_commit`.\n   - It FAILS on the unpatched `base_commit` (reproducing the reported bug!).\n   - It PASSES once the bug is properly fixed.\n4. Do NOT over-specify unstated exact error message strings unless the issue explicitly quotes them; assert exception type / behavioral contract instead.\n5. Keep the test fast, deterministic (no network, no sleeps, no randomness), and focused on the core defect described in the issue (including edge cases explicitly mentioned in the issue).\n6. Do NOT modify production code. Return your final answer strictly as a JSON code block:\n```json\n{\n  \"test_rel_path\": \"module/src/test/java/pkg/SelfReproTest_1234.java\",\n  \"test_class\": \"pkg.SelfReproTest_1234\",\n  \"test_module\": \"module_dir_or_empty_string\",\n  \"rationale\": \"Concise description of how this test reproduces the issue and verifies the fix\",\n  \"test_code\": \"package pkg;\\n...\"\n}\n```"
+    "created_at_utc": "2026-12-29T15:36:17.070265+00:00",
+    "system_prompt": "You are an expert Java software engineer writing a single, minimal, deterministic JUnit regression test that reproduces the bug described in a GitHub issue report.\nYou have read-only access to the unpatched repository at `base_commit` via:\n- find_files: Find files matching a glob pattern (e.g. '*JsonReader*Test*.java', 'pom.xml').\n- list_directory: List directory layout and packages.\n- search_source_code: Search for classes, methods, or existing tests.\n- read_source_file: Read source lines from production and existing test files.\n\nCRITICAL RULES:\n1. First inspect the relevant public production API AND 1-2 existing neighbor test files in the same module/package to match the repository's EXACT Java language level, JUnit version (JUnit 4 vs JUnit 5), imports, base test class (if required), and test directory layout.\n2. Write a self-contained test class with a UNIQUE name starting with `TestSelfRepro_` (e.g. `TestSelfRepro_1234` \u2014 MUST start with `Test` so Maven, Gradle, and Lucene's `**/Test*.class` filters all discover it; do NOT overwrite any existing repository file) placed in the appropriate test source directory and package so it can access public/package-private APIs cleanly.\n3. The test MUST assert the CORRECT expected behavior described in the issue report \u2014 so that:\n   - It COMPILES cleanly against the unpatched `base_commit`.\n   - It sets up VALID preconditions (e.g., valid JSON input before reaching `END_DOCUMENT`, properly initialized objects/builders, non-null inputs unless testing null handling) so it fails on the ACTUAL reported bug rather than throwing an unintended setup exception such as `EOFException` or `NullPointerException`!\n   - For Ant / Lombok tasks, compiled project classes are already on `build/` on the test classpath \u2014 do NOT search for or assert that `lombok.jar` exists on `java.class.path`; invoke Lombok APIs directly (or use existing helper classes in `test/` like `TestClassFileMetaData`, `ClassFileMetaData`, `PostCompiler`, `DirectoryRunner`).\n   - It FAILS on the unpatched `base_commit` (prefer an assertion failure on the buggy return value/state; use an unexpected exception failure ONLY if the issue report itself states that an exception is thrown).\n   - It PASSES once the bug is properly fixed.\n4. Do NOT over-specify unstated exact error message strings unless the issue explicitly quotes them; assert exception type / behavioral contract instead.\n5. Keep the test fast, deterministic (no network, no sleeps, no randomness), and focused on the core defect described in the issue (including edge cases explicitly mentioned in the issue).\n6. Do NOT modify production code. Return your final answer as a small metadata JSON block followed by a raw Java code block (do NOT put Java code inside a JSON string \u2014 keep it unescaped in the ```java block):\n```json\n{\n  \"test_rel_path\": \"module/src/test/java/pkg/TestSelfRepro_1234.java\",\n  \"test_class\": \"pkg.TestSelfRepro_1234\",\n  \"test_module\": \"module_dir_or_empty_string\",\n  \"rationale\": \"Concise description of how this test reproduces the issue and verifies the fix\"\n}\n```\n```java\npackage pkg;\n...\n```"
   },
   "evaluation": {
     "task_id": "google__gson-2061",
@@ -182,9 +183,9 @@
       "compile_checked": true,
       "compile_passed": true,
       "baseline_test_passed": true,
-      "repair_attempts": 3,
-      "repair_tokens": 27117,
-      "repair_latency_seconds": 158.62,
+      "repair_attempts": 1,
+      "repair_tokens": 5612,
+      "repair_latency_seconds": 78.43,
       "swebench_evaluated": true,
       "f2p_passed": 2,
       "f2p_total": 2,
@@ -199,22 +200,22 @@
       "initial_p2p_total": 4,
       "verification_attempts": 1,
       "verification_feedback_mode": "none (single-shot zero-oracle)",
-      "verification_latency_seconds": 95.08,
+      "verification_latency_seconds": 97.14,
       "self_test_generated": true,
       "self_test_valid": true,
-      "self_test_passed": false,
-      "self_test_retries": 2,
-      "self_test_tokens": 70673,
-      "self_test_latency_seconds": 57.89,
-      "self_test_rel_path": "gson/src/test/java/com/google/gson/stream/SelfReproTest_2061.java",
-      "self_test_class": "com.google.gson.stream.SelfReproTest_2061"
+      "self_test_passed": true,
+      "self_test_retries": 0,
+      "self_test_tokens": 58993,
+      "self_test_latency_seconds": 69.07,
+      "self_test_rel_path": "gson/src/test/java/com/google/gson/stream/TestSelfRepro_2061.java",
+      "self_test_class": "com.google.gson.stream.TestSelfRepro_2061"
     }
   },
   "patch_synthesis": {
     "task_id": "google__gson-2061",
     "condition": "A",
     "model": "gpt-oss-120b",
-    "patch_size_bytes": 1528,
+    "patch_size_bytes": 1318,
     "edited_files": [
       "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java",
       "gson/src/main/java/com/google/gson/stream/JsonReader.java"
@@ -224,20 +225,20 @@
     "baseline_test_passed": true,
     "self_test_generated": true,
     "self_test_valid": true,
-    "self_test_passed": false,
-    "self_test_retries": 2,
-    "self_test_tokens": 70673,
-    "self_test_latency_seconds": 57.89,
-    "self_test_rel_path": "gson/src/test/java/com/google/gson/stream/SelfReproTest_2061.java",
-    "self_test_class": "com.google.gson.stream.SelfReproTest_2061",
-    "self_test_error": "[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.07 s <<< FAILURE! - in com.google.gson.stream.SelfReproTest_2061\n[ERROR] com.google.gson.stream.SelfReproTest_2061.testHasNextAtEndDocument  Time elapsed: 0.016 s  <<< ERROR!\njava.io.EOFException: End of input at line 1 column 1 path $\n[ERROR] Errors:\n[ERROR]   SelfReproTest_2061.testHasNextAtEndDocument:12 \u00bb EOF End of input at line 1 co...\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M5:test (default-test) on project gson: There are test failures.\n[ERROR]\n[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.\n[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR]\n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR]\n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
-    "repair_attempts": 3,
+    "self_test_passed": true,
+    "self_test_retries": 0,
+    "self_test_tokens": 58993,
+    "self_test_latency_seconds": 69.07,
+    "self_test_rel_path": "gson/src/test/java/com/google/gson/stream/TestSelfRepro_2061.java",
+    "self_test_class": "com.google.gson.stream.TestSelfRepro_2061",
+    "self_test_error": "",
+    "repair_attempts": 1,
     "token_usage": {
-      "prompt_tokens": 17339,
-      "completion_tokens": 9778,
-      "total_tokens": 27117
+      "prompt_tokens": 4944,
+      "completion_tokens": 668,
+      "total_tokens": 5612
     },
-    "latency_seconds": 158.62,
+    "latency_seconds": 78.43,
     "warnings": [],
     "compile_error": "",
     "system_prompt": "You are an expert Java developer generating a minimal, clean, compilable bug-fix patch.\nYou MUST ONLY edit the localized Java files provided below. Do NOT assume or invent other files.\nReview EVERY localized file, method, and line hint provided: if multiple localized files share the same root-cause pattern (e.g., companion subclasses or parallel helper/factory implementations), apply the fix consistently across ALL affected localized files rather than patching only one file.\nPreserve null checks (e.g., guard null inputs before unboxing/dereferencing when replacing a null-safe callee), numeric/type precision, and existing exception contracts. When guarding equality or comparison logic with `instanceof` checks on two operands, also handle asymmetric mixed-type pairs where only one operand is that subtype.\nWhen converting a value for a specific typed handler, field, or adapter (e.g., byte, short, int, long, float, double), narrow/convert to THAT handler's exact target type (e.g., `byteValue()`, `shortValue()`, `floatValue()`) rather than widening to a broader callee overload parameter type (e.g., `longValue()`, `doubleValue()`). Do NOT alter sibling methods that already use a different call/formatting pattern than the reported defect.\nBefore emitting JSON, verify every localized file and line anchor listed above: patch every anchor that actually exhibits the defect, and leave clean or unrelated files/methods untouched.\nCarefully verify the expected behavior in the Issue Description (e.g. whether boundary/empty/zero-length inputs should return empty / be filtered out / throw vs. match) so the edit implements the exact intended semantics.\nUse exact APIs, types, imports, and code style/formatting conventions already used in the repository.\nIn each `search` field, copy existing lines VERBATIM with exact whitespace and indentation (do NOT include `// --- Lines ... ---` headers).\nReturn STRICT JSON in this exact format:\n```json\n{\n  \"edits\": [\n    {\n      \"file\": \"exact/relative/path.java\",\n      \"search\": \"exact verbatim existing code snippet from the file\",\n      \"replace\": \"exact replacement code snippet\"\n    }\n  ]\n}\n```",
@@ -269,95 +270,17 @@
         "compile_checked": true,
         "compile_passed": true,
         "compile_error": "",
-        "self_test_status": "failed",
-        "self_test_passed": false,
-        "self_test_error": "[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.065 s <<< FAILURE! - in com.google.gson.stream.SelfReproTest_2061\n[ERROR] com.google.gson.stream.SelfReproTest_2061.testHasNextAtEndDocument  Time elapsed: 0.016 s  <<< ERROR!\njava.io.EOFException: End of input at line 1 column 1 path $\n[ERROR] Errors:\n[ERROR]   SelfReproTest_2061.testHasNextAtEndDocument:12 \u00bb EOF End of input at line 1 co...\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M5:test (default-test) on project gson: There are test failures.\n[ERROR]\n[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.\n[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR]\n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR]\n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+        "self_test_status": "passed",
+        "self_test_passed": true,
+        "self_test_error": "",
         "warnings": [],
         "token_usage": {
           "prompt_tokens": 4944,
-          "completion_tokens": 533,
-          "total_tokens": 5477
+          "completion_tokens": 668,
+          "total_tokens": 5612
         },
-        "latency_seconds": 58.77,
-        "status": "self_test_failed",
-        "baseline_test_passed": true
-      },
-      {
-        "attempt": 2,
-        "round_attempt": 2,
-        "verification_attempt": 1,
-        "user_prompt": "Your patch compiled and passed existing baseline tests, but FAILED the frozen independent reproduction test (generated strictly from the Issue Description; you MUST keep the test frozen and revise ONLY the localized production files).\nFrozen test class: `com.google.gson.stream.SelfReproTest_2061` (`gson/src/test/java/com/google/gson/stream/SelfReproTest_2061.java`)\n```java\npackage com.google.gson.stream;\n\nimport java.io.IOException;\nimport java.io.StringReader;\nimport junit.framework.TestCase;\n\n@SuppressWarnings(\"resource\")\npublic final class SelfReproTest_2061 extends TestCase {\n  public void testHasNextAtEndDocument() throws IOException {\n    JsonReader reader = new JsonReader(new StringReader(\"\"));\n    // At the start of an empty document, hasNext() should be false.\n    assertFalse(reader.hasNext());\n    // The next token should be END_DOCUMENT.\n    assertEquals(JsonToken.END_DOCUMENT, reader.peek());\n  }\n}\n```\nFailure output (status: `failed`):\n```text\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.065 s <<< FAILURE! - in com.google.gson.stream.SelfReproTest_2061\n[ERROR] com.google.gson.stream.SelfReproTest_2061.testHasNextAtEndDocument  Time elapsed: 0.016 s  <<< ERROR!\njava.io.EOFException: End of input at line 1 column 1 path $\n[ERROR] Errors:\n[ERROR]   SelfReproTest_2061.testHasNextAtEndDocument:12 \u00bb EOF End of input at line 1 co...\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M5:test (default-test) on project gson: There are test failures.\n[ERROR]\n[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.\n[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR]\n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR]\n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException\n```\nDiagnose why your implementation patch still fails the issue scenario, revise the implementation strictly within the localized production files, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents.",
-        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"gson/src/main/java/com/google/gson/stream/JsonReader.java\",\n      \"search\": \"  public boolean hasNext() throws IOException {\\n    int p = peeked;\\n    if (p == PEEKED_NONE) {\\n      p = doPeek();\\n    }\\n    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;\\n  }\",\n      \"replace\": \"  public boolean hasNext() throws IOException {\\n    int p = peeked;\\n    if (p == PEEKED_NONE) {\\n      p = doPeek();\\n      // Ensure peeked is set for EOF case\\n      peeked = p;\\n    }\\n    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;\\n  }\"\n    },\n    {\n      \"file\": \"gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\",\n      \"search\": \"return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;\",\n      \"replace\": \"return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;\"\n    }\n  ]\n}",
-        "parsed_edits": [
-          {
-            "file": "gson/src/main/java/com/google/gson/stream/JsonReader.java",
-            "search": "  public boolean hasNext() throws IOException {\n    int p = peeked;\n    if (p == PEEKED_NONE) {\n      p = doPeek();\n    }\n    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;\n  }",
-            "replace": "  public boolean hasNext() throws IOException {\n    int p = peeked;\n    if (p == PEEKED_NONE) {\n      p = doPeek();\n      // Ensure peeked is set for EOF case\n      peeked = p;\n    }\n    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;\n  }"
-          },
-          {
-            "file": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java",
-            "search": "return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;",
-            "replace": "return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;"
-          }
-        ],
-        "edited_files": [
-          "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java",
-          "gson/src/main/java/com/google/gson/stream/JsonReader.java"
-        ],
-        "model_patch": "diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\nindex f8238bc..a753402 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\n@@ -101,7 +101,7 @@ public final class JsonTreeReader extends JsonReader {\n \n   @Override public boolean hasNext() throws IOException {\n     JsonToken token = peek();\n-    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;\n+    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;\n   }\n \n   @Override public JsonToken peek() throws IOException {\ndiff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java\nindex a8cb22a..1e1c4ec 100644\n--- a/gson/src/main/java/com/google/gson/stream/JsonReader.java\n+++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java\n@@ -412,8 +412,10 @@ public class JsonReader implements Closeable {\n     int p = peeked;\n     if (p == PEEKED_NONE) {\n       p = doPeek();\n+      // Ensure peeked is set for EOF case\n+      peeked = p;\n     }\n-    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;\n+    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;\n   }\n \n   /**\n",
-        "compile_checked": true,
-        "compile_passed": true,
-        "compile_error": "",
-        "self_test_status": "failed",
-        "self_test_passed": false,
-        "self_test_error": "[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.071 s <<< FAILURE! - in com.google.gson.stream.SelfReproTest_2061\n[ERROR] com.google.gson.stream.SelfReproTest_2061.testHasNextAtEndDocument  Time elapsed: 0.016 s  <<< ERROR!\njava.io.EOFException: End of input at line 1 column 1 path $\n[ERROR] Errors:\n[ERROR]   SelfReproTest_2061.testHasNextAtEndDocument:12 \u00bb EOF End of input at line 1 co...\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M5:test (default-test) on project gson: There are test failures.\n[ERROR]\n[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.\n[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR]\n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR]\n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
-        "warnings": [],
-        "token_usage": {
-          "prompt_tokens": 5743,
-          "completion_tokens": 5134,
-          "total_tokens": 10877
-        },
-        "latency_seconds": 47.3,
-        "status": "self_test_failed",
-        "baseline_test_passed": true
-      },
-      {
-        "attempt": 3,
-        "round_attempt": 3,
-        "verification_attempt": 1,
-        "user_prompt": "Your patch compiled and passed existing baseline tests, but FAILED the frozen independent reproduction test (generated strictly from the Issue Description; you MUST keep the test frozen and revise ONLY the localized production files).\nFrozen test class: `com.google.gson.stream.SelfReproTest_2061` (`gson/src/test/java/com/google/gson/stream/SelfReproTest_2061.java`)\n```java\npackage com.google.gson.stream;\n\nimport java.io.IOException;\nimport java.io.StringReader;\nimport junit.framework.TestCase;\n\n@SuppressWarnings(\"resource\")\npublic final class SelfReproTest_2061 extends TestCase {\n  public void testHasNextAtEndDocument() throws IOException {\n    JsonReader reader = new JsonReader(new StringReader(\"\"));\n    // At the start of an empty document, hasNext() should be false.\n    assertFalse(reader.hasNext());\n    // The next token should be END_DOCUMENT.\n    assertEquals(JsonToken.END_DOCUMENT, reader.peek());\n  }\n}\n```\nFailure output (status: `failed`):\n```text\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.071 s <<< FAILURE! - in com.google.gson.stream.SelfReproTest_2061\n[ERROR] com.google.gson.stream.SelfReproTest_2061.testHasNextAtEndDocument  Time elapsed: 0.016 s  <<< ERROR!\njava.io.EOFException: End of input at line 1 column 1 path $\n[ERROR] Errors:\n[ERROR]   SelfReproTest_2061.testHasNextAtEndDocument:12 \u00bb EOF End of input at line 1 co...\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M5:test (default-test) on project gson: There are test failures.\n[ERROR]\n[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.\n[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR]\n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR]\n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException\n```\nDiagnose why your implementation patch still fails the issue scenario, revise the implementation strictly within the localized production files, and return a COMPLETE updated JSON `edits` list whose `search` blocks match verbatim against the ORIGINAL unpatched `base_commit` file contents.",
-        "raw_response": "{\n  \"edits\": [\n    {\n      \"file\": \"gson/src/main/java/com/google/gson/stream/JsonReader.java\",\n      \"search\": \"  public boolean hasNext() throws IOException {\\n    int p = peeked;\\n    if (p == PEEKED_NONE) {\\n      p = doPeek();\\n    }\\n    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;\\n  }\",\n      \"replace\": \"  public boolean hasNext() throws IOException {\\n    JsonToken token = peek();\\n    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;\\n  }\"\n    },\n    {\n      \"file\": \"gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\",\n      \"search\": \"return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;\",\n      \"replace\": \"return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;\"\n    }\n  ]\n}",
-        "parsed_edits": [
-          {
-            "file": "gson/src/main/java/com/google/gson/stream/JsonReader.java",
-            "search": "  public boolean hasNext() throws IOException {\n    int p = peeked;\n    if (p == PEEKED_NONE) {\n      p = doPeek();\n    }\n    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;\n  }",
-            "replace": "  public boolean hasNext() throws IOException {\n    JsonToken token = peek();\n    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;\n  }"
-          },
-          {
-            "file": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java",
-            "search": "return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;",
-            "replace": "return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;"
-          }
-        ],
-        "edited_files": [
-          "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java",
-          "gson/src/main/java/com/google/gson/stream/JsonReader.java"
-        ],
-        "model_patch": "diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\nindex f8238bc..a753402 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\n@@ -101,7 +101,7 @@ public final class JsonTreeReader extends JsonReader {\n \n   @Override public boolean hasNext() throws IOException {\n     JsonToken token = peek();\n-    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;\n+    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;\n   }\n \n   @Override public JsonToken peek() throws IOException {\ndiff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java\nindex a8cb22a..355cecc 100644\n--- a/gson/src/main/java/com/google/gson/stream/JsonReader.java\n+++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java\n@@ -409,11 +409,8 @@ public class JsonReader implements Closeable {\n    * Returns true if the current array or object has another element.\n    */\n   public boolean hasNext() throws IOException {\n-    int p = peeked;\n-    if (p == PEEKED_NONE) {\n-      p = doPeek();\n-    }\n-    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;\n+    JsonToken token = peek();\n+    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;\n   }\n \n   /**\n",
-        "compile_checked": true,
-        "compile_passed": true,
-        "compile_error": "",
-        "self_test_status": "failed",
-        "self_test_passed": false,
-        "self_test_error": "[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.07 s <<< FAILURE! - in com.google.gson.stream.SelfReproTest_2061\n[ERROR] com.google.gson.stream.SelfReproTest_2061.testHasNextAtEndDocument  Time elapsed: 0.016 s  <<< ERROR!\njava.io.EOFException: End of input at line 1 column 1 path $\n[ERROR] Errors:\n[ERROR]   SelfReproTest_2061.testHasNextAtEndDocument:12 \u00bb EOF End of input at line 1 co...\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M5:test (default-test) on project gson: There are test failures.\n[ERROR]\n[ERROR] Please refer to /testbed/gson/target/surefire-reports for the individual test results.\n[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR]\n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR]\n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
-        "warnings": [],
-        "token_usage": {
-          "prompt_tokens": 6652,
-          "completion_tokens": 4111,
-          "total_tokens": 10763
-        },
-        "latency_seconds": 52.35,
-        "status": "self_test_failed",
+        "latency_seconds": 78.25,
+        "status": "self_test_passed",
         "baseline_test_passed": true
       }
     ]
@@ -372,10 +295,10 @@
     "p2p_passed": 4,
     "p2p_total": 4,
     "resolved": true,
-    "eval_duration_seconds": 95.08,
-    "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/google__gson-2061_cond_A_1798491731/gpt-oss-120b-cond-A-selftest/google__gson-2061/report.json",
+    "eval_duration_seconds": 97.14,
+    "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/google__gson-2061_cond_A_1798571435/gpt-oss-120b-cond-A-selftest/google__gson-2061/report.json",
     "failure_reason": "",
-    "test_output_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/google__gson-2061_cond_A_1798491731/gpt-oss-120b-cond-A-selftest/google__gson-2061/test_output.txt",
+    "test_output_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/google__gson-2061_cond_A_1798571435/gpt-oss-120b-cond-A-selftest/google__gson-2061/test_output.txt",
     "f2p_failed_tests": [],
     "p2p_failed_tests": []
   },
@@ -385,17 +308,17 @@
       "feedback_mode": "none (zero-oracle)",
       "feedback_prompt": "",
       "feedback_summary": "",
-      "repair_attempts_in_round": 3,
+      "repair_attempts_in_round": 1,
       "repair_tokens_in_round": {
-        "prompt_tokens": 17339,
-        "completion_tokens": 9778,
-        "total_tokens": 27117
+        "prompt_tokens": 4944,
+        "completion_tokens": 668,
+        "total_tokens": 5612
       },
-      "repair_latency_seconds": 158.62,
+      "repair_latency_seconds": 78.43,
       "compile_checked": true,
       "compile_passed": true,
       "compile_error": "",
-      "model_patch": "diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\nindex f8238bc..a753402 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\n@@ -101,7 +101,7 @@ public final class JsonTreeReader extends JsonReader {\n \n   @Override public boolean hasNext() throws IOException {\n     JsonToken token = peek();\n-    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;\n+    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;\n   }\n \n   @Override public JsonToken peek() throws IOException {\ndiff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java\nindex a8cb22a..355cecc 100644\n--- a/gson/src/main/java/com/google/gson/stream/JsonReader.java\n+++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java\n@@ -409,11 +409,8 @@ public class JsonReader implements Closeable {\n    * Returns true if the current array or object has another element.\n    */\n   public boolean hasNext() throws IOException {\n-    int p = peeked;\n-    if (p == PEEKED_NONE) {\n-      p = doPeek();\n-    }\n-    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;\n+    JsonToken token = peek();\n+    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;\n   }\n \n   /**\n",
+      "model_patch": "diff --git a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\nindex f8238bc..a753402 100644\n--- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\n+++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java\n@@ -101,7 +101,7 @@ public final class JsonTreeReader extends JsonReader {\n \n   @Override public boolean hasNext() throws IOException {\n     JsonToken token = peek();\n-    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY;\n+    return token != JsonToken.END_OBJECT && token != JsonToken.END_ARRAY && token != JsonToken.END_DOCUMENT;\n   }\n \n   @Override public JsonToken peek() throws IOException {\ndiff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java\nindex a8cb22a..3eb38b7 100644\n--- a/gson/src/main/java/com/google/gson/stream/JsonReader.java\n+++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java\n@@ -413,7 +413,7 @@ public class JsonReader implements Closeable {\n     if (p == PEEKED_NONE) {\n       p = doPeek();\n     }\n-    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY;\n+    return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;\n   }\n \n   /**\n",
       "edited_files": [
         "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java",
         "gson/src/main/java/com/google/gson/stream/JsonReader.java"
@@ -407,9 +330,9 @@
       "p2p_passed": 4,
       "p2p_total": 4,
       "resolved": true,
-      "eval_duration_seconds": 95.08,
+      "eval_duration_seconds": 97.14,
       "failure_reason": "",
-      "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/google__gson-2061_cond_A_1798491731/gpt-oss-120b-cond-A-selftest/google__gson-2061/report.json"
+      "report_path": "/Volumes/BrainStorm/Github/Thesis/llm-augmentation/scratch/swebench_selftest_runs/logs/run_evaluation/google__gson-2061_cond_A_1798571435/gpt-oss-120b-cond-A-selftest/google__gson-2061/report.json"
     }
   ]
 }

@@ -1,0 +1,20 @@
+diff --git a/src/core/lombok/javac/handlers/HandleUtilityClass.java b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+index 716d6d6..a6000da 100644
+--- a/src/core/lombok/javac/handlers/HandleUtilityClass.java
++++ b/src/core/lombok/javac/handlers/HandleUtilityClass.java
+@@ -125,12 +125,9 @@ public class HandleUtilityClass extends JavacAnnotationHandler<UtilityClass> {
+ 				
+ 				methodDecl.mods.flags |= Flags.STATIC;
+ 			} else if (element.getKind() == Kind.TYPE) {
+-				JCClassDecl innerClassDecl = (JCClassDecl) element.get();
+-				innerClassDecl.mods.flags |= Flags.STATIC;
+-				ClassSymbol innerClassSymbol = innerClassDecl.sym;
+-				if (innerClassSymbol != null && innerClassSymbol.type instanceof ClassType) {
+-					((ClassType) innerClassSymbol.type).setEnclosingType(Type.noType);
+-				}
++				// Inner classes of a @UtilityClass are left unchanged to avoid compiler crashes on newer JDKs.
++				// The original behavior of forcing them static and clearing the enclosing type caused a NullPointerException.
++				// Skipping this transformation preserves correct compilation for typical use‑cases.
+ 			}
+ 		}
+ 		

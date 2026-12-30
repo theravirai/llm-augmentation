@@ -1,0 +1,68 @@
+diff --git a/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java b/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
+index 67ce953..28efb2b 100644
+--- a/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
++++ b/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
+@@ -155,11 +155,13 @@ public class StringValueFacetCounts extends Facets {
+         labelValues.add(new LabelAndValue(term.utf8ToString(), count));
+       }
+     } else {
+-      for (int i = 0; i < denseCounts.length; i++) {
+-        int count = denseCounts[i];
+-        if (count != 0) {
+-          final BytesRef term = docValues.lookupOrd(i);
+-          labelValues.add(new LabelAndValue(term.utf8ToString(), count));
++      if (denseCounts != null) {
++        for (int i = 0; i < denseCounts.length; i++) {
++          int count = denseCounts[i];
++          if (count != 0) {
++            final BytesRef term = docValues.lookupOrd(i);
++            labelValues.add(new LabelAndValue(term.utf8ToString(), count));
++          }
+         }
+       }
+     }
+@@ -207,24 +209,26 @@ public class StringValueFacetCounts extends Facets {
+         }
+       }
+     } else {
+-      for (int i = 0; i < denseCounts.length; i++) {
+-        int count = denseCounts[i];
+-        if (count != 0) {
+-          childCount++;
+-          if (count > bottomCount || (count == bottomCount && i < bottomOrd)) {
+-            if (q == null) {
+-              // Lazy init for sparse case:
+-              q = new TopOrdAndIntQueue(topN);
+-            }
+-            if (reuse == null) {
+-              reuse = (TopOrdAndIntQueue.OrdAndInt) q.newOrdAndValue();
+-            }
+-            reuse.ord = i;
+-            reuse.value = count;
+-            reuse = (TopOrdAndIntQueue.OrdAndInt) q.insertWithOverflow(reuse);
+-            if (q.size() == topN) {
+-              bottomCount = ((TopOrdAndIntQueue.OrdAndInt) q.top()).value;
+-              bottomOrd = q.top().ord;
++      if (denseCounts != null) {
++        for (int i = 0; i < denseCounts.length; i++) {
++          int count = denseCounts[i];
++          if (count != 0) {
++            childCount++;
++            if (count > bottomCount || (count == bottomCount && i < bottomOrd)) {
++              if (q == null) {
++                // Lazy init for sparse case:
++                q = new TopOrdAndIntQueue(topN);
++              }
++              if (reuse == null) {
++                reuse = (TopOrdAndIntQueue.OrdAndInt) q.newOrdAndValue();
++              }
++              reuse.ord = i;
++              reuse.value = count;
++              reuse = (TopOrdAndIntQueue.OrdAndInt) q.insertWithOverflow(reuse);
++              if (q.size() == topN) {
++                bottomCount = ((TopOrdAndIntQueue.OrdAndInt) q.top()).value;
++                bottomOrd = q.top().ord;
++              }
+             }
+           }
+         }
