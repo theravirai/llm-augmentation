@@ -1,6 +1,6 @@
 # Master 19-Task Zero-Oracle Self-Test Summary (`v2.0`)
 
-> **Scope:** Covers all **19/43 audited-valid** tasks (`57/57` single-shot official hidden SWE-bench runs, `max_verification_retries = 0`, zero `SelfRepro` diff leaks, zero hidden test feedback). The remaining 24 tasks (`15 compile_error`, `7 audit_rejected`, `2 passed`) retain their clean zero-oracle `v1.0` `Pass@1` scores in [`../comparisons/MASTER_43_TASK_SUMMARY.md`](../comparisons/MASTER_43_TASK_SUMMARY.md). Full audit & false-positive catalog: [`../../docs/13_zero_oracle_self_test_verification_and_audit.md`](../../docs/13_zero_oracle_self_test_verification_and_audit.md).
+> **Scope:** Covers all **19/43 audited-valid** tasks (`57/57` single-shot official hidden SWE-bench runs, `max_verification_retries = 0`, zero `SelfRepro` diff leaks, zero hidden test feedback). The remaining 24 tasks (`15 compile_error`, `7 audit_rejected`, `2 passed`) retain their clean zero-oracle `v1.0` `Pass@1` scores in [`../comparisons/MASTER_43_TASK_SUMMARY.md`](../comparisons/MASTER_43_TASK_SUMMARY.md). New here? Start with [`README.md`](README.md) (reader guide & metric glossary). Full audit & false-positive catalog: [`../../docs/13_zero_oracle_self_test_verification_and_audit.md`](../../docs/13_zero_oracle_self_test_verification_and_audit.md).
 
 ## 1. Per-Repository Breakdown (Audited-Valid Subset)
 
@@ -21,3 +21,5 @@
 | All 43 *(19 + 24 `v1.0`)* | `v1.0` `Pass@1` → `v2.0` `Pass@1 + Self-Test` | 21/43 (48.8%) → 20/43 (46.5%) | **23/43 (53.5%)** → 20/43 (46.5%) | 21/43 (48.8%) → **22/43 (51.2%)** |
 | Multi-File (`N = 16`) | `v1.0` `Pass@1` → `v2.0` `Pass@1 + Self-Test` | 5/16 (31.2%) → 4/16 (25.0%) | **7/16 (43.8%)** → **5/16 (31.2%)** | 6/16 (37.5%) → **5/16 (31.2%)** |
 | Single-File (`N = 27`) | `v1.0` `Pass@1` → `v2.0` `Pass@1 + Self-Test` | **16/27 (59.3%)** → 16/27 (59.3%) | **16/27 (59.3%)** → 15/27 (55.6%) | 15/27 (55.6%) → **17/27 (63.0%)** |
+
+**Quick reading key:** `A` = Source code only · `B` = AOT SootUp `v4` facts · `C` = Live SootUp MCP tools · `v1.0 P@1` = single repair attempt, zero hidden feedback · `v2.0 P@1 + Self-Test` = frozen shared JUnit self-test (up to 2 code retries) + single-shot official hidden SWE-bench eval. Full glossary & worked example: [`README.md`](README.md).

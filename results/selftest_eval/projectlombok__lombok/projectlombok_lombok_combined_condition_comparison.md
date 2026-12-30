@@ -5,7 +5,7 @@
 - **Repository:** [`projectlombok/lombok`](https://github.com/projectlombok/lombok)
 - **Audited-Valid Tasks Evaluated:** 3
 - **Report Date:** December 2026
-- **Companion Analysis:** [`projectlombok_lombok_analysis_and_notes.md`](projectlombok_lombok_analysis_and_notes.md) · [`docs/13`](../../../docs/13_zero_oracle_self_test_verification_and_audit.md)
+- **Companion Analysis:** [`projectlombok_lombok_analysis_and_notes.md`](projectlombok_lombok_analysis_and_notes.md) · **New here?** [`../README.md` (reader guide & glossary)](../README.md) · [`docs/13`](../../../docs/13_zero_oracle_self_test_verification_and_audit.md)
 
 ---
 
@@ -39,6 +39,26 @@
 ---
 
 ## 3. Individual Task Comparative Tables
+
+<details>
+<summary><strong>Quick Glossary — What do these table rows mean?</strong> (click to expand, or see <a href="../README.md"><code>results/selftest_eval/README.md</code></a>)</summary>
+
+| Term | Plain-English Meaning |
+| :--- | :--- |
+| `gen_tokens` | One-time LLM tokens spent generating & verifying the shared test across A/B/C (separate from `Total Tokens`). |
+| `File Recall` / `File Precision` | % of real gold files found / % of predicted files that were actually in the gold patch. |
+| `Exact Match` | `✅ Yes` if **all** gold files were found (`Recall = 100%`; `Strict Exact` in Section 1 also requires `Precision = 100%`). |
+| `Method Hit` / `Min Line Distance` | Whether a predicted method name matches the gold patch / closest line gap (`0.0` = exact line hit). |
+| `All Files + Fault Region (Method or ≤25L)` | `Exact Match` **and** (`Method Hit`, exact line hit, or within `25` lines of a gold edit). |
+| `Tool Calls Breakdown` / `Total Tokens` / `Latency` | Stage-1 localization tool calls (`Source` vs `SootUp MCP`), tokens, and seconds (Stage-2 repair cost is in Section 1). |
+| `Patch Generated` / `Container Compile Pass` | Non-empty diff produced / final patch compiled cleanly in Docker. |
+| `Self-Test Valid (Base Fail)` | Shared test compiled & **failed** on unpatched buggy code, and passed manual audit. |
+| `Self-Test Passed (Patch)` | Whether the patch passed the frozen test (`N/A` / `—` = stopped at compile or baseline check first). |
+| `Self-Test Impl Retries` | Code-revision retries after compile, baseline, or self-test failure (`0`–`2`). |
+| `FAIL_TO_PASS` / `PASS_TO_PASS` | Hidden tests proving the bug is fixed (`F2P`) / no existing behavior broke (`P2P`). |
+| `SWE-bench Resolved` | Final single-shot verdict: `✅ Yes` only when **all** F2P and **all** P2P tests pass. |
+
+</details>
 
 ### 3.1. `projectlombok__lombok-3326` <a id="projectlomboklombok3326"></a>
 

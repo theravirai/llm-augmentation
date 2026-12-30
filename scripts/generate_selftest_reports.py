@@ -115,7 +115,7 @@ def generate_repo_combined(repo_slug: str, gold_counts: Dict[str, int]) -> Dict:
     out.append(f"- **Repository:** [`{repo_name}`](https://github.com/{repo_name})")
     out.append(f"- **Audited-Valid Tasks Evaluated:** {N}")
     out.append(f"- **Report Date:** {datetime.now().strftime('%B %Y')}")
-    out.append(f"- **Companion Analysis:** [`{prefix}_analysis_and_notes.md`]({prefix}_analysis_and_notes.md) · [`docs/13`](../../../docs/13_zero_oracle_self_test_verification_and_audit.md)\n")
+    out.append(f"- **Companion Analysis:** [`{prefix}_analysis_and_notes.md`]({prefix}_analysis_and_notes.md) · **New here?** [`../README.md` (reader guide & glossary)](../README.md) · [`docs/13`](../../../docs/13_zero_oracle_self_test_verification_and_audit.md)\n")
     out.append("---\n")
 
     def pct(val: float) -> str:
@@ -182,6 +182,23 @@ def generate_repo_combined(repo_slug: str, gold_counts: Dict[str, int]) -> Dict:
     out.append("\n---\n")
 
     out.append("## 3. Individual Task Comparative Tables\n")
+    out.append("<details>")
+    out.append("<summary><strong>Quick Glossary — What do these table rows mean?</strong> (click to expand, or see <a href=\"../README.md\"><code>results/selftest_eval/README.md</code></a>)</summary>\n")
+    out.append("| Term | Plain-English Meaning |")
+    out.append("| :--- | :--- |")
+    out.append("| `gen_tokens` | One-time LLM tokens spent generating & verifying the shared test across A/B/C (separate from `Total Tokens`). |")
+    out.append("| `File Recall` / `File Precision` | % of real gold files found / % of predicted files that were actually in the gold patch. |")
+    out.append("| `Exact Match` | `✅ Yes` if **all** gold files were found (`Recall = 100%`; `Strict Exact` in Section 1 also requires `Precision = 100%`). |")
+    out.append("| `Method Hit` / `Min Line Distance` | Whether a predicted method name matches the gold patch / closest line gap (`0.0` = exact line hit). |")
+    out.append("| `All Files + Fault Region (Method or ≤25L)` | `Exact Match` **and** (`Method Hit`, exact line hit, or within `25` lines of a gold edit). |")
+    out.append("| `Tool Calls Breakdown` / `Total Tokens` / `Latency` | Stage-1 localization tool calls (`Source` vs `SootUp MCP`), tokens, and seconds (Stage-2 repair cost is in Section 1). |")
+    out.append("| `Patch Generated` / `Container Compile Pass` | Non-empty diff produced / final patch compiled cleanly in Docker. |")
+    out.append("| `Self-Test Valid (Base Fail)` | Shared test compiled & **failed** on unpatched buggy code, and passed manual audit. |")
+    out.append("| `Self-Test Passed (Patch)` | Whether the patch passed the frozen test (`N/A` / `—` = stopped at compile or baseline check first). |")
+    out.append("| `Self-Test Impl Retries` | Code-revision retries after compile, baseline, or self-test failure (`0`–`2`). |")
+    out.append("| `FAIL_TO_PASS` / `PASS_TO_PASS` | Hidden tests proving the bug is fixed (`F2P`) / no existing behavior broke (`P2P`). |")
+    out.append("| `SWE-bench Resolved` | Final single-shot verdict: `✅ Yes` only when **all** F2P and **all** P2P tests pass. |")
+    out.append("\n</details>\n")
     for idx, e in enumerate(entries, start=1):
         anchor = e["task"].replace("__", "").replace("-", "")
         m = e["meta"]
@@ -207,6 +224,7 @@ def generate_master_19(repo_summaries: List[Dict]) -> None:
         "`max_verification_retries = 0`, zero `SelfRepro` diff leaks, zero hidden test feedback). "
         "The remaining 24 tasks (`15 compile_error`, `7 audit_rejected`, `2 passed`) retain their clean zero-oracle `v1.0` `Pass@1` "
         "scores in [`../comparisons/MASTER_43_TASK_SUMMARY.md`](../comparisons/MASTER_43_TASK_SUMMARY.md). "
+        "New here? Start with [`README.md`](README.md) (reader guide & metric glossary). "
         "Full audit & false-positive catalog: [`../../docs/13_zero_oracle_self_test_verification_and_audit.md`](../../docs/13_zero_oracle_self_test_verification_and_audit.md).\n"
     )
     out.append("## 1. Per-Repository Breakdown (Audited-Valid Subset)\n")
@@ -245,6 +263,7 @@ def generate_master_19(repo_summaries: List[Dict]) -> None:
     out.append("| All 43 *(19 + 24 `v1.0`)* | `v1.0` `Pass@1` → `v2.0` `Pass@1 + Self-Test` | 21/43 (48.8%) → 20/43 (46.5%) | **23/43 (53.5%)** → 20/43 (46.5%) | 21/43 (48.8%) → **22/43 (51.2%)** |")
     out.append("| Multi-File (`N = 16`) | `v1.0` `Pass@1` → `v2.0` `Pass@1 + Self-Test` | 5/16 (31.2%) → 4/16 (25.0%) | **7/16 (43.8%)** → **5/16 (31.2%)** | 6/16 (37.5%) → **5/16 (31.2%)** |")
     out.append("| Single-File (`N = 27`) | `v1.0` `Pass@1` → `v2.0` `Pass@1 + Self-Test` | **16/27 (59.3%)** → 16/27 (59.3%) | **16/27 (59.3%)** → 15/27 (55.6%) | 15/27 (55.6%) → **17/27 (63.0%)** |\n")
+    out.append("**Quick reading key:** `A` = Source code only · `B` = AOT SootUp `v4` facts · `C` = Live SootUp MCP tools · `v1.0 P@1` = single repair attempt, zero hidden feedback · `v2.0 P@1 + Self-Test` = frozen shared JUnit self-test (up to 2 code retries) + single-shot official hidden SWE-bench eval. Full glossary & worked example: [`README.md`](README.md).\n")
 
     target = SELFTEST_ROOT / "MASTER_19_TASK_SELFTEST_SUMMARY.md"
     target.write_text("\n".join(out), encoding="utf-8")
